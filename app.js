@@ -1,5 +1,5 @@
 import {characters,stages,encounters,victories} from './story.js';
-import {Artwork} from './art.js';
+import {Artwork} from './art.js?v=20261207-ball-court1';
 import {Sound} from './audio.js';
 const $=id=>document.getElementById(id),art=new Artwork(),sound=new Sound(),touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 if(touch)document.body.classList.add('touch');
