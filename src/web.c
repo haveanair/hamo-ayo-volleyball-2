@@ -1,7 +1,13 @@
 #include "game.h"
 static Game g;
 void init(int mode, int level, int score) { game_init(&g, (GameMode)mode, level, score); }
-void demo(int level) { game_init(&g, GAME_MODE_STAGE, level, 15); g.players[0].computer=1; }
+static unsigned demo_cycle;
+void demo(int level) {
+    game_init(&g,GAME_MODE_CPU_DEMO,level,15);
+    /* An attract presentation starts during a rally; match init stays at zero. */
+    int owner=level==1?((demo_cycle++)&1):1;
+    g.charge[owner]=6;g.charge[owner^1]=2;
+}
 void team(int side,int kind,int member){game_set_team(&g,side,kind,member);}
 static PlayerInput input(int b) {
     PlayerInput p = {0,0,0};

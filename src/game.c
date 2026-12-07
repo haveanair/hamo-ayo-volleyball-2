@@ -307,6 +307,16 @@ static uint8_t x_in_player_half(const Player* player, int x)
     return (uint8_t)(x > 0 && x < WORLD_HALF_WIDTH);
 }
 
+static void activate_super(Game* game, int side, int vertical_speed)
+{
+    game->charge[side]=0; ++game->supers_used[side]; game->super_armed[side]=0;
+    game->super_ticks=24; game->super_owner=(uint8_t)side; game->super_target=(uint8_t)(side^1);
+    game->super_phase=SUPER_FREEZE; game->phase_ticks=SUPER_FREEZE_TICKS;
+    game->sound_events|=(1u<<5)|GAME_SOUND_POWER_HIT;
+    game->ball.x_velocity=side?-26:26; game->ball.y_velocity=(int16_t)vertical_speed;
+    game->ball.power_effect_ticks=24;
+}
+
 static uint8_t demo_save_before_ground(Game* game)
 {
     Player* receiver;
@@ -576,7 +586,11 @@ static void collide_ball_with_player(Game* game, Player* player, PlayerInput inp
         ball->x_velocity = (int16_t)(side ? clamp_int(speed,-10,-3) : clamp_int(speed,3,10));
         ball->y_velocity = -16;
         ball->power_effect_ticks = 0;
-        if(game->charge[side] < 9) ++game->charge[side];
+        if(game->charge[side] < 10) ++game->charge[side];
+        if(game->charge[side]==10){
+            player->y=184;player->y_velocity=0;player->state=PLAYER_POWER_HIT;
+            ball->y=154;activate_super(game,side,12);return;
+        }
         cue(game,side,2);
         game->sound_events |= GAME_SOUND_POWER_HIT;
         ball->expected_landing_x = (int16_t)calculate_expected_landing_x(ball);
@@ -610,19 +624,7 @@ static void collide_ball_with_player(Game* game, Player* player, PlayerInput inp
     }
 
     if(super_hit) {
-        game->charge[side] = 0;
-        ++game->supers_used[side];
-        game->super_armed[side] = 0;
-        game->super_ticks = 24;
-        game->super_owner = (uint8_t)side;
-        game->super_target = (uint8_t)(side ^ 1);
-        game->super_phase = SUPER_FREEZE;
-        game->phase_ticks = SUPER_FREEZE_TICKS;
-        game->sound_events |= (1u << 5);
-        ball->x_velocity = player->is_right ? -26 : 26;
-        ball->y_velocity = input.y_direction > 0 ? 12 : -8;
-        ball->power_effect_ticks = 24;
-        game->sound_events |= GAME_SOUND_POWER_HIT;
+        activate_super(game,side,input.y_direction > 0 ? 12 : -8);
     } else {
         if(game->charge[side] < 10) ++game->charge[side];
         cue(game,side,2);
