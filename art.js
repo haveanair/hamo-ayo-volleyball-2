@@ -1,4 +1,4 @@
-import {superStyles} from './effects.js?v=20261208-super-cutin';
+import {superStyles} from './effects.js?v=20261208-cutin-fade';
 import {characters} from './story.js?v=20261207-web-r29';
 export class Artwork {
  constructor(){this.images=new Map();this.frames={};this.ready=false;this.dronePoints=new Map();this.layers=[];this.camera={x:0,y:0,time:0,stage:-1};}

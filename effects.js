@@ -67,6 +67,24 @@ export class CombatEffects{
    else{ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.stroke()}
    const count=hit.super?88:hit.power?30:10;for(let i=0;i<count;i++){const a=i*Math.PI*2/count+(i%3)*.1,l=radius*(.55+(i*17%23)/30),px=x+Math.cos(a)*l,py=y+Math.sin(a)*l+h*.04*t*t;ctx.strokeStyle=i%2?s.main:s.deep;ctx.lineWidth=hit.super?4:2;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*l*.55,y+Math.sin(a)*l*.55);ctx.lineTo(px,py);ctx.stroke();this.motif(ctx,s,px,py,Math.max(1,(hit.super?13:6)*(1-t)),a+time,.9)}
    if(t<.22){const g=ctx.createRadialGradient(x,y,0,x,y,extent*.8);g.addColorStop(0,s.edge);g.addColorStop(.3,s.main+'c0');g.addColorStop(1,s.main+'00');ctx.globalAlpha=(1-t/.22)*.9;ctx.fillStyle=g;ctx.fillRect(x-extent,y-extent,extent*2,extent*2)}ctx.restore()}}
+ fadedCutin(image){
+  this.cutinCache??=new WeakMap();
+  if(this.cutinCache.has(image))return this.cutinCache.get(image);
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.min(image.width,1280);
+  canvas.height=Math.max(1,Math.round(image.height*canvas.width/image.width));
+  const ctx=canvas.getContext('2d');
+  ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  ctx.globalCompositeOperation='destination-in';
+  const fade=ctx.createLinearGradient(0,0,canvas.width,0);
+  for(const [stop,alpha] of [[0,0],[.05,.24],[.16,1],[.84,1],[.95,.24],[1,0]]){
+   fade.addColorStop(stop,'rgba(0,0,0,'+alpha+')');
+  }
+  ctx.fillStyle=fade;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  this.cutinCache.set(image,canvas);
+  return canvas;
+ }
  screen(ctx,w,h,time,core,images){
   const flashAge=time-this.flashAt,s=superStyles[this.id]||superStyles.hamo;
   if(flashAge>=0&&flashAge<.11){ctx.save();ctx.globalAlpha=(1-flashAge/.11)*.32;ctx.fillStyle=s.edge;ctx.fillRect(0,0,w,h);ctx.restore()}
@@ -87,7 +105,7 @@ export class CombatEffects{
    const x=(w-iw)/2+direction*travel*(1-enter-exit*exit);
    ctx.save();ctx.globalAlpha=visibility*.65;ctx.translate(x+iw/2,(h-ih)/2);
    if(rightSide&&this.id!=='powerduk')ctx.scale(-1,1);
-   ctx.drawImage(im,-iw/2,0,iw,ih);ctx.restore();
+   ctx.drawImage(this.fadedCutin(im),-iw/2,0,iw,ih);ctx.restore();
   }
   ctx.save();ctx.globalAlpha=visibility*.55;ctx.strokeStyle=s.main;ctx.lineWidth=Math.max(2,w*.005);
   for(let i=0;i<14;i++){
