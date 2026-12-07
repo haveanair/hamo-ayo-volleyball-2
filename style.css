@@ -189,3 +189,5 @@ body:is([data-screen=title],[data-screen=selection]) header .wordmark{margin-lef
 .ending-credits .ending-credit-year{margin:clamp(16px,4vh,36px) 0 0;font:clamp(13px,1.8vw,19px)/1.2 Jua,sans-serif;white-space:nowrap}
 
 #ending-line{white-space:pre-line}
+
+#story-dialog,.ending-dialogue{cursor:pointer;touch-action:manipulation}
