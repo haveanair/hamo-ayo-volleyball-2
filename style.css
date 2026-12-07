@@ -230,12 +230,18 @@ body:is([data-screen=match],[data-screen=demo]) .game-toolbar{top:calc(env(safe-
  }
 }
 
-#fullscreen {
+
+#screen-controls {
  position: fixed;
- top: 50%;
+ top: calc(50% - 16px);
  left: env(safe-area-inset-left, 0px);
- right: auto;
- margin: -16px 0 0;
+ display: flex;
+ flex-direction: column;
+ align-items: flex-start;
+ gap: 4px;
+ z-index: 35;
+}
+#screen-controls button {
  display: grid;
  place-items: center;
  box-sizing: border-box;
@@ -245,12 +251,9 @@ body:is([data-screen=match],[data-screen=demo]) .game-toolbar{top:calc(env(safe-
  border-radius: 0 6px 6px 0;
  background: #fff9e9de;
  color: #173f4c;
- font-size: 0;
- z-index: 35;
-}
-#fullscreen::before {
- content: "\26F6";
  font: 18px/1 system-ui;
 }
-
-body .game-toolbar, html:fullscreen body .game-toolbar {left: env(safe-area-inset-left, 0px) !important}
+#screen-controls #fullscreen {font-size: 0}
+#screen-controls #fullscreen::before {content: "\26F6";font: 18px/1 system-ui}
+body:not([data-screen=match],[data-screen=story],[data-screen=demo]) #game-select,
+body:not([data-screen=match]) #pause {display: none}
