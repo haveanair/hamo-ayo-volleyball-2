@@ -14,7 +14,7 @@
 #define SUPER_LAUNCH_TICKS 12
 #define SUPER_EXPLOSION_TICKS 34
 #define SUPER_BOUNCE_TICKS 66
-#define SUPER_GROGGY_TICKS 30
+#define SUPER_GROGGY_TICKS 45
 static void cue(Game* game, int side, int kind) {
     ++game->voice_serial[side]; game->voice_cue[side] = (uint8_t)kind;
 }

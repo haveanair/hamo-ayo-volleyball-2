@@ -80,3 +80,79 @@ body.touch[data-screen=match]:not([data-mode=local]) #pad1 .attack{position:fixe
  body.touch[data-screen=match] #pad2{right:max(18px,env(safe-area-inset-right));left:auto}
  body.touch[data-screen=match] .game-toolbar>span{bottom:calc(var(--touch-dock,144px) + 5px)}
 }
+
+.game-toolbar{top:calc(env(safe-area-inset-top,0px) + 4px)!important;left:calc(env(safe-area-inset-left,0px) + 4px)!important}
+.game-toolbar>div{flex-direction:column;gap:3px}
+.game-toolbar button{width:28px;height:24px;min-height:24px;padding:0;font-family:system-ui,sans-serif;font-size:17px;line-height:1;border-radius:6px}
+.hud{padding-top:1.8cqw;padding-left:max(39px,2.5cqw)}
+
+#title-logo.motion-source{visibility:hidden}#title-logo-wrap .title-motion{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:logo-breathe 3.8s ease-in-out infinite;pointer-events:none}
+.touch .touch-pad{width:130px!important}
+.touch .touch-pad button:not(.attack){width:60px!important;height:56px!important;min-height:56px!important;font-size:27px}
+.touch .touch-pad .up{width:60px!important}
+.touch .touch-pad>b{position:absolute;top:0;left:0;font-size:11px;line-height:1}
+.touch .touch-pad .attack{width:90px!important;height:40px!important;min-height:40px!important;font-size:17px}
+.versus-preview{width:auto!important}
+.versus-preview>div{display:grid!important;grid-template-rows:minmax(0,1fr) 42px 56px;align-items:stretch;justify-content:stretch}
+.selection-view .versus-preview canvas{grid-row:1;width:100%!important;height:100%!important;max-height:none!important;min-height:0;transform:none!important;align-self:end}
+.versus-preview h2{grid-row:2;align-self:center;justify-self:center;margin:0!important;line-height:1.1}
+.selection-view .versus-preview p{grid-row:3;display:block!important;align-self:start;min-height:2.6em;margin:0!important;padding:0 3px;font-size:18px;line-height:1.3;text-align:center;overflow-wrap:normal;word-break:keep-all}
+.versus-sign{white-space:nowrap;font-size:clamp(20px,3.5vw,38px);letter-spacing:0}
+.versus-preview>div:last-child .player-chip{left:auto;right:4px}
+@media(orientation:landscape) and (max-height:590px){.versus-preview{bottom:30%;grid-template-columns:minmax(0,1fr) 80px minmax(0,1fr)}.versus-preview>div{grid-template-rows:minmax(0,1fr) 29px 36px}.selection-view .versus-preview p{font-size:14px;line-height:1.2;min-height:2.4em}.versus-preview h2{font-size:23px}}
+@media(orientation:portrait) and (max-width:650px){
+ .selection-view{display:grid!important;grid-template-columns:1fr 1fr;grid-template-rows:36px 40px minmax(0,1fr) 20px 96px 84px 50px 28px;grid-template-areas:'heading heading' 'modes modes' 'preview preview' 'caption caption' 'roster roster' 'options options' 'score start' 'keys keys';padding:4px 9px!important;gap:3px;overflow:hidden}
+ .selection-heading{grid-area:heading;position:static!important;height:36px;padding:0!important}.selection-heading h1{font-size:20px}
+ .selection-view #modes{grid-area:modes;position:static!important;inset:auto!important;display:flex!important;justify-content:center;align-items:center;gap:12px;width:auto!important;padding:0!important}
+ .selection-view #modes button{font-size:16px;padding:0!important;min-width:0}
+ .selection-layout,.selection-main,.selection-side{display:contents!important}
+ .selection-view .versus-preview{grid-area:preview;position:relative!important;inset:auto!important;width:auto!important;height:100%;grid-template-columns:minmax(0,1fr) 45px minmax(0,1fr)}
+ .versus-preview>div{grid-template-rows:minmax(0,1fr) 32px 46px}.versus-preview h2{font-size:24px}.selection-view .versus-preview p{font-size:15px;line-height:1.3;min-height:2.6em}
+ .roster-heading{grid-area:caption;position:static!important;display:flex!important;justify-content:center;font-size:15px;inset:auto!important;height:20px;gap:4px}.roster-heading #selection-status{display:none}
+ #roster{grid-area:roster;position:static!important;inset:auto!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));width:100%!important;height:96px;gap:2px;padding:0!important;align-items:end}
+ .character-card{padding:0!important;min-width:0;align-self:end}.character-card canvas{width:100%!important;height:58px!important}.character-card b{font-size:12px;line-height:1.2;min-height:29px;white-space:normal;word-break:keep-all}.character-card small{font-size:10px}
+ #story-route{grid-area:options;position:static!important;inset:auto!important;align-self:center;width:100%}
+ #story-route>.eyebrow,#story-route>h2{display:none}
+ #stage-map{position:static!important;display:flex;justify-content:center;gap:3px;flex-wrap:nowrap}
+ #stage-map .stage-stop{position:static!important;font-size:12px!important;padding:2px!important;min-width:0;flex:1;white-space:normal}
+ #free-options:not([hidden]){grid-area:options;position:static!important;inset:auto!important;display:grid!important;grid-template-columns:1fr 1fr;align-content:center;gap:5px 10px;width:100%}
+ #free-options label{position:static!important;font-size:14px!important;display:flex;flex-direction:column;gap:3px}#free-options select{font-size:14px!important;width:100%}
+ #select-side{position:static!important;grid-column:1/-1;justify-self:center;font-size:15px!important}
+ .selection-side>label{grid-area:score;position:static!important;inset:auto!important;display:flex;align-items:center;justify-content:flex-start;gap:8px;font-size:17px}.selection-side>label select{width:80px;font-size:18px}
+ .selection-side>#start{grid-area:start;position:static!important;inset:auto!important;align-self:center;justify-self:end;width:auto;font-size:20px!important;white-space:nowrap;padding:0!important}
+ .selection-keys{grid-area:keys;position:static!important;inset:auto!important;margin:0!important;font-size:11px;text-align:center;line-height:1.15}.mode-note{display:none}
+}
+@media(orientation:portrait) and (max-width:650px){body.touch[data-screen=match][data-mode=local] .touch-pad{bottom:max(8px,env(safe-area-inset-bottom))}}
+
+body[data-screen=ending] header{display:none}body[data-screen=ending] main{padding:0;max-width:none}
+#ending.ending-view{position:fixed;inset:0;min-height:0;display:block;padding:0;overflow:hidden;background:#142235;text-align:center}
+#ending-canvas{position:absolute;inset:0;width:100%;height:100%}.ending-heading{position:absolute;top:3%;left:5%;right:5%;color:#fff0b2;text-shadow:0 3px 1px #3b3a58}.ending-heading small{font-size:clamp(14px,2vw,22px)}.ending-heading h1{font-size:clamp(29px,4vw,60px);margin:5px}
+.ending-dialogue{position:absolute;bottom:0;left:0;right:0;min-height:21%;padding:12px 5% 10px;background:linear-gradient(#fff8e7da,#fff8e7fa);text-align:left;color:#244853}.ending-dialogue b{font-size:clamp(21px,2.6vw,31px)}.ending-dialogue p{font:400 clamp(20px,2.3vw,29px)/1.45 Jua,sans-serif;color:#244853;min-height:2.9em;margin:5px 0}.ending-dialogue button{float:right;border:0;background:none;color:#795119;padding:3px 8px;font-size:19px}
+.ending-credits{position:absolute;top:18%;left:8%;right:8%;color:#fff8da;text-shadow:0 2px 3px #173147}.ending-credits h2{font-size:clamp(25px,3.7vw,48px);margin:5px}.ending-credits p{font-size:clamp(15px,2vw,24px);color:#fff6d9;line-height:1.45}.ending-credits strong{font-size:1.4em}.ending-credits>div{display:flex;justify-content:center;gap:20px;height:75px;margin-top:8px}.ending-credits img{width:170px;max-width:35%;height:100%;object-fit:contain;filter:drop-shadow(0 0 6px #fff)}
+#ending-home{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap;font-size:22px;background:#fff4c8e8;color:#4a5552;border:0}#ending-skip{position:absolute;top:8px;right:10px;font-size:13px;padding:5px 8px;background:#fff4d2cb}
+@media(orientation:portrait){.ending-dialogue{padding:13px 5% 10px;min-height:22%}.ending-dialogue p{font-size:20px;line-height:1.45}.ending-credits{top:15%;left:6%;right:6%}.ending-heading h1{font-size:33px}.ending-credits>div{height:65px}}
+@media(orientation:landscape) and (max-height:400px){.ending-heading{top:2%}.ending-heading h1{font-size:31px}.ending-dialogue{padding:7px 5%;min-height:23%}.ending-dialogue b{font-size:20px}.ending-dialogue p{font-size:18px;min-height:2.4em;margin:2px 0}.ending-dialogue button{font-size:16px}.ending-credits{top:20%}.ending-credits h2{font-size:28px}.ending-credits p{font-size:16px;margin:5px}.ending-credits>div{height:48px}}
+body [hidden]{display:none!important}
+@media(orientation:portrait) and (max-width:650px){.selection-view #modes,.selection-view #roster,.selection-view #story-route,.selection-view #free-options,.selection-view .selection-keys{transform:none!important;margin-left:0!important;margin-right:0!important}}
+@media(orientation:landscape) and (max-height:590px){.versus-preview{top:10%;bottom:35%}}
+
+/* 코트별 선택 무대: 하나의 풍경 위에 아케이드 UI를 배치 */
+#selection{isolation:isolate;background:transparent}#selection-backdrop{position:fixed;inset:0;width:100vw;height:100vh;z-index:-2;pointer-events:none}#selection:before{content:"";position:fixed;inset:0;background:linear-gradient(90deg,#fff9e8df,#fff9e89c 50%,#fff9e8df);z-index:-1;pointer-events:none}#title-ending .menu-label{font-size:.86em}
+
+.character-card.locked canvas{filter:grayscale(1) brightness(.65)}.character-card.locked b{color:#605f69}.progress-dialog{position:fixed;inset:0;margin:auto;width:min(720px,92vw);max-height:85dvh;overflow:auto;border:3px solid #e8cf89;border-radius:28px;background:#fff9e9;color:#345c65;padding:28px;font-family:Jua,sans-serif;font-size:19px}.progress-dialog::backdrop{background:#132b3cbb;backdrop-filter:blur(5px)}.progress-dialog h2{font-size:30px;margin:12px 0}.progress-dialog>p{line-height:1.5}.progress-dialog ul{list-style:none;padding:0}.progress-dialog li{padding:14px 2px;border-bottom:1px solid #ccd9cc}.progress-dialog h3{margin:0 0 8px;font-size:23px}.progress-dialog li p{margin:5px 0 9px}.progress-dialog li strong{color:#816228}.progress-dialog li.achieved h3{color:#397852}.dialog-close{float:right}#ending-choices{display:flex;flex-direction:column;gap:12px}#ending-choices button{font-size:22px;padding:12px}#achievements-reset{margin-top:16px;color:#9c4040}.title-actions{gap:8px}.title-actions button.minor{font-size:clamp(17px,2vw,25px)}
+@media(max-height:500px) and (orientation:landscape){.title-actions{gap:3px;top:31%!important}.title-actions button,.title-actions .primary{font-size:22px;padding:2px 16px}.title-actions button small{font-size:12px}.title-actions button.minor{font-size:17px}#demo-start{font-size:14px!important}}
+@media(max-width:650px) and (orientation:portrait){.title-actions{gap:5px;top:42%!important}.title-actions button,.title-actions .primary{font-size:25px;padding:3px 18px}.title-actions button small{font-size:13px}.title-actions button.minor{font-size:19px}.progress-dialog{font-size:16px;padding:19px}.progress-dialog h2{font-size:25px}.progress-dialog h3{font-size:20px}}
+
+/* 메뉴 수가 늘어도 한 화면 안에서 선택할 수 있게 행 높이를 통일 */
+.title-actions{top:43%!important;bottom:7%!important;gap:4px!important;justify-content:space-evenly;max-height:50%;width:min(350px,84%)}.title-actions button,.title-actions .primary{padding:2px 18px!important;line-height:1.05;font-size:clamp(23px,3.8vh,35px)}.title-actions button small{font-size:clamp(12px,1.9vh,17px);line-height:1.1;margin-top:2px}.title-actions button.minor{font-size:clamp(18px,2.8vh,25px)}.title-actions #demo-start{font-size:clamp(14px,2.2vh,19px)}
+@media(orientation:landscape) and (max-height:500px){.title-actions{top:30%!important;bottom:5%!important;max-height:65%;gap:2px!important}.title-actions button,.title-actions .primary{font-size:22px}.title-actions button small{font-size:11px}.title-actions button.minor{font-size:16px}.title-actions #demo-start{font-size:13px}}
+@media(orientation:landscape) and (max-height:320px){.title-actions{top:27%!important;bottom:3%!important;max-height:70%}.title-actions button,.title-actions .primary{font-size:17px}.title-actions button small{font-size:9px}.title-actions button.minor{font-size:14px}.title-actions #demo-start{font-size:12px}}
+
+/* 타이틀 스폰서 로고: 우측 상단 고정 */
+#title .creator-logo{left:auto!important;bottom:auto!important;right:clamp(12px,2vw,28px)!important;top:clamp(12px,2vh,24px)!important;width:clamp(72px,11vw,145px);max-height:14%;object-fit:contain;z-index:5}
+
+body.touch[data-screen=match] #pad1,body.touch[data-screen=match][data-mode=local] #pad2{display:flex!important;visibility:visible;opacity:.92}
+body.touch[data-screen=match] .touch-pad button{background:#fff8dfb8!important;border-color:#436c627d!important}
+body.touch[data-screen=match] .touch-pad .attack{background:#ffe5a5c9!important}
+@media(orientation:landscape) and (max-height:590px){#title .title-copy{left:27%;width:49%;top:10%;white-space:normal}#title .title-copy h1#title-logo-wrap{height:46dvh;min-height:0;margin-top:14px}#title .title-copy .eyebrow{font-size:12px}#title .title-actions{left:76%;top:13%!important;bottom:7%!important;max-height:80%;width:42%;gap:3px!important}#title .title-actions button{grid-template-columns:minmax(0,1fr) 90px;padding-left:20px!important}#title .title-actions button small{font-size:11px}#title .creator-logo{width:77px;top:5px!important;right:12px!important}}
+@media(orientation:landscape) and (max-height:320px){#title .title-copy{top:6%}#title .title-copy h1#title-logo-wrap{height:49dvh;margin:8px 0}#title .title-actions{top:11%!important;bottom:6%!important;max-height:83%}}

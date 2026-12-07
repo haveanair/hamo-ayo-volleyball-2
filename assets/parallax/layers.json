@@ -9,11 +9,12 @@
       "clouds": "assets/parallax/stage-1-clouds.webp",
       "foregroundCenter": "assets/parallax/stage-1-foreground-center.webp",
       "middleWide": true,
-      "middleBaseline": 0.6507713884992987
+      "middleBaseline": 0.6507713884992987,
+      "foregroundBottom": "assets/parallax/stage-1-foreground-wide.webp"
     },
     {
       "far": "assets/parallax/stage-2-far.webp",
-      "middle": "assets/parallax/stage-2-middle-wide.webp",
+      "middle": "assets/parallax/stage-2-middle-namgang.webp",
       "court": "assets/parallax/stage-2-court.webp",
       "foreground": "assets/parallax/stage-2-foreground.webp",
       "clouds": "assets/parallax/stage-2-clouds.webp",
@@ -21,7 +22,8 @@
       "boat": "assets/parallax/stage-2-boat.webp",
       "foregroundCenter": "assets/parallax/stage-2-foreground-center.webp",
       "middleWide": true,
-      "middleBaseline": 0.7868162692847125
+      "middleBaseline": 0.7803867403314917,
+      "foregroundBottom": "assets/parallax/stage-2-foreground-wide.webp"
     },
     {
       "far": "assets/parallax/stage-3-far.webp",
@@ -31,7 +33,8 @@
       "clouds": "assets/parallax/stage-3-clouds.webp",
       "foregroundCenter": "assets/parallax/stage-3-foreground-center.webp",
       "middleWide": true,
-      "middleBaseline": 0.7997237569060773
+      "middleBaseline": 0.7997237569060773,
+      "foregroundBottom": "assets/parallax/stage-3-foreground-wide.webp"
     },
     {
       "far": "assets/parallax/stage-4-far-clean.webp",
@@ -57,7 +60,8 @@
           "x": 0.89662,
           "y": 0.2451
         }
-      ]
+      ],
+      "foregroundBottom": "assets/parallax/stage-4-foreground-wide.webp"
     },
     {
       "far": "assets/parallax/stage-5-far.webp",
@@ -66,7 +70,8 @@
       "foreground": "assets/parallax/stage-5-foreground.webp",
       "foregroundCenter": "assets/parallax/stage-5-foreground-center.webp",
       "middleWide": true,
-      "middleBaseline": 0.6546961325966851
+      "middleBaseline": 0.6546961325966851,
+      "foregroundBottom": "assets/parallax/stage-5-foreground-wide.webp"
     }
   ]
 }
