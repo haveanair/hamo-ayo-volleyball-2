@@ -220,7 +220,6 @@ body:is([data-screen=title],[data-screen=selection]) header .wordmark{margin-lef
 
 html:fullscreen body .game-toolbar{left:0!important;margin-left:0!important}
 html:fullscreen body .game-toolbar > div{margin-left:0;padding-left:0}
-html:fullscreen body #game-fullscreen{margin-left:0}
 
 
 body:is([data-screen=match],[data-screen=demo]) .game-toolbar{top:calc(env(safe-area-inset-top,0px) + clamp(82px,12vw,125px))!important}
@@ -231,7 +230,7 @@ body:is([data-screen=match],[data-screen=demo]) .game-toolbar{top:calc(env(safe-
  }
 }
 
-:is(#fullscreen,#game-fullscreen) {
+#fullscreen {
  position: fixed;
  top: 50%;
  left: env(safe-area-inset-left, 0px);
@@ -249,7 +248,9 @@ body:is([data-screen=match],[data-screen=demo]) .game-toolbar{top:calc(env(safe-
  font-size: 0;
  z-index: 35;
 }
-:is(#fullscreen,#game-fullscreen)::before {
+#fullscreen::before {
  content: "\26F6";
  font: 18px/1 system-ui;
 }
+
+body .game-toolbar, html:fullscreen body .game-toolbar {left: env(safe-area-inset-left, 0px) !important}
