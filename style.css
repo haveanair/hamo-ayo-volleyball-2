@@ -199,3 +199,9 @@ body:is([data-screen=title],[data-screen=selection]) header .wordmark{margin-lef
  :fullscreen #title .title-copy h1#title-logo-wrap{flex:1;min-height:0;height:auto;margin:6px auto 0}
  :fullscreen #title .title-actions{top:45%!important;bottom:7%!important}
 }
+
+@media (orientation:landscape) and (pointer:coarse){
+ body.touch .game-toolbar{left:0!important}
+ body.touch .game-toolbar button{width:24px;border-radius:0 5px 5px 0}
+ body.touch #hud{padding-left:max(30px,env(safe-area-inset-left,0px))}
+}
