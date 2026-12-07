@@ -7,7 +7,6 @@
       "court": "assets/parallax/stage-1-court.webp",
       "foreground": "assets/parallax/stage-1-foreground.webp",
       "clouds": "assets/parallax/stage-1-clouds.webp",
-      "foregroundCenter": "assets/parallax/stage-1-foreground-center.webp",
       "middleWide": true,
       "middleBaseline": 0.6507713884992987,
       "foregroundBottom": "assets/parallax/stage-1-foreground-wide.webp"
