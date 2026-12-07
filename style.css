@@ -47,3 +47,4 @@ body,button,select{font-family:Jua,sans-serif}.title-actions button small{font-f
 .character-card canvas{filter:drop-shadow(0 2px 1px #fff8e8);max-width:115px}.character-card.active canvas{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 4px #40a8cf)}.character-card.opponent canvas{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 4px #e8a447)}
 
 .versus-preview p{max-width:98%;white-space:normal;overflow-wrap:break-word;text-align:center}.character-card[data-character=powerduk] canvas{filter:drop-shadow(0 2px 1px #fff8e8);max-width:125px}
+.touch-pad{opacity:.72}.touch-pad button{background:#fffce71a!important;border-color:#365f5270!important;box-shadow:none!important;color:#284f45c9;text-shadow:0 1px 1px #fff9}.touch-pad .attack{background:#ffe6a323!important;color:#624523d9}.touch-pad button.pressed{background:#ffe4a3b3!important;border-color:#6b7d4bcc!important;color:#35442c}
