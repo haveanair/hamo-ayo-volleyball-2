@@ -1,4 +1,4 @@
-import {characters} from './story.js?v=20261207-web-r10';
+import {characters} from './story.js?v=20261207-web-r11';
 export const superStyles={
  hamo:{main:'#55d9ff',edge:'#d7fbff',deep:'#2479db',type:'wave'},
  ayo:{main:'#ff832f',edge:'#fff1a6',deep:'#f33545',type:'flame'},

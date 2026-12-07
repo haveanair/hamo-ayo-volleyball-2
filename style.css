@@ -156,3 +156,13 @@ body.touch[data-screen=match] .touch-pad button{background:#fff8dfb8!important;b
 body.touch[data-screen=match] .touch-pad .attack{background:#ffe5a5c9!important}
 @media(orientation:landscape) and (max-height:590px){#title .title-copy{left:27%;width:49%;top:10%;white-space:normal}#title .title-copy h1#title-logo-wrap{height:46dvh;min-height:0;margin-top:14px}#title .title-copy .eyebrow{font-size:12px}#title .title-actions{left:76%;top:13%!important;bottom:7%!important;max-height:80%;width:42%;gap:3px!important}#title .title-actions button{grid-template-columns:minmax(0,1fr) 90px;padding-left:20px!important}#title .title-actions button small{font-size:11px}#title .creator-logo{width:77px;top:5px!important;right:12px!important}}
 @media(orientation:landscape) and (max-height:320px){#title .title-copy{top:6%}#title .title-copy h1#title-logo-wrap{height:49dvh;margin:8px 0}#title .title-actions{top:11%!important;bottom:6%!important;max-height:83%}}
+
+@media(orientation:portrait) and (max-width:650px){
+ body[data-screen=selection]:not([data-mode=story]) .selection-view{grid-template-rows:36px 40px minmax(90px,1fr) 20px 96px 116px 42px 25px!important}
+ body[data-screen=selection]:not([data-mode=story]) #free-options{grid-area:options!important;align-self:stretch;min-height:0;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:66px 30px;gap:6px 10px!important;padding:5px 0;margin:0!important;overflow:hidden}
+ body[data-screen=selection]:not([data-mode=story]) #free-options label{position:static!important;display:flex!important;flex-direction:column!important;min-width:0;font-size:15px!important;line-height:1.2;gap:4px!important}
+ body[data-screen=selection]:not([data-mode=story]) #free-options select{display:block!important;width:100%!important;min-width:0;max-width:100%!important;font-size:14px!important;line-height:1.4;padding:5px 3px!important;margin:0!important}
+ body[data-screen=selection]:not([data-mode=story]) #select-side{grid-column:1/-1!important;grid-row:2!important;align-self:center;justify-self:center;width:auto!important;font-size:15px!important;margin:0!important;padding:2px 6px!important}
+ body[data-screen=selection]:not([data-mode=story]) .selection-side>#start{font-size:18px!important}
+ #title .title-copy{top:6%!important}#title .title-copy h1#title-logo-wrap{height:27dvh!important;min-height:0!important;margin-top:13px!important}
+}

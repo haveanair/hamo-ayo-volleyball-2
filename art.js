@@ -1,10 +1,10 @@
-import {characters} from './story.js?v=20261207-web-r10';
+import {characters} from './story.js?v=20261207-web-r11';
 export class Artwork {
  constructor(){this.images=new Map();this.frames={};this.ready=false;this.dronePoints=new Map();this.layers=[];this.camera={x:0,y:0,time:0,stage:-1};}
  async load(progress=()=>{}){
-  const manifest=await fetch('assets/characters/frames.json?v=20261207-web-r10').then(r=>{if(!r.ok)throw Error('캐릭터 자료 준비 중');return r.json()});this.frames=manifest;this.dronePaths=await fetch('assets/characters/drone-paths.json?v=20261207-web-r10').then(r=>r.json());const depth=await fetch('assets/parallax/layers.json?v=20261207-web-r10').then(r=>r.json());this.layers=depth.enabled?depth.stages:[];
+  const manifest=await fetch('assets/characters/frames.json?v=20261207-web-r11').then(r=>{if(!r.ok)throw Error('캐릭터 자료 준비 중');return r.json()});this.frames=manifest;this.dronePaths=await fetch('assets/characters/drone-paths.json?v=20261207-web-r11').then(r=>r.json());const depth=await fetch('assets/parallax/layers.json?v=20261207-web-r11').then(r=>r.json());this.layers=depth.enabled?depth.stages:[];
   const files=[...new Set([...this.layers.flatMap(e=>Object.values(e).filter(v=>typeof v==='string'&&v.startsWith('assets/'))),'assets/brand/title-background.png','assets/brand/logo-horizontal.png','assets/brand/title-background-mobile.webp',...['hamo','ayo','nongae','oso','powerduk','powerduk-left','kimsimin'].map(id=>'assets/cutins/'+id+'.webp'),...Object.values(manifest).flatMap(e=>[e,e.run,e.left,e.right,e.blink,e.left?.blink,e.right?.blink].filter(Boolean).map(a=>'assets/characters/'+a.file)),...Array.from({length:5},(_,i)=>`assets/courts/stage-${i+1}.webp`)])];let done=0;
-  await Promise.all(files.map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{this.images.set(src,im);progress(++done/files.length);resolve()};im.onerror=()=>reject(Error('그림을 불러오지 못했어요: '+src));im.src=src+'?v=20261207-web-r10'})));this.ready=true;
+  await Promise.all(files.map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{this.images.set(src,im);progress(++done/files.length);resolve()};im.onerror=()=>reject(Error('그림을 불러오지 못했어요: '+src));im.src=src+'?v=20261207-web-r11'})));this.ready=true;
  }
  droneShape(id){return this.dronePaths?.[id]||[]}
 

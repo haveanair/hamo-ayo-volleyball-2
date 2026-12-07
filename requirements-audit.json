@@ -1,5 +1,5 @@
 {
-  "version": "20261207-web-r10",
+  "version": "20261207-web-r11",
   "scope": "하모VS아요 배구배틀 2 제작 이후 요청 및 명시적으로 가져오기로 한 공통 기능",
   "requirements": [
     {
@@ -336,6 +336,11 @@
       "group": "진행·이야기·음악",
       "requirement": "전용 GitHub Pages·QR 안내와 설명서 보충",
       "status": "구현 · 웹 테스트 대상"
+    },
+    {
+      "group": "화면·조작",
+      "requirement": "세로 CPU 코트·난이도 전용 행, 1P Space 실제 입력과 설명 교체",
+      "status": "구현 · 자동 입력/배치 검증"
     }
   ],
   "boundaries": [
