@@ -67,6 +67,11 @@ body[data-screen=story] .game-toolbar>span,body[data-screen=story] #pause,body[d
 .title-actions button.menu-lit{color:#dc8c1d!important;text-shadow:0 0 8px #ffda7880,0 1px 0 #fff!important}
 .title-actions button.menu-lit:before{display:block!important;content:'▶';position:absolute;left:3px;top:50%;transform:translateY(-50%);color:#f0a32d;filter:drop-shadow(0 0 4px #ffd569)}
 body.touch[data-screen=match]:not([data-mode=local]) #pad1 .attack{position:fixed;left:auto;right:max(18px,env(safe-area-inset-right));bottom:max(30px,env(safe-area-inset-bottom));top:auto;width:84px!important;height:84px!important;min-height:84px!important;border-radius:50%;font-size:20px;pointer-events:auto}
+#title-logo-wrap{position:relative}
+#title-logo-wrap::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 39%,#fff6b830 43%,#ffffffee 48%,#fff3a8c9 51%,transparent 58%);background-size:280% 100%;mask-image:url('assets/brand/title-logo-2.png');mask-size:contain;mask-position:center;mask-repeat:no-repeat;-webkit-mask-image:url('assets/brand/title-logo-2.png');-webkit-mask-size:contain;-webkit-mask-position:center;-webkit-mask-repeat:no-repeat;mix-blend-mode:screen;animation:logo-light-sweep 4.6s ease-in-out infinite;opacity:.82}
+@keyframes logo-light-sweep{0%,20%{background-position:160% 0;opacity:0}27%{opacity:.85}52%{background-position:-70% 0;opacity:.85}58%,100%{background-position:-70% 0;opacity:0}}
+@keyframes logo-breathe{0%,100%{filter:brightness(1) drop-shadow(0 0 3px #ffd96c66)}50%{filter:brightness(1.10) drop-shadow(0 0 11px #ffdb7aa6)}}
+@media(prefers-reduced-motion:reduce){#title-logo-wrap::after{animation:none;display:none}}
 
 @media(orientation:portrait) and (max-width:650px){
  body.touch[data-screen=match]::after{content:'';position:fixed;bottom:0;left:0;right:0;height:var(--touch-dock,144px);z-index:20;background:#f7f3e5;border-top:1px solid #b9c9ba;pointer-events:none}
