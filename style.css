@@ -84,7 +84,7 @@ body.touch[data-screen=match]:not([data-mode=local]) #pad1 .attack{position:fixe
 .game-toolbar{top:calc(env(safe-area-inset-top,0px) + 4px)!important;left:calc(env(safe-area-inset-left,0px) + 4px)!important}
 .game-toolbar>div{flex-direction:column;gap:3px}
 .game-toolbar button{width:28px;height:24px;min-height:24px;padding:0;font-family:system-ui,sans-serif;font-size:17px;line-height:1;border-radius:6px}
-.hud{padding-top:1.8cqw;padding-left:max(39px,2.5cqw)}
+.hud{padding-top:1.8cqw}
 
 #title-logo.motion-source{visibility:hidden}#title-logo-wrap .title-motion{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:logo-breathe 3.8s ease-in-out infinite;pointer-events:none}
 .touch .touch-pad{width:130px!important}
@@ -175,7 +175,7 @@ body[data-screen=match] .court-message{top:49%;font-size:clamp(20px,3.3cqw,40px)
 
 .hud .meter{margin-top:4px}.hud .meter-caption{margin-top:4px;margin-bottom:0}
 
-body:is([data-screen=title],[data-screen=selection]) #fullscreen{position:fixed;left:max(4px,env(safe-area-inset-left));top:max(4px,env(safe-area-inset-top));z-index:35;width:28px;height:24px;padding:0;overflow:hidden;font-size:0}
+body:is([data-screen=title],[data-screen=selection]) #fullscreen{position:fixed;left:max(4px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top,0px) + 12px);z-index:35;width:28px;height:24px;padding:0;overflow:hidden;font-size:0}
 body:is([data-screen=title],[data-screen=selection]) #fullscreen::before{content:"⛶";font:17px/22px system-ui}
 body:is([data-screen=title],[data-screen=selection]) header .wordmark{margin-left:24px}
 
@@ -203,7 +203,6 @@ body:is([data-screen=title],[data-screen=selection]) header .wordmark{margin-lef
 @media (orientation:landscape) and (pointer:coarse){
  body.touch .game-toolbar{left:0!important}
  body.touch .game-toolbar button{width:24px;border-radius:0 5px 5px 0}
- body.touch #hud{padding-left:calc(env(safe-area-inset-left,0px) + 42px)}
 }
 
 #hud .meter.max{outline:2px solid #ffdd68;animation:super-ready-pulse .72s ease-in-out infinite alternate}
@@ -216,10 +215,9 @@ body:is([data-screen=title],[data-screen=selection]) header .wordmark{margin-lef
 @media (prefers-reduced-motion:reduce){#hud .meter.max{animation:none;box-shadow:0 0 8px #ffbf30}}
 
 
-/* Reserve the toolbar lane even when the browser changes the fullscreen insets. */
+/* Keep match controls on the left edge below the HUD. */
 @media (orientation:landscape){
  :fullscreen .game-toolbar{left:0!important}
- :fullscreen #hud{padding-left:calc(env(safe-area-inset-left,0px) + 44px)!important}
 }
 
 html:fullscreen body:is([data-screen=title],[data-screen=selection]) #fullscreen,
@@ -227,3 +225,5 @@ html:fullscreen body .game-toolbar{left:0!important;margin-left:0!important}
 html:fullscreen body .game-toolbar > div{margin-left:0;padding-left:0}
 html:fullscreen body #game-fullscreen{margin-left:0}
 
+
+body:is([data-screen=match],[data-screen=demo]) .game-toolbar{top:calc(env(safe-area-inset-top,0px) + clamp(62px,10vw,105px))!important}
