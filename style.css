@@ -203,7 +203,7 @@ body:is([data-screen=title],[data-screen=selection]) header .wordmark{margin-lef
 @media (orientation:landscape) and (pointer:coarse){
  body.touch .game-toolbar{left:0!important}
  body.touch .game-toolbar button{width:24px;border-radius:0 5px 5px 0}
- body.touch #hud{padding-left:max(30px,env(safe-area-inset-left,0px))}
+ body.touch #hud{padding-left:calc(env(safe-area-inset-left,0px) + 42px)}
 }
 
 #hud .meter.max{outline:2px solid #ffdd68;animation:super-ready-pulse .72s ease-in-out infinite alternate}
@@ -215,3 +215,9 @@ body:is([data-screen=title],[data-screen=selection]) header .wordmark{margin-lef
 }
 @media (prefers-reduced-motion:reduce){#hud .meter.max{animation:none;box-shadow:0 0 8px #ffbf30}}
 
+
+/* Reserve the toolbar lane even when the browser changes the fullscreen insets. */
+@media (orientation:landscape){
+ :fullscreen body .game-toolbar{left:env(safe-area-inset-left,0px)!important}
+ :fullscreen body #hud{padding-left:calc(env(safe-area-inset-left,0px) + 44px)!important}
+}
