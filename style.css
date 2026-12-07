@@ -218,6 +218,6 @@ body:is([data-screen=title],[data-screen=selection]) header .wordmark{margin-lef
 
 /* Reserve the toolbar lane even when the browser changes the fullscreen insets. */
 @media (orientation:landscape){
- :fullscreen body .game-toolbar{left:env(safe-area-inset-left,0px)!important}
- :fullscreen body #hud{padding-left:calc(env(safe-area-inset-left,0px) + 44px)!important}
+ :fullscreen .game-toolbar{left:0!important}
+ :fullscreen #hud{padding-left:calc(env(safe-area-inset-left,0px) + 44px)!important}
 }
