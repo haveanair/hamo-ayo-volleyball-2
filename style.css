@@ -254,7 +254,17 @@ body:is([data-screen=match],[data-screen=demo]) .game-toolbar{top:calc(env(safe-
  text-shadow: 0 0 2px #fff, 0 0 4px #fff;
  font: 18px/1 system-ui;
 }
-#screen-controls #fullscreen {font-size: 0}
-#screen-controls #fullscreen::before {content: "\26F6";font: 18px/1 system-ui}
+#screen-controls button svg {
+ display: block;
+ width: 20px;
+ height: 20px;
+ fill: none;
+ stroke: currentColor;
+ stroke-width: 2;
+ stroke-linecap: round;
+ stroke-linejoin: round;
+ filter: drop-shadow(0 0 2px #fff);
+}
+#screen-controls button:is(:hover,:active) {transform: none}
 body:not([data-screen=match],[data-screen=story],[data-screen=demo]) #game-select,
 body:not([data-screen=match]) #pause {display: none}
