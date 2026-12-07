@@ -1,6 +1,6 @@
 const endingPreview = new URLSearchParams(location.search).get('preview') === 'endings';
 import {heroes,challenges,normalizeSave,available,opponentFor,achieved} from './progression.js?v=20261207-web-r30';
-import {VictoryEnding} from './ending.js?v=20261207-web-r33';
+import {VictoryEnding} from './ending.js?v=20261207-web-r34';
 import {versusEncounter} from './versus-dialogue.js?v=20261207-web-r30';
 import {installTitleMotion} from './title-motion.js?v=20261207-web-r30';
 import {characters,stages,encounters,victories} from './story.js?v=20261207-web-r30';
@@ -63,7 +63,7 @@ function tick(){if(!currentPose)resetPose();const contacts=[core.get(14,0),core.
 function drawStory(now){const canvas=$('court'),c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,index=autoStory?demoStage:stage;art.backdrop(c,index,w,h,now/1000);art.court(c,w,h);const line=story?.[storyIndex];if(!line)return;const dialogRect=$('story-dialog').getBoundingClientRect(),rect=canvas.getBoundingClientRect(),limit=(dialogRect.top-rect.top)/rect.height*h;const feet=Math.min(h*.75,limit-12),height=Math.min(h*.44,feet*.72),ids=autoStory?['hamo',storyOpponent]:mode==='story'?[storyHero,storyOpponent]:names();
  for(let i=0;i<2;i++){const active=ids[i]===line[0];let frame=line[2]==='excited'||line[2]==='happy'?5:line[2]==='ready'?0:0;if(i===0&&line[0]!==ids[0])frame=0;if(i===1&&line[0]!==ids[1])frame=0;art.actor(c,ids[i],w*(i?.76:.24),feet,Math.min(height*(active?1.03:.97),(feet-12)/art.actorScale(ids[i]),w<h?w*.44/art.actorAspect(ids[i]):Infinity),frame,{facing:i?-1:1,alpha:1,dim:!active,bob:active?Math.sin(now/180)*2:0,tilt:active&&line[2]==='surprised'?.04:0})}
  art.foreground(c,index,w,h,now/1000);
- const count=Math.min(line[1].length,Math.floor((now-storyAt)/24));$('dialogue').textContent=line[1].slice(0,count);if(count>dialogueBlip&&count%4===0){sound.tone(line[0]==='hamo'?680:420,.02,.007);dialogueBlip=count}
+ const count=Math.min(line[1].length,Math.floor((now-storyAt)/24));$('dialogue').textContent=line[1].replace(/([!?。！？]+|(?<![.])\.(?![.]))[ \t]+/g,'$1\n').slice(0,count);if(count>dialogueBlip&&count%4===0){sound.tone(line[0]==='hamo'?680:420,.02,.007);dialogueBlip=count}
 }
 installTitleMotion($('title-logo'));
 let logoBlink=false;const blinkImage=new Image();blinkImage.src='assets/brand/title-logo-blink.png';
