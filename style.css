@@ -233,20 +233,20 @@ body:is([data-screen=match],[data-screen=demo]) .game-toolbar{top:calc(env(safe-
 
 #screen-controls {
  position: fixed;
- top: calc(50% - 16px);
- left: env(safe-area-inset-left, 0px);
+ top: max(4px, env(safe-area-inset-top, 0px));
+ left: 63%;
  display: flex;
- flex-direction: column;
- align-items: flex-start;
- gap: 4px;
+ flex-direction: row;
+ align-items: center;
+ gap: 3px;
  z-index: 35;
 }
 #screen-controls button {
  display: grid;
  place-items: center;
  box-sizing: border-box;
- width: 32px;
- height: 32px;
+ width: clamp(23px, 4vw, 32px);
+ height: clamp(23px, 4vw, 32px);
  padding: 0;
  border: 0;
  background: transparent;
@@ -258,17 +258,3 @@ body:is([data-screen=match],[data-screen=demo]) .game-toolbar{top:calc(env(safe-
 #screen-controls #fullscreen::before {content: "\26F6";font: 18px/1 system-ui}
 body:not([data-screen=match],[data-screen=story],[data-screen=demo]) #game-select,
 body:not([data-screen=match]) #pause {display: none}
-
-
-body:is([data-screen=match],[data-screen=story],[data-screen=demo]) #screen-controls {
- top: max(4px, env(safe-area-inset-top, 0px));
- left: var(--match-controls-center, 72%);
- transform: translateX(-50%);
- flex-direction: row;
- gap: clamp(2px, .4vw, 5px);
-}
-body:is([data-screen=match],[data-screen=story],[data-screen=demo]) #screen-controls button {
- width: clamp(24px, 4vw, 32px);
- height: clamp(24px, 4vw, 32px);
-}
-body[data-screen=story] #screen-controls {left: 72%}

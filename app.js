@@ -25,25 +25,6 @@ function fit(){if(screen==='ending')endingPlayer.resize();const portrait=innerHe
  if(['match','story','demo'].includes(screen)){const reserved=portrait&&touch&&screen==='match'?(mode==='local'?168:144):0,cw=innerWidth,ch=innerHeight-reserved;document.documentElement.style.setProperty('--touch-dock',reserved+'px');const shell=$('court-shell');shell.style.width=cw+'px';shell.style.height=ch+'px';const renderW=1280,renderH=Math.round(renderW*ch/cw);if($('court').width!==renderW||$('court').height!==renderH){$('court').width=renderW;$('court').height=renderH;trail.length=0}}
 
 }
-const controls = $('screen-controls');
-const controlsText = document.createRange();
-function alignMatchControls() {
-  if ($('hud').hidden || !['match', 'demo'].includes(screen)) return;
-  controlsText.selectNodeContents($('points'));
-  const scoreRight = controlsText.getBoundingClientRect().right;
-  controlsText.selectNodeContents($('name2'));
-  const nameLeft = controlsText.getBoundingClientRect().left;
-  if (scoreRight && nameLeft && scoreRight < nameLeft) {
-    controls.style.setProperty('--match-controls-center', ((scoreRight + nameLeft) / 2) + 'px');
-  }
-}
-const controlsObserver = new ResizeObserver(alignMatchControls);
-controlsObserver.observe($('hud'));
-const scoreObserver = new MutationObserver(alignMatchControls);
-for (const id of ['points', 'name2']) {
-  scoreObserver.observe($(id), {childList: true, characterData: true, subtree: true});
-}
-document.fonts.ready.then(alignMatchControls);
 window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);document.addEventListener('fullscreenchange',()=>{fit();const button=$('fullscreen');const label=document.fullscreenElement?'전체 화면 해제':'전체 화면';button.textContent=label;button.setAttribute('aria-label',label);button.title=label});
 function names(){return mode==='story'?[storyHero,opponentFor(storyHero,stages[stage].opponent)]:chosen}
 function setNames(){const ids=screen==='demo'?['hamo',stages[demoStage].opponent]:names();$('name1').textContent=characters[ids[0]].name;$('name2').textContent=characters[ids[1]].name;return ids}
