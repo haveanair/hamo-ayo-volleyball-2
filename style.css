@@ -166,3 +166,4 @@ body.touch[data-screen=match] .touch-pad .attack{background:#ffe5a5c9!important}
  body[data-screen=selection]:not([data-mode=story]) .selection-side>#start{font-size:18px!important}
  #title .title-copy{top:6%!important}#title .title-copy h1#title-logo-wrap{height:27dvh!important;min-height:0!important;margin-top:13px!important}
 }
+@media(orientation:portrait) and (max-width:650px){#roster>.character-card{width:100%!important;height:96px!important;justify-self:stretch;align-self:stretch}#roster>.character-card canvas{width:100%!important;flex:none!important;height:58px!important}#roster>.character-card small{white-space:nowrap;max-width:none}}
