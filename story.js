@@ -1,10 +1,10 @@
 export const characters={
  hamo:{name:'하모',tag:'남강의 긍정 에너지',color:'#69aace',ink:'#285778',file:'hamo-atlas.png',base:1,skill:'남강 파도 스파이크'},
  ayo:{name:'아요',tag:'작지만 뜨거운 승부욕',color:'#f3aa4b',ink:'#a85420',file:'ayo-atlas.png',base:-1,skill:'불꽃 스파이크'},
- nongae:{name:'논개',tag:'남강을 닮은 단단한 마음',color:'#7195db',ink:'#385ea5',file:'nongae-atlas.png',fallback:'nongae_jade.webp',base:-1,skill:'옥빛 리시브'},
+ nongae:{name:'논개',tag:'남강을 닮은 단단한 마음',color:'#7195db',ink:'#385ea5',file:'nongae-atlas.png',fallback:'nongae_jade.webp',base:-1,skill:'옥빛 스파이크'},
  oso:{name:'오소',tag:'중앙시장의 반가운 친구',color:'#f2d641',ink:'#7c650d',file:'oso-atlas.png',fallback:'oso.webp',base:-1,skill:'어서오소 스파이크'},
  powerduk:{name:'파워덕질',tag:'승부는 아직 GAME OVER 아님!',color:'#d16aaa',ink:'#8c3470',file:'powerduk.png',static:true,base:-1,skill:'코인 러시'},
- kimsimin:{name:'김시민 장군',tag:'진주성의 든든한 마지막 수비',color:'#caa260',ink:'#785830',file:'kimsimin-atlas.png',base:-1,skill:'진주성 철벽 수비'}
+ kimsimin:{name:'김시민 장군',tag:'진주성의 든든한 마지막 수비',color:'#caa260',ink:'#785830',file:'kimsimin-atlas.png',base:-1,skill:'진주성 철벽 스파이크'}
 };
 export const stages=[
  {court:'진주성 공북문',opponent:'ayo',title:'공북문 앞, 첫 서브!',subtitle:'성문처럼 든든하게, 불꽃처럼 신나게',music:1},

@@ -6,7 +6,8 @@
       "middle": "assets/parallax/stage-1-middle.webp",
       "court": "assets/parallax/stage-1-court.webp",
       "foreground": "assets/parallax/stage-1-foreground.webp",
-      "clouds": "assets/parallax/stage-1-clouds.webp"
+      "clouds": "assets/parallax/stage-1-clouds.webp",
+      "foregroundCenter": "assets/parallax/stage-1-foreground-center.webp"
     },
     {
       "far": "assets/parallax/stage-2-far.webp",
@@ -15,26 +16,30 @@
       "foreground": "assets/parallax/stage-2-foreground.webp",
       "clouds": "assets/parallax/stage-2-clouds.webp",
       "water": "assets/parallax/stage-2-water.webp",
-      "boat": "assets/parallax/stage-2-boat.webp"
+      "boat": "assets/parallax/stage-2-boat.webp",
+      "foregroundCenter": "assets/parallax/stage-2-foreground-center.webp"
     },
     {
       "far": "assets/parallax/stage-3-far.webp",
       "middle": "assets/parallax/stage-3-middle.webp",
       "court": "assets/parallax/stage-3-court.webp",
       "foreground": "assets/parallax/stage-3-foreground.webp",
-      "clouds": "assets/parallax/stage-3-clouds.webp"
+      "clouds": "assets/parallax/stage-3-clouds.webp",
+      "foregroundCenter": "assets/parallax/stage-3-foreground-center.webp"
     },
     {
-      "far": "assets/parallax/stage-4-far.webp",
-      "middle": "assets/parallax/stage-4-middle.webp",
+      "far": "assets/parallax/stage-4-far-clean.webp",
+      "middle": "assets/parallax/stage-4-middle-merch.webp",
       "court": "assets/parallax/stage-4-court.webp",
-      "foreground": "assets/parallax/stage-4-foreground.webp"
+      "foreground": "assets/parallax/stage-4-foreground-merch.webp",
+      "foregroundCenter": "assets/parallax/stage-4-foreground-center.webp"
     },
     {
       "far": "assets/parallax/stage-5-far.webp",
       "middle": "assets/parallax/stage-5-middle.webp",
       "court": "assets/parallax/stage-5-court.webp",
-      "foreground": "assets/parallax/stage-5-foreground.webp"
+      "foreground": "assets/parallax/stage-5-foreground.webp",
+      "foregroundCenter": "assets/parallax/stage-5-foreground-center.webp"
     }
   ]
 }

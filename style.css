@@ -48,3 +48,11 @@ body,button,select{font-family:Jua,sans-serif}.title-actions button small{font-f
 
 .versus-preview p{max-width:98%;white-space:normal;overflow-wrap:break-word;text-align:center}.character-card[data-character=powerduk] canvas{filter:drop-shadow(0 2px 1px #fff8e8);max-width:125px}
 .touch-pad{opacity:.72}.touch-pad button{background:#fffce71a!important;border-color:#365f5270!important;box-shadow:none!important;color:#284f45c9;text-shadow:0 1px 1px #fff9}.touch-pad .attack{background:#ffe6a323!important;color:#624523d9}.touch-pad button.pressed{background:#ffe4a3b3!important;border-color:#6b7d4bcc!important;color:#35442c}
+
+.versus-preview canvas[data-character=kimsimin]{transform:scale(1.18);transform-origin:center bottom}.versus-preview canvas[data-character=nongae]{transform:scale(1.06);transform-origin:center bottom}
+
+#hud.super-cutin{visibility:hidden}
+#portrait1,#portrait2{pointer-events:none}
+#modes{position:relative;z-index:4}
+.hud{background:none!important;box-shadow:none!important;backdrop-filter:none!important}
+.hud b,.hud .meter-caption,.hud .meter-caption small{text-shadow:0 1px 2px #fff8}
