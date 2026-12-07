@@ -1,11 +1,11 @@
-import {heroes,challenges,normalizeSave,available,opponentFor,achieved} from './progression.js?v=20261207-web-r19';
-import {VictoryEnding} from './ending.js?v=20261207-web-r19';
-import {versusEncounter} from './versus-dialogue.js?v=20261207-web-r19';
-import {installTitleMotion} from './title-motion.js?v=20261207-web-r19';
-import {characters,stages,encounters,victories} from './story.js?v=20261207-web-r19';
-import {Artwork} from './art.js?v=20261207-web-r19';
-import {Sound} from './audio.js?v=20261207-web-r19';
-import {CombatEffects} from './effects.js?v=20261207-web-r19';
+import {heroes,challenges,normalizeSave,available,opponentFor,achieved} from './progression.js?v=20261207-web-r20';
+import {VictoryEnding} from './ending.js?v=20261207-web-r20';
+import {versusEncounter} from './versus-dialogue.js?v=20261207-web-r20';
+import {installTitleMotion} from './title-motion.js?v=20261207-web-r20';
+import {characters,stages,encounters,victories} from './story.js?v=20261207-web-r20';
+import {Artwork} from './art.js?v=20261207-web-r20';
+import {Sound} from './audio.js?v=20261207-web-r20';
+import {CombatEffects} from './effects.js?v=20261207-web-r20';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
 const combat=new CombatEffects();let lastHitter=0;
 const $=id=>document.getElementById(id),art=new Artwork(),sound=new Sound(),touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
@@ -89,4 +89,4 @@ function showChallenges(){const list=$('challenge-list');list.replaceChildren();
 function showEndingGallery(){const list=$('ending-choices');list.replaceChildren();for(const id of heroes){const b=document.createElement('button');b.textContent=characters[id].name+(saved.routes[id]>=5?' · 엔딩 보기':' · 스토리 완주로 해금');b.disabled=saved.routes[id]<5;b.onclick=()=>{$('ending-gallery').close();ending(id)};list.append(b)}$('ending-gallery').showModal()}
 $('achievements-close').onclick=()=>$('achievements-dialog').close();$('ending-gallery-close').onclick=()=>$('ending-gallery').close();$('achievements-reset').onclick=()=>{if(!confirm('도전과제와 캐릭터 해금, 주인공별 스토리 진행 및 엔딩 기록을 모두 초기화할까요? 이 작업은 되돌릴 수 없습니다.'))return;saved=normalizeSave();storyHero='hamo';chosen=['hamo','ayo'];stage=0;storeSave();$('achievements-dialog').close();showChallenges();$('title-ending').hidden=true};
 $('court-select').onchange=()=>{stage=Number($('court-select').value);updateSelection()};
-try{const result=await Promise.all([fetch('public/game.wasm?v=20261207-web-r19').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;sponsors();requestAnimationFrame(frame)}catch(error){$('loading-text').textContent='준비 중 문제가 생겼어요. 실행하기.cmd로 실행한 뒤 다시 시도해 주세요.';$('retry').hidden=false;console.error(error)}
+try{const result=await Promise.all([fetch('public/game.wasm?v=20261207-web-r20').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;sponsors();requestAnimationFrame(frame)}catch(error){$('loading-text').textContent='준비 중 문제가 생겼어요. 실행하기.cmd로 실행한 뒤 다시 시도해 주세요.';$('retry').hidden=false;console.error(error)}
