@@ -65,13 +65,14 @@
     },
     {
       "far": "assets/parallax/stage-5-far.webp",
-      "middle": "assets/parallax/stage-5-middle-clear-wall.webp",
+      "middle": "assets/parallax/stage-5-middle-open-paving.webp",
       "court": "assets/parallax/stage-5-court.webp",
       "foreground": "assets/parallax/stage-5-foreground.webp",
       "foregroundCenter": "assets/parallax/stage-5-foreground-center.webp",
       "middleWide": true,
-      "middleBaseline": 0.6546961325966851,
-      "foregroundBottom": "assets/parallax/stage-5-foreground-wide.webp"
+      "middleBaseline": 0.6850828729281768,
+      "foregroundBottom": "assets/parallax/stage-5-foreground-wide.webp",
+      "canopy": "assets/parallax/stage-1-foreground.webp"
     }
   ]
 }
