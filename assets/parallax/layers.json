@@ -2,7 +2,7 @@
   "enabled": true,
   "stages": [
     {
-      "far": "assets/parallax/stage-1-far.webp",
+      "far": "assets/parallax/stage-1-far-raised.webp",
       "middle": "assets/parallax/stage-1-middle-wide.webp",
       "court": "assets/parallax/stage-1-court.webp",
       "foreground": "assets/parallax/stage-1-foreground.webp",
@@ -12,7 +12,7 @@
       "foregroundBottom": "assets/parallax/stage-1-foreground-wide.webp"
     },
     {
-      "far": "assets/parallax/stage-2-far.webp",
+      "far": "assets/parallax/stage-2-far-raised.webp",
       "middle": "assets/parallax/stage-2-middle-namgang.webp",
       "court": "assets/parallax/stage-2-court.webp",
       "foreground": "assets/parallax/stage-2-foreground.webp",
@@ -25,7 +25,7 @@
       "foregroundBottom": "assets/parallax/stage-2-foreground-wide.webp"
     },
     {
-      "far": "assets/parallax/stage-3-far.webp",
+      "far": "assets/parallax/stage-3-far-raised.webp",
       "middle": "assets/parallax/stage-3-middle-wide.webp",
       "court": "assets/parallax/stage-3-court.webp",
       "foreground": "assets/parallax/stage-3-foreground.webp",
