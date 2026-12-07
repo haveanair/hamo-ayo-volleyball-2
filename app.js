@@ -1,7 +1,7 @@
-import {characters,stages,encounters,victories} from './story.js?v=20261207-depth-final1';
-import {Artwork} from './art.js?v=20261207-depth-final1';
+import {characters,stages,encounters,victories} from './story.js?v=20261207-depth-final2';
+import {Artwork} from './art.js?v=20261207-depth-final2';
 import {Sound} from './audio.js';
-import {CombatEffects} from './effects.js?v=20261207-depth-final1';
+import {CombatEffects} from './effects.js?v=20261207-depth-final2';
 const combat=new CombatEffects();let lastHitter=0;
 const $=id=>document.getElementById(id),art=new Artwork(),sound=new Sound(),touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 if(touch)document.body.classList.add('touch');
