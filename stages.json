@@ -1,0 +1,32 @@
+[
+  {
+    "stage": 1,
+    "opponent": "아요",
+    "court": "진주성 공북문",
+    "music": "assets/audio/stage-1.mp3"
+  },
+  {
+    "stage": 2,
+    "opponent": "논개",
+    "court": "남강 하모 벚꽃",
+    "music": "assets/audio/stage-2.mp3"
+  },
+  {
+    "stage": 3,
+    "opponent": "오소",
+    "court": "진주중앙시장",
+    "music": "assets/audio/stage-3.mp3"
+  },
+  {
+    "stage": 4,
+    "opponent": "파워덕질",
+    "court": "파워덕질 매장",
+    "music": "assets/audio/stage-4.mp3"
+  },
+  {
+    "stage": 5,
+    "opponent": "김시민",
+    "court": "진주성 미디어아트",
+    "music": "assets/audio/stage-5.mp3"
+  }
+]
