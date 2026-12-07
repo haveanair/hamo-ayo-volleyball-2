@@ -193,3 +193,9 @@ body:is([data-screen=title],[data-screen=selection]) header .wordmark{margin-lef
 #ending-line{white-space:pre-line}
 
 #story-dialog,.ending-dialogue{cursor:pointer;touch-action:manipulation}
+
+@media (min-width:900px) and (orientation:landscape){
+ :fullscreen #title .title-copy{top:4%;height:35%;display:flex;flex-direction:column;align-items:center}
+ :fullscreen #title .title-copy h1#title-logo-wrap{flex:1;min-height:0;height:auto;margin:6px auto 0}
+ :fullscreen #title .title-actions{top:45%!important;bottom:7%!important}
+}
