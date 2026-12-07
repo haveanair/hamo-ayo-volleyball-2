@@ -1,6 +1,6 @@
 const endingPreview = new URLSearchParams(location.search).get('preview') === 'endings';
 import {heroes,challenges,normalizeSave,available,opponentFor,achieved} from './progression.js?v=20261207-web-r30';
-import {VictoryEnding} from './ending.js?v=20261207-web-r30';
+import {VictoryEnding} from './ending.js?v=20261207-web-r32';
 import {versusEncounter} from './versus-dialogue.js?v=20261207-web-r30';
 import {installTitleMotion} from './title-motion.js?v=20261207-web-r30';
 import {characters,stages,encounters,victories} from './story.js?v=20261207-web-r30';
