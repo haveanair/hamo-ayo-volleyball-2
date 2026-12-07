@@ -221,3 +221,9 @@ body:is([data-screen=title],[data-screen=selection]) header .wordmark{margin-lef
  :fullscreen .game-toolbar{left:0!important}
  :fullscreen #hud{padding-left:calc(env(safe-area-inset-left,0px) + 44px)!important}
 }
+
+html:fullscreen body:is([data-screen=title],[data-screen=selection]) #fullscreen,
+html:fullscreen body .game-toolbar{left:0!important;margin-left:0!important}
+html:fullscreen body .game-toolbar > div{margin-left:0;padding-left:0}
+html:fullscreen body #game-fullscreen{margin-left:0}
+
