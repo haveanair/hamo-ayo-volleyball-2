@@ -258,10 +258,17 @@ body:is([data-screen=match],[data-screen=demo]) .game-toolbar{top:calc(env(safe-
 body:not([data-screen=match],[data-screen=story],[data-screen=demo]) #game-select,
 body:not([data-screen=match]) #pause {display: none}
 
-/* Keep the full control stack above the landscape camera cutout. */
-@media (orientation: landscape) and (any-pointer: coarse) {
- :fullscreen #screen-controls {
-  left: 0;
-  top: max(calc(env(safe-area-inset-top, 0px) + 4px), calc(50% - 142px));
- }
+
+body:is([data-screen=match],[data-screen=story],[data-screen=demo]) #screen-controls {
+ top: max(4px, env(safe-area-inset-top, 0px));
+ left: var(--match-controls-center, 72%);
+ transform: translateX(-50%);
+ flex-direction: row;
+ gap: clamp(2px, .4vw, 5px);
 }
+body:is([data-screen=match],[data-screen=story],[data-screen=demo]) #screen-controls button {
+ width: clamp(24px, 4vw, 32px);
+ height: clamp(24px, 4vw, 32px);
+ border-radius: 0 0 6px 6px;
+}
+body[data-screen=story] #screen-controls {left: 72%}
