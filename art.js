@@ -80,33 +80,11 @@ export class Artwork {
  sceneFrame(w,h){const scale=Math.max(w/1664,h/936)*1.08,dw=1664*scale,dh=936*scale,floor=.5834,x=(w-dw)/2,y=Math.max(h-dh,Math.min((h-dh)/2,h*.76-floor*dh));return {scale,dw,dh,x,y,floorTop:y+floor*dh}}
  depthLayer(ctx,file,w,h,camera,factor=1,blur=0,filter='none',drift=0,sceneScale=1){const im=this.images.get(file);if(!im)return;const frame=this.sceneFrame(w,h),{dw,dh}=frame,x=frame.x-camera.x*factor,y=frame.y-camera.y*factor;ctx.save();if(sceneScale!==1){ctx.translate(w/2,frame.y);ctx.scale(sceneScale,sceneScale);ctx.translate(-w/2,-frame.y)}ctx.filter=(blur?`blur(${blur}px) `:'')+filter;if(drift){const shift=drift%dw;for(const offset of [-dw,0,dw])ctx.drawImage(im,x+shift+offset,y,dw,dh)}else{ctx.drawImage(im,x,y,dw,dh)}ctx.restore()}
  wideMiddle(ctx,layers,w,h,camera){const im=this.images.get(layers.middle),frame=this.sceneFrame(w,h),dh=frame.dh*.5834/layers.middleBaseline,dw=dh*im.width/im.height;ctx.drawImage(im,(w-dw)/2-camera.x*.48,frame.y-camera.y*.48,dw,dh)}
- driftingClouds(ctx,stage,w,h,time,camera){
-  const width=w*.20, span=w+width*2;
-  ctx.save();
-  for(let i=0;i<2;i++){
-   const offset=w*([.18,.34,.26][stage]+i*.55)+time*(stage===1?15:12)-camera.x*.18;
-   const x=((offset%span)+span)%span-width;
-   const y=Math.max(12,h*(i===0?.055:.125));
-   ctx.save();
-   ctx.translate(x,y);
-   ctx.scale(width*(i===0?1:.68),Math.min(h*.029,width*.10));
-   const fade=ctx.createLinearGradient(0,0,1,0);
-   fade.addColorStop(0,'#fff8');
-   fade.addColorStop(.35,'#fffe');
-   fade.addColorStop(1,'#fff0');
-   ctx.fillStyle=fade;
-   ctx.beginPath();
-   ctx.moveTo(0,.47);
-   ctx.bezierCurveTo(.10,.37,.15,.12,.29,.21);
-   ctx.bezierCurveTo(.40,-.12,.52,.09,.58,.29);
-   ctx.bezierCurveTo(.73,.22,.87,.33,1,.47);
-   ctx.bezierCurveTo(.75,.61,.22,.85,0,.47);
-   ctx.fill();
-   ctx.restore();
-  }
-  ctx.restore();
- }
- backdrop(ctx,stage,w,h,time=0,camera={x:0,y:0}){this.courtStage=stage;const layers=this.layers[stage];if(layers){this.depthLayer(ctx,layers.far,w,h,camera,.10,0,'saturate(.85) contrast(.91) brightness(1.035)');if(layers.clouds)this.driftingClouds(ctx,stage,w,h,time,camera);if(stage===4){this.fireworks(ctx,w,h,time,{bursts:false});this.droneShow(ctx,w,h,time)}if(stage===1&&layers.water){const waterCamera={x:camera.x*.48,y:camera.y*.48+936*Math.max(w/1664,h/936)*1.08*.028};this.depthLayer(ctx,layers.water,w,h,waterCamera,1,0,'none',time*2.5,.5834/.6429);this.waterGlints(ctx,w,h,time,camera)}if(stage===3)this.shopMiddle(ctx,layers,w,h,camera);else if(layers.middleWide)this.wideMiddle(ctx,layers,w,h,camera);else this.depthLayer(ctx,layers.middle,w,h,stage===3?{x:camera.x,y:camera.y-h*.018/.48}:camera,.48);if(stage===1&&layers.boat){const boatCamera={x:camera.x*.48-Math.sin(time*.10)*w*.045,y:camera.y*.48-Math.sin(time*1.45)*Math.min(2,h*.003)};this.depthLayer(ctx,layers.boat,w,h,boatCamera,1,0,'none',0,.5834/.6429)}this.groundLayer(ctx,stage,w,h,camera);this.lightEffects(ctx,stage,w,h,time,camera);if(stage===4)this.fireworks(ctx,w,h,time,{launches:false});return}
+ backdrop(ctx,stage,w,h,time=0,camera={x:0,y:0}){this.courtStage=stage;const layers=this.layers[stage];if(layers){this.depthLayer(ctx,layers.far,w,h,camera,.10,0,'saturate(.85) contrast(.91) brightness(1.035)');if(layers.clouds){
+ const {dw}=this.sceneFrame(w,h);
+ const cloudCamera={x:camera.x,y:camera.y+h*.045/.18};
+ this.depthLayer(ctx,layers.clouds,w,h,cloudCamera,.18,0,'contrast(1.12) brightness(1.05)',dw*[.26,.42,.33][stage]+time*w*.031);
+ }if(stage===4){this.fireworks(ctx,w,h,time,{bursts:false});this.droneShow(ctx,w,h,time)}if(stage===1&&layers.water){const waterCamera={x:camera.x*.48,y:camera.y*.48+936*Math.max(w/1664,h/936)*1.08*.028};this.depthLayer(ctx,layers.water,w,h,waterCamera,1,0,'none',time*2.5,.5834/.6429);this.waterGlints(ctx,w,h,time,camera)}if(stage===3)this.shopMiddle(ctx,layers,w,h,camera);else if(layers.middleWide)this.wideMiddle(ctx,layers,w,h,camera);else this.depthLayer(ctx,layers.middle,w,h,stage===3?{x:camera.x,y:camera.y-h*.018/.48}:camera,.48);if(stage===1&&layers.boat){const boatCamera={x:camera.x*.48-Math.sin(time*.10)*w*.045,y:camera.y*.48-Math.sin(time*1.45)*Math.min(2,h*.003)};this.depthLayer(ctx,layers.boat,w,h,boatCamera,1,0,'none',0,.5834/.6429)}this.groundLayer(ctx,stage,w,h,camera);this.lightEffects(ctx,stage,w,h,time,camera);if(stage===4)this.fireworks(ctx,w,h,time,{launches:false});return}
   const im=this.images.get(`assets/courts/stage-${stage+1}.webp`);if(im){const scale=Math.max(w/im.width,h/im.height);ctx.drawImage(im,(w-im.width*scale)/2,(h-im.height*scale)/2,im.width*scale,im.height*scale)}else{ctx.fillStyle='#cce7e4';ctx.fillRect(0,0,w,h)}if(stage===4){if(time%36<13||time%36>27)this.fireworks(ctx,w,h,time);this.droneShow(ctx,w,h,time)}
  }
  shopMiddle(ctx,layers,w,h,camera){const im=this.images.get(layers.middle),f=this.sceneFrame(w,h),y=Math.max(w<h?h*.09:h*.006,h*.012-camera.y*.48),dh=(f.floorTop-y)/.5834,dw=dh*im.width/im.height,x=(w-dw)/2-camera.x*.48;ctx.drawImage(im,x,y,dw,dh);this.shopSignBounds={x:x+642/im.width*dw,y,w:392/im.width*dw,h:192/im.height*dh};this.shopMiddleFrame={x,y,w:dw,h:dh}}
