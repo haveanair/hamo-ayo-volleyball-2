@@ -248,9 +248,10 @@ body:is([data-screen=match],[data-screen=demo]) .game-toolbar{top:calc(env(safe-
  width: 32px;
  height: 32px;
  padding: 0;
- border-radius: 0 6px 6px 0;
- background: #fff9e9de;
+ border: 0;
+ background: transparent;
  color: #173f4c;
+ text-shadow: 0 0 2px #fff, 0 0 4px #fff;
  font: 18px/1 system-ui;
 }
 #screen-controls #fullscreen {font-size: 0}
@@ -269,6 +270,5 @@ body:is([data-screen=match],[data-screen=story],[data-screen=demo]) #screen-cont
 body:is([data-screen=match],[data-screen=story],[data-screen=demo]) #screen-controls button {
  width: clamp(24px, 4vw, 32px);
  height: clamp(24px, 4vw, 32px);
- border-radius: 0 0 6px 6px;
 }
 body[data-screen=story] #screen-controls {left: 72%}
