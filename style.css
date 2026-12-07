@@ -257,3 +257,11 @@ body:is([data-screen=match],[data-screen=demo]) .game-toolbar{top:calc(env(safe-
 #screen-controls #fullscreen::before {content: "\26F6";font: 18px/1 system-ui}
 body:not([data-screen=match],[data-screen=story],[data-screen=demo]) #game-select,
 body:not([data-screen=match]) #pause {display: none}
+
+/* Keep the full control stack above the landscape camera cutout. */
+@media (orientation: landscape) and (any-pointer: coarse) {
+ :fullscreen #screen-controls {
+  left: 0;
+  top: max(calc(env(safe-area-inset-top, 0px) + 4px), calc(50% - 142px));
+ }
+}
