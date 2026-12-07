@@ -72,10 +72,30 @@ export class CombatEffects{
   if(flashAge>=0&&flashAge<.11){ctx.save();ctx.globalAlpha=(1-flashAge/.11)*.32;ctx.fillStyle=s.edge;ctx.fillRect(0,0,w,h);ctx.restore()}
   const counterAge=time-this.counterAt;if(counterAge>=0&&counterAge<1.7){const pop=counterAge<.18?1.45-counterAge/.18*.45:1,alpha=Math.min(1,(1.7-counterAge)/.35),cx=w/2,cy=Math.max(h*.30,145),font=Math.min(w*.095,h*.15,110);ctx.save();ctx.translate(cx,cy);ctx.scale(pop,pop);ctx.globalAlpha=alpha;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`400 ${font}px Jua,sans-serif`;ctx.lineWidth=Math.max(5,font*.095);ctx.strokeStyle='#3d2955';ctx.shadowColor='#ffe178';ctx.shadowBlur=18;ctx.strokeText('반격 성공!',0,0);ctx.fillStyle='#ffdc68';ctx.fillText('반격 성공!',0,0);ctx.shadowBlur=0;ctx.font=`400 ${Math.max(17,font*.30)}px Jua,sans-serif`;ctx.lineWidth=5;ctx.strokeText('완벽한 타이밍! 멋진 반격이에요!',0,font*.78);ctx.fillStyle='#fff9df';ctx.fillText('완벽한 타이밍! 멋진 반격이에요!',0,font*.78);for(let i=0;i<16;i++){const a=i*Math.PI/8+counterAge*.6,rr=font*(1.4+counterAge*.3);this.motif(ctx,s,Math.cos(a)*rr,Math.sin(a)*font*.7,font*.075,a,.8)}ctx.restore()}
   if(core.get(17,0)!==2)return;
-  const rightSide=this.side===1,age=time-this.phaseAt,enter=1-Math.pow(1-clamp(age/.18),3),file=this.id==='powerduk'&&rightSide?'powerduk-left':this.id,im=images.get('assets/cutins/'+file+'.webp');
-  ctx.save();ctx.fillStyle='#101b31';ctx.fillRect(0,0,w,h);
-  if(im){const scale=Math.min(w/im.width,h/im.height)*1.02,iw=im.width*scale,ih=im.height*scale,offset=(1-enter)*w*.15*(rightSide?1:-1);ctx.save();ctx.globalAlpha=enter;if(rightSide&&this.id!=='powerduk'){ctx.translate(w,0);ctx.scale(-1,1)}ctx.drawImage(im,(w-iw)/2+offset,(h-ih)/2,iw,ih);ctx.restore()}
-  const shade=ctx.createLinearGradient(rightSide?w*.45:w*.55,0,rightSide?0:w,0);shade.addColorStop(0,'#101b3100');shade.addColorStop(1,'#101b31b8');ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
+  const rightSide=this.side===1,age=time-this.phaseAt;
+  const enter=1-(1-clamp(age/.38))**3;
+  const exit=clamp((age-.83)/.27);
+  const visibility=enter*(1-exit);
+  const direction=rightSide?1:-1;
+  const file=this.id==='powerduk'&&rightSide?'powerduk-left':this.id;
+  const im=images.get('assets/cutins/'+file+'.webp');
+  ctx.save();
+  ctx.globalAlpha=visibility*.22;ctx.fillStyle='#101b31';ctx.fillRect(0,0,w,h);
+  if(im){
+   const scale=Math.min(w/im.width,h/im.height),iw=im.width*scale,ih=im.height*scale;
+   const travel=(w+iw)/2;
+   const x=(w-iw)/2+direction*travel*(1-enter-exit*exit);
+   ctx.save();ctx.globalAlpha=visibility*.65;ctx.translate(x+iw/2,(h-ih)/2);
+   if(rightSide&&this.id!=='powerduk')ctx.scale(-1,1);
+   ctx.drawImage(im,-iw/2,0,iw,ih);ctx.restore();
+  }
+  ctx.save();ctx.globalAlpha=visibility*.55;ctx.strokeStyle=s.main;ctx.lineWidth=Math.max(2,w*.005);
+  for(let i=0;i<14;i++){
+   const x=((i*.163+age*1.5)%1)*w,y=(.09+i*.063)*h;
+   ctx.beginPath();ctx.moveTo(rightSide?w-x:x,y);ctx.lineTo(rightSide?w-x+w*.15:x-w*.15,y+h*.025);ctx.stroke();
+   this.motif(ctx,s,rightSide?w-x:x,y,Math.min(w,h)*.022,age*5+i);
+  }
+  ctx.restore();ctx.globalAlpha=visibility;
   ctx.textAlign=rightSide?'right':'left';ctx.textBaseline='middle';const tx=w*(rightSide?.295:.705),ty=h*.5,font=Math.min(w*.058,h*.105,76),words=characters[this.id].skill.split(' ');ctx.font='400 '+Math.max(20,font*.42)+'px Jua,sans-serif';ctx.fillStyle=s.edge;ctx.fillText(characters[this.id].name,tx,ty-font*(words.length*.55+.8));ctx.font='400 '+font+'px Jua,sans-serif';ctx.lineWidth=6;ctx.strokeStyle='#182235';ctx.fillStyle='#fff6d9';for(let i=0;i<words.length;i++){const y=ty+(i-(words.length-1)/2)*font*1.12;ctx.strokeText(words[i],tx,y);ctx.fillText(words[i],tx,y)}ctx.fillStyle=s.main;ctx.fillRect(rightSide?tx-w*.22:tx,ty+font*(words.length*.58+.25),w*.22,Math.max(3,h*.006));ctx.restore()
  }
 }
