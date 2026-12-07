@@ -1,10 +1,10 @@
-import {characters} from './story.js?v=20261207-web-r26';
+import {characters} from './story.js?v=20261207-web-r27';
 export class Artwork {
  constructor(){this.images=new Map();this.frames={};this.ready=false;this.dronePoints=new Map();this.layers=[];this.camera={x:0,y:0,time:0,stage:-1};}
  async load(progress=()=>{}){
-  const manifest=await fetch('assets/characters/frames.json?v=20261207-web-r26').then(r=>{if(!r.ok)throw Error('캐릭터 자료 준비 중');return r.json()});this.frames=manifest;this.dronePaths=await fetch('assets/characters/drone-paths.json?v=20261207-web-r26').then(r=>r.json());const depth=await fetch('assets/parallax/layers.json?v=20261207-web-r26').then(r=>r.json());this.layers=depth.enabled?depth.stages:[];
+  const manifest=await fetch('assets/characters/frames.json?v=20261207-web-r27').then(r=>{if(!r.ok)throw Error('캐릭터 자료 준비 중');return r.json()});this.frames=manifest;this.dronePaths=await fetch('assets/characters/drone-paths.json?v=20261207-web-r27').then(r=>r.json());const depth=await fetch('assets/parallax/layers.json?v=20261207-web-r27').then(r=>r.json());this.layers=depth.enabled?depth.stages:[];
   const files=[...new Set([...this.layers.flatMap(e=>Object.values(e).filter(v=>typeof v==='string'&&v.startsWith('assets/'))),'assets/brand/title-background.png','assets/brand/logo-horizontal.png','assets/brand/title-background-mobile.webp',...['hamo','ayo','nongae','oso','powerduk','powerduk-left','kimsimin'].map(id=>'assets/cutins/'+id+'.webp'),...Object.values(manifest).flatMap(e=>[e,e.run,e.left,e.right,e.blink,e.left?.blink,e.right?.blink].filter(Boolean).map(a=>'assets/characters/'+a.file)),...Array.from({length:5},(_,i)=>`assets/courts/stage-${i+1}.webp`)])];let done=0;
-  await Promise.all(files.map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{this.images.set(src,im);progress(++done/files.length);resolve()};im.onerror=()=>reject(Error('그림을 불러오지 못했어요: '+src));im.src=src+'?v=20261207-web-r26'})));this.ready=true;
+  await Promise.all(files.map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{this.images.set(src,im);progress(++done/files.length);resolve()};im.onerror=()=>reject(Error('그림을 불러오지 못했어요: '+src));im.src=src+'?v=20261207-web-r27'})));this.ready=true;
  }
  droneShape(id){return this.dronePaths?.[id]||[]}
 
@@ -13,7 +13,15 @@ export class Artwork {
   ctx.restore();
  }
  fireworks(ctx,w,h,time,{launches=true,bursts=true}={}){
-  const shots=Array.from({length:14},(_,i)=>({at:i*.84,x:i%2?.88+(i%3)*.025:.07+(i%3)*.025,y:.12+(i%3)*.025,color:['#ffc465','#75dcff','#ff8ecb','#b8f0cc','#ffe5a0'][i%5],seed:13+i*29}));ctx.save();ctx.globalCompositeOperation='screen';
+  const shots=Array.from({length:14},(_,i)=>({at:i*.84,x:i%2?.88+(i%3)*.025:.07+(i%3)*.025,y:.12+(i%3)*.025,color:['#ffc465','#75dcff','#ff8ecb','#b8f0cc','#ffe5a0'][i%5],seed:13+i*29}));
+  // Paired bursts flank the gate while the original outer sequence continues.
+  const gateOffset=w<h?.31:.22;
+  for(const [i,at] of [1.05,4.41,7.77,10.29].entries()){
+   const y=.16+(i%2)*.035;
+   shots.push({at,x:.5-gateOffset,y,color:i%2?'#ff93cb':'#ffe498',seed:421+i*17});
+   shots.push({at,x:.5+gateOffset,y,color:i%2?'#97ddff':'#ffc36b',seed:503+i*19});
+  }
+  ctx.save();ctx.globalCompositeOperation='screen';
   for(const shot of shots){const age=(time-shot.at+1200)%12;if(age>4.3)continue;const x=w*shot.x,y=h*shot.y;if(age<1.6){if(!launches)continue;const progress=age/1.6,ry=h*.48+(y-h*.48)*progress;ctx.strokeStyle=shot.color;ctx.lineWidth=Math.max(2,w*.0018);ctx.globalAlpha=.9;ctx.beginPath();ctx.moveTo(x,Math.min(h*.64,ry+h*.16));ctx.lineTo(x,ry);ctx.stroke();ctx.fillStyle='#fff4c9';ctx.shadowColor=shot.color;ctx.shadowBlur=12;ctx.beginPath();ctx.arc(x,ry,Math.max(2.3,w*.002),0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;for(let j=1;j<5;j++){ctx.globalAlpha=(1-j/5)*.6;ctx.beginPath();ctx.arc(x+Math.sin(time*19+j)*3,ry+j*h*.035,1.5,0,Math.PI*2);ctx.fill()}continue}if(!bursts)continue;const t=age-1.6,life=Math.max(0,1-t/2.7);ctx.globalAlpha=life**1.3;ctx.strokeStyle=shot.color;ctx.fillStyle=shot.color;ctx.lineWidth=Math.max(1,w*.0011);if(t<.13){ctx.globalAlpha=(1-t/.13)*.85;ctx.beginPath();ctx.arc(x,y,h*.018*(1+t*15),0,Math.PI*2);ctx.fill();ctx.globalAlpha=life**1.3}
    for(let i=0;i<76;i++){const angle=i*Math.PI*2/76+(shot.seed%7)*.08,speed=Math.min(w*.078,h*.14)*(.70+((i*37+shot.seed)%23)/76),radius=speed*(1-Math.exp(-t*2.1)),older=Math.max(0,t-.12),oldRadius=speed*(1-Math.exp(-older*2.1)),px=x+Math.cos(angle)*radius,py=y+Math.sin(angle)*radius+h*.016*t*t,ox=x+Math.cos(angle)*oldRadius,oy=y+Math.sin(angle)*oldRadius+h*.016*older*older;ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(px,py);ctx.stroke();if(i%5===0&&t>.5){ctx.globalAlpha=life*.45*(.6+.4*Math.sin(time*27+i));ctx.beginPath();ctx.arc(px,py,Math.max(.7,w*.001),0,Math.PI*2);ctx.fill();ctx.globalAlpha=life**1.3}}
   }ctx.restore();
