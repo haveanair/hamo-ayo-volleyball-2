@@ -227,3 +227,21 @@ html:fullscreen body #game-fullscreen{margin-left:0}
 
 
 body:is([data-screen=match],[data-screen=demo]) .game-toolbar{top:calc(env(safe-area-inset-top,0px) + clamp(82px,12vw,125px))!important}
+
+@media (any-pointer: coarse) {
+ body:is([data-screen=match],[data-screen=demo]) #hud {
+  padding-inline: max(4px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+ }
+ html body:is([data-screen=title],[data-screen=selection]) #fullscreen,
+ html:fullscreen body:is([data-screen=title],[data-screen=selection]) #fullscreen,
+ html body #game-fullscreen {
+  position: fixed;
+  top: 50%;
+  left: auto !important;
+  right: max(4px, env(safe-area-inset-right, 0px));
+  margin-top: -16px;
+  width: 32px;
+  height: 32px;
+  z-index: 35;
+ }
+}
