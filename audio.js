@@ -12,5 +12,24 @@ export class Sound {
  stopVoices(){for(const s of this.active)try{s.stop()}catch{}this.active.clear()}
  phase(phase,id){if(!phase)return;const files={1:'se_freeze_thunder_screen_shake',2:'se_cutin_slam_whoosh',3:'se_fire_ignite',4:'se_fire_shot_launch',5:'se_counter_clash',6:'se_big_explosion',7:'se_knockback_bounce',8:'se_knockdown'};if(files[phase])this.clip(files[phase],phase===6?.55:.45);if(phase===2&&(id==='hamo'||id==='ayo'))this.clip('vc_'+id+'_super_call',.75)}
  praise(){for(const [delay,freq]of [[0,784],[90,988],[190,1319]])setTimeout(()=>this.tone(freq,.20,.065),delay)}
- hit(events){if(events&8)this.tone(280,.12,.05);else if(events&16)this.tone(130,.15,.04);else if(events&7)this.tone(540,.06,.035)}
+ playCue(notes){
+  if(!this.effectsEnabled||this.ctx?.state!=='running')return;
+  const ctx=this.ctx, start=ctx.currentTime;
+  for(const [delay,from,to,duration,volume,type] of notes){
+   const t=start+delay,o=ctx.createOscillator(),g=ctx.createGain();
+   o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+duration);
+   g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(volume,t+.006);
+   g.gain.exponentialRampToValueAtTime(.001,t+duration);
+   o.connect(g);g.connect(ctx.destination);this.active.add(o);o.onended=()=>{this.active.delete(o);o.disconnect();g.disconnect()};
+   o.start(t);o.stop(t+duration);
+  }
+ }
+ jump(){this.playCue([[0,240,540,.13,.11,'triangle']])}
+ action(dive){this.playCue([[0,dive?305:1060,dive?95:230,.13,.09,'triangle']])}
+ receive(power){this.playCue([[0,power?260:420,power?78:145,.14,.19,'triangle'],[.01,power?930:735,360,.064,.06,'sine']])}
+ speech(id){
+  const pitch={hamo:660,ayo:820,nongae:560,oso:485,powerduk:930,kimsimin:375}[id]||620;
+  this.playCue([[0,pitch,pitch*.86,.051,.065,id==='powerduk'?'square':'triangle']]);
+ }
+ hit(events){if(events&16)this.playCue([[0,170,63,.15,.14,'triangle']])}
 }
