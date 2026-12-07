@@ -65,7 +65,7 @@
     },
     {
       "far": "assets/parallax/stage-5-far.webp",
-      "middle": "assets/parallax/stage-5-middle-wide.webp",
+      "middle": "assets/parallax/stage-5-middle-clear-wall.webp",
       "court": "assets/parallax/stage-5-court.webp",
       "foreground": "assets/parallax/stage-5-foreground.webp",
       "foregroundCenter": "assets/parallax/stage-5-foreground-center.webp",
