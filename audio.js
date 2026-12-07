@@ -26,10 +26,38 @@ export class Sound {
  }
  jump(){this.playCue([[0,240,540,.13,.11,'triangle']])}
  action(dive){this.playCue([[0,dive?305:1060,dive?95:230,.13,.09,'triangle']])}
- receive(power){this.playCue([[0,power?260:420,power?78:145,.14,.19,'triangle'],[.01,power?930:735,360,.064,.06,'sine']])}
+ // A short pressure transient followed by the resonant shell of the ball.
+ ballImpact(kind){
+  const ctx=this.ctx;
+  if(!this.effectsEnabled||ctx?.state!=='running')return;
+  const voices={
+   receive:[185,.088,.29,.22],
+   power:[155,.106,.40,.31],
+   floor:[118,.116,.35,.15]
+  };
+  this.impactBuffers??=new Map();
+  if(!this.impactBuffers.has(kind)){
+   const [pitch,duration,volume,attack]=voices[kind],rate=ctx.sampleRate;
+   const buffer=ctx.createBuffer(1,Math.ceil(duration*rate),rate),samples=buffer.getChannelData(0);
+   let phase=0,noise=0;
+   for(let i=0;i<samples.length;i++){
+    const t=i/rate;
+    phase+=2*Math.PI*pitch*(1+.12*Math.exp(-t*80))/rate;
+    noise=.64*noise+.36*(Math.random()*2-1);
+    const shell=(Math.sin(phase)+.27*Math.sin(phase*2.21))*Math.exp(-t*49);
+    samples[i]=Math.min(1,t/.0014)*(shell*volume+noise*attack*Math.exp(-t*235));
+   }
+   this.impactBuffers.set(kind,buffer);
+  }
+  const source=ctx.createBufferSource();
+  source.buffer=this.impactBuffers.get(kind);source.connect(ctx.destination);this.active.add(source);
+  source.onended=()=>{this.active.delete(source);source.disconnect()};
+  source.start();
+ }
+ receive(power){this.ballImpact(power?'power':'receive')}
  speech(id){
   const pitch={hamo:660,ayo:820,nongae:560,oso:485,powerduk:930,kimsimin:375}[id]||620;
   this.playCue([[0,pitch,pitch*.86,.051,.065,id==='powerduk'?'square':'triangle']]);
  }
- hit(events){if(events&16)this.playCue([[0,170,63,.15,.14,'triangle']])}
+ hit(events){if(events&16)this.ballImpact('floor')}
 }

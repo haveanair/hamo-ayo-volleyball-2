@@ -5,7 +5,7 @@ import {versusEncounter} from './versus-dialogue.js?v=20261207-web-r30';
 import {installTitleMotion} from './title-motion.js?v=20261207-web-r30';
 import {characters,stages,encounters,victories} from './story.js?v=20261207-web-r30';
 import {Artwork} from './art.js?v=20261208-action-fx';
-import {Sound} from './audio.js?v=20261208-action-fx';
+import {Sound} from './audio.js?v=20261208-ball-impact';
 import {CombatEffects} from './effects.js?v=20261208-action-fx';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
 const combat=new CombatEffects();let lastHitter=0;
