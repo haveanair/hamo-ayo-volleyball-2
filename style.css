@@ -174,3 +174,8 @@ body:is([data-screen=match],[data-screen=story],[data-screen=demo]) #court-shell
 body[data-screen=match] .court-message{top:49%;font-size:clamp(20px,3.3cqw,40px)}
 
 .hud .meter{margin-top:4px}.hud .meter-caption{margin-top:4px;margin-bottom:0}
+
+body:is([data-screen=title],[data-screen=selection]) #fullscreen{position:fixed;left:max(4px,env(safe-area-inset-left));top:max(4px,env(safe-area-inset-top));z-index:35;width:28px;height:24px;padding:0;overflow:hidden;font-size:0}
+body:is([data-screen=title],[data-screen=selection]) #fullscreen::before{content:"⛶";font:17px/22px system-ui}
+body:is([data-screen=title],[data-screen=selection]) header .wordmark{margin-left:24px}
+
