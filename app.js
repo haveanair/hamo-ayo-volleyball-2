@@ -4,7 +4,7 @@ import {VictoryEnding} from './ending.js?v=20261208-action-fx';
 import {versusEncounter} from './versus-dialogue.js?v=20261207-web-r30';
 import {installTitleMotion} from './title-motion.js?v=20261207-web-r30';
 import {characters,stages,encounters,victories} from './story.js?v=20261207-web-r30';
-import {Artwork} from './art.js?v=20261208-cloud-offset';
+import {Artwork} from './art.js?v=20261208-high-clouds';
 import {Sound} from './audio.js?v=20261208-pause-audio';
 import {CombatEffects} from './effects.js?v=20261208-cutin-fade';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
