@@ -175,8 +175,6 @@ body[data-screen=match] .court-message{top:49%;font-size:clamp(20px,3.3cqw,40px)
 
 .hud .meter{margin-top:4px}.hud .meter-caption{margin-top:4px;margin-bottom:0}
 
-body:is([data-screen=title],[data-screen=selection]) #fullscreen{position:fixed;left:max(4px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top,0px) + 20px);z-index:35;width:28px;height:24px;padding:0;overflow:hidden;font-size:0}
-body:is([data-screen=title],[data-screen=selection]) #fullscreen::before{content:"⛶";font:17px/22px system-ui}
 body:is([data-screen=title],[data-screen=selection]) header .wordmark{margin-left:24px}
 
 
@@ -220,7 +218,6 @@ body:is([data-screen=title],[data-screen=selection]) header .wordmark{margin-lef
  :fullscreen .game-toolbar{left:0!important}
 }
 
-html:fullscreen body:is([data-screen=title],[data-screen=selection]) #fullscreen,
 html:fullscreen body .game-toolbar{left:0!important;margin-left:0!important}
 html:fullscreen body .game-toolbar > div{margin-left:0;padding-left:0}
 html:fullscreen body #game-fullscreen{margin-left:0}
@@ -232,16 +229,27 @@ body:is([data-screen=match],[data-screen=demo]) .game-toolbar{top:calc(env(safe-
  body:is([data-screen=match],[data-screen=demo]) #hud {
   padding-inline: max(4px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
  }
- html body:is([data-screen=title],[data-screen=selection]) #fullscreen,
- html:fullscreen body:is([data-screen=title],[data-screen=selection]) #fullscreen,
- html body #game-fullscreen {
-  position: fixed;
-  top: 50%;
-  left: auto !important;
-  right: max(4px, env(safe-area-inset-right, 0px));
-  margin-top: -16px;
-  width: 32px;
-  height: 32px;
-  z-index: 35;
- }
+}
+
+:is(#fullscreen,#game-fullscreen) {
+ position: fixed;
+ top: 50%;
+ left: env(safe-area-inset-left, 0px);
+ right: auto;
+ margin: -16px 0 0;
+ display: grid;
+ place-items: center;
+ box-sizing: border-box;
+ width: 32px;
+ height: 32px;
+ padding: 0;
+ border-radius: 0 6px 6px 0;
+ background: #fff9e9de;
+ color: #173f4c;
+ font-size: 0;
+ z-index: 35;
+}
+:is(#fullscreen,#game-fullscreen)::before {
+ content: "\26F6";
+ font: 18px/1 system-ui;
 }
