@@ -186,7 +186,9 @@ body:is([data-screen=title],[data-screen=selection]) header .wordmark{margin-lef
 #ending-choices button{letter-spacing:0;line-height:1.25;word-break:keep-all}
 @media(max-width:420px){#ending .ending-heading h1{font-size:clamp(23px,7vw,30px);margin-inline:auto;max-width:94%}}
 
-.ending-credits .ending-credit-year{margin:clamp(16px,4vh,36px) 0 0;font:clamp(13px,1.8vw,19px)/1.2 Jua,sans-serif;white-space:nowrap}
+.ending-credits:not([hidden]){bottom:calc(3% + 54px);display:flex;flex-direction:column}
+.ending-credits > div{flex-shrink:0}
+.ending-credits .ending-credit-year{margin:auto 0;padding:8px 0;font:clamp(13px,1.8vw,19px)/1.2 Jua,sans-serif;white-space:nowrap}
 
 #ending-line{white-space:pre-line}
 
