@@ -31,21 +31,23 @@ export class Sound {
   const ctx=this.ctx;
   if(!this.effectsEnabled||ctx?.state!=='running')return;
   const voices={
-   receive:[185,.088,.29,.22],
-   power:[155,.106,.40,.31],
-   floor:[118,.116,.35,.15]
+   receive:[172,.067,.13,.55],
+   power:[145,.084,.19,.72],
+   floor:[91,.097,.23,.27]
   };
   this.impactBuffers??=new Map();
   if(!this.impactBuffers.has(kind)){
    const [pitch,duration,volume,attack]=voices[kind],rate=ctx.sampleRate;
    const buffer=ctx.createBuffer(1,Math.ceil(duration*rate),rate),samples=buffer.getChannelData(0);
-   let phase=0,noise=0;
+   let noise=0,previousNoise=0;
    for(let i=0;i<samples.length;i++){
     const t=i/rate;
-    phase+=2*Math.PI*pitch*(1+.12*Math.exp(-t*80))/rate;
-    noise=.64*noise+.36*(Math.random()*2-1);
-    const shell=(Math.sin(phase)+.27*Math.sin(phase*2.21))*Math.exp(-t*49);
-    samples[i]=Math.min(1,t/.0014)*(shell*volume+noise*attack*Math.exp(-t*235));
+    noise=.52*noise+.48*(Math.random()*2-1);
+    const snap=(noise-.52*previousNoise)*attack*Math.exp(-t*150);
+    previousNoise=noise;
+    const phase=2*Math.PI*pitch*t;
+    const body=(Math.sin(phase)+.47*Math.sin(phase*1.63)+.19*Math.sin(phase*2.82))*Math.exp(-t*58);
+    samples[i]=Math.min(1,t/.0011)*(body*volume+snap);
    }
    this.impactBuffers.set(kind,buffer);
   }
