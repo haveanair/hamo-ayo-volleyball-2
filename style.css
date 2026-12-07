@@ -167,3 +167,6 @@ body.touch[data-screen=match] .touch-pad .attack{background:#ffe5a5c9!important}
  #title .title-copy{top:6%!important}#title .title-copy h1#title-logo-wrap{height:27dvh!important;min-height:0!important;margin-top:13px!important}
 }
 @media(orientation:portrait) and (max-width:650px){#roster>.character-card{width:100%!important;height:96px!important;justify-self:stretch;align-self:stretch}#roster>.character-card canvas{width:100%!important;flex:none!important;height:58px!important}#roster>.character-card small{white-space:nowrap;max-width:none}}
+
+#portrait-foreground{position:fixed;inset:0;width:100vw;height:100dvh;z-index:21;pointer-events:none}body:not([data-screen=match]) #portrait-foreground{display:none!important}
+@media(orientation:portrait) and (max-width:650px){body.touch[data-screen=match]::after{display:none}body.touch[data-screen=match] #game::before{content:"";position:fixed;bottom:0;left:0;right:0;height:var(--touch-dock,144px);background:#f7f3e5;z-index:0;pointer-events:none}body.touch[data-screen=match] .touch-pad{z-index:25!important}}

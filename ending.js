@@ -1,5 +1,5 @@
-import {characters} from './story.js?v=20261207-web-r11';
-import {endings} from './ending-stories.js?v=20261207-web-r11';
+import {characters} from './story.js?v=20261207-web-r12';
+import {endings} from './ending-stories.js?v=20261207-web-r12';
 let lines=[
  ['kimsimin','끝까지 잘해 주었네. 오늘 진주성을 밝힌 것은 등불뿐만이 아니었어. 자네들이 서로에게 보낸 응원도 빛나고 있었지.'],
  ['nongae','놓칠 뻔한 공을 다시 이어 받던 순간들이 기억나요. 이겼다는 기쁨만큼, 함께 버텼다는 마음도 오래 남겠지요.'],
