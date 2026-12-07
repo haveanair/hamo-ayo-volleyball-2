@@ -205,3 +205,13 @@ body:is([data-screen=title],[data-screen=selection]) header .wordmark{margin-lef
  body.touch .game-toolbar button{width:24px;border-radius:0 5px 5px 0}
  body.touch #hud{padding-left:max(30px,env(safe-area-inset-left,0px))}
 }
+
+#hud .meter.max{outline:2px solid #ffdd68;animation:super-ready-pulse .72s ease-in-out infinite alternate}
+#hud .meter.max i{background:linear-gradient(90deg,#ff9d19,#fff29a,#ffbf30)!important}
+#hud .meter.max + .meter-caption small{color:#fff3a5;text-shadow:0 1px 2px #3a220e,0 0 9px #ff930c;font-weight:bold}
+@keyframes super-ready-pulse{
+ from{filter:brightness(.75);box-shadow:0 0 3px #f3941c}
+ to{filter:brightness(1.45);box-shadow:0 0 7px 2px #fff0a1,0 0 16px 3px #ffaa2699}
+}
+@media (prefers-reduced-motion:reduce){#hud .meter.max{animation:none;box-shadow:0 0 8px #ffbf30}}
+
