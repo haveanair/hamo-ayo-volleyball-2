@@ -98,4 +98,28 @@ function showChallenges(){const list=$('challenge-list');list.replaceChildren();
 function showEndingGallery(){const list=$('ending-choices');list.replaceChildren();for(const id of heroes){const b=document.createElement('button');b.textContent=characters[id].name+((endingPreview||saved.routes[id]>=5)?' · 엔딩 보기':' · 스토리 완주로 해금');b.disabled=!endingPreview&&saved.routes[id]<5;b.onclick=()=>{$('ending-gallery').close();sound.unlock();ending(id)};list.append(b)}$('ending-gallery').showModal()}
 $('achievements-close').onclick=()=>$('achievements-dialog').close();$('ending-gallery-close').onclick=()=>$('ending-gallery').close();$('achievements-reset').onclick=()=>{if(!confirm('도전과제와 캐릭터 해금, 주인공별 스토리 진행 및 엔딩 기록을 모두 초기화할까요? 이 작업은 되돌릴 수 없습니다.'))return;saved=normalizeSave();storyHero='hamo';chosen=['hamo','ayo'];stage=0;storeSave();$('achievements-dialog').close();showChallenges();$('title-ending').hidden=true};
 $('court-select').onchange=()=>{stage=Number($('court-select').value);updateSelection()};
+async function animateLoading() {
+ const canvas=$('loading-runners'), ctx=canvas.getContext('2d'), runners=new Artwork();
+ const response=await fetch('assets/characters/frames.json?v=20261207-web-r29');
+ if(!response.ok)return;
+ const frames=await response.json(), ids=['hamo','ayo'];
+ await Promise.all(ids.map(async id=>{
+  const meta=frames[id], file='assets/characters/'+meta.run.file;
+  const img=new Image();
+  img.src=file+'?v=20261207-web-r29';
+  await img.decode();
+  runners.frames[id]=meta;
+  runners.images.set(file,img);
+ }));
+ const start=performance.now(), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function draw(now){
+  if($('loading').hidden||!$('retry').hidden)return;
+  const t=(now-start)/1000, x=reduced?415:155+(t*108)%490;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ids.forEach((id,i)=>runners.actor(ctx,id,x-i*130,219,243,0,{run:reduced?0:Math.floor(t*9)+i*2}));
+  if(!reduced)requestAnimationFrame(draw);
+ }
+ requestAnimationFrame(draw);
+}
+animateLoading().catch(()=>{});
 try{const result=await Promise.all([fetch('public/game.wasm?v=20261207-web-r30').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(endingPreview)home();else sponsors();requestAnimationFrame(frame)}catch(error){$('loading-text').textContent='준비 중 문제가 생겼어요. 실행하기.cmd로 실행한 뒤 다시 시도해 주세요.';$('retry').hidden=false;console.error(error)}

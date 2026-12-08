@@ -268,3 +268,11 @@ body:is([data-screen=match],[data-screen=demo]) .game-toolbar{top:calc(env(safe-
 #screen-controls button:is(:hover,:active) {transform: none}
 body:not([data-screen=match],[data-screen=story],[data-screen=demo]) #game-select,
 body:not([data-screen=match]) #pause {display: none}
+
+.loading-view {
+ gap: clamp(4px, 1.2dvh, 12px);
+ background: #fff4db url('assets/brand/title-background.png') center / cover;
+}
+.loading-view .loading-logo { width: min(68vw, 550px); height: auto; }
+#loading-runners { width: min(93vw, 720px); height: auto; max-height: 32dvh; object-fit: contain; }
+.loading-view progress { max-width: 76vw; }
