@@ -103,3 +103,7 @@ r15: 파워덕질 간판을 덧붙이거나 따로 이동하는 처리를 제거
 [게임 소개](https://haveanair.github.io/hamo-ayo-volleyball-2/intro/) · [게임 실행](https://haveanair.github.io/hamo-ayo-volleyball-2/) · [배포용 QR](https://haveanair.github.io/hamo-ayo-volleyball-2/qr/) · [GitHub 릴리스](https://github.com/haveanair/hamo-ayo-volleyball-2/releases/tag/v1.0.0)
 
 후속 버전에서는 설정에서 영어를 선택할 수 있도록 메뉴, 조작 안내, 스토리와 엔딩을 현지화할 예정입니다.
+
+## 필살기 음성 크레딧
+
+논개와 김시민 장군의 필살기 음성은 [ElevenLabs](https://elevenlabs.io/)로 생성하고 게임에 맞게 편집했습니다.
