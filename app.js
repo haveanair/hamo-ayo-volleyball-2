@@ -1,11 +1,11 @@
 const endingPreview = new URLSearchParams(location.search).get('preview') === 'endings';
 import {heroes,challenges,normalizeSave,available,opponentFor,achieved,recordStoryWin,endingUnlocked,finalEndingUnlocked,endingStageCount,storySpeed} from './progression.js?v=20261209-final-journey';
-import {VictoryEnding} from './ending.js?v=20261209-ending-confetti-fullscreen';
+import {VictoryEnding} from './ending.js?v=20261209-ending-petals';
 import {versusEncounter} from './versus-dialogue.js?v=20261209-final-journey';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
 import {Artwork} from './art.js?v=20261208-namgang-water';
-import {Sound} from './audio.js?v=20261209-sound-settings';
+import {Sound} from './audio.js?v=20261209-ending-major';
 import {CombatEffects} from './effects.js?v=20261208-cutin-fade';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
 const combat=new CombatEffects();let lastHitter=0;
@@ -130,7 +130,7 @@ $('show-sound-test').onclick=()=>{
   option.disabled=!unlocked;tracks.add(option);
  }
  if(heroes.some(id=>endingUnlocked(saved,id)))tracks.add(new Option('기본 엔딩','ending-jinju.wav'));
- if(finalEndingUnlocked(saved))tracks.add(new Option('다 같이 진주 한 바퀴','final-journey-medley.wav'));
+ if(finalEndingUnlocked(saved))tracks.add(new Option('다 같이 진주 한 바퀴','final-journey-major.wav'));
  $('sound-test').hidden=false;
 };
 $('sound-test-play').onclick=()=>{sound.unlock();sound.previewTrack($('sound-test-track').value);};

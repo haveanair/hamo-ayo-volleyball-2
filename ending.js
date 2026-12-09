@@ -23,7 +23,7 @@ const confetti=Array.from({length:55},(_,i)=>{
   speed:35+confettiRandom(seed+2)*37,
   phase:confettiRandom(seed+3)*Math.PI*2,
   sway:9+confettiRandom(seed+4)*15,
-  spin:(confettiRandom(seed+5)-.5)*1.8,
+  flutter:1.4+confettiRandom(seed+5)*2,
   size:3+confettiRandom(seed+6)*4,
   color:confettiColors[Math.floor(confettiRandom(seed+7)*confettiColors.length)]
  };
@@ -35,10 +35,11 @@ function drawConfetti(ctx,w,h,elapsed){
   const fall=flake.y*(h+36)+elapsed*flake.speed*scale;
   const y=fall%(h+36)-18;
   const size=flake.size*scale;
-  ctx.save();ctx.translate(x,y);ctx.rotate(flake.phase+elapsed*flake.spin);
+  const flutter=.78+.22*Math.sin(elapsed*flake.flutter+flake.phase);
   ctx.fillStyle=flake.color;
-  ctx.fillRect(-size*.42,-size*.44,size*.84,size*.88);
-  ctx.restore();
+  ctx.beginPath();
+  ctx.ellipse(x,y,size*.57*flutter,size*.54,0,0,Math.PI*2);
+  ctx.fill();
  }
 }
 export class VictoryEnding{
