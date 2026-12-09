@@ -28,3 +28,11 @@ export const finalJourney={
   ['hamo','성문에서 시작해 불빛까지, 다 같이 진주 한 바퀴! 다음에는 어디부터 갈까?',4]
  ]
 };
+
+export const rollSections=[
+ {title:'출연진',kind:'cast'},
+ {title:'진주에서 만난 다섯 장소',kind:'places'},
+ {title:'함께 만든 사람들',kind:'credits',lines:['게임 제작 · 파워덕질','제작 후원 · 경남서브컬처협회 파워오타킹','원작 기반 · 하모VS아요 배구배틀 GBA 최종판']},
+ {title:'개발 자료',kind:'development',lines:['GBA 경기 로직의 웹·스위치 이식','진주 현장 사진과 캐릭터 설정 자료','코트 배경과 전경 레이어 제작','배경 음악 · 효과음 · 캐릭터 음성']},
+ {title:'초필살기 일러스트',kind:'cutins'}
+];
