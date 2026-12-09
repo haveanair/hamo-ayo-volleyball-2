@@ -9,13 +9,53 @@ let lines=[
  ['hamo','처음엔 이기는 방법을 찾으러 출발했는데, 돌아보니 다시 만나고 싶은 친구들이 늘어났네. 모두 함께해 줘서 고마워!'],
  ['hamo','우리의 진주 한 바퀴는 여기서 잠깐 쉬어 가요. 다음에 공을 들고 찾아오면, 또 즐겁게 받아 주세요. 하모~!']
 ];
+// Seed position and velocity independently to avoid diagonal bands.
+function confettiRandom(seed){
+ let value=Math.imul(seed^(seed>>>16),0x45d9f3b);
+ value=Math.imul(value^(value>>>16),0x45d9f3b);
+ return ((value^(value>>>16))>>>0)/4294967296;
+}
+const confettiColors=['#ffe18b','#ffafcc','#83dbed','#c6e5aa'];
+const confetti=Array.from({length:55},(_,i)=>{
+ const seed=8*i+1;
+ return {
+  x:confettiRandom(seed),y:confettiRandom(seed+1),
+  speed:35+confettiRandom(seed+2)*37,
+  phase:confettiRandom(seed+3)*Math.PI*2,
+  sway:9+confettiRandom(seed+4)*15,
+  spin:(confettiRandom(seed+5)-.5)*1.8,
+  size:3+confettiRandom(seed+6)*4,
+  color:confettiColors[Math.floor(confettiRandom(seed+7)*confettiColors.length)]
+ };
+});
+function drawConfetti(ctx,w,h,elapsed){
+ const scale=Math.min(1.25,Math.max(.65,Math.min(w,h)/720));
+ for(const flake of confetti){
+  const x=flake.x*w+Math.sin(elapsed*1.1+flake.phase)*flake.sway*scale;
+  const fall=flake.y*(h+36)+elapsed*flake.speed*scale;
+  const y=fall%(h+36)-18;
+  const size=flake.size*scale;
+  ctx.save();ctx.translate(x,y);ctx.rotate(flake.phase+elapsed*flake.spin);
+  ctx.fillStyle=flake.color;
+  ctx.fillRect(-size*.42,-size*.44,size*.84,size*.88);
+  ctx.restore();
+ }
+}
 export class VictoryEnding{
- constructor(root,art,sound,onHome){Object.assign(this,{root,art,sound,onHome,index:0,lineAt:0,started:0});root.innerHTML=`<canvas id="ending-canvas" aria-label="진주에서 다시 모인 여섯 친구"></canvas><div class="ending-heading"><small>다섯 스테이지를 모두 클리어했어요</small><h1>진주 한 바퀴, 완주!</h1></div><div class="ending-dialogue"><b id="ending-speaker"></b><p id="ending-line" aria-live="polite"></p><button id="ending-next">다음 ▸</button></div><div class="ending-credits" hidden><h2>함께여서 더 빛나는 진주</h2><p>공북문 · 남강 · 중앙시장 · 파워덕질 · 진주성 미디어아트</p><p>끝까지 함께해 주신 당신께<br><strong>고맙습니다!</strong></p><div><img src="assets/brand/powerotaking.png" alt="파워오타킹 경남서브컬처협회"><img src="assets/brand/logo-horizontal.png" alt="파워덕질"></div><p class="ending-credit-year">2026 파워덕질</p></div><button id="ending-home" hidden>타이틀로 돌아가기 →</button><button id="ending-skip">제작진 보기 »</button>`;root.insertAdjacentHTML('beforeend','<button type="button" id="ending-sound" hidden>음악 켜기</button>');this.soundButton=root.querySelector('#ending-sound');this.soundButton.onclick=()=>this.resumeSound();this.canvas=root.querySelector('canvas');root.querySelector('.ending-dialogue').onclick=()=>this.next();root.querySelector('#ending-skip').onclick=()=>this.credits();root.querySelector('#ending-home').onclick=onHome;this.resize()}
- resize(){this.canvas.width=1280;this.canvas.height=Math.round(1280*innerHeight/innerWidth)}
+ constructor(root,art,sound,onHome){Object.assign(this,{root,art,sound,onHome,index:0,lineAt:0,started:0});root.innerHTML=`<canvas id="ending-canvas" aria-label="진주에서 다시 모인 여섯 친구"></canvas><div class="ending-heading"><small>다섯 스테이지를 모두 클리어했어요</small><h1>진주 한 바퀴, 완주!</h1></div><div class="ending-dialogue"><b id="ending-speaker"></b><p id="ending-line" aria-live="polite"></p><button id="ending-next">다음 ▸</button></div><div class="ending-credits" hidden><h2>함께여서 더 빛나는 진주</h2><p>공북문 · 남강 · 중앙시장 · 파워덕질 · 진주성 미디어아트</p><p>끝까지 함께해 주신 당신께<br><strong>고맙습니다!</strong></p><div><img src="assets/brand/powerotaking.png" alt="파워오타킹 경남서브컬처협회"><img src="assets/brand/logo-horizontal.png" alt="파워덕질"></div><p class="ending-credit-year">2026 파워덕질</p></div><button id="ending-home" hidden>타이틀로 돌아가기 →</button><button id="ending-skip">제작진 보기 »</button>`;root.insertAdjacentHTML('beforeend','<button type="button" id="ending-sound" hidden>음악 켜기</button>');this.soundButton=root.querySelector('#ending-sound');this.soundButton.onclick=()=>this.resumeSound();this.canvas=root.querySelector('canvas');this.canvasSize=new ResizeObserver(()=>this.resize());this.canvasSize.observe(this.canvas);root.querySelector('.ending-dialogue').onclick=()=>this.next();root.querySelector('#ending-skip').onclick=()=>this.credits();root.querySelector('#ending-home').onclick=onHome;this.resize()}
+ resize(){
+  const {width,height}=this.canvas.getBoundingClientRect();
+  if(width<=0||height<=0)return;
+  const renderHeight=Math.max(1,Math.round(1280*height/width));
+  if(this.canvas.width!==1280||this.canvas.height!==renderHeight){
+   this.canvas.width=1280;
+   this.canvas.height=renderHeight;
+  }
+ }
  start(now,hero='hamo'){this.journey=hero==='final';const epilogue=this.journey?finalJourney:endings[hero]||endings.hamo;lines=epilogue.lines;this.root.querySelector('.ending-heading h1').textContent=epilogue.title;this.started=now;this.index=0;this.lineAt=now;this.root.querySelector('.ending-dialogue').hidden=false;this.root.querySelector('.ending-credits').hidden=true;this.root.querySelector('#ending-home').hidden=true;this.root.querySelector('#ending-skip').hidden=false;this.sound.playEnding(this.journey);this.soundButton.hidden=!this.sound.musicEnabled||!this.sound.music.paused||this.sound.music.ended;this.sound.praise();this.resize();this.updateLine()}
  updateLine(){this.lastSpeechChar=0;const line=lines[this.index];this.root.dataset.endingLocation=String(line[2]??4);this.root.dataset.endingSpeaker=line[0];this.root.querySelector('.ending-heading small').textContent=this.journey?stages[line[2]].court:'다섯 스테이지를 모두 클리어했어요';this.root.querySelector('#ending-speaker').textContent=characters[line[0]].name;this.root.querySelector('#ending-line').textContent='';this.root.querySelector('#ending-next').textContent=this.index===lines.length-1?'함께한 사람들 ▸':'다음 ▸'}
  resumeSound(){this.sound.unlock();}
  next(){this.resumeSound();if(this.index>=lines.length)return;const now=performance.now(),line=lines[this.index];if(now-this.lineAt<line[1].length*32){this.lineAt=now-line[1].length*32;return}if(++this.index>=lines.length)this.credits();else{this.lineAt=now;this.updateLine();this.sound.tone(620,.06,.025)}}
  credits(){this.resumeSound();this.index=lines.length;this.root.querySelector('.ending-dialogue').hidden=true;this.root.querySelector('.ending-credits').hidden=false;this.root.querySelector('#ending-home').hidden=false;this.root.querySelector('#ending-skip').hidden=true}
- render(now){this.soundButton.hidden=!this.sound.musicEnabled||!this.sound.music.paused||this.sound.music.ended;const c=this.canvas.getContext('2d'),w=this.canvas.width,h=this.canvas.height,time=now/1000,portrait=h>w;const stage=lines[this.index]?.[2]??4;this.art.backdrop(c,stage,w,h,time);c.fillStyle='#14224725';c.fillRect(0,0,w,h);const active=lines[this.index]?.[0],positions=portrait?[['oso',.17,.52],['nongae',.5,.50],['kimsimin',.83,.53],['powerduk',.17,.73],['hamo',.5,.76],['ayo',.83,.73]]:[['oso',.10,.73],['nongae',.255,.73],['hamo',.41,.73],['ayo',.575,.73],['powerduk',.745,.73],['kimsimin',.90,.73]];for(const [id,x,y]of positions){const base=Math.min(h*(portrait?.19:.31),w*(portrait?.24:.14)),height=Math.min(base,w*(portrait?.27:.15)/this.art.actorAspect(id)),cheer=this.index>=lines.length||id===active;this.art.actor(c,id,w*x,h*y,height,cheer?5:0,{facing:x>.5?-1:1,bob:cheer?Math.sin(time*4+x*9)*3:0,dim:false})}if(this.index<lines.length){const line=lines[this.index],count=Math.min(line[1].length,Math.floor((now-this.lineAt)/32));if(count-this.lastSpeechChar>=4){this.sound.speech(line[0]);this.lastSpeechChar=count}this.root.querySelector('#ending-line').textContent=line[1].replace(/([!?。！？]+|(?<![.])\.(?![.]))[ \t]+/g,'$1\n').slice(0,count)}if(this.journey||this.index>=lines.length){c.save();for(let i=0;i<55;i++){const x=(i*173+Math.sin(time+i)*18)%w,y=((time-this.started/1000)*48+i*97)%h;c.fillStyle=['#ffe18b','#ffafcc','#83dbed','#c6e5aa'][i%4];c.save();c.translate(x,y);c.rotate(time+i);c.fillRect(-3,-5,6,10);c.restore()}c.restore()}this.art.foreground(c,stage,w,h,time);}
+ render(now){this.soundButton.hidden=!this.sound.musicEnabled||!this.sound.music.paused||this.sound.music.ended;const c=this.canvas.getContext('2d'),w=this.canvas.width,h=this.canvas.height,time=now/1000,portrait=h>w;const stage=lines[this.index]?.[2]??4;this.art.backdrop(c,stage,w,h,time);c.fillStyle='#14224725';c.fillRect(0,0,w,h);const active=lines[this.index]?.[0],positions=portrait?[['oso',.17,.52],['nongae',.5,.50],['kimsimin',.83,.53],['powerduk',.17,.73],['hamo',.5,.76],['ayo',.83,.73]]:[['oso',.10,.73],['nongae',.255,.73],['hamo',.41,.73],['ayo',.575,.73],['powerduk',.745,.73],['kimsimin',.90,.73]];for(const [id,x,y]of positions){const base=Math.min(h*(portrait?.19:.31),w*(portrait?.24:.14)),height=Math.min(base,w*(portrait?.27:.15)/this.art.actorAspect(id)),cheer=this.index>=lines.length||id===active;this.art.actor(c,id,w*x,h*y,height,cheer?5:0,{facing:x>.5?-1:1,bob:cheer?Math.sin(time*4+x*9)*3:0,dim:false})}if(this.index<lines.length){const line=lines[this.index],count=Math.min(line[1].length,Math.floor((now-this.lineAt)/32));if(count-this.lastSpeechChar>=4){this.sound.speech(line[0]);this.lastSpeechChar=count}this.root.querySelector('#ending-line').textContent=line[1].replace(/([!?。！？]+|(?<![.])\.(?![.]))[ \t]+/g,'$1\n').slice(0,count)}if(this.journey||this.index>=lines.length)drawConfetti(c,w,h,Math.max(0,(now-this.started)/1000));this.art.foreground(c,stage,w,h,time);}
 }
