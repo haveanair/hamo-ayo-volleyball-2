@@ -4,7 +4,7 @@ import {VictoryEnding} from './ending.js?v=20261208-action-fx';
 import {versusEncounter} from './versus-dialogue.js?v=20261207-web-r30';
 import {installTitleMotion} from './title-motion.js?v=20261207-web-r30';
 import {characters,stages,encounters,victories} from './story.js?v=20261207-web-r30';
-import {Artwork} from './art.js?v=20261208-namgang-water';
+import {Artwork} from './art.js?v=20261209-run-cycle';
 import {Sound} from './audio.js?v=20261208-demo-sound';
 import {CombatEffects} from './effects.js?v=20261208-cutin-fade';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
@@ -100,13 +100,13 @@ $('achievements-close').onclick=()=>$('achievements-dialog').close();$('ending-g
 $('court-select').onchange=()=>{stage=Number($('court-select').value);updateSelection()};
 async function animateLoading() {
  const canvas=$('loading-runners'), ctx=canvas.getContext('2d'), runners=new Artwork();
- const response=await fetch('assets/characters/frames.json?v=20261207-web-r29');
+ const response=await fetch('assets/characters/frames.json?v=20261209-run-cycle');
  if(!response.ok)return;
  const frames=await response.json(), ids=['hamo','ayo'];
  await Promise.all(ids.map(async id=>{
   const meta=frames[id], file='assets/characters/'+meta.run.file;
   const img=new Image();
-  img.src=file+'?v=20261207-web-r29';
+  img.src=file+'?v=20261209-run-cycle';
   await img.decode();
   runners.frames[id]=meta;
   runners.images.set(file,img);
@@ -116,7 +116,7 @@ async function animateLoading() {
   if($('loading').hidden||!$('retry').hidden)return;
   const t=(now-start)/1000, x=reduced?415:155+(t*108)%490;
   ctx.clearRect(0,0,canvas.width,canvas.height);
-  ids.forEach((id,i)=>runners.actor(ctx,id,x-i*130,219,243,0,{run:reduced?0:Math.floor(t*9)+i*2}));
+  ids.forEach((id,i)=>runners.actor(ctx,id,x-i*130,219,243,0,{run:reduced?0:Math.floor(t*12)+i*2}));
   if(!reduced)requestAnimationFrame(draw);
  }
  requestAnimationFrame(draw);
