@@ -1,6 +1,6 @@
 const endingPreview = new URLSearchParams(location.search).get('preview') === 'endings';
 import {heroes,challenges,normalizeSave,available,opponentFor,achieved,recordStoryWin,endingUnlocked,finalEndingUnlocked,endingStageCount,storySpeed} from './progression.js?v=20261209-final-journey';
-import {VictoryEnding} from './ending.js?v=20261209-ending-petals';
+import {VictoryEnding} from './ending.js?v=20261209-confetti-spacing';
 import {versusEncounter} from './versus-dialogue.js?v=20261209-final-journey';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';

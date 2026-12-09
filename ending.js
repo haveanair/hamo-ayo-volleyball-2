@@ -16,30 +16,34 @@ function confettiRandom(seed){
  return ((value^(value>>>16))>>>0)/4294967296;
 }
 const confettiColors=['#ffe18b','#ffafcc','#83dbed','#c6e5aa'];
-const confetti=Array.from({length:55},(_,i)=>{
+const COLUMNS=11;
+const ROWS=5;
+const confetti=Array.from({length:COLUMNS*ROWS},(_,i)=>{
  const seed=8*i+1;
  return {
-  x:confettiRandom(seed),y:confettiRandom(seed+1),
-  speed:35+confettiRandom(seed+2)*37,
-  phase:confettiRandom(seed+3)*Math.PI*2,
-  sway:9+confettiRandom(seed+4)*15,
-  flutter:1.4+confettiRandom(seed+5)*2,
-  size:3+confettiRandom(seed+6)*4,
+  x:(i%COLUMNS+.13+.74*confettiRandom(seed))/COLUMNS,
+  y:(Math.floor(i/COLUMNS)+confettiRandom(seed+1))/ROWS,
+  phase:confettiRandom(seed+2)*Math.PI*2,
+  sway:7+confettiRandom(seed+3)*11,
+  spin:.55+confettiRandom(seed+4)*.9,
+  size:.8+confettiRandom(seed+5)*.4,
   color:confettiColors[Math.floor(confettiRandom(seed+7)*confettiColors.length)]
  };
 });
 function drawConfetti(ctx,w,h,elapsed){
  const scale=Math.min(1.25,Math.max(.65,Math.min(w,h)/720));
+ const travel=h+36;
  for(const flake of confetti){
-  const x=flake.x*w+Math.sin(elapsed*1.1+flake.phase)*flake.sway*scale;
-  const fall=flake.y*(h+36)+elapsed*flake.speed*scale;
-  const y=fall%(h+36)-18;
-  const size=flake.size*scale;
-  const flutter=.78+.22*Math.sin(elapsed*flake.flutter+flake.phase);
-  ctx.fillStyle=flake.color;
-  ctx.beginPath();
-  ctx.ellipse(x,y,size*.57*flutter,size*.54,0,0,Math.PI*2);
-  ctx.fill();
+  const x=flake.x*w+Math.sin(elapsed*.86+flake.phase)*flake.sway*scale;
+  // A shared descent preserves spacing; individual flutter never accumulates
+  // into a dense group after the particles have been falling for a while.
+  const flutter=Math.sin(elapsed*1.05+flake.phase)*8*scale;
+  const fall=flake.y*travel+elapsed*48*scale+flutter;
+  const y=((fall%travel)+travel)%travel-18;
+  const size=scale*flake.size;
+  ctx.save();ctx.translate(x,y);ctx.rotate(flake.phase+elapsed*flake.spin);
+  ctx.fillStyle=flake.color;ctx.fillRect(-3*size,-5*size,6*size,10*size);
+  ctx.restore();
  }
 }
 export class VictoryEnding{
