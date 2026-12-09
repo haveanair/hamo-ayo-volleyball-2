@@ -1,16 +1,32 @@
 export class Sound {
- constructor(){this.music=new Audio();this.music.loop=true;this.surf=new Audio();this.surf.loop=true;this.surf.volume=.36;this.surf.src="assets/audio/title-surf.mp3";this.music.volume=.135;this.musicEnabled=true;this.paused=false;this.effectsEnabled=true;this.ctx=null;this.buffers=new Map();this.track=0;this.active=new Set()}
+ constructor(){this.music=new Audio();this.music.loop=true;this.surf=new Audio();this.surf.loop=true;this.surf.volume=.36;this.surf.src="assets/audio/title-surf.mp3";this.music.volume=.135;this.musicEnabled=true;this.paused=false;this.effectsEnabled=true;this.ctx=null;this.buffers=new Map();this.track=0;this.active=new Set();this.musicLevel=1;this.effectsLevel=1;this.testMusic=new Audio()}
  unlock(){try{this.ctx??=new (window.AudioContext||window.webkitAudioContext)();const ready=this.ctx.resume().catch(()=>{});this.syncMusic();this.syncSurf();return ready}catch{}}
- playTitle(){if(this.track!=='title'){this.track='title';this.music.src='assets/audio/title-jinju.mp3';this.music.volume=.32;this.music.load()}this.syncMusic();this.syncSurf()}
- playEnding(final=false){this.surf.pause();const track=final?'final-ending':'ending';if(this.track!==track){this.track=track;this.music.src=final?'assets/audio/final-journey.wav':'assets/audio/ending-jinju.wav';this.music.volume=.24;this.music.load()}if(this.musicEnabled)this.music.play().catch(()=>{})}
- playMusic(stage){this.surf.pause();this.music.volume=.135;const n=stage+1;if(n!==this.track){this.track=n;this.music.src=`assets/audio/stage-${n}.mp3`;this.music.load()}if(this.musicEnabled)this.music.play().catch(()=>{})}
+ playTitle(){if(this.track!=='title'){this.track='title';this.music.loop=true;this.music.src='assets/audio/title-jinju.mp3';this.music.volume=.32*this.musicLevel;this.music.load()}this.syncMusic();this.syncSurf()}
+ playEnding(final=false){this.surf.pause();const track=final?'final-ending':'ending';if(this.track!==track){this.track=track;this.music.loop=!final;this.music.src=final?'assets/audio/final-journey-medley.wav':'assets/audio/ending-jinju.wav';this.music.volume=(final?.48:.24)*this.musicLevel;this.music.load()}if(this.musicEnabled)this.music.play().catch(()=>{})}
+ playMusic(stage){this.surf.pause();this.music.volume=.135*this.musicLevel;const n=stage+1;if(n!==this.track){this.track=n;this.music.loop=true;this.music.src=`assets/audio/stage-${n}.mp3`;this.music.load()}if(this.musicEnabled)this.music.play().catch(()=>{})}
+ setLevels(music,effects){
+  this.musicLevel=music;this.effectsLevel=effects;
+  const base=this.track==='title'?.32:this.track==='final-ending'?.48:this.track==='ending'?.24:.135;
+  this.music.volume=base*music;this.surf.volume=.36*effects;this.testMusic.volume=.32*music;
+  this.syncSurf();
+ }
+ previewTrack(file){
+  this.music.pause();this.surf.pause();
+  this.testMusic.src='assets/audio/'+file;this.testMusic.volume=.32*this.musicLevel;
+  this.testMusic.play().catch(()=>{});
+ }
+ stopPreview(){
+  this.testMusic.pause();this.testMusic.removeAttribute('src');this.testMusic.load();
+  this.syncMusic();this.syncSurf();
+ }
+
  setMusic(on){this.musicEnabled=on;this.syncMusic()}
  setPaused(paused){this.paused=paused;this.syncMusic();this.syncSurf()}
- syncMusic(){if(!this.paused&&this.musicEnabled&&this.music.getAttribute('src'))this.music.play().catch(()=>{});else this.music.pause()}
+ syncMusic(){if(this.testMusic.paused&&!this.paused&&this.musicEnabled&&this.music.getAttribute('src'))this.music.play().catch(()=>{});else this.music.pause()}
  setEffects(on){this.effectsEnabled=on;this.syncSurf();if(!on)this.stopVoices()}
- syncSurf(){if(!this.paused&&this.effectsEnabled&&this.track==='title')this.surf.play().catch(()=>{});else this.surf.pause()}
- tone(freq=440,duration=.08,volume=.025){if(!this.effectsEnabled||!this.ctx||this.ctx.state!=='running')return;const o=this.ctx.createOscillator(),g=this.ctx.createGain(),t=this.ctx.currentTime;o.type='sine';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*.72,t+duration);g.gain.setValueAtTime(volume*1.26,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g);g.connect(this.ctx.destination);o.start(t);o.stop(t+duration);o.onended=()=>{o.disconnect();g.disconnect()}}
- async clip(file,volume=.6){if(!this.effectsEnabled||!this.ctx||this.ctx.state!=='running')return;const ctx=this.ctx;try{if(!this.buffers.has(file))this.buffers.set(file,fetch('assets/audio/'+file+'.wav').then(r=>{if(!r.ok)throw Error(file);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).catch(()=>null));const buffer=await this.buffers.get(file);if(!buffer||!this.effectsEnabled)return;const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=volume*1.26;source.connect(gain);gain.connect(ctx.destination);source.start();this.active.add(source);source.onended=()=>{this.active.delete(source);source.disconnect();gain.disconnect()}}catch{}}
+ syncSurf(){if(!this.paused&&this.effectsEnabled&&this.effectsLevel>0&&this.track==='title')this.surf.play().catch(()=>{});else this.surf.pause()}
+ tone(freq=440,duration=.08,volume=.025){if(!this.effectsEnabled||!this.ctx||this.ctx.state!=='running')return;const o=this.ctx.createOscillator(),g=this.ctx.createGain(),t=this.ctx.currentTime;o.type='sine';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*.72,t+duration);g.gain.setValueAtTime(volume*1.26*this.effectsLevel,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g);g.connect(this.ctx.destination);o.start(t);o.stop(t+duration);o.onended=()=>{o.disconnect();g.disconnect()}}
+ async clip(file,volume=.6){if(!this.effectsEnabled||!this.ctx||this.ctx.state!=='running')return;const ctx=this.ctx;try{if(!this.buffers.has(file))this.buffers.set(file,fetch('assets/audio/'+file+'.wav').then(r=>{if(!r.ok)throw Error(file);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).catch(()=>null));const buffer=await this.buffers.get(file);if(!buffer||!this.effectsEnabled)return;const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=volume*1.26*this.effectsLevel;source.connect(gain);gain.connect(ctx.destination);source.start();this.active.add(source);source.onended=()=>{this.active.delete(source);source.disconnect();gain.disconnect()}}catch{}}
  stopVoices(){for(const s of this.active)try{s.stop()}catch{}this.active.clear()}
  phase(phase,id){if(!phase)return;const files={1:'se_freeze_thunder_screen_shake',2:'se_cutin_slam_whoosh',3:'se_fire_ignite',4:'se_fire_shot_launch',5:'se_counter_clash',6:'se_big_explosion',7:'se_knockback_bounce',8:'se_knockdown'};if(files[phase])this.clip(files[phase],phase===6?.55:.45);if(phase===2&&['hamo','ayo','nongae','oso','powerduk','kimsimin'].includes(id))this.clip(id==='powerduk'?'vc_powerduk_coin_rush':'vc_'+id+'_super_call',.75)}
  praise(){for(const [delay,freq]of [[0,784],[90,988],[190,1319]])setTimeout(()=>this.tone(freq,.20,.065),delay)}
@@ -20,7 +36,7 @@ export class Sound {
   for(const [delay,from,to,duration,volume,type] of notes){
    const t=start+delay,o=ctx.createOscillator(),g=ctx.createGain();
    o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+duration);
-   g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(volume*1.26,t+.006);
+   g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(volume*1.26*this.effectsLevel,t+.006);
    g.gain.exponentialRampToValueAtTime(.001,t+duration);
    o.connect(g);g.connect(ctx.destination);this.active.add(o);o.onended=()=>{this.active.delete(o);o.disconnect();g.disconnect()};
    o.start(t);o.stop(t+duration);
@@ -54,8 +70,8 @@ export class Sound {
    this.impactBuffers.set(kind,buffer);
   }
   const source=ctx.createBufferSource();
-  source.buffer=this.impactBuffers.get(kind);source.connect(ctx.destination);this.active.add(source);
-  source.onended=()=>{this.active.delete(source);source.disconnect()};
+  source.buffer=this.impactBuffers.get(kind);const gain=ctx.createGain();gain.gain.value=this.effectsLevel;source.connect(gain);gain.connect(ctx.destination);this.active.add(source);
+  source.onended=()=>{this.active.delete(source);source.disconnect();gain.disconnect()};
   source.start();
  }
  receive(power){this.ballImpact(power?'power':'receive')}
