@@ -1,9 +1,31 @@
 export class Sound {
- constructor(){this.music=new Audio();this.music.loop=true;this.surf=new Audio();this.surf.loop=true;this.surf.volume=.36;this.surf.src="assets/audio/title-surf.mp3";this.music.volume=.135;this.musicEnabled=true;this.paused=false;this.effectsEnabled=true;this.ctx=null;this.buffers=new Map();this.track=0;this.active=new Set();this.musicLevel=1;this.effectsLevel=1;this.testMusic=new Audio()}
+ constructor(){this.music=new Audio();this.music.loop=true;this.surf=new Audio();this.surf.loop=true;this.surf.volume=.36;this.surf.src="assets/audio/title-surf.mp3";this.music.volume=.135;this.musicEnabled=true;this.paused=false;this.effectsEnabled=true;this.ctx=null;this.buffers=new Map();this.track=0;this.active=new Set();this.musicLevel=1;this.effectsLevel=1;this.testMusic=new Audio();this.stageTracks=new Map()}
  unlock(){try{this.ctx??=new (window.AudioContext||window.webkitAudioContext)();const ready=this.ctx.resume().catch(()=>{});this.syncMusic();this.syncSurf();return ready}catch{}}
- playTitle(){if(this.track!=='title'){this.track='title';this.music.loop=true;this.music.src='assets/audio/title-jinju.mp3';this.music.volume=.32*this.musicLevel;this.music.load()}this.syncMusic();this.syncSurf()}
- playEnding(final=false){this.surf.pause();const track=final?'final-ending':'ending';if(this.track!==track){this.track=track;this.music.loop=true;this.music.src=final?'assets/audio/final-journey-major.wav':'assets/audio/ending-jinju.wav';this.music.volume=(final?.48:.24)*this.musicLevel;this.music.load()}if(this.musicEnabled)this.music.play().catch(()=>{})}
- playMusic(stage){this.surf.pause();this.music.volume=.135*this.musicLevel;const n=stage+1;if(n!==this.track){this.track=n;this.music.loop=true;this.music.src=`assets/audio/stage-${n}.mp3`;this.music.load()}if(this.musicEnabled)this.music.play().catch(()=>{})}
+ playTitle(){if(this.track!=='title'){this.music.pause();this.music=new Audio();this.track='title';this.music.loop=true;this.music.src='assets/audio/title-jinju.mp3';this.music.volume=.32*this.musicLevel;this.music.load()}this.syncMusic();this.syncSurf()}
+ playEnding(final=false){this.surf.pause();const track=final?'final-ending':'ending';if(this.track!==track){this.music.pause();this.music=new Audio();this.track=track;this.music.loop=true;this.music.src=final?'assets/audio/final-journey-major.wav':'assets/audio/ending-jinju.wav';this.music.volume=(final?.48:.24)*this.musicLevel;this.music.load()}if(this.musicEnabled)this.music.play().catch(()=>{})}
+ prepareStage(stage){
+  if(stage<0||stage>=5||this.stageTracks.has(stage))return;
+  const media=new Audio();
+  media.preload='auto';
+  media.loop=true;
+  media.src='assets/audio/stage-'+(stage+1)+'.mp3';
+  this.stageTracks.set(stage,media);
+  media.load();
+ }
+ playMusic(stage){
+  this.surf.pause();
+  const n=stage+1;
+  if(n!==this.track){
+   this.music.pause();
+   this.prepareStage(stage);
+   this.music=this.stageTracks.get(stage);
+   this.music.currentTime=0;
+   this.track=n;
+  }
+  this.music.volume=.135*this.musicLevel;
+  if(this.musicEnabled)this.music.play().catch(()=>{});
+  this.prepareStage(stage+1);
+ }
  setLevels(music,effects){
   this.musicLevel=music;this.effectsLevel=effects;
   const base=this.track==='title'?.32:this.track==='final-ending'?.48:this.track==='ending'?.24:.135;

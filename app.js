@@ -5,7 +5,7 @@ import {versusEncounter} from './versus-dialogue.js?v=20261209-final-journey';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
 import {Artwork} from './art.js?v=20261208-namgang-water';
-import {Sound} from './audio.js?v=20261209-ending-music';
+import {Sound} from './audio.js?v=20261209-stage-preload';
 import {CombatEffects} from './effects.js?v=20261208-cutin-fade';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
 const combat=new CombatEffects();let lastHitter=0;
