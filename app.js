@@ -1,6 +1,6 @@
 const endingPreview = new URLSearchParams(location.search).get('preview') === 'endings';
 import {heroes,challenges,normalizeSave,available,opponentFor,achieved,recordStoryWin,endingUnlocked,finalEndingUnlocked,endingStageCount,storySpeed} from './progression.js?v=20261209-final-journey';
-import {VictoryEnding} from './ending.js?v=20261209-ending-music';
+import {VictoryEnding} from './ending.js?v=20261209-staff-roll-logo';
 import {versusEncounter} from './versus-dialogue.js?v=20261209-final-journey';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
@@ -35,7 +35,7 @@ const visualCore={get(field,side=0){const idx=field===0?side*2:field===1?side*2+
 let armedTitle=null;
 function armTitle(button){armedTitle=button;for(const b of document.querySelectorAll('.title-actions button')){const active=b===button;b.classList.toggle('menu-lit',active);b.setAttribute('aria-pressed',String(active))}}
 let sponsorAt=0,sponsorIndex=0;
-function sponsors(index=0){sponsorIndex=index;sponsorAt=performance.now();show('sponsor');$('sponsor').classList.toggle('powerduk-sponsor',index===1);$('sponsor-logo').src=index?'assets/brand/logo-horizontal.png':'assets/brand/powerotaking.png';$('sponsor-caption').textContent=index?'파워덕질':'경남서브컬처협회 파워오타킹';sound.track=0;sound.music.pause();sound.surf.pause()}
+function sponsors(index=0){sponsorIndex=index;sponsorAt=performance.now();show('sponsor');$('sponsor').classList.toggle('powerduk-sponsor',index===1);$('sponsor-logo').src=index?'assets/brand/logo-horizontal.png':'assets/brand/powerotaking-transparent.png';$('sponsor-caption').textContent=index?'파워덕질':'경남서브컬처협회 파워오타킹';sound.track=0;sound.music.pause();sound.surf.pause()}
 function advanceSponsor(){if(sponsorIndex===0)sponsors(1);else home()}
 function home(){armTitle(null);sound.stopVoices();show('title');$('title-ending').hidden=!heroes.some(id=>endingUnlocked(saved,id));titleAt=performance.now();if(endingPreview)showEndingGallery();const logo=$('title-logo-wrap');logo.classList.remove('hero-impact');void logo.offsetWidth;logo.classList.add('hero-impact');for(const delay of [510,690])setTimeout(()=>{if(screen==='title'){sound.tone(75,.22,.075);buzz(10)}},delay);sound.playTitle();$('title-start').focus({preventScroll:true})}
 function openSelection(){if(mode==='story')stage=Math.min(saved.routes[storyHero],4);sound.stopVoices();show('selection');side=0;updateSelection()}

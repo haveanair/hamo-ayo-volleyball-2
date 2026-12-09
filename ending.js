@@ -47,9 +47,12 @@ function drawConfetti(ctx,w,h,elapsed){
  }
 }
 export class VictoryEnding{
- constructor(root,art,sound,onHome){Object.assign(this,{root,art,sound,onHome,index:0,lineAt:0,started:0});root.innerHTML=`<canvas id="ending-canvas" aria-label="진주에서 다시 모인 여섯 친구"></canvas><div class="ending-heading"><small>다섯 스테이지를 모두 클리어했어요</small><h1>진주 한 바퀴, 완주!</h1></div><div class="ending-dialogue"><b id="ending-speaker"></b><p id="ending-line" aria-live="polite"></p><button id="ending-next">다음 ▸</button></div><div class="ending-credits" hidden><h2>함께여서 더 빛나는 진주</h2><p>공북문 · 남강 · 중앙시장 · 파워덕질 · 진주성 미디어아트</p><p>끝까지 함께해 주신 당신께<br><strong>고맙습니다!</strong></p><div><img src="assets/brand/powerotaking.png" alt="파워오타킹 경남서브컬처협회"><img src="assets/brand/logo-horizontal.png" alt="파워덕질"></div><p class="ending-credit-year">2026 파워덕질</p></div><button id="ending-home" hidden>타이틀로 돌아가기 →</button><button id="ending-skip">제작진 보기 »</button>`;root.insertAdjacentHTML('beforeend','<button type="button" id="ending-sound" hidden>음악 켜기</button>');this.soundButton=root.querySelector('#ending-sound');this.soundButton.onclick=()=>this.resumeSound();root.insertAdjacentHTML('beforeend','<div class="ending-roll" hidden><div class="ending-roll-track"></div></div><button type="button" id="ending-roll-skip" hidden>마지막 장면으로</button>');
+ constructor(root,art,sound,onHome){Object.assign(this,{root,art,sound,onHome,index:0,lineAt:0,started:0});root.innerHTML=`<canvas id="ending-canvas" aria-label="진주에서 다시 모인 여섯 친구"></canvas><div class="ending-heading"><small>다섯 스테이지를 모두 클리어했어요</small><h1>진주 한 바퀴, 완주!</h1></div><div class="ending-dialogue"><b id="ending-speaker"></b><p id="ending-line" aria-live="polite"></p><button id="ending-next">다음 ▸</button></div><div class="ending-credits" hidden><h2>함께여서 더 빛나는 진주</h2><p>공북문 · 남강 · 중앙시장 · 파워덕질 · 진주성 미디어아트</p><p>끝까지 함께해 주신 당신께<br><strong>고맙습니다!</strong></p><div><img src="assets/brand/powerotaking-transparent.png" alt="파워오타킹 경남서브컬처협회"><img src="assets/brand/logo-horizontal.png" alt="파워덕질"></div><p class="ending-credit-year">2026 파워덕질</p></div><button id="ending-home" hidden>타이틀로 돌아가기 →</button><button id="ending-skip">제작진 보기 »</button>`;root.insertAdjacentHTML('beforeend','<button type="button" id="ending-sound" hidden>음악 켜기</button>');this.soundButton=root.querySelector('#ending-sound');this.soundButton.onclick=()=>this.resumeSound();root.insertAdjacentHTML('beforeend','<div class="ending-roll" hidden><div class="ending-roll-track"></div></div><div class="ending-roll-controls" hidden><span id="ending-roll-speed"></span><button type="button" id="ending-roll-skip">건너뛰기</button></div>');
   this.roll=root.querySelector('.ending-roll');this.rollTrack=root.querySelector('.ending-roll-track');
-  this.rollSkip=root.querySelector('#ending-roll-skip');this.rollSkip.onclick=()=>this.finishRoll();
+  this.rollControls=root.querySelector('.ending-roll-controls');
+  this.rollSpeedLabel=root.querySelector('#ending-roll-speed');
+  this.roll.onclick=()=>this.speedUpRoll();
+  root.querySelector('#ending-roll-skip').onclick=()=>this.finishRoll();
   this.canvas=root.querySelector('canvas');this.canvasSize=new ResizeObserver(()=>this.resize());this.canvasSize.observe(this.canvas);root.querySelector('.ending-dialogue').onclick=()=>this.next();root.querySelector('#ending-skip').onclick=()=>this.credits();root.querySelector('#ending-home').onclick=onHome;this.resize()}
  resize(){
   const {width,height}=this.canvas.getBoundingClientRect();
@@ -60,13 +63,14 @@ export class VictoryEnding{
    this.canvas.height=renderHeight;
   }
  }
- start(now,hero='hamo'){this.journey=hero==='final';const epilogue=this.journey?finalJourney:endings[hero]||endings.hamo;lines=epilogue.lines;this.root.querySelector('.ending-heading h1').textContent=epilogue.title;this.root.querySelector('.ending-heading').hidden=false;this.started=now;this.index=0;this.roll.hidden=true;this.rollSkip.hidden=true;this.rolling=false;this.lineAt=now;this.root.querySelector('.ending-dialogue').hidden=false;this.root.querySelector('.ending-credits').hidden=true;this.root.querySelector('#ending-home').hidden=true;this.root.querySelector('#ending-skip').hidden=false;if(!this.journey)this.sound.playEnding();this.soundButton.hidden=!this.sound.musicEnabled||!this.sound.music.paused||this.sound.music.ended;this.sound.praise();this.resize();this.updateLine()}
+ start(now,hero='hamo'){this.journey=hero==='final';const epilogue=this.journey?finalJourney:endings[hero]||endings.hamo;lines=epilogue.lines;this.root.querySelector('.ending-heading h1').textContent=epilogue.title;this.root.querySelector('.ending-heading').hidden=false;this.started=now;this.index=0;this.roll.hidden=true;this.rollControls.hidden=true;this.rolling=false;this.rollPlayed=false;this.lineAt=now;this.root.querySelector('.ending-dialogue').hidden=false;this.root.querySelector('.ending-credits').hidden=true;this.root.querySelector('#ending-home').hidden=true;this.root.querySelector('#ending-skip').hidden=false;if(!this.journey)this.sound.playEnding();this.soundButton.hidden=!this.sound.musicEnabled||!this.sound.music.paused||this.sound.music.ended;this.sound.praise();this.resize();this.updateLine()}
  updateLine(){this.lastSpeechChar=0;const line=lines[this.index];if(this.journey)this.sound.playMusic(line[2]);this.root.dataset.endingLocation=String(line[2]??4);this.root.dataset.endingSpeaker=line[0];this.root.querySelector('.ending-heading small').textContent=this.journey?stages[line[2]].court:'다섯 스테이지를 모두 클리어했어요';this.root.querySelector('#ending-speaker').textContent=characters[line[0]].name;this.root.querySelector('#ending-line').textContent='';this.root.querySelector('#ending-next').textContent=this.index===lines.length-1?'함께한 사람들 ▸':'다음 ▸'}
  resumeSound(){this.sound.unlock();}
- next(){this.resumeSound();if(this.rolling){this.finishRoll();return}if(this.index>=lines.length)return;const now=performance.now(),line=lines[this.index];if(now-this.lineAt<line[1].length*32){this.lineAt=now-line[1].length*32;return}if(++this.index>=lines.length)this.credits();else{this.lineAt=now;this.updateLine();this.sound.tone(620,.06,.025)}}
- credits(){this.resumeSound();if(this.journey&&this.index<lines.length){this.startRoll();return}if(this.rolling){this.finishRoll();return}this.showFinalScene()}
+ next(){this.resumeSound();if(this.rolling){this.speedUpRoll();return}if(this.index>=lines.length)return;const now=performance.now(),line=lines[this.index];if(now-this.lineAt<line[1].length*32){this.lineAt=now-line[1].length*32;return}if(++this.index>=lines.length)this.credits();else{this.lineAt=now;this.updateLine();this.sound.tone(620,.06,.025)}}
+ credits(){this.resumeSound();if(this.rolling)return;if(this.journey&&!this.rollPlayed){this.startRoll();return}this.showFinalScene()}
  showFinalScene(){this.index=lines.length;this.root.querySelector('.ending-dialogue').hidden=true;this.root.querySelector('.ending-credits').hidden=false;this.root.querySelector('#ending-home').hidden=false;this.root.querySelector('#ending-skip').hidden=true}
  startRoll(){
+  this.rollPlayed=true;
   this.sound.playEnding(true);
   this.index=lines.length;
   this.root.querySelector('.ending-dialogue').hidden=true;
@@ -97,7 +101,7 @@ export class VictoryEnding{
    for(const text of section.lines||[])block.append(make('p',text));
    if(section.kind==='credits'){
     const logos=make('div','');logos.className='ending-roll-places';
-    logos.append(picture('assets/brand/logo-horizontal.png','파워덕질'),picture('assets/brand/powerotaking.png','파워오타킹'));block.append(logos);
+    logos.append(picture('assets/brand/logo-horizontal.png','파워덕질'),picture('assets/brand/powerotaking-transparent.png','파워오타킹'));block.append(logos);
    }
    if(section.kind==='development')block.append(picture('assets/brand/title-logo-2.png','하모VS아요 배구배틀 2'));
    if(section.kind==='cutins')for(const [id,character] of Object.entries(characters)){
@@ -105,14 +109,25 @@ export class VictoryEnding{
    }
    this.rollTrack.append(block);
   }
-  this.rolling=true;this.rollAt=performance.now();this.roll.hidden=false;this.rollSkip.hidden=false;
+  this.rolling=true;
+  this.rollAt=performance.now();this.rollOffset=0;this.rollSpeed=1;
+  this.rollSpeedLabel.textContent='화면을 누르면 2배속';
+  this.rollTrack.style.transform='translateY(0)';
+  this.roll.hidden=false;this.rollControls.hidden=false;
+ }
+ rollDistance(now){return this.rollOffset+(now-this.rollAt)*.045*this.rollSpeed;}
+ speedUpRoll(){
+  if(!this.rolling||this.rollSpeed===2)return;
+  const now=performance.now();
+  this.rollOffset=this.rollDistance(now);this.rollAt=now;this.rollSpeed=2;
+  this.rollSpeedLabel.textContent='2배속';
  }
  finishRoll(){
-  this.rolling=false;this.roll.hidden=true;this.rollSkip.hidden=true;
+  this.rolling=false;this.roll.hidden=true;this.rollControls.hidden=true;
   this.root.querySelector('.ending-heading').hidden=false;
   this.root.dataset.endingLocation='4';
   this.root.querySelector('.ending-heading small').textContent=stages[4].court;
   this.showFinalScene();
  }
- render(now){if(this.rolling){const distance=(now-this.rollAt)*.045;this.rollTrack.style.transform='translateY('+(-distance)+'px)';if(distance>this.rollTrack.offsetHeight)this.finishRoll();}this.soundButton.hidden=!this.sound.musicEnabled||!this.sound.music.paused||this.sound.music.ended;const c=this.canvas.getContext('2d'),w=this.canvas.width,h=this.canvas.height,time=now/1000,portrait=h>w;const stage=lines[this.index]?.[2]??4;this.art.backdrop(c,stage,w,h,time);c.fillStyle='#14224725';c.fillRect(0,0,w,h);const active=lines[this.index]?.[0],positions=portrait?[['oso',.17,.52],['nongae',.5,.50],['kimsimin',.83,.53],['powerduk',.17,.73],['hamo',.5,.76],['ayo',.83,.73]]:[['oso',.10,.73],['nongae',.255,.73],['hamo',.41,.73],['ayo',.575,.73],['powerduk',.745,.73],['kimsimin',.90,.73]];for(const [id,x,y]of positions){const base=Math.min(h*(portrait?.19:.31),w*(portrait?.24:.14)),height=Math.min(base,w*(portrait?.27:.15)/this.art.actorAspect(id)),cheer=this.index>=lines.length||id===active;this.art.actor(c,id,w*x,h*y,height,cheer?5:0,{facing:x>.5?-1:1,bob:cheer?Math.sin(time*4+x*9)*3:0,dim:false})}if(this.index<lines.length){const line=lines[this.index],count=Math.min(line[1].length,Math.floor((now-this.lineAt)/32));if(count-this.lastSpeechChar>=4){this.sound.speech(line[0]);this.lastSpeechChar=count}this.root.querySelector('#ending-line').textContent=line[1].replace(/([!?。！？]+|(?<![.])\.(?![.]))[ \t]+/g,'$1\n').slice(0,count)}if(this.journey||this.index>=lines.length)drawConfetti(c,w,h,Math.max(0,(now-this.started)/1000));this.art.foreground(c,stage,w,h,time);}
+ render(now){if(this.rolling){const distance=this.rollDistance(now);this.rollTrack.style.transform='translateY('+(-distance)+'px)';if(distance>this.rollTrack.offsetHeight)this.finishRoll();}this.soundButton.hidden=!this.sound.musicEnabled||!this.sound.music.paused||this.sound.music.ended;const c=this.canvas.getContext('2d'),w=this.canvas.width,h=this.canvas.height,time=now/1000,portrait=h>w;const stage=lines[this.index]?.[2]??4;this.art.backdrop(c,stage,w,h,time);c.fillStyle='#14224725';c.fillRect(0,0,w,h);const active=lines[this.index]?.[0],positions=portrait?[['oso',.17,.52],['nongae',.5,.50],['kimsimin',.83,.53],['powerduk',.17,.73],['hamo',.5,.76],['ayo',.83,.73]]:[['oso',.10,.73],['nongae',.255,.73],['hamo',.41,.73],['ayo',.575,.73],['powerduk',.745,.73],['kimsimin',.90,.73]];for(const [id,x,y]of positions){const base=Math.min(h*(portrait?.19:.31),w*(portrait?.24:.14)),height=Math.min(base,w*(portrait?.27:.15)/this.art.actorAspect(id)),cheer=this.index>=lines.length||id===active;this.art.actor(c,id,w*x,h*y,height,cheer?5:0,{facing:x>.5?-1:1,bob:cheer?Math.sin(time*4+x*9)*3:0,dim:false})}if(this.index<lines.length){const line=lines[this.index],count=Math.min(line[1].length,Math.floor((now-this.lineAt)/32));if(count-this.lastSpeechChar>=4){this.sound.speech(line[0]);this.lastSpeechChar=count}this.root.querySelector('#ending-line').textContent=line[1].replace(/([!?。！？]+|(?<![.])\.(?![.]))[ \t]+/g,'$1\n').slice(0,count)}if(this.journey||this.index>=lines.length)drawConfetti(c,w,h,Math.max(0,(now-this.started)/1000));this.art.foreground(c,stage,w,h,time);}
 }
