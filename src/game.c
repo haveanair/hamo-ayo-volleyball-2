@@ -503,7 +503,6 @@ static void move_player(Game* game, Player* player, PlayerInput input)
     if(player->computer) move_speed = cpu_profile(game)->move_speed;
 
     const unsigned roulette = game->roulette[player->is_right];
-    if(roulette & 2) move_speed += 3;
     if((roulette & 4) && ((game->tick + player->is_right) & 1u) && !input.action_pressed) return;
     if(game->groggy_ticks[player->is_right]) return;
     if(player->state == PLAYER_LYING) {
@@ -515,9 +514,9 @@ static void move_player(Game* game, Player* player, PlayerInput input)
     if(player->state < PLAYER_DIVING) velocity_x = input.x_direction * move_speed;
     else if(player->state == PLAYER_DIVING) velocity_x = player->diving_direction * 8;
 
-    if((roulette & 10) && player->state < PLAYER_DIVING) {
+    if((roulette & 8) && player->state < PLAYER_DIVING) {
         const int previous = game->roulette_velocity[player->is_right];
-        const int change = (roulette & 8) ? ((game->tick % 3u) == 0u ? 1 : 0) : 2;
+        const int change = (game->tick % 3u) == 0u ? 1 : 0;
         velocity_x = previous + clamp_int(velocity_x - previous,-change,change);
     }
     int old_x = player->x;
@@ -864,8 +863,17 @@ void game_tick(Game* game, PlayerInput player_one_input, PlayerInput player_two_
         if(game->counter_window[index]) --game->counter_window[index];
         if(inputs[index].action_pressed) game->counter_window[index]=4;
     }
-    move_player(game, &game->players[0], inputs[0]);
-    move_player(game, &game->players[1], inputs[1]);
+    for(index=0;index<2;index++) {
+        Player* player = &game->players[index];
+        PlayerInput motion = inputs[index];
+        const int16_t previous_x = player->x;
+        move_player(game, player, motion);
+        if(game->roulette[index] & 2) {
+            motion.action_pressed = 0;
+            move_player(game, player, motion);
+            player->x_velocity = (int8_t)(player->x - previous_x);
+        }
+    }
 
     if(game->super_phase==SUPER_FIRE) {
         int target=game->super_target;
