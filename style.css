@@ -414,3 +414,27 @@ body:not([data-screen=match]) #pause {display: none}
 }
 
 @media(orientation:portrait) and (max-width:650px){body[data-screen=selection] .selection-view{grid-template-columns:repeat(2,minmax(0,1fr))}.selection-side>.match-options{justify-content:stretch}.selection-side>.match-options>label{min-width:0}}
+
+/* Both local players use the same vertical arrangement. */
+body.touch[data-screen=match][data-mode=local] .touch-pad {
+  --local-stick-size: clamp(94px, 25vmin, 130px);
+  width: var(--local-stick-size) !important;
+  flex-flow: column nowrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 6px !important;
+}
+body.touch[data-screen=match][data-mode=local] .touch-pad > b {
+  position: static;
+  order: -2;
+}
+body.touch[data-screen=match][data-mode=local] .touch-pad > .attack {
+  order: -1;
+  width: 100% !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  touch-action: none;
+}
+body.touch[data-screen=match][data-mode=local] .touch-pad > .analog-stick {
+  width: 100%;
+}
