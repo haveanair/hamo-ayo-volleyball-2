@@ -82,13 +82,13 @@ function consumeRouletteAttack(side){
 }
 
 const rouletteRewards=[
- ['득점 2배','#ffd66e',1,false],['이동 가속 2배','#63f3aa',2,false],
+ ['득점 2배','#ffd66e',1,false],
  ['상대 감속','#ed8cff',4,true],['상대 코트 결빙','#83dcff',8,true],
  ['상대 점수 −1','#ff927c',0,true],['필살기 게이지 MAX','#fff3ad',0,false],
  ['이동 가속 1.5배','#9dff83',64,false]
 ];
 const deathmatchRewards=[
- ['공격력 2배','#ffd66e',1,false],['이동 가속 2배','#63f3aa',2,false],
+ ['공격력 2배','#ffd66e',1,false],
  ['상대 감속','#ed8cff',4,true],['상대 코트 결빙','#83dcff',8,true],
  ['체력 20 회복','#ff9fd2',0,false],['필살기 게이지 MAX','#fff3ad',0,false],
  ['피해 무효 1회','#a6f7ff',16,false],['피해 절반','#ffe0a1',32,false],['이동 가속 1.5배','#9dff83',64,false]
@@ -98,7 +98,7 @@ const rouletteSetting=$('roulette-setting');
 try{rouletteSetting.checked=localStorage.getItem('hamo-ayo.roulette')!=='off'}catch{}
 rouletteSetting.onchange=()=>{try{localStorage.setItem('hamo-ayo.roulette',rouletteSetting.checked?'on':'off')}catch{}};
 let roulette;
-const retryRewards=['난이도 한 단계 완화','2점 먼저 시작','필살기 게이지 MAX','1분 이동 가속 1.5배','1분 이동 가속 2배'];
+const retryRewards=['난이도 한 단계 완화','2점 먼저 시작','필살기 게이지 MAX','1분 이동 가속 1.5배'];
 function resetRoulette(){
  roulette={enabled:mode==='deathmatch'||rouletteSetting.checked,tick:0,next:24,item:null,
   counts:[0,0],snackDirection:1,roll:null,active:[null,null],iceBrokenAt:[-Infinity,-Infinity],notice:null};
@@ -121,7 +121,7 @@ function rouletteInput(){
  if(r.roll&&t>=r.roll.end){
   const side=r.roll.side,effect=r.roll.effect,[name,color,flag,opponent]=matchRewards()[effect];
   if(flag)r.active[opponent?1-side:side]={name,color,flag,until:t+((flag!==4)?500*storySpeed(matchDifficulty):250)};
-  else if(effect===4)flags[side]=mode==='deathmatch'?65536:4096;
+  else if(effect===3)flags[side]=mode==='deathmatch'?65536:4096;
   else flags[side]=mode==='deathmatch'?131072:8192;
   buzz('roll');r.notice={name,color,side,until:t+50};r.roll=null;
  }
@@ -315,11 +315,11 @@ function startMatch(retryReward=-1){
  resetRoulette();
  if(retryReward===1)core.step(16384,0);
  if(retryReward===2)core.step(32768,0);
- if(retryReward===3||retryReward===4)roulette.active[0]={name:retryReward===3?'이동 가속 1.5배':'이동 가속 2배',color:retryReward===3?'#9dff83':'#63f3aa',flag:retryReward===3?64:2,until:1500*storySpeed(matchDifficulty)};
+ if(retryReward===3)roulette.active[0]={name:'이동 가속 1.5배',color:'#9dff83',flag:64,until:1500*storySpeed(matchDifficulty)};
  if(retryReward>=0)roulette.notice={name:retryRewards[retryReward],color:'#fff3ad',until:50};
 handled=false;resetPose();acc=0;last=performance.now();lastPhase=0;combat.reset();lastHitter=0;voiceScore='';trail.length=0;powerTrailOwner=null;setNames();$('message').textContent='';$('stage-label').textContent=(mode==='story'?`${stage+1} / 5 · `:mode==='local'?'2인 대전 · ':mode==='deathmatch'?'데스매치 · ':'컴퓨터 대전 · ')+stages[stage].court;sound.playMusic(stage);$('court').focus({preventScroll:true});fit()}
 function start(){sound.unlock();sound.tone(790,.1);if(mode==='story')intro(stage,startMatch);else{stage=Number($('court-select').value);const ids=names();const lines=mode==='deathmatch'?deathmatchEncounter(...ids,stage):varyEncounter(versusEncounter(...ids),...ids,mode+stage);beginText(lines,ids[1],startMatch)}}
-function finish(){if(handled)return;handled=true;clearInput();const won=core.get(10,0)===0;const score=mode==='deathmatch'?'':`${core.get(5,0)} : ${core.get(5,1)}`;if(won){saved.wins++;if(mode==='story')recordStoryWin(saved,storyHero,stage,matchDifficulty,matchTarget);storeSave()}$('result').hidden=false;$('result-kicker').textContent=won?'멋진 경기!':'한 번 더 도전!';$('result-title').textContent=mode==='local'?`${characters[names()[core.get(10,0)]].name} 승리!`:won?'멋진 승부였어요!':'다시 이어 받을 수 있어요!';$('result-score').hidden=mode==='deathmatch';$('result-score').textContent=score;const retryPool=matchDifficulty===1?[1,2,3,4]:[0,1,2,3,4];let retryReward=-1;const showRetry=!won&&mode!=='local'&&mode!=='deathmatch'&&roulette?.enabled;$('result-copy').textContent=mode==='story'?(won?stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'진주 한 바퀴를 완주했어요!':'잘했어요! 난이도 3 이상, 10점 이상으로 '+endingStageCount(saved,storyHero)+'/5 코트를 이겼어요. 다음에는 엔딩을 노려 보세요!'):'다음 만남이 기다리고 있어요.':'놓친 공보다, 다음에 받을 공을 생각해요!'):'함께한 한 판, 고마워요!';$('result-next').textContent=mode==='story'&&won?(stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'함께한 이야기 →':'타이틀로 →'):'다음 만남으로 →'):'다시 한 판 →';if(showRetry){
+function finish(){if(handled)return;handled=true;clearInput();const won=core.get(10,0)===0;const score=mode==='deathmatch'?'':`${core.get(5,0)} : ${core.get(5,1)}`;if(won){saved.wins++;if(mode==='story')recordStoryWin(saved,storyHero,stage,matchDifficulty,matchTarget);storeSave()}$('result').hidden=false;$('result-kicker').textContent=won?'멋진 경기!':'한 번 더 도전!';$('result-title').textContent=mode==='local'?`${characters[names()[core.get(10,0)]].name} 승리!`:won?'멋진 승부였어요!':'다시 이어 받을 수 있어요!';$('result-score').hidden=mode==='deathmatch';$('result-score').textContent=score;const retryPool=matchDifficulty===1?[1,2,3]:[0,1,2,3];let retryReward=-1;const showRetry=!won&&mode!=='local'&&mode!=='deathmatch'&&roulette?.enabled;$('result-copy').textContent=mode==='story'?(won?stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'진주 한 바퀴를 완주했어요!':'잘했어요! 난이도 3 이상, 10점 이상으로 '+endingStageCount(saved,storyHero)+'/5 코트를 이겼어요. 다음에는 엔딩을 노려 보세요!'):'다음 만남이 기다리고 있어요.':'놓친 공보다, 다음에 받을 공을 생각해요!'):'함께한 한 판, 고마워요!';$('result-next').textContent=mode==='story'&&won?(stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'함께한 이야기 →':'타이틀로 →'):'다음 만남으로 →'):'다시 한 판 →';if(showRetry){
  const label=$('result-copy'),button=$('result-next');
  button.disabled=true;
  const started=performance.now();let stopped=null;
