@@ -93,7 +93,8 @@ const deathmatchRewards=[
  ['체력 20 회복','#ff9fd2',0,false],['필살기 게이지 MAX','#fff3ad',0,false],
  ['피해 무효 1회','#a6f7ff',16,false],['피해 절반','#ffe0a1',32,false],['이동 가속 1.5배','#9dff83',64,false]
 ];
-const matchRewards=()=>mode==='deathmatch'?deathmatchRewards:rouletteRewards;
+const localRouletteRewards=[...rouletteRewards,['상대 점수 +1','#ffa08e',0,true]];
+const matchRewards=()=>mode==='deathmatch'?deathmatchRewards:mode==='local'?localRouletteRewards:rouletteRewards;
 const rouletteSetting=$('roulette-setting');
 try{rouletteSetting.checked=localStorage.getItem('hamo-ayo.roulette')!=='off'}catch{}
 rouletteSetting.onchange=()=>{try{localStorage.setItem('hamo-ayo.roulette',rouletteSetting.checked?'on':'off')}catch{}};
@@ -126,6 +127,7 @@ function rouletteInput(){
  if(r.roll&&t>=r.roll.end){
   const side=r.roll.side,effect=r.roll.effect,[name,color,flag,opponent]=matchRewards()[effect];
   if(flag)r.active[opponent?1-side:side]={name,color,flag,until:t+((flag!==4)?500*storySpeed(matchDifficulty):250)};
+  else if(name==='상대 점수 +1')flags[side]=2097152;
   else if(effect===3)flags[side]=mode==='deathmatch'?65536:4096;
   else flags[side]=mode==='deathmatch'?131072:8192;
   sound.rouletteConfirm();buzz('roll');r.notice={name,color,side,until:t+50};r.roll=null;
@@ -599,4 +601,4 @@ async function animateLoading() {
  requestAnimationFrame(draw);
 }
 animateLoading().catch(()=>{});
-try{const result=await Promise.all([fetch('public/game.wasm?v=easier-cpu').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame)}catch(error){$('loading-text').textContent='준비 중 문제가 생겼어요. 실행하기.cmd로 실행한 뒤 다시 시도해 주세요.';$('retry').hidden=false;console.error(error)}
+try{const result=await Promise.all([fetch('public/game.wasm?v=local-opponent-point').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame)}catch(error){$('loading-text').textContent='준비 중 문제가 생겼어요. 실행하기.cmd로 실행한 뒤 다시 시도해 주세요.';$('retry').hidden=false;console.error(error)}

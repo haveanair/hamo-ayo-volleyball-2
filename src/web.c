@@ -38,6 +38,18 @@ void step(int a, int b) {
         if(a & 131072) g.charge[0] = 10;
         if(b & 131072) g.charge[1] = 10;
     }
+    if(g.mode == GAME_MODE_LINK && !g.deathmatch && g.rally_state != RALLY_MATCH_OVER) {
+        const int recipient = (a & 2097152) ? 1 : (b & 2097152) ? 0 : -1;
+        if(recipient >= 0 && ++g.scores[recipient] >= g.match_win_score) {
+            g.point_winner = recipient;
+            g.rally_state = RALLY_MATCH_OVER;
+            g.super_phase = 0;
+            g.state_ticks = 0;
+            g.players[recipient].state = PLAYER_WINNER;
+            g.players[recipient ^ 1].state = PLAYER_LOSER;
+            return;
+        }
+    }
     game_tick(&g,input(a),input(b));
 }
 int get(int f, int s) {
