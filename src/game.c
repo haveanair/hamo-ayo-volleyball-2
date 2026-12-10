@@ -161,6 +161,7 @@ void game_init(Game* game, GameMode mode, uint8_t cpu_level, uint8_t match_win_s
     game->impact_x = game->impact_y = 0;
     game->impact_serial = game->counter_serial = game->impact_beat = 0;
     game->impact_pulse = 0;
+    game->counter_chain = 0;
     game->voice_serial[0] = game->voice_serial[1] = 0;
     game->voice_cue[0] = game->voice_cue[1] = 0;
     game->contacts[0] = game->contacts[1] = 0;
@@ -565,7 +566,7 @@ static void move_player(Game* game, Player* player, PlayerInput input)
     }
 }
 
-static uint8_t player_ball_overlap(const Player* player, const Ball* ball)
+static uint8_t player_ball_overlap(const Game* game, const Player* player, const Ball* ball)
 {
     return (uint8_t)(iabs(ball->x - player->x) <= PLAYER_HALF_LENGTH &&
                      iabs(ball->y - player->y) <= PLAYER_HALF_LENGTH);
@@ -637,7 +638,10 @@ static void award_point(Game* game)
     uint8_t loser = game->ball.x < WORLD_HALF_WIDTH ? 0u : 1u;
     uint8_t winner = (uint8_t)(1u - loser);
 
-    ++game->scores[winner];
+    unsigned multiplier = game->counter_chain < 2 ? 1u : 1u << (game->counter_chain - 1);
+    unsigned score = game->scores[winner] + multiplier;
+    game->scores[winner] = score > 255 ? 255 : score;
+    game->counter_chain = 0;
     game->super_phase = 0;
     game->groggy_ticks[0] = game->groggy_ticks[1] = 0;
     game->server = winner;
@@ -752,6 +756,7 @@ static void super_fire_contact(Game* g, PlayerInput input) {
         g->super_owner=(uint8_t)target;g->super_target=(uint8_t)(target^1);
         g->super_phase=SUPER_COUNTER;g->phase_ticks=8;
         g->counter_window[target]=0;g->ball.x_velocity=target?-26:26;
+        if (g->counter_chain < 8) ++g->counter_chain;
         ++g->counter_serial;cue(g,target,7);g->sound_events|=(1u<<8);
     } else {
         g->super_phase=SUPER_EXPLOSION;g->phase_ticks=SUPER_EXPLOSION_TICKS;
@@ -844,13 +849,13 @@ void game_tick(Game* game, PlayerInput player_one_input, PlayerInput player_two_
 
     if(game->super_phase==SUPER_FIRE) {
         int target=game->super_target;
-        if(player_ball_overlap(&game->players[target],&game->ball))
+        if(player_ball_overlap(game, &game->players[target],&game->ball))
             super_fire_contact(game,inputs[target]);
         return;
     }
     for(index = 0; index < 2; ++index) {
         Player* player = &game->players[index];
-        if(player_ball_overlap(player, &game->ball)) {
+        if(player_ball_overlap(game, player, &game->ball)) {
             if(!player->collision_latched) {
                 collide_ball_with_player(game, player, inputs[index]);
                 player->collision_latched = 1;

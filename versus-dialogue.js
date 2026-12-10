@@ -39,3 +39,19 @@ powerduk:['같은 기종 발견! 버튼 상태부터 확인해 볼까?','겉은 
 kimsimin:['같은 자리에 같은 수비가 둘이라. 빈틈을 찾기 어렵겠군.','빈틈이 없다 여기는 순간 마음에 틈이 생기지.','스스로를 경계할 좋은 상대를 만났네.','오늘은 성을 두고 다투는 것이 아니라, 서로를 단련하는 것이니.','말보다 먼저 움직이는 한 발로 답하겠네.','그 다짐, 나도 같은 마음일세. 정정당당히 겨루세!']
 };
 export function versusEncounter(left,right){if(left===right)return mirrors[left].map((text,i)=>[i%2?right:left,text,i%3===0?'happy':'ready']);const key=[left,right].sort().join('|'),script=scripts[key];if(!script)throw Error('대화 조합 누락: '+key);return script.map(([speaker,text],i)=>[speaker,text,i===script.length-1?'excited':i%3===0?'happy':'ready'])}
+
+const openings=[
+ ['첫 공은 어디로 보낼 생각이야?','힌트는 하나만 줄게. 끝까지 공을 봐!'],
+ ['아까 연습할 때 공이 네트 위에 딱 멈췄어.','이번엔 어느 쪽으로 떨어질지 끝까지 보자.'],
+ ['방금 응원 소리 들었어? 내 이름 같았는데!','둘 다 부른 거야. 한 명만 뛰면 경기가 안 되잖아!'],
+ ['코트 반대편은 멀어 보이는데 공은 금방 오더라.','그러니까 인사는 지금 해 두자. 잘 부탁해!'],
+ ['세 번쯤 이어 받으면 몸이 풀릴 것 같아.','세다가 네 번째 공을 놓치면 내가 하나부터 다시 셀게!']
+];
+const encounterVisits=new Map();
+export function varyEncounter(lines,left,right,context='versus'){
+ const key=context+':'+left+':'+right;
+ const visit=encounterVisits.get(key)||0;
+ encounterVisits.set(key,(visit+1)%openings.length);
+ const [first,second]=openings[visit];
+ return [[left,first,'ready'],[right,second,'happy'],...lines];
+}

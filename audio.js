@@ -64,8 +64,8 @@ export class Sound {
    o.start(t);o.stop(t+duration);
   }
  }
- jump(){this.playCue([[0,240,540,.13,.11,'triangle']])}
- action(dive){this.playCue([[0,dive?305:1060,dive?95:230,.13,.09,'triangle']])}
+ jump(preview=false){this.playCue([[0,240,540,.13,preview?.34:.11,'triangle']])}
+ action(dive,preview=false){this.playCue([[0,dive?305:1060,dive?125:230,.13,preview?.32:.09,'triangle']])}
  // A short pressure transient followed by the resonant shell of the ball.
  ballImpact(kind){
   const ctx=this.ctx;

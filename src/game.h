@@ -127,6 +127,7 @@ typedef struct Game {
     int16_t impact_y;
     uint32_t impact_serial;
     uint32_t counter_serial;
+    uint8_t counter_chain;
     uint32_t impact_beat;
     uint8_t impact_pulse;
     uint32_t voice_serial[2];

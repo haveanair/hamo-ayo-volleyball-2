@@ -47,6 +47,7 @@ int get(int f, int s) {
     case 39:return g.rescue_effect[s]; case 40:return g.rescue_x[s];
     case 41:return g.rescue_serial[s];
     case 42:return g.server;
+    case 43:return g.counter_chain < 2 ? 1 : 1 << (g.counter_chain - 1);
     default:return 0;
     }
 }
