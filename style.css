@@ -360,3 +360,7 @@ body:not([data-screen=match]) #pause {display: none}
 
 .selection-side>.match-options{display:grid;grid-template-rows:repeat(2,minmax(22px,auto))}
 .match-options>label:last-child{grid-row:2}
+
+.selection-side>.match-options{width:clamp(146px,16vw,210px);grid-template-rows:repeat(2,28px);gap:3px}
+.selection-side>.match-options>label{display:grid;grid-template-columns:minmax(0,1fr) 65px;align-items:center;justify-items:start}
+.selection-side>.match-options select{width:100%;min-width:0;max-width:none}
