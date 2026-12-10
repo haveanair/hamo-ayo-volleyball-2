@@ -18,6 +18,12 @@ static PlayerInput input(int b) {
     return p;
 }
 void step(int a, int b) {
+    g.roulette[0] = (a >> 8) & 15;
+    g.roulette[1] = (b >> 8) & 15;
+    if((a & 4096) && g.scores[1]) --g.scores[1];
+    if((b & 4096) && g.scores[0]) --g.scores[0];
+    if(a & 8192) g.charge[0] = g.charge[0] >= 8 ? 10 : g.charge[0] + 2;
+    if(b & 8192) g.charge[1] = g.charge[1] >= 8 ? 10 : g.charge[1] + 2;
     game_tick(&g,input(a),input(b));
 }
 int get(int f, int s) {

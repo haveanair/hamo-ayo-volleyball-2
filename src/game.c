@@ -502,6 +502,9 @@ static void move_player(Game* game, Player* player, PlayerInput input)
 
     if(player->computer) move_speed = cpu_profile(game)->move_speed;
 
+    const unsigned roulette = game->roulette[player->is_right];
+    if(roulette & 2) move_speed += 3;
+    if(roulette & 4) move_speed = (move_speed + 1) / 2;
     if(game->groggy_ticks[player->is_right]) return;
     if(player->state == PLAYER_LYING) {
         if(player->lying_ticks > 0) --player->lying_ticks;
@@ -512,6 +515,8 @@ static void move_player(Game* game, Player* player, PlayerInput input)
     if(player->state < PLAYER_DIVING) velocity_x = input.x_direction * move_speed;
     else if(player->state == PLAYER_DIVING) velocity_x = player->diving_direction * 8;
 
+    if((roulette & 8) && player->state < PLAYER_DIVING)
+        velocity_x = (player->x_velocity * 3 + velocity_x * 2) / 5;
     int old_x = player->x;
     future_x = player->x + velocity_x;
     if(!player->is_right) {
@@ -649,6 +654,7 @@ static void award_point(Game* game)
     uint8_t winner = (uint8_t)(1u - loser);
 
     unsigned multiplier = game->counter_chain < 2 ? 1u : 1u << (game->counter_chain - 1);
+    if(game->roulette[winner] & 1) multiplier *= 2;
     unsigned score = game->scores[winner] + multiplier;
     game->scores[winner] = score > 255 ? 255 : score;
     game->counter_chain = 0;
