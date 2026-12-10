@@ -17,7 +17,8 @@ const saveKey='hamo-ayo-web.v1';let matchDifficulty=3,matchTarget=15;let saved=n
 function storeSave(){try{localStorage.setItem(saveKey,JSON.stringify(saved))}catch{}}
 let core=null,screen='loading',mode='story',stage=Math.min(saved.cleared,4),chosen=['hamo','ayo'],storyHero='hamo',replayHero='hamo',side=0,cursor=0,paused=false,handled=false,last=performance.now(),acc=0,t=0,lastPhase=0,voiceScore='',haptics='vibrate' in navigator;
 const analogs=new Map();
-function drawCollectible(ctx,kind,size,animation=0){
+const marketSnacks=['kimbap','tteokbokki','fruit','fishcake'];
+function drawCollectible(ctx,kind,size,animation=0,snack='kimbap'){
  ctx.save();
  ctx.scale(size/28,size/28);
  ctx.lineWidth=1.4;ctx.lineJoin='round';ctx.lineCap='round';
@@ -39,8 +40,33 @@ function drawCollectible(ctx,kind,size,animation=0){
    path(()=>{ctx.moveTo(-2,7);ctx.quadraticCurveTo(-6,0,-5,-5);},null,'#ffe8f2');
    break;
   case 2:
-   path(()=>{ctx.moveTo(-12,12);ctx.lineTo(11,-10);},null,'#874a32');
-   oval(-6,5,6,5,'#86d29c','#41654c');oval(0,-1,6,5,'#fff1c9','#947956');oval(6,-7,6,5,'#f7a2aa','#a65460');
+   switch(snack){
+    case 'kimbap':
+     for(const [x,y] of [[-4,-4],[4,3]]){
+      oval(x,y+3,7.8,6.7,'#30433b','#132721');
+      oval(x,y,7.8,6.4,'#20332d','#132721');
+      oval(x,y,6.1,4.8,'#fff2ce');
+      oval(x-2,y+.3,1.5,1.7,'#f58138');oval(x+1.6,y-1.2,1.8,1.2,'#e6c348');
+      oval(x+1,y+1.8,2,1,'#65a45a');
+     }
+     break;
+    case 'tteokbokki':
+     path(()=>{ctx.moveTo(-12,0);ctx.lineTo(-9,8);ctx.quadraticCurveTo(0,13,9,8);ctx.lineTo(12,0);ctx.closePath()},'#fff2d5','#722b29');
+     oval(0,0,12,5,'#d84027','#722b29');
+     ctx.lineWidth=4;path(()=>{ctx.moveTo(-7,-2);ctx.lineTo(-2,.5);ctx.moveTo(0,-3);ctx.lineTo(5,-1);ctx.moveTo(2,3);ctx.lineTo(7,2)},null,'#ffb47c');
+     break;
+    case 'fruit':
+     oval(4,4,7.6,7.1,'#ffa63d','#9e482a');
+     oval(-4,1,7.5,8,'#e65e49','#963733');
+     oval(-6,-2,2,3,'#ff9b79');
+     path(()=>{ctx.moveTo(-4,-5);ctx.lineTo(-3,-11);ctx.moveTo(-3,-8);ctx.quadraticCurveTo(0,-14,5,-10);ctx.quadraticCurveTo(1,-6,-3,-8);},'#80bb4c','#4b723a');
+     break;
+    case 'fishcake':
+     path(()=>{ctx.moveTo(-10,13);ctx.lineTo(9,-12)},null,'#855032');
+     path(()=>{ctx.moveTo(6,-10);ctx.quadraticCurveTo(13,-8,7,-4);ctx.lineTo(-1,-3);ctx.quadraticCurveTo(9,0,4,5);ctx.lineTo(-6,6);ctx.quadraticCurveTo(-1,8,-5,10);ctx.lineTo(-10,6);ctx.quadraticCurveTo(-11,1,-5,0);ctx.lineTo(-1,-1);ctx.quadraticCurveTo(-8,-5,-3,-8);ctx.closePath()},'#efb670','#98562f');
+     path(()=>{ctx.moveTo(5,-7);ctx.lineTo(-2,-5);ctx.moveTo(3,1);ctx.lineTo(-5,4)},null,'#ffe1a0');
+     break;
+   }
    break;
   case 3:
    ctx.scale(.32+.68*Math.abs(Math.cos(animation)),1);
@@ -137,6 +163,7 @@ function rouletteInput(){
   const [x,y]=stage===3?coinSpots[Math.floor(Math.random()*coinSpots.length)]:[origin,70];
   r.item={origin,x,y,born:t,rotation:0,scale:1,alpha:1,phase:Math.random()*Math.PI*2};
   if(stage===2){
+   r.item.snack=marketSnacks[Math.floor(Math.random()*marketSnacks.length)];
    const direction=r.snackDirection;
    r.snackDirection=-direction;
    r.item.flight={direction,duration:76+Math.random()*25,
@@ -222,7 +249,7 @@ function drawRoulette(c,w,h,ids){
   c.save();c.translate(item.x/432*w,art.worldY(item.y,w,h));
   c.rotate(item.rotation);c.scale(item.scale,stage===3?1:item.scale);
   c.globalAlpha=item.alpha;
-  drawCollectible(c,stage,size*[1.22,1.22,1.85,1.92,1.65][stage],(t-item.born)*.24);
+  drawCollectible(c,stage,size*[1.22,1.22,1.85,1.92,1.65][stage],(t-item.born)*.24,item.snack);
   c.restore();
  }
  for(let i=0;i<2;i++){
