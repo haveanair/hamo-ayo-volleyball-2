@@ -1,10 +1,44 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>진주 미니게임 테스트</title>
-<style>
-@font-face{font-family:Jua;src:url('../assets/fonts/Jua-Regular.woff2?v=r31') format('woff2');font-weight:400 1000;font-display:block}
-*{box-sizing:border-box}body{margin:0;background:#18293b;color:#fff4db;font:18px Jua,sans-serif}main{max-width:800px;margin:auto;padding:20px}h1{margin:0 0 16px}nav{display:flex;flex-wrap:wrap;gap:8px}button{font:inherit;padding:9px 14px;color:#14283a;background:#ffdc85;border:0;border-radius:8px;touch-action:manipulation}button[aria-pressed=true]{background:#9ee8de}canvas{display:block;width:100%;background:#102337;border-radius:12px;touch-action:none}p{margin:12px 0}#actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}#status{min-height:1.5em}.ranks{margin-top:20px}input{font:inherit;max-width:12em;padding:5px 8px;border-radius:6px;border:0}ol{padding-left:2em;line-height:1.65}.own{color:#9ee8de}.latest{font-weight:bold}
-
-#touch-controls{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:12px}
-.practice-stick{width:clamp(94px,25vmin,130px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#142e4d;border:2px solid #fff9;touch-action:none}
-.practice-stick span{width:39%;aspect-ratio:1;border-radius:50%;background:#fff4d9;pointer-events:none}
-#touch-controls button{width:78px;height:78px;border-radius:50%;touch-action:none}
-</style><main><a href="../" style="color:#9ee8de">← 타이틀로</a><h1>진주 미니게임</h1><nav id="menu" aria-label="미니게임"></nav><p id="help"></p><p>기본은 레벨 5까지 누구나 플레이할 수 있습니다. 스토리에서 해당 스테이지를 난이도 4 이상으로 이기면 어려움, 난이도 5로 이기면 엔들리스가 열립니다.</p><p>키보드 방향키 · Space 공격 / 모바일 왼쪽 스틱 · 오른쪽 공격</p><canvas id="court" width="720" height="370"></canvas><div id="actions"><label id="difficulty-label">난이도 <select id="difficulty"><option value="basic">기본</option><option value="hard">어려움</option><option value="endless">엔들리스</option></select></label><button id="start">시작</button></div><div id="touch-controls"></div><p id="status" role="status"></p><section class="ranks"><h2>TOP 10</h2><label>내 이름 <input id="player" maxlength="16" autocomplete="off"></label><p id="best"></p><p id="empty-ranks">아직 기록이 없습니다.</p><ol id="top-ten"></ol></section></main><script type="module" src="play.js?v=fireworks-behind-fortress"></script></html>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>진주 배구 미니게임</title>
+<link rel="stylesheet" href="practice.css?v=viewport-hud">
+</head>
+<body>
+<main>
+ <header class="menu-bar">
+  <a href="../">타이틀로</a>
+  <label class="game-picker"><select id="menu" aria-label="미니게임 선택"></select></label>
+  <button id="show-help" type="button">조작 안내</button>
+ </header>
+ <section class="court-frame" aria-label="미니게임 경기장">
+  <canvas id="court" width="720" height="370"></canvas>
+ </section>
+ <div id="touch-controls" aria-label="터치 조작"></div>
+ <div id="actions">
+  <label id="difficulty-label">난이도 <select id="difficulty"><option value="basic">기본</option><option value="hard">어려움</option><option value="endless">엔들리스</option></select></label>
+  <button id="start" type="button">시작</button>
+  <button id="show-ranks" type="button">TOP 10</button>
+ </div>
+ <p id="status" role="status"></p>
+</main>
+<dialog id="help-dialog">
+ <form method="dialog"><button class="close">닫기</button></form>
+ <h2>조작 안내</h2>
+ <p id="help"></p>
+ <p>키보드 방향키 · Space 공격<br>모바일 왼쪽 스틱 · 오른쪽 공격</p>
+ <p>기본은 레벨 5까지 누구나 플레이할 수 있습니다. 스토리에서 해당 스테이지를 난이도 4 이상으로 이기면 어려움, 난이도 5로 이기면 엔들리스가 열립니다.</p>
+</dialog>
+<dialog id="rank-dialog">
+ <form method="dialog"><button class="close">닫기</button></form>
+ <h2>TOP 10</h2>
+ <label>내 이름 <input id="player" maxlength="16" autocomplete="off"></label>
+ <p id="best"></p>
+ <p id="empty-ranks">아직 기록이 없습니다.</p>
+ <ol id="top-ten"></ol>
+</dialog>
+<script type="module" src="play.js?v=viewport-hud"></script>
+</body>
+</html>

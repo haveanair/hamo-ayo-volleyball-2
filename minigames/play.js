@@ -110,7 +110,10 @@ function tone(hz){
   o.connect(v);v.connect(audio.destination);o.start(t);o.stop(t+.11);
  }catch{}
 }
-function text(message,x,y,size=23,color='#fff4db'){
+const overlayText=[];
+function text(...args){overlayText.push(args);}
+function flushText(){for(const args of overlayText.splice(0))paintText(...args);}
+function paintText(message,x,y,size=23,color='#fff4db'){
  c.font=size+'px Jua, sans-serif';c.textAlign='center';c.strokeStyle='#163047';c.lineWidth=Math.max(2,size*.12);c.strokeText(message,x,y);c.fillStyle=color;c.fillText(message,x,y);
 }
 function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);}
@@ -125,13 +128,15 @@ function select(index){
  for(const option of difficulty.options)option.disabled=!hasMode(index,option.value);
  startButton.disabled=!art.ready;
  status.textContent='';
- for(const [i,b] of [...menu.children].entries())b.setAttribute('aria-pressed',String(i===index));
+ menu.value=String(index);
  showRanks();
 }
 games.forEach(([name],i)=>{
- const button=document.createElement('button');button.textContent=name;
- button.onclick=()=>select(i);menu.append(button);
+ const option=document.createElement('option');option.textContent=name;option.value=String(i);menu.append(option);
 });
+menu.onchange=()=>select(Number(menu.value));
+byId('show-help').onclick=()=>byId('help-dialog').showModal();
+byId('show-ranks').onclick=()=>{showRanks();byId('rank-dialog').showModal();};
 function launch(){
  if(!art.ready||!hasMode(mode,difficulty.value))return;
  g={hard:difficulty.value!=='basic',endless:difficulty.value==='endless',limit:difficulty.value==='basic'?5:12,player,score:0,combo:0,round:0,last:performance.now()/1000,
@@ -251,7 +256,7 @@ function draw(now){
  rect(0,0,W,H,'#102337');
  if(art.ready){art.backdrop(c,mode,W,H,now);art.court(c,W,H);}
  text(games[mode][0],W/2,38,26,colors[mode]);
- if(!g){if(art.ready){art.actor(c,actors[mode],mode===0?180:350,FLOOR,116,0,{facing:1});if(mode===0)art.actor(c,'hamo',550,FLOOR,120,0,{facing:-1});art.net(c,W,H);art.foreground(c,mode,W,H,now);text('시작을 눌러 도전하세요',W/2,116);}return}
+ if(!g){if(art.ready){art.actor(c,actors[mode],mode===0?180:350,FLOOR,116,0,{facing:1});if(mode===0)art.actor(c,'hamo',550,FLOOR,120,0,{facing:-1});art.net(c,W,H);art.foreground(c,mode,W,H,now);text('시작을 눌러 도전하세요',W/2,116);}flushText();return}
  update(now);
  const p=g.packet,t=now-g.at;
  if(mode===2){
@@ -285,6 +290,7 @@ function draw(now){
  }
  text(g.endless?'Lv. '+g.round:g.round+' / '+g.limit,65,69,17);text(g.score+'점',658,69,20);
  text(g.done?'기록 저장 완료':g.note,360,353,20);
+ flushText();
 }
 function down(action){
  if(!g||g.done)return;
@@ -325,7 +331,7 @@ for(const [action,label] of [['attack','공격']]){
  touchControls.append(b);
 }
 window.addEventListener('keydown',e=>{
- if(e.target.closest('input,button')||!controls[e.code])return;
+ if(document.querySelector('dialog[open]')||e.target.closest('input,button,select')||!controls[e.code])return;
  e.preventDefault();if(!e.repeat)down(controls[e.code]);
 });
 window.addEventListener('keyup',e=>held.delete(controls[e.code]));
