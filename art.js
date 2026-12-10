@@ -148,6 +148,7 @@ export class Artwork {
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){const nx=(x+.5-size/2)/(size/2-1),ny=(y+.5-size/2)/(size/2-1),d=nx*nx+ny*ny;if(d>1)continue;const nz=Math.sqrt(1-d),qx=Math.cos(yaw)*nx+Math.sin(yaw)*nz,qz0=-Math.sin(yaw)*nx+Math.cos(yaw)*nz,qy=Math.cos(pitch)*ny-Math.sin(pitch)*qz0,qz=Math.sin(pitch)*ny+Math.cos(pitch)*qz0,v=[qx,qy,qz],abs=v.map(Math.abs),face=abs.indexOf(Math.max(...abs)),major=abs[face],axis=face===0?qy/major:face===1?qz/major:qx/major,t=Math.min(.99999,Math.max(0,(axis+1)/2)),panel=Math.floor(t*3),stripe=Math.abs(t*3-Math.round(t*3)),sorted=abs.slice().sort((a,b)=>b-a),seam=stripe<.018||sorted[0]-sorted[1]<.012;const color=seam?[73,100,123]:palette[(panel+face+(v[face]<0?1:0))%3],shade=.79+.19*nz-.07*nx-.09*ny,i=(y*size+x)*4;for(let j=0;j<3;j++)image.data[i+j]=Math.min(255,color[j]*shade);image.data[i+3]=Math.min(255,(1-Math.sqrt(d))*size*255)}
   g.putImageData(image,0,0);this.volleyball=c;return c;
  }
+ ballRadius(w,h){return 2*Math.min(w*.022,h*.035)}
  ball(ctx,x,y,r,angle=0,power=false,tint='#eaa155'){
   ctx.save();ctx.translate(x,y);if(power){const glow=ctx.createRadialGradient(0,0,r*.4,0,0,r*2.5);glow.addColorStop(0,tint+'aa');glow.addColorStop(1,tint+'00');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,r*2.5,0,Math.PI*2);ctx.fill()}
   ctx.save();ctx.rotate(angle);ctx.drawImage(this.volleyballTexture(),-r,-r,r*2,r*2);ctx.restore();if(power){ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();ctx.globalCompositeOperation='color';ctx.fillStyle=tint;ctx.fillRect(-r,-r,r*2,r*2);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.34;ctx.fillRect(-r,-r,r*2,r*2);ctx.restore()}const shine=ctx.createRadialGradient(-r*.37,-r*.4,r*.02,0,0,r);shine.addColorStop(0,'#ffffff55');shine.addColorStop(.5,'#ffffff00');shine.addColorStop(1,'#19365728');ctx.fillStyle=shine;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#54778b';ctx.lineWidth=Math.max(1,r*.025);ctx.stroke();ctx.restore()
@@ -307,7 +308,7 @@ export class Artwork {
    for(let i=8;i>=1;i--)if(beat-i*.85>=0)reboundTrail.push([...this.superRicochet(core,beat-i*.85),i]);
 
   }
-  const bx=ballX/432*w,by=this.worldY(ballY,w,h),r=2*Math.min(w*.022,h*.035),power=core.get(12,0)>0||phase>=3&&phase<=5,tint=superStyles[ids[phase>=3&&phase<=5?owner:lastHitter]]?.main||'#e8b05f';
+  const bx=ballX/432*w,by=this.worldY(ballY,w,h),r=this.ballRadius(w,h),power=core.get(12,0)>0||phase>=3&&phase<=5,tint=superStyles[ids[phase>=3&&phase<=5?owner:lastHitter]]?.main||'#e8b05f';
   effects?.battlefield(ctx,w,h,time,core,v=>this.worldY(v,w,h)/h);
   const effectId=ids[phase>=3&&phase<=5?owner:lastHitter];if(effects){let lastGhost=null;for(const p of particles){const life=Math.max(0,1-(time-p.time)/(p.super?1.35:1.2));if(!life)continue;const gx=p.x*w,gy=p.y*h;if(lastGhost&&Math.hypot(gx-lastGhost.x,gy-lastGhost.y)<r*.85)continue;ctx.save();ctx.globalAlpha=.65*Math.pow(life,.75);this.ball(ctx,gx,gy,r*(.88+.12*life),p.time*.8,p.super,tint);ctx.restore();lastGhost={x:gx,y:gy}}if(power&&phase>=3&&phase<=5){effects.projectile(ctx,bx,by,r,time,effectId,(core.get(3,0)-core.get(33,0))/432*w,this.worldY(core.get(4,0),w,h)-this.worldY(core.get(34,0),w,h));effects.aura(ctx,bx,by,r,time,effectId,true)}}
   for(const [x,y,i] of reboundTrail){

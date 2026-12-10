@@ -1,4 +1,4 @@
-import {Artwork} from '../art.js';
+import {Artwork} from '../art.js?v=shared-ball-radius';
 const games=[
  ['아요 · 하모와 연속 토스','하모와 아요가 번갈아 공을 받아요. 공이 받는 친구의 머리 위에 내려왔을 때 공격을 누르세요. 한 번 놓치면 랠리가 끝납니다.'],
  ['논개 · 남강 블로킹','좌우로 이동해 공의 길을 읽고, 타이밍에 맞춰 점프해 막으세요.'],
@@ -81,7 +81,7 @@ async function loadArt(){
  art.ready=true;select(mode);
 }
 const colors=['#df9c55','#53b7bf','#e481a0','#ad9cf4','#ef7663'];
-const buttons=byId('actions');
+const touchControls=byId('touch-controls');
 const held=new Set();
 let mode=0,g=null,audio=null;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
@@ -98,7 +98,7 @@ function tone(hz){
  }catch{}
 }
 function text(message,x,y,size=23,color='#fff4db'){
- c.font='bold '+size+'px system-ui';c.textAlign='center';c.fillStyle=color;c.fillText(message,x,y);
+ c.font=size+'px Jua, sans-serif';c.textAlign='center';c.strokeStyle='#163047';c.lineWidth=Math.max(2,size*.12);c.strokeText(message,x,y);c.fillStyle=color;c.fillText(message,x,y);
 }
 function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);}
 function disk(x,y,r,color){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill();}
@@ -123,7 +123,7 @@ function launch(){
  if(!art.ready||!hasMode(mode,difficulty.value))return;
  g={hard:difficulty.value!=='basic',endless:difficulty.value==='endless',limit:difficulty.value==='basic'?5:12,player,score:0,combo:0,round:0,last:performance.now()/1000,
   x:mode===1?355:180,y:FLOOR,vy:0,dive:0,done:false,note:'',at:0};
- held.clear();status.textContent='';tone(440);nextRound(g.last);
+ held.clear();status.textContent='';g.kickoff=g.last+3;g.countLabel='';nextRound(g.kickoff);
 }
 function nextRound(now){
  const round=g.round++;
@@ -203,8 +203,8 @@ function attack(now){
  }
 }
 function update(now){
- if(g.done)return;
- const dt=clamp(now-g.last,0,.04);g.last=now;
+ if(g.done||now<g.kickoff)return;
+ const dt=clamp(now-Math.max(g.last,g.kickoff),0,.04);g.last=now;
  const p=g.packet,t=now-g.at;
  const dir=(held.has('right')?1:0)-(held.has('left')?1:0);
  if(g.dive>0){
@@ -252,23 +252,53 @@ function draw(now){
   art.actor(c,'hamo',550,FLOOR,120,posing(550),{facing:-1});
   if(!g.done&&g.cue)text('지금!',g.round%2?180:550,174,25,'#ffe073');
  }else playPosition(g.x,g.y);
- const [x,y]=g.frozenBall||activeBall(now);art.ball(c,x,y,mode===4?15:12,now*4,mode===4);
+ const [x,y]=g.frozenBall||activeBall(Math.max(now,g.kickoff));
+ art.ball(c,x,y,art.ballRadius(W,H),now*.8,mode===4);
+ if(now<g.kickoff+.42){
+  const label=now<g.kickoff?String(Math.ceil(g.kickoff-now)):'GO';
+  if(label!==g.countLabel){g.countLabel=label;tone(label==='GO'?900:530);}
+  text(label,W/2,H*.49,74,'#ffdb79');
+ }
  text(g.endless?'Lv. '+g.round:g.round+' / '+g.limit,65,69,17);text(g.score+'점',658,69,20);
  text(g.done?'기록 저장 완료':g.note,360,353,20);
 }
 function down(action){
  if(!g||g.done)return;
  const now=performance.now()/1000;
+ if(now<g.kickoff)return;
  held.add(action);
  if(action==='attack')attack(now);
  if(action==='jump'&&mode!==0&&mode!==3&&!g.jumpHeld){jump();g.jumpHeld=true;}
 }
 const controls={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'attack'};
-for(const [action,label] of [['left','◀'],['jump','점프'],['right','▶'],['attack','공격']]){
+const stick=document.createElement('div');stick.className='practice-stick';stick.setAttribute('aria-label','이동 및 점프');
+const knob=document.createElement('span');stick.append(knob);touchControls.append(stick);
+let stickPointer=null;
+const stickDirections=['left','right','jump'];
+function updateStick(event){
+ if(event.pointerId!==stickPointer)return;
+ const box=stick.getBoundingClientRect();
+ const x=(event.clientX-box.left-box.width/2)/(box.width/2);
+ const y=(event.clientY-box.top-box.height/2)/(box.height/2);
+ const length=Math.max(1,Math.hypot(x,y));
+ knob.style.transform='translate('+x/length*box.width*.28+'px,'+y/length*box.height*.28+'px)';
+ const next=[x<-.28,x>.28,y<-.55];
+ for(const [index,action] of stickDirections.entries()){
+  if(next[index]){if(!held.has(action))down(action);}
+  else held.delete(action);
+ }
+}
+stick.onpointerdown=event=>{if(stickPointer!==null)return;event.preventDefault();stickPointer=event.pointerId;stick.setPointerCapture(event.pointerId);updateStick(event);};
+stick.onpointermove=updateStick;
+stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=event=>{
+ if(event.pointerId!==stickPointer)return;
+ stickPointer=null;knob.style.transform='';for(const action of stickDirections)held.delete(action);
+};
+for(const [action,label] of [['attack','공격']]){
  const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-label',label);
  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);down(action);};
  b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>held.delete(action);
- buttons.append(b);
+ touchControls.append(b);
 }
 window.addEventListener('keydown',e=>{
  if(e.target.closest('input,button')||!controls[e.code])return;
