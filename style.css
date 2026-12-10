@@ -361,9 +361,44 @@ body:not([data-screen=match]) #pause {display: none}
 .selection-side>.match-options{display:grid;grid-template-rows:repeat(2,minmax(22px,auto))}
 .match-options>label:last-child{grid-row:2}
 
-.selection-side>.match-options{width:clamp(146px,16vw,210px);grid-template-rows:repeat(2,28px);gap:3px}
-.selection-side>.match-options>label{display:grid;grid-template-columns:minmax(0,1fr) 65px;align-items:center;justify-items:start}
-.selection-side>.match-options select{width:100%;min-width:0;max-width:none}
+.selection-side>.match-options {
+  --numeric-width: 65px;
+  --difficulty-width: 148px;
+  --label-width: 7em;
+  right: 5%;
+  width: max-content;
+  grid-template-rows: repeat(2, 28px);
+  gap: 3px;
+}
+.selection-side>.match-options>label {
+  display: grid;
+  grid-template-columns: var(--label-width) var(--numeric-width);
+  align-items: center;
+  justify-items: start;
+}
+.selection-side>.match-options>#level-label {
+  grid-template-columns: var(--label-width) var(--difficulty-width);
+}
+.selection-side>.match-options select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+}
+@media (max-height: 590px) and (orientation: landscape), (max-width: 650px) and (orientation: portrait) {
+  .selection-side>.match-options {
+    --label-width: 6em;
+    --difficulty-width: 118px;
+  }
+  .selection-side>.match-options select { font-size: 13px; }
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  body[data-screen=selection] .selection-view:has(#level-label:not([hidden])) {
+    grid-template-columns: minmax(201px, 1fr) minmax(0, 1fr);
+  }
+}
 
 @media(orientation:portrait) and (max-width:650px){
  body[data-screen=selection] .selection-view,
