@@ -208,27 +208,53 @@ export class Artwork {
   ctx.save();
   if(progress===1){
    const impact=age-13;
-   const spread=Math.min(1,.25+impact*.17);
+   const spread=Math.min(1,.64+impact*.18);
+   const unit=Math.min(w,h);
+   const flash=Math.max(0,1-impact/4);
    ctx.translate(atX,atY);
-   const flash=Math.max(0,1-impact/5);
-   if(flash){ctx.fillStyle='rgba(230,249,255,'+flash*.35+')';ctx.fillRect(-w,-h,w*2,h*2);}
-   for(let ray=0;ray<13;ray++){
-    const angle=ray*Math.PI*2/13+Math.sin(ray*17)*.15;
-    ctx.save();ctx.rotate(angle);
-    const length=Math.hypot(w,h)*(.24+(ray*7%11)*.028)*spread;
+   if(flash){ctx.fillStyle='rgba(230,249,255,'+flash*.48+')';ctx.fillRect(-w,-h,w*2,h*2);}
+   const rays=17;
+   const angleOf=ray=>ray*Math.PI*2/rays+Math.sin(ray*17)*.15;
+   ctx.save();
+   ctx.filter='blur('+impactBlur*.85+'px)';
+   const crack=()=>{
+    ctx.strokeStyle='#11223edf';ctx.lineWidth=unit*.019;ctx.stroke();
+    ctx.strokeStyle='#e3f8ff';ctx.lineWidth=unit*.008;ctx.stroke();
+   };
+   for(let ray=0;ray<rays;ray++){
+    ctx.save();ctx.rotate(angleOf(ray));
+    const length=Math.hypot(w,h)*(.40+(ray*7%11)*.035)*spread;
+    const fork=(ray%2?1:-1)*unit*.045;
     ctx.beginPath();ctx.moveTo(0,0);
-    ctx.lineTo(size*.9,size*.12);ctx.lineTo(length*.56,-size*.27);
-    ctx.lineTo(length*.76,size*.09);ctx.lineTo(length,0);
-    ctx.moveTo(length*.56,-size*.27);ctx.lineTo(length*.73,-size*.65);
-    ctx.filter='blur('+impactBlur*.85+'px)';
-    ctx.strokeStyle='#162e47ba';ctx.lineWidth=4;ctx.stroke();
-    ctx.strokeStyle='#eafaffdf';ctx.lineWidth=1.6;ctx.stroke();
-    if(impact<18){
-     const travel=impact/18, shardX=size*(1+travel*2.4);
-     ctx.globalAlpha=1-travel;ctx.filter='blur('+impactBlur*(.68+travel*.4)+'px)';ctx.fillStyle='#c1f2ff';
-     ctx.beginPath();ctx.moveTo(shardX,-size*.12);ctx.lineTo(shardX+size*.18,0);ctx.lineTo(shardX,size*.07);ctx.closePath();ctx.fill();
+    ctx.lineTo(length*.31,fork*.5);ctx.lineTo(length*.51,-fork);
+    ctx.lineTo(length*.74,fork*.4);ctx.lineTo(length,0);
+    ctx.moveTo(length*.51,-fork);ctx.lineTo(length*.67,-fork*2.8);
+    ctx.lineTo(length*.82,-fork*3.2);crack();ctx.restore();
+   }
+   for(const ring of [.34,.52]){
+    ctx.beginPath();
+    for(let ray=0;ray<=rays;ray++){
+     const index=ray%rays,angle=angleOf(index);
+     const distance=unit*(ring+Math.sin(index*9.1)*.055)*spread;
+     if(ray===0)ctx.moveTo(Math.cos(angle)*distance,Math.sin(angle)*distance);
+     else ctx.lineTo(Math.cos(angle)*distance,Math.sin(angle)*distance);
     }
-    ctx.restore();
+    crack();
+   }
+   ctx.restore();
+   if(impact<22){
+    const travel=impact/22,opacity=1-travel;
+    for(let i=0;i<28;i++){
+     const angle=angleOf(i%rays)+Math.sin(i*8)*.22;
+     const distance=unit*(.13+travel*(.55+(i%6)*.10));
+     const shard=unit*(.022+(i%5)*.012)*(1+travel*.45);
+     ctx.save();ctx.rotate(angle);ctx.translate(distance,0);ctx.rotate(i+travel*(i%2?9:-10));
+     ctx.globalAlpha*=opacity;
+     ctx.filter='blur('+impactBlur*(.6+travel*.65)+'px)';
+     ctx.fillStyle=i%3?'#a9d9f5d9':'#effbff';
+     ctx.beginPath();ctx.moveTo(-shard,-shard*.32);ctx.lineTo(shard,-shard*.72);ctx.lineTo(shard*.51,shard*.64);ctx.lineTo(-shard*.3,shard*.45);ctx.closePath();ctx.fill();
+     ctx.strokeStyle='#effbff';ctx.lineWidth=unit*.003;ctx.stroke();ctx.restore();
+    }
    }
    ctx.translate(-atX,-atY);
   }
