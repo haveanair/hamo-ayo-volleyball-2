@@ -474,3 +474,17 @@ body.touch[data-screen=match][data-mode=local] .touch-pad > .analog-stick {
 .death-health span{position:absolute;inset:0;text-align:center;color:#fff;font-size:clamp(9px,1.35cqw,16px);text-shadow:1px 1px #571e16}
 #death-vs{background:#b61f2d;color:#ffe65d;padding:.24em .36em;line-height:1;align-self:start;clip-path:polygon(0 30%,15% 22%,14% 0,38% 13%,56% 0,69% 15%,97% 4%,92% 31%,100% 54%,86% 63%,90% 95%,60% 83%,47% 100%,33% 84%,4% 95%,12% 66%,0 52%);font-size:clamp(24px,6cqw,76px);-webkit-text-stroke:2px #5b1824;text-shadow:0 3px #5b1824}
 body[data-mode=deathmatch] .match-options>label#level-label{grid-row:2}
+
+body[data-mode=deathmatch] #selection::before {
+  background:linear-gradient(105deg,#421630e6,#57244da8 48%,#2e1b48dc);
+  backdrop-filter:blur(3px);
+}
+body[data-mode=deathmatch] #selection :is(h1,h2,p,label,button,small,b,select) {
+  color:#fff1e8;
+  -webkit-text-stroke:0;
+  text-shadow:0 1px 3px #2e1533,0 0 6px #421832;
+}
+body[data-mode=deathmatch] #selection select {border-color:#eab6d2}
+body[data-mode=deathmatch] #selection option {background:#4a284a;color:#fff1e8}
+body[data-mode=deathmatch] #selection :is(.versus-sign,#start) {color:#ffd47e}
+body[data-mode=deathmatch] #selection #selection-home {background:#5c2c51;color:#fff1e8}
