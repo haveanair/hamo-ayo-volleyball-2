@@ -4,7 +4,7 @@ const games=[
  ['논개 · 남강 블로킹','좌우로 이동해 공의 길을 읽고, 타이밍에 맞춰 점프해 막으세요.'],
  ['오소 · 중앙시장 코스 공략','불이 켜진 표적을 향해 공중에서 방향 공격. 낮은 표적은 스파이크로 노리세요.'],
  ['파워덕질 · 코인 다이빙','공을 놓치기 전에 방향과 공격을 눌러 몸을 던지세요. 코인은 리시브로 획득합니다.'],
- ['김시민 · 진주성 반격','예고 방향을 읽고 자리로 이동한 뒤 점프 공격으로 초필살기를 받아치세요.']
+ ['김시민 · 진주성 반격','바닥에 뜨는 수비 위치로 이동한 뒤, 공이 가까워지면 점프하고 공중에서 공격하세요. 키보드는 ↑ 또는 W로 점프, Space로 공격합니다.']
 ];
 const byId=id=>document.getElementById(id);
 const canvas=byId('court'),c=canvas.getContext('2d'),status=byId('status');
@@ -212,7 +212,10 @@ function attack(now){
  }else if(mode===4){
   if(t>.55&&g.y<FLOOR-12&&Math.abs(g.x-bx)<58&&Math.abs(g.y-25-by)<66){
    g.hit={x:bx,y:by,toX:695,toY:82,at:now};resolve(true,now,150);
-  }else resolve(false,now);
+  }else{
+   resolve(false,now);
+   g.note=g.y>=FLOOR-12?'점프한 뒤 공격하세요':Math.abs(g.x-bx)>=58?'공 쪽으로 더 이동하세요':'공이 가까워질 때 공격하세요';
+  }
  }
 }
 function update(now){
@@ -256,7 +259,15 @@ function draw(now){
   disk(p.targetX,p.low?285:154,19,'#cc6071');
   text(p.low?'↓ 궤적 · 위+공격':p.side<0?'←+공격':'→+공격',360,77,19);
  }
- if(mode===4&&t<.52)text('예고 지점',p.lane,132,22,'#ffc962');
+ if(mode===4&&!g.done&&!g.resolved&&t>=0){
+  c.save();c.strokeStyle='#fbd769';c.fillStyle='#ffd25a4d';c.lineWidth=3;
+  c.beginPath();c.ellipse(p.lane,FLOOR+2,39,9,0,0,Math.PI*2);c.fill();c.stroke();c.restore();
+  const arriving=t>=.52+p.duration*.56;
+  const [incomingX,incomingY]=activeBall(now);
+  const ready=g.y<FLOOR-12&&Math.abs(g.x-incomingX)<58&&Math.abs(g.y-25-incomingY)<66;
+  const cue=ready?'지금 공격!':Math.abs(g.x-p.lane)>36?'노란 표시로 이동':arriving?'점프!':'공이 올 때까지 기다리세요';
+  text(cue,W/2,104,25,ready?'#9effba':'#ffc962');
+ }
  if(mode===0){
   const posing=x=>g.lastTossX===x&&now-g.lastTossAt<.23?3:0;
   art.actor(c,'ayo',180,FLOOR,116,posing(180),{facing:1});
