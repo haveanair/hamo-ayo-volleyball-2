@@ -6,7 +6,7 @@ import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialog
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
 import {Artwork} from './art.js?v=buff-label-colors';
-import {Sound} from './audio.js?v=roulette-cues';
+import {Sound} from './audio.js?v=collectible-cues';
 import {CombatEffects} from './effects.js?v=20261208-cutin-fade';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
 const combat=new CombatEffects();let lastHitter=0;
@@ -192,8 +192,7 @@ function rouletteInput(){
     if(Math.abs(x-itemX)>halfWidth+radius||itemY<feet-frame.h*scale-radius||itemY>feet+radius)continue;
    r.item=null;r.next=t+40;
    if(++r.counts[side]===3){r.counts[side]=0;r.roll={side,born:t,end:side===1&&mode!=='local'?t+35:Infinity,effect:Math.floor(Math.random()*matchRewards().length)};}
-    if(stage===3)sound.playCue([[0,988,988,.078,.17,'square'],[.072,1568,1568,.14,.14,'square']]);
-    else sound.tone(720,.08);
+    sound.pickup(stage);
     break;
    }
   }
@@ -429,6 +428,7 @@ for(const slider of [musicSlider,effectsSlider])slider.oninput=()=>{
  try{localStorage.setItem(volumeKey,JSON.stringify({music:Number(musicSlider.value),effects:Number(effectsSlider.value)}))}catch{}
 };
 const testEffects=[
+ ...['나뭇잎','벚꽃잎','간식','동전','반딧불'].map((name,stage)=>['pickup-'+stage,name+' 획득',()=>sound.pickup(stage)]),
  ['roulette-tick','룰렛 회전',()=>sound.rouletteTick()],
  ['roulette-confirm','룰렛 결과 확정',()=>sound.rouletteConfirm()],
  ['receive','일반 서브 / 리시브',()=>sound.receive(false)],

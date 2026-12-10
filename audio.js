@@ -64,6 +64,16 @@ export class Sound {
    o.start(t);o.stop(t+duration);
   }
  }
+ pickup(stage){
+  const cues=[
+   [[0,780,430,.09,.13,'triangle'],[.035,1040,730,.08,.055,'sine']],
+   [[0,1047,990,.075,.11,'sine'],[.055,1397,1330,.13,.10,'triangle']],
+   [[0,330,500,.055,.16,'triangle'],[.046,660,880,.11,.11,'triangle']],
+   [[0,988,988,.078,.17,'square'],[.072,1568,1568,.14,.14,'square']],
+   [[0,1319,1319,.07,.11,'sine'],[.05,1760,1760,.085,.10,'sine'],[.10,2349,2190,.17,.075,'triangle']]
+  ];
+  this.playCue(cues[stage]);
+ }
  rouletteTick(){
   this.playCue([[0,960,640,.030,.07,'triangle']]);
  }
