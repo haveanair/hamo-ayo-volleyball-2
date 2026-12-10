@@ -550,6 +550,7 @@ static void move_player(Game* game, Player* player, PlayerInput input)
         if(player->state == PLAYER_JUMPING) {
             player->state = PLAYER_POWER_HIT;
             player->power_ticks = 10;
+            player->power_upward = input.y_direction == -1;
             game->sound_events |= GAME_SOUND_PIKA;
             cue(game,player->is_right,2);
         } else if(player->state == PLAYER_NORMAL && input.x_direction != 0) {
@@ -578,7 +579,7 @@ static void collide_ball_with_player(Game* game, Player* player, PlayerInput inp
     int difference = ball->x - player->x;
     int abs_y_velocity;
     int side = player->is_right ? 1 : 0;
-    uint8_t upper_shot = (uint8_t)(player->state == PLAYER_POWER_HIT && input.y_direction == -1);
+    uint8_t upper_shot = (uint8_t)(player->state == PLAYER_POWER_HIT && (player->power_upward || input.y_direction == -1));
     uint8_t super_hit = (uint8_t)(upper_shot && game->charge[side] == 10);
     ++game->contacts[side];
     if(game->mode == GAME_MODE_CPU_DEMO) {
@@ -597,8 +598,8 @@ static void collide_ball_with_player(Game* game, Player* player, PlayerInput inp
         ball->expected_landing_x = (int16_t)calculate_expected_landing_x(ball);
         return;
     }
-    if(input.toss_pressed && input.x_direction != 0) {
-        ball->x_velocity = (int16_t)(input.x_direction * 6);
+    if(input.toss_direction && player->state != PLAYER_POWER_HIT) {
+        ball->x_velocity = (int16_t)(input.toss_direction * 6);
         ball->y_velocity = -19;
         ball->power_effect_ticks = 0;
         if(game->charge[side] < 10) ++game->charge[side];
@@ -626,7 +627,7 @@ static void collide_ball_with_player(Game* game, Player* player, PlayerInput inp
         } else {
             ball->x_velocity = (int16_t)-((iabs(input.x_direction) + 1) * 10);
         }
-        ball->y_velocity = (int16_t)(iabs(ball->y_velocity) * input.y_direction * 2);
+        ball->y_velocity = (int16_t)(iabs(ball->y_velocity) * (upper_shot ? -1 : input.y_direction) * 2);
         ball->power_effect_ticks = 10;
         game->sound_events |= GAME_SOUND_POWER_HIT;
     } else {

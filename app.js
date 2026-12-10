@@ -66,7 +66,7 @@ function updatePauseIcon(paused){
  button.title=label;
 }
 function pause(value=!paused){if(screen!=='match'||handled)return;paused=value;sound.setPaused(value);clearInput();$('pause-panel').hidden=!value;updatePauseIcon(value);last=performance.now();acc=0}
-function bits(side){const m=side?['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter']:['KeyA','KeyD','KeyW','KeyS','Space'];let b=0;for(let i=0;i<4;i++)if(keys.has(m[i])||[...pointers.values()].some(p=>p.key===m[i]||p.directions?.includes(m[i])))b|=1<<i;if(edges.has(m[4]))b|=16;const toss=pointers.get(side?'toss-pad2':'toss-pad1');if(toss&&performance.now()<toss.until)b=(b&~3)|toss.direction|32;return b}
+function bits(side){const m=side?['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter']:['KeyA','KeyD','KeyW','KeyS','Space'];let b=0;for(let i=0;i<4;i++)if(keys.has(m[i])||[...pointers.values()].some(p=>p.key===m[i]||p.directions?.includes(m[i])))b|=1<<i;if(edges.has(m[4]))b|=16;const toss=pointers.get(side?'toss-pad2':'toss-pad1');if(toss&&performance.now()<toss.until&&!(b&16))b|=toss.direction===1?32:64;return b}
 function normalizedWorldY(v){return art.worldY(v,$('court').width,$('court').height)/$('court').height}
 let powerTrailOwner = null;
 function tick(){if(!currentPose)resetPose();const charges=[core.get(7,0),core.get(7,1)],states=[core.get(2,0),core.get(2,1)],contacts=[core.get(14,0),core.get(14,1)],beat=core.get(27,0);previousPose=currentPose;core.step(bits(0),bits(1));if(screen==='match'&&charges.some((charge,side)=>charge<10&&core.get(7,side)===10)){sound.clip('se_gauge_full_chime',.7);buzz([60,35,90])}currentPose=snapshot();if(currentPose[6]!==previousPose[6]||currentPose[7]!==previousPose[7]||currentPose[8]!==previousPose[8])previousPose=currentPose.slice();edges.clear();pointers.delete('super-pad1');pointers.delete('super-pad2');const now=performance.now()/1000,ids=screen==='demo'?['hamo',stages[demoStage].opponent]:names();for(let i=0;i<2;i++){const state=core.get(2,i),contact=core.get(14,i)>contacts[i];if(screen==='match'||screen==='demo'){if(contact)sound.receive(core.get(12,0)>0);else if(state!==states[i]){if(state===1&&states[i]===0)sound.jump();else if(state===2||state===3)sound.action(state===3)}}if(contact){pointers.delete(i?'toss-pad2':'toss-pad1');if(powerTrailOwner!==null&&powerTrailOwner!==i)trail.length=0;powerTrailOwner=core.get(17,0)===0&&core.get(12,0)>0?i:null;lastHitter=i;combat.contact(now,ids[i],core.get(3,0)/432,normalizedWorldY(core.get(4,0)),core.get(12,0)>0)}}if(core.get(6,0)!==0){if(powerTrailOwner!==null)trail.length=0;powerTrailOwner=null}const events=core.sounds();if(screen==='match'||screen==='demo')sound.hit(events);const phase=core.get(17,0);if(phase!==lastPhase){lastPhase=phase;if(phase===1||phase===5||phase===6)previousPose=currentPose.slice();combat.change(phase,ids[core.get(19,0)],core,now,normalizedWorldY);if(phase===3||phase===5){lastHitter=core.get(19,0);trail.length=0}if((screen==='match'||screen==='demo')&&phase){sound.phase(phase,ids[core.get(19,0)]);if(phase===5){sound.praise();if(core.get(43,0)>1){const banner=$('counter-multiplier');banner.textContent='점수 ×'+core.get(43,0)+'! 멋진 연속 반격!';banner.hidden=false;clearTimeout(counterBannerTimer);counterBannerTimer=setTimeout(()=>banner.hidden=true,1900);}}if(phase===6)buzz([110,30,160,25,70]);else if(phase===5)buzz([80,20,60]);else if(phase===1)buzz([18,25,22])}}if(core.get(27,0)!==beat&&(phase===7||phase===8)){const target=core.get(20,0),elapsed=phase===8?66:66-core.get(18,0),ground=elapsed===16||elapsed===66;combat.rebound(now,ids[core.get(19,0)],core.get(0,target)/432,normalizedWorldY(ground?274:core.get(1,target)+20),ground?'ground':elapsed===36?'ceiling':elapsed===50?'net':'wall');if(screen==='match'||screen==='demo'){buzz(ground?[95,20,65]:[75,15,55]);if(ground)sound.clip('se_big_explosion',.55)}}if(screen==='match'&&core.get(6,0)===3)finish()}
@@ -173,6 +173,7 @@ for(const [side,id] of ['pad1','pad2'].entries()){
   const trigger=performance.now()<retapUntil;
   retapUntil=0;
   if(trigger){
+   pointers.delete('toss-'+id);
    pointers.set('super-'+id,{directions:[letters[2]],button:stick});
    edges.add(letters[4]);
    horizontalTap=null;
@@ -183,7 +184,7 @@ for(const [side,id] of ['pad1','pad2'].entries()){
    const direction=Math.abs(x)>.3&&Math.abs(y)<Math.abs(x)?(x<0?1:2):0;
    const now=performance.now();
    if(direction&&horizontalTap?.direction===direction&&now-horizontalTap.at<=320){
-    pointers.set('toss-'+id,{direction,until:now+320});
+    pointers.set('toss-'+id,{direction,until:now+700});
     horizontalTap=null;
    }else horizontalTap=direction?{direction,at:now}:null;
    drag(event);
@@ -256,4 +257,4 @@ async function animateLoading() {
  requestAnimationFrame(draw);
 }
 animateLoading().catch(()=>{});
-try{const result=await Promise.all([fetch('public/game.wasm?v=stick-toss').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame)}catch(error){$('loading-text').textContent='준비 중 문제가 생겼어요. 실행하기.cmd로 실행한 뒤 다시 시도해 주세요.';$('retry').hidden=false;console.error(error)}
+try{const result=await Promise.all([fetch('public/game.wasm?v=stick-shot-priority').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame)}catch(error){$('loading-text').textContent='준비 중 문제가 생겼어요. 실행하기.cmd로 실행한 뒤 다시 시도해 주세요.';$('retry').hidden=false;console.error(error)}

@@ -70,7 +70,7 @@ typedef struct PlayerInput {
     int8_t x_direction; /* -1, 0, 1 */
     int8_t y_direction; /* -1 up, 0, 1 down */
     uint8_t action_pressed;
-    uint8_t toss_pressed;
+    int8_t toss_direction;
 } PlayerInput;
 
 typedef struct Player {
@@ -89,6 +89,7 @@ typedef struct Player {
     uint8_t is_right;
     uint8_t standby_near_net;
     uint8_t power_ticks;
+    uint8_t power_upward;
     uint8_t ai_reaction_ticks;
     uint8_t ai_mistake;
     uint8_t ai_dive_cooldown;
