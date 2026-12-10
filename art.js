@@ -208,13 +208,14 @@ export class Artwork {
     ctx.strokeStyle='#eafaffdf';ctx.lineWidth=1.6;ctx.stroke();
     if(impact<18){
      const travel=impact/18, shardX=size*(1+travel*2.4);
-     ctx.globalAlpha=1-travel;ctx.fillStyle='#c1f2ff';
+     ctx.globalAlpha=1-travel;ctx.filter='blur('+Math.min(4,Math.min(w,h)*.002+travel*1.8)+'px)';ctx.fillStyle='#c1f2ff';
      ctx.beginPath();ctx.moveTo(shardX,-size*.12);ctx.lineTo(shardX+size*.18,0);ctx.lineTo(shardX,size*.07);ctx.closePath();ctx.fill();
     }
     ctx.restore();
    }
    ctx.translate(-atX,-atY);
   }
+  if(progress>0)ctx.filter='blur('+Math.min(4,Math.min(w,h)*.0045)*progress**2+'px)';
   this.ball(ctx,atX,atY,size,Math.min(age,13)*.26,true,tint);
   ctx.restore();
  }
