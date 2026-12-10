@@ -346,14 +346,17 @@ body:not([data-screen=match]) #pause {display: none}
 @media(orientation:landscape) and (max-height:590px){.selection-side>.match-options{bottom:14%;max-width:30%}.selection-view #selection-home{top:auto;bottom:14%;left:2%}}
 @media(orientation:portrait) and (max-width:650px){.selection-side>.match-options{left:4%;right:4%;bottom:8%;max-width:none;justify-content:center}.selection-view #selection-home{left:auto;right:10px;top:6px}}
 
-body[data-mode=story] .selection-side>.match-options{bottom:8%;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:3px;width:max-content;max-width:none}
-body[data-mode=story] .match-options>label{justify-content:space-between;white-space:nowrap}
-body[data-mode=story] .match-options select{max-width:78px}
+.selection-side>.match-options{bottom:8%;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:3px;width:max-content;max-width:none}
+.match-options>label{justify-content:space-between;white-space:nowrap}
+.match-options select{max-width:78px}
 @media(orientation:landscape) and (max-height:590px){
- body[data-mode=story] .selection-side>.match-options{bottom:10%;right:3%}
- body[data-mode=story] .match-options>label{font-size:13px}
+ .selection-side>.match-options{bottom:10%;right:3%}
+ .match-options>label{font-size:13px}
 }
 @media(orientation:portrait) and (max-width:650px){
- body[data-mode=story] .selection-side>.match-options{grid-area:score;position:static!important;align-self:center;justify-self:start}
- body[data-mode=story] .match-options>label{font-size:13px}
+ .selection-side>.match-options{grid-area:score;position:static!important;align-self:center;justify-self:start}
+ .match-options>label{font-size:13px}
 }
+
+.selection-side>.match-options{display:grid;grid-template-rows:repeat(2,minmax(22px,auto))}
+.match-options>label:last-child{grid-row:2}
