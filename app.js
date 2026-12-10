@@ -75,10 +75,10 @@ function bits(side){const m=side?['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'
   if(!(b&12))b|=recent.bits&12;
  }
  recentTouchDirection[side]=null;
-}const toss=pointers.get(side?'toss-pad2':'toss-pad1');if(toss&&performance.now()<toss.until&&!(b&16))b|=toss.direction===1?32:64;return b}
+}const dive=pointers.get(side?'dive-pad2':'dive-pad1');if(dive&&core.get(2,side)===0&&!(b&20))b=(b&~15)|dive.direction|16;return b}
 function normalizedWorldY(v){return art.worldY(v,$('court').width,$('court').height)/$('court').height}
 let powerTrailOwner = null;
-function tick(){if(!currentPose)resetPose();const charges=[core.get(7,0),core.get(7,1)],states=[core.get(2,0),core.get(2,1)],contacts=[core.get(14,0),core.get(14,1)],beat=core.get(27,0);previousPose=currentPose;core.step(bits(0),bits(1));if(screen==='match'&&charges.some((charge,side)=>charge<10&&core.get(7,side)===10)){sound.clip('se_gauge_full_chime',.7);buzz([60,35,90])}currentPose=snapshot();if(currentPose[6]!==previousPose[6]||currentPose[7]!==previousPose[7]||currentPose[8]!==previousPose[8])previousPose=currentPose.slice();edges.clear();pointers.delete('super-pad1');pointers.delete('super-pad2');const now=performance.now()/1000,ids=screen==='demo'?['hamo',stages[demoStage].opponent]:names();for(let i=0;i<2;i++){const state=core.get(2,i),contact=core.get(14,i)>contacts[i];if(screen==='match'||screen==='demo'){if(contact)sound.receive(core.get(12,0)>0);else if(state!==states[i]){if(state===1&&states[i]===0)sound.jump();else if(state===2||state===3)sound.action(state===3)}}if(contact){pointers.delete(i?'toss-pad2':'toss-pad1');if(powerTrailOwner!==null&&powerTrailOwner!==i)trail.length=0;powerTrailOwner=core.get(17,0)===0&&core.get(12,0)>0?i:null;lastHitter=i;combat.contact(now,ids[i],core.get(3,0)/432,normalizedWorldY(core.get(4,0)),core.get(12,0)>0)}}if(core.get(6,0)!==0){if(powerTrailOwner!==null)trail.length=0;powerTrailOwner=null}const events=core.sounds();if(screen==='match'||screen==='demo')sound.hit(events);const phase=core.get(17,0);if(phase!==lastPhase){lastPhase=phase;if(phase===1||phase===5||phase===6)previousPose=currentPose.slice();combat.change(phase,ids[core.get(19,0)],core,now,normalizedWorldY);if(phase===3||phase===5){lastHitter=core.get(19,0);trail.length=0}if((screen==='match'||screen==='demo')&&phase){sound.phase(phase,ids[core.get(19,0)]);if(phase===5){sound.praise();if(core.get(43,0)>1){const banner=$('counter-multiplier');banner.textContent='점수 ×'+core.get(43,0)+'! 멋진 연속 반격!';banner.hidden=false;clearTimeout(counterBannerTimer);counterBannerTimer=setTimeout(()=>banner.hidden=true,1900);}}if(phase===6)buzz([110,30,160,25,70]);else if(phase===5)buzz([80,20,60]);else if(phase===1)buzz([18,25,22])}}if(core.get(27,0)!==beat&&(phase===7||phase===8)){const target=core.get(20,0),elapsed=phase===8?66:66-core.get(18,0),ground=elapsed===16||elapsed===66;combat.rebound(now,ids[core.get(19,0)],core.get(0,target)/432,normalizedWorldY(ground?274:core.get(1,target)+20),ground?'ground':elapsed===36?'ceiling':elapsed===50?'net':'wall');if(screen==='match'||screen==='demo'){buzz(ground?[95,20,65]:[75,15,55]);if(ground)sound.clip('se_big_explosion',.55)}}if(screen==='match'&&core.get(6,0)===3)finish()}
+function tick(){if(!currentPose)resetPose();const charges=[core.get(7,0),core.get(7,1)],states=[core.get(2,0),core.get(2,1)],contacts=[core.get(14,0),core.get(14,1)],beat=core.get(27,0);previousPose=currentPose;core.step(bits(0),bits(1));if(screen==='match'&&charges.some((charge,side)=>charge<10&&core.get(7,side)===10)){sound.clip('se_gauge_full_chime',.7);buzz([60,35,90])}currentPose=snapshot();if(currentPose[6]!==previousPose[6]||currentPose[7]!==previousPose[7]||currentPose[8]!==previousPose[8])previousPose=currentPose.slice();edges.clear();pointers.delete('super-pad1');pointers.delete('super-pad2');pointers.delete('dive-pad1');pointers.delete('dive-pad2');const now=performance.now()/1000,ids=screen==='demo'?['hamo',stages[demoStage].opponent]:names();for(let i=0;i<2;i++){const state=core.get(2,i),contact=core.get(14,i)>contacts[i];if(screen==='match'||screen==='demo'){if(contact)sound.receive(core.get(12,0)>0);else if(state!==states[i]){if(state===1&&states[i]===0)sound.jump();else if(state===2||state===3)sound.action(state===3)}}if(contact){if(powerTrailOwner!==null&&powerTrailOwner!==i)trail.length=0;powerTrailOwner=core.get(17,0)===0&&core.get(12,0)>0?i:null;lastHitter=i;combat.contact(now,ids[i],core.get(3,0)/432,normalizedWorldY(core.get(4,0)),core.get(12,0)>0)}}if(core.get(6,0)!==0){if(powerTrailOwner!==null)trail.length=0;powerTrailOwner=null}const events=core.sounds();if(screen==='match'||screen==='demo')sound.hit(events);const phase=core.get(17,0);if(phase!==lastPhase){lastPhase=phase;if(phase===1||phase===5||phase===6)previousPose=currentPose.slice();combat.change(phase,ids[core.get(19,0)],core,now,normalizedWorldY);if(phase===3||phase===5){lastHitter=core.get(19,0);trail.length=0}if((screen==='match'||screen==='demo')&&phase){sound.phase(phase,ids[core.get(19,0)]);if(phase===5){sound.praise();if(core.get(43,0)>1){const banner=$('counter-multiplier');banner.textContent='점수 ×'+core.get(43,0)+'! 멋진 연속 반격!';banner.hidden=false;clearTimeout(counterBannerTimer);counterBannerTimer=setTimeout(()=>banner.hidden=true,1900);}}if(phase===6)buzz([110,30,160,25,70]);else if(phase===5)buzz([80,20,60]);else if(phase===1)buzz([18,25,22])}}if(core.get(27,0)!==beat&&(phase===7||phase===8)){const target=core.get(20,0),elapsed=phase===8?66:66-core.get(18,0),ground=elapsed===16||elapsed===66;combat.rebound(now,ids[core.get(19,0)],core.get(0,target)/432,normalizedWorldY(ground?274:core.get(1,target)+20),ground?'ground':elapsed===36?'ceiling':elapsed===50?'net':'wall');if(screen==='match'||screen==='demo'){buzz(ground?[95,20,65]:[75,15,55]);if(ground)sound.clip('se_big_explosion',.55)}}if(screen==='match'&&core.get(6,0)===3)finish()}
 
 function drawStory(now){const canvas=$('court'),c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,index=autoStory?demoStage:stage;art.backdrop(c,index,w,h,now/1000);art.court(c,w,h);const line=story?.[storyIndex];if(!line)return;const dialogRect=$('story-dialog').getBoundingClientRect(),rect=canvas.getBoundingClientRect(),limit=(dialogRect.top-rect.top)/rect.height*h;const feet=Math.min(h*.75,limit-12),height=Math.min(h*.44,feet*.72),ids=autoStory?['hamo',storyOpponent]:mode==='story'?[storyHero,storyOpponent]:names();
  for(let i=0;i<2;i++){const active=ids[i]===line[0];let frame=line[2]==='excited'||line[2]==='happy'?5:line[2]==='ready'?0:0;if(i===0&&line[0]!==ids[0])frame=0;if(i===1&&line[0]!==ids[1])frame=0;art.actor(c,ids[i],w*(i?.76:.24),feet,Math.min(height*(active?1.03:.97),(feet-12)/art.actorScale(ids[i]),w<h?w*.44/art.actorAspect(ids[i]):Infinity),frame,{facing:i?-1:1,alpha:1,dim:!active,bob:active?Math.sin(now/180)*2:0,tilt:active&&line[2]==='surprised'?.04:0})}
@@ -162,15 +162,18 @@ $('help').onclick=()=>{sound.unlock();if(screen==='match'&&!handled)pause(true);
 for(const b of document.querySelectorAll('.touch-pad [data-key]')){b.addEventListener('pointerdown',e=>{if(screen!=='match'||paused||handled)return;e.preventDefault();sound.unlock();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{key:b.dataset.key,button:b});if(b.dataset.key==='Space'||b.dataset.key==='Enter')edges.add(b.dataset.key);b.classList.add('pressed');buzz(5)});const release=e=>{const p=pointers.get(e.pointerId);pointers.delete(e.pointerId);if(p&&![...pointers.values()].some(other=>other.button===p.button))p.button.classList.remove('pressed')};for(const evt of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(evt,release)}
 for(const [side,id] of ['pad1','pad2'].entries()){
  const pad=$(id),stick=document.createElement('div'),knob=document.createElement('span');
- stick.className='analog-stick';stick.setAttribute('aria-label','원형 스틱. 위로 밀어 점프하고 손을 뗀 뒤 다시 터치하면 초필살기');const hint=document.createElement('small');hint.className='analog-hint';hint.textContent='↑ 재터치 · ↔ 두 번 토스';stick.append(knob,hint);pad.append(stick);
+ stick.className='analog-stick';stick.setAttribute('aria-label','원형 스틱. 위로 밀어 점프하고 손을 뗀 뒤 다시 터치하면 초필살기');const hint=document.createElement('small');hint.className='analog-hint';hint.textContent='↑ 재터치 · ↔ 두 번 다이빙';stick.append(knob,hint);pad.append(stick);
  const letters=side?['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter']:['KeyA','KeyD','KeyW','KeyS','Space'];
- let pointer=null, draggedUp=false, retapUntil=0, horizontalTap=null;
- const release=()=>{if(pointer!==null)pointers.delete(pointer);pointer=null;draggedUp=false;knob.style.transform='';};
+ let pointer=null, draggedUp=false, retapUntil=0, horizontalTap=null, draggedHorizontal=0;
+ const release=()=>{if(pointer!==null)pointers.delete(pointer);pointer=null;draggedUp=false;draggedHorizontal=0;knob.style.transform='';};
  analogs.set(id,()=>{release();retapUntil=0;horizontalTap=null;});
  const drag=event=>{
   if(pointer!==event.pointerId)return;
   const box=stick.getBoundingClientRect(),x=(event.clientX-box.left-box.width/2)/(box.width/2),y=(event.clientY-box.top-box.height/2)/(box.height/2);
-  if(event.type==='pointermove'&&y<-.55)draggedUp=true;
+  if(event.type==='pointermove'){
+   if(y<-.55)draggedUp=true;
+   if(Math.abs(x)>.28&&Math.abs(x)>Math.abs(y))draggedHorizontal=x<0?1:2;
+  }
   const distance=Math.max(1,Math.hypot(x,y));
   knob.style.transform='translate('+x/distance*box.width*.31+'px,'+y/distance*box.height*.31+'px)';
   const directions=[];if(Math.abs(x)>.28)directions.push(letters[x<0?0:1]);if(y<-.55)directions.push(letters[2]);else if(y>.28)directions.push(letters[3]);
@@ -186,7 +189,7 @@ for(const [side,id] of ['pad1','pad2'].entries()){
   const trigger=performance.now()<retapUntil;
   retapUntil=0;
   if(trigger){
-   pointers.delete('toss-'+id);
+   pointers.delete('dive-'+id);
    pointers.set('super-'+id,{directions:[letters[2]],button:stick});
    edges.add(letters[4]);
    horizontalTap=null;
@@ -196,8 +199,9 @@ for(const [side,id] of ['pad1','pad2'].entries()){
    const y=(event.clientY-box.top-box.height/2)/(box.height/2);
    const direction=Math.abs(x)>.3&&Math.abs(y)<Math.abs(x)?(x<0?1:2):0;
    const now=performance.now();
-   if(direction&&horizontalTap?.direction===direction&&now-horizontalTap.at<=320){
-    pointers.set('toss-'+id,{direction,until:now+700});
+   const retapDirection=direction||horizontalTap?.dragDirection;
+   if(retapDirection&&horizontalTap?.direction===retapDirection&&now-horizontalTap.at<=450){
+    pointers.set('dive-'+id,{direction:retapDirection});
     horizontalTap=null;
    }else horizontalTap=direction?{direction,at:now}:null;
    drag(event);
@@ -211,10 +215,10 @@ for(const [side,id] of ['pad1','pad2'].entries()){
   const now=performance.now();
   if(recent&&now<recent.until){
    recent.until=now+450;
-   const horizontal=recent.bits&3;
-   if(!draggedUp&&(horizontal===1||horizontal===2)&&!horizontalTap)
-    horizontalTap={direction:horizontal,at:now};
+
   }
+  if(!draggedUp&&draggedHorizontal)
+   horizontalTap={direction:draggedHorizontal,dragDirection:draggedHorizontal,at:now};
   release();
  };
  stick.onpointercancel=stick.onlostpointercapture=event=>{
