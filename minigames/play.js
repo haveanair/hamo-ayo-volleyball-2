@@ -1,9 +1,11 @@
+import {CombatEffects,superStyles} from '../effects.js';
+import {vibrationPatterns} from '../vibration-patterns.js';
 import {Artwork} from '../art.js?v=fireworks-behind-fortress';
 const games=[
  ['아요 · 하모와 연속 토스','하모와 아요가 번갈아 공을 받아요. 공이 머리 위에 내려왔을 때 공격하세요. 1인용에서는 아요만 조작하고 하모는 자동으로 받아요. 한 번 놓치면 랠리가 끝납니다.'],
  ['논개 · 남강 블로킹','좌우로 이동해 공의 길을 읽고, 타이밍에 맞춰 점프해 막으세요.'],
- ['오소 · 중앙시장 코스 공략','불이 켜진 표적을 향해 공중에서 방향 공격. 낮은 표적은 아래 방향과 공격(S 또는 ↓ + Space)으로 노리세요.'],
- ['하모 · 코인 다이빙','공을 놓치기 전에 방향과 공격을 눌러 몸을 던지세요. 코인은 리시브로 획득합니다.'],
+ ['오소 · 중앙시장 다이빙','낮게 오는 공 쪽으로 이동하다가, 방향과 공격을 함께 눌러 다이빙 리시브를 하세요.'],
+ ['파워덕질 · 오락실 커맨드','표시된 공격 커맨드를 입력하세요. 점프한 뒤 방향과 공격을 누르면 코인 표적을 맞힙니다.'],
  ['김시민 · 진주성 반격','바닥에 뜨는 수비 위치로 이동한 뒤, 공이 가까워지면 점프하고 공중에서 공격하세요. 키보드는 ↑ 또는 W로 점프, Space로 공격합니다.']
 ];
 const byId=id=>document.getElementById(id);
@@ -17,7 +19,10 @@ const hasMode=(stage,level)=>{
  if(level==='basic')return true;
  return Boolean((unlocks[level==='endless'?'miniHard':'miniBasic']|0)&(1<<stage));
 };
-const rankKey=()=>difficulty.value==='basic'?mode:mode+'-'+difficulty.value;
+const rankKey=()=>{
+ const game=mode===2?'market-dive':mode===3?'arcade-command':mode;
+ return difficulty.value==='basic'?game:game+'-'+difficulty.value;
+};
 difficulty.onchange=()=>{g=null;held.clear();showRanks();};
 const ownKey='hamo-ayo.minigames.player.v1';
 let player='나',rankings={};
@@ -57,13 +62,26 @@ function recordScore(){
 }
 const W=720,H=370;
 const art=new Artwork();
+const combat=new CombatEffects();
+const practiceCore={get:key=>key===19?0:5};
+const successVibration=['serve','net','dive','power','counter'];
+let counterAudio=null,launchAudio=null;
+function vibrate(event){navigator.vibrate?.(vibrationPatterns[event][0]);}
+function playMatchSound(sound){
+ if(!sound)return;
+ sound.currentTime=0;
+ void sound.play().catch(()=>{});
+}
 const FLOOR=art.worldY(274,W,H);
-const actors=['ayo','nongae','oso','hamo','kimsimin'];
+const actors=['ayo','nongae','oso','powerduk','kimsimin'];
 const artBase=new URL('../',import.meta.url);
 const startButton=byId('start');
 startButton.disabled=true;
 async function loadArt(){
  status.textContent='본편 코트와 캐릭터를 불러오는 중…';
+ counterAudio=new Audio(new URL('assets/audio/se_counter_clash.wav',artBase).href);
+ launchAudio=new Audio(new URL('assets/audio/se_fire_shot_launch.wav',artBase).href);
+ counterAudio.volume=.58;launchAudio.volume=.46;
  const read=async file=>{
   const response=await fetch(new URL(file,artBase));
   if(!response.ok)throw Error(file);
@@ -145,7 +163,7 @@ function launch(){
  if(!art.ready||!hasMode(mode,difficulty.value))return;
  g={tossPair:mode===0&&tossPlayers.value==='two',legs:0,hard:difficulty.value!=='basic',endless:difficulty.value==='endless',limit:difficulty.value==='basic'?5:12,player,score:0,combo:0,round:0,last:performance.now()/1000,
   x:mode===1?310:180,y:FLOOR,vy:0,dive:0,done:false,note:'',at:0};
- held.clear();status.textContent='';g.kickoff=g.last+3;g.countLabel='';nextRound(g.kickoff);
+ held.clear();combat.reset();status.textContent='';g.kickoff=g.last+3;g.countLabel='';nextRound(g.kickoff);
 }
 function nextRound(now){
  const round=g.round++;
@@ -160,14 +178,14 @@ function nextRound(now){
   beat:tossDuration(mode===0?g.round-1:round)*(g.hard?.8:1),
   targetX:round%3===0?520:round%3===1?635:575
  };
- if(mode===0||mode===2){g.x=180;g.y=FLOOR;g.vy=0;}
+ if(mode===0||mode===3){g.x=180;g.y=FLOOR;g.vy=0;}
 }
 function resolve(success,now,quality=100){
  if(g.resolved)return;
  g.resolved=true;g.next=now+.64;
  if(success){
   g.combo++;g.score+=quality+Math.min(g.combo-1,10)*10;
-  g.note='성공 · '+g.combo+'연속';tone(930);
+  g.note='성공 · '+g.combo+'연속';tone(930);vibrate(successVibration[mode]);
  }else{g.combo=0;g.note='놓쳤어요';tone(180);if(g.endless)finishGame('엔들리스 종료');}
 }
 function finishGame(message){
@@ -183,7 +201,7 @@ function advanceToss(now,scored,error=0){
   if(nextLevel>g.round){g.round=nextLevel;g.note='레벨 '+g.round+' · 속도 상승';}
   else g.note='연속 토스 '+g.combo+'회';
  }
- g.lastTossAt=now;g.lastTossX=previous;tone(930);
+ g.lastTossAt=now;g.lastTossX=previous;tone(930);if(scored)vibrate('serve');
  if(!g.endless&&g.round>g.limit){g.round=g.limit;finishGame('훈련 완료 · 연속 토스 '+g.combo+'회');return;}
  g.legs++;g.at=now;g.cue=false;
  g.packet.beat=tossDuration((g.round-1)*4)*(g.hard?.84:1);
@@ -203,13 +221,20 @@ function activeBall(now){
   const q=clamp(t/p.beat,0,1.2);
   return [lerp(sender,receiver,q),239-116*4*q*(1-q)];
  }
- if(mode===2){const q=clamp((t-.75)/1.65,0,1);return [180,274-112*Math.sin(Math.PI*q)];}
+ if(mode===3){const q=clamp((t-.75)/1.65,0,1);return [180,274-112*Math.sin(Math.PI*q)];}
  if(mode===4&&t<.52)return [690,116];
  const elapsed=mode===4?t-.52:t;
  const q=clamp(elapsed/p.duration,0,1.2);
  if(mode===1)return [lerp(690,p.lane,q),92+q*q*169];
- if(mode===3)return [lerp(690,p.lane,q),155+q*q*141];
+ if(mode===2)return [lerp(690,p.lane,q),155+q*q*(FLOOR-170)];
  return [lerp(690,p.lane,q),103+q*q*145];
+}
+function counterTiming(now){
+ const elapsed=now-g.at;
+ const contact=.52+g.packet.duration*.9;
+ const window=g.hard?.095:.155;
+ const perfect=window*.38;
+ return {elapsed,contact,window,perfect,error:elapsed-contact};
 }
 function attack(now,side=0){
  if(!g||g.done||g.resolved)return;
@@ -221,18 +246,22 @@ function attack(now,side=0){
   if(error<.19)advanceToss(now,true,error);
   else if(t>p.beat)finishToss();
   else g.note='공이 내려올 때 공격하세요';
- }else if(mode===2){
+ }else if(mode===3){
   const near=Math.abs(by-(g.y-26))<68;
   if(g.y<FLOOR-12&&near&&Math.abs(bx-g.x)<58&&(p.low?held.has('down'):direction===p.side)){
-   g.hit={x:bx,y:by,toX:p.targetX,toY:p.low?285:154,at:now};resolve(true,now,125);
+   g.hit={x:bx,y:by,toX:p.targetX,toY:p.low?285:154,at:now};resolve(true,now,125);g.note='커맨드 성공 · '+g.combo+'연속';
   }else g.note=g.y>=FLOOR-12?'점프한 뒤 공격하세요':p.low?'아래 방향과 공격을 누르세요':'표시에 맞춰 방향과 공격을 누르세요';
- }else if(mode===3){
+ }else if(mode===2){
   if(direction&&g.y>=FLOOR-1){g.dive=.28;g.diveDirection=direction;}
  }else if(mode===4){
-  if(t>.55&&g.y<FLOOR-12&&Math.abs(g.x-bx)<66&&Math.abs(g.y-25-by)<87){
-   g.hit={x:bx,y:by,toX:695,toY:82,at:now};resolve(true,now,150);
+  const timing=counterTiming(now);
+  if(Math.abs(timing.error)<=timing.window&&g.y<FLOOR-12&&Math.abs(g.x-bx)<66&&Math.abs(g.y-25-by)<87){
+   const perfect=Math.abs(timing.error)<=timing.perfect;
+   g.hit={x:bx,y:by,toX:695,toY:82,at:now};resolve(true,now,perfect?180:115);
+   g.note=perfect?'완벽한 타이밍!':'반격 성공!';
+   combat.change(5,'kimsimin',practiceCore,now);playMatchSound(counterAudio);
   }else{
-   g.note=g.y>=FLOOR-12?'점프한 뒤 공격하세요':Math.abs(g.x-bx)>=58?'공 쪽으로 더 이동하세요':'공이 가까워질 때 공격하세요';
+   g.note=g.y>=FLOOR-12?'점프한 뒤 공격하세요':Math.abs(g.x-bx)>=66?'공 쪽으로 더 이동하세요':timing.error<0?'너무 빨라요':'너무 늦었어요';
   }
  }
 }
@@ -243,8 +272,8 @@ function update(now){
  const dir=(held.has('right')?1:0)-(held.has('left')?1:0);
  if(g.dive>0){
   g.x=clamp(g.x+g.diveDirection*390*dt,58,W*.5-25);g.dive=Math.max(0,g.dive-dt);
- }else if(mode===1||mode===3||mode===4)g.x=clamp(g.x+dir*245*dt,58,W*.5-25);
- if(held.has('jump')&&mode!==0&&mode!==3&&g.y>=FLOOR-1&&!g.jumpHeld)jump();
+ }else if(mode===1||mode===2||mode===4)g.x=clamp(g.x+dir*245*dt,58,W*.5-25);
+ if(held.has('jump')&&mode!==0&&mode!==2&&g.y>=FLOOR-1&&!g.jumpHeld)jump();
  g.jumpHeld=held.has('jump');
  g.y=Math.min(FLOOR,g.y+g.vy*dt);g.vy=g.y<FLOOR?g.vy+880*dt:0;
  if(g.resolved){
@@ -255,6 +284,7 @@ function update(now){
   return;
  }
  const [bx,by]=activeBall(now);
+ if(mode===4&&t>=.52&&!g.cue){g.cue=true;playMatchSound(launchAudio);vibrate('launch');}
  if(mode===0&&t>=p.beat-.001&&!g.cue){
   if(!g.tossPair&&g.legs%2){advanceToss(now,false);return;}
   g.cue=true;tone(680);
@@ -262,10 +292,10 @@ function update(now){
  if(mode===1&&g.y<FLOOR-14&&Math.abs(g.x-bx)<28&&Math.abs(g.y-32-by)<32){
   g.hit={x:bx,y:by,toX:670,toY:286,at:now};resolve(true,now,120);
  }
- if(mode===3&&g.dive>0&&Math.abs(g.x-bx)<38&&Math.abs(FLOOR-15-by)<35){
+ if(mode===2&&g.dive>0&&Math.abs(g.x-bx)<38&&Math.abs(FLOOR-15-by)<35){
   g.hit={x:bx,y:by,toX:610,toY:210,at:now};resolve(true,now,120);
  }
- const deadline=mode===0?p.beat+.16:mode===2?2.35:p.duration+(mode===4?.60:.12);
+ const deadline=mode===4?counterTiming(now).contact+counterTiming(now).window:mode===0?p.beat+.16:mode===3?2.35:p.duration+.12;
  if(t>deadline){if(mode===0)finishToss();else resolve(false,now);}
 }
 function draw(now){
@@ -275,19 +305,33 @@ function draw(now){
  if(!g){if(art.ready){art.actor(c,actors[mode],mode===0?180:350,FLOOR,116,0,{facing:1});if(mode===0)art.actor(c,'hamo',550,FLOOR,120,0,{facing:-1});art.net(c,W,H);art.foreground(c,mode,W,H,now);text('시작을 눌러 도전하세요',W/2,116);}flushText();return}
  update(now);
  const p=g.packet,t=now-g.at;
- if(mode===2){
+ if(mode===3){
   disk(p.targetX,p.low?285:154,30,'#7a3346');
   disk(p.targetX,p.low?285:154,19,'#cc6071');
-  text(p.low?'낮은 공 · ↓ + 공격':p.side<0?'←+공격':'→+공격',360,77,19);
+  text(p.low?'점프 → ↓ + 공격':p.side<0?'점프 → ← + 공격':'점프 → → + 공격',360,77,19);
  }
  if(mode===4&&!g.done&&!g.resolved&&t>=0){
   c.save();c.strokeStyle='#fbd769';c.fillStyle='#ffd25a4d';c.lineWidth=3;
   c.beginPath();c.ellipse(p.lane,FLOOR+2,39,9,0,0,Math.PI*2);c.fill();c.stroke();c.restore();
-  const arriving=t>=.52+p.duration*.56;
+  const timing=counterTiming(now);
+  const start=timing.contact-.47,end=timing.contact+.26;
+  const barX=204,barW=312,barY=119;
+  const gaugeX=value=>barX+barW*clamp((value-start)/(end-start),0,1);
+  const zone=(half,color)=>{
+   const x=gaugeX(timing.contact-half);
+   rect(x,barY,gaugeX(timing.contact+half)-x,16,color);
+  };
+  rect(barX,barY,barW,16,'#172a42');
+  zone(timing.window,'#69ce83');
+  zone(timing.perfect,'#ffd76c');
+  rect(gaugeX(timing.elapsed)-2,barY-4,4,24,'#fff8e3');
+  text('반격 타이밍',360,110,15);
+  text('빠름',barX,155,14);text('정확',gaugeX(timing.contact),155,14,'#ffdc77');text('늦음',barX+barW,155,14);
+  const arriving=timing.error>=-.36;
   const [incomingX,incomingY]=activeBall(now);
-  const ready=g.y<FLOOR-12&&Math.abs(g.x-incomingX)<66&&Math.abs(g.y-25-incomingY)<87;
+  const ready=Math.abs(timing.error)<=timing.window&&g.y<FLOOR-12&&Math.abs(g.x-incomingX)<66&&Math.abs(g.y-25-incomingY)<87;
   const cue=ready?'지금 공격!':Math.abs(g.x-p.lane)>36?'노란 표시로 이동':arriving?'점프!':'공이 올 때까지 기다리세요';
-  text(cue,W/2,104,25,ready?'#9effba':'#ffc962');
+  text(cue,W/2,181,23,ready?'#9effba':'#ffc962');
  }
  if(mode===0){
   const posing=x=>g.lastTossX===x&&now-g.lastTossAt<.23?3:0;
@@ -297,16 +341,20 @@ function draw(now){
  }else playPosition(g.x,g.y);
  const [x,y]=g.frozenBall||activeBall(Math.max(now,g.kickoff));
  art.net(c,W,H);
- if(mode===4&&!g.frozenBall){
+ if(mode===4&&!g.frozenBall&&t>=.52){
   const radius=art.ballRadius(W,H);
+  const shotId=g.hit?'kimsimin':'ayo';
+  const tint=superStyles[shotId].main;
   for(let i=6;i>=1;i--){
    const [tx,ty]=activeBall(Math.max(g.at,now-i*.025));
    c.save();c.globalAlpha=.5*(1-i/7);
-   art.ball(c,tx,ty,radius*(1-i*.065),now*.8-i*.12,true,'#ff7549');c.restore();
+   art.ball(c,tx,ty,radius*(1-i*.065),now*.8-i*.12,true,tint);c.restore();
   }
-  c.save();c.shadowColor='#ff562f';c.shadowBlur=26;disk(x,y,radius*.95,'#ff8b52');c.restore();
+  const [prevX,prevY]=activeBall(now-.03);
+  combat.projectile(c,x,y,radius,now,shotId,x-prevX,y-prevY);
+  combat.aura(c,x,y,radius,now,shotId,true);
  }
- art.ball(c,x,y,art.ballRadius(W,H),now*.8,mode===4,'#ff7549');
+ art.ball(c,x,y,art.ballRadius(W,H),now*.8,mode===4,mode===4?superStyles[g.hit?'kimsimin':'ayo'].main:undefined);
  art.foreground(c,mode,W,H,now);
  if(now<g.kickoff+.42){
   const label=now<g.kickoff?String(Math.ceil(g.kickoff-now)):'GO';
@@ -316,6 +364,7 @@ function draw(now){
  text(g.endless?'Lv. '+g.round:g.round+' / '+g.limit,65,69,17);text(g.score+'점',658,69,20);
  text(g.done?'기록 저장 완료':g.note,360,353,20);
  flushText();
+ if(mode===4)combat.screen(c,W,H,now,practiceCore,art.images);
 }
 function down(action){
  if(!g||g.done)return;
@@ -324,7 +373,7 @@ function down(action){
  held.add(action);
  if(action==='attack')attack(now,0);
  if(action==='attack2'&&mode===0&&g.tossPair)attack(now,1);
- if(action==='jump'&&mode!==0&&mode!==3&&!g.jumpHeld){jump();g.jumpHeld=true;}
+ if(action==='jump'&&mode!==0&&mode!==2&&!g.jumpHeld){jump();g.jumpHeld=true;}
 }
 const controls={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',ArrowDown:'down',KeyS:'down',Space:'attack',Enter:'attack2'};
 const stick=document.createElement('div');stick.className='practice-stick';stick.setAttribute('aria-label','이동 및 점프');

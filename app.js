@@ -1,3 +1,4 @@
+import {vibrationPatterns} from './vibration-patterns.js';
 const finalPreview=location.hostname==='127.0.0.1'&&location.port==='8777'&&new URLSearchParams(location.search).get('preview')==='final';
 const endingPreview = new URLSearchParams(location.search).get('preview') === 'endings';
 import {heroes,challenges,normalizeSave,available,opponentFor,achieved,recordStoryWin,endingUnlocked,finalEndingUnlocked,endingStageCount,storySpeed,storyResumeStage} from './progression.js?v=deathmatch-unlock';
@@ -300,15 +301,6 @@ let counterBannerTimer;
 let story=null,storyIndex=0,storyAt=0,storyDone=null,storyOpponent='ayo',autoStory=false,titleAt=0,demoAt=0,demoStage=0,demoPhase='play',demoElapsed=0,dialogueBlip=0;
 const keys=new Set(),edges=new Set(),pointers=new Map(),trail=[];
 let vibrationUntil=0,vibrationPriority=0;
-const vibrationPatterns={
- ice:[[15,30,22,26,34,48,12],3],screen:[[135,28,42,22,22,20,15],6],
- impact:[[110,30,160,25,70],5],counter:[[35,24,65,20,95],5],
- charge:[[25,30,45,35,80],4],windup:[[18,25,22],3],launch:[[32,18,82],4],
- serve:[[9,20,19],1],receive:[11,1],power:[[17,13,28],2],
- jump:[8,1],dive:[[22,13,9],2],floor:[[26,18,12],2],
- wall:[[44,15,22],3],ceiling:[[19,14,38],3],net:[[12,12,15,12,12],3],
- superFloor:[[70,22,27],3],roll:[[12,25,12,25,24],2],point:[29,2]
-};
 function buzz(value=7){
  if(!haptics||!navigator.vibrate)return;
  const [pattern,priority]=typeof value==='string'?vibrationPatterns[value]:[value,0];
