@@ -104,7 +104,7 @@ function rouletteInput(){
  for(let i=0;i<2;i++)if(r.active[i]?.until<=t)r.active[i]=null;
  if(r.roll&&t>=r.roll.end){
   const side=r.roll.side,effect=r.roll.effect,[name,color,flag,opponent]=rouletteRewards[effect];
-  if(flag)r.active[opponent?1-side:side]={name,color,flag,until:t+(flag===1?500*storySpeed(matchDifficulty):250)};
+  if(flag)r.active[opponent?1-side:side]={name,color,flag,until:t+((flag===1||flag===2)?500*storySpeed(matchDifficulty):250)};
   else if(effect===4)flags[side]=4096;
   else flags[side]=8192;
   r.notice={name,color,side,until:t+50};r.roll=null;
@@ -185,7 +185,7 @@ function drawRoulette(c,w,h,ids){
   label(r.counts[i]+'/3',counterX+size*.33,edgeY,size,'#fff');
   if(r.active[i]){
    const [x,y]=place(i);const effect=r.active[i];
-   label(effect.name+' '+Math.ceil((effect.until-t)/(effect.flag===1||effect.name==='재도전 가속'?25*storySpeed(matchDifficulty):25))+'초',x,y-size*2.3,size*.66,effect.color);
+   label(effect.name+' '+Math.ceil((effect.until-t)/(effect.flag===1||effect.flag===2?25*storySpeed(matchDifficulty):25))+'초',x,y-size*2.3,size*.66,effect.color);
   }
  }
  if(r.roll){
