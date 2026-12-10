@@ -17,7 +17,8 @@ const saveKey='hamo-ayo-web.v1';let matchDifficulty=3,matchTarget=15;let saved=n
 function storeSave(){try{localStorage.setItem(saveKey,JSON.stringify(saved))}catch{}}
 let core=null,screen='loading',mode='story',stage=Math.min(saved.cleared,4),chosen=['hamo','ayo'],storyHero='hamo',replayHero='hamo',side=0,cursor=0,paused=false,handled=false,last=performance.now(),acc=0,t=0,lastPhase=0,voiceScore='',haptics='vibrate' in navigator;
 const analogs=new Map();
-const itemIcons=['🍃','🌸','🍡','🪙','✦'];
+const itemIcons=['🍃','❧','🍡','🪙','✦'];
+const coinSpots=[[58,230],[100,198],[153,216],[183,185],[249,185],[279,216],[332,198],[374,230]];
 const rouletteStop=$('roulette-stop');
 function reelOffset(age,stop=null){
  if(stop===null||age<=stop)return age*.85;
@@ -60,23 +61,45 @@ function rouletteInput(){
   else flags[side]=8192;
   r.notice={name,color,side,until:t+50};r.roll=null;
  }
- if(!r.roll&&!r.item&&t>=r.next)
-  r.item={origin:60+Math.random()*312,x:0,y:70,born:t,rotation:0,scale:1,alpha:1};
+ if(!r.roll&&!r.item&&t>=r.next){
+  const origin=stage===2?(Math.random()<.5?111:321):65+Math.random()*302;
+  const [x,y]=stage===3?coinSpots[Math.floor(Math.random()*coinSpots.length)]:[origin,70];
+  r.item={origin,x,y,born:t,rotation:0,scale:1,alpha:1,phase:Math.random()*Math.PI*2};
+ }
  if(r.item){
-  const item=r.item,age=t-item.born,wave=age*.13;
-  const drift=[Math.sin(wave)*37+Math.sin(wave*.4)*17,Math.sin(wave*.72)*26,Math.sin(wave)*12,Math.sin(wave*.55)*9,Math.sin(wave*.7)*31+Math.sin(wave*1.7)*10];
-  const fall=[1.4+Math.sin(wave)*.6,1.12+Math.cos(wave)*.36,2.1+Math.cos(wave)*.5,1.82,1.08+Math.sin(wave)*.82];
-  item.x=item.origin+drift[stage];item.y+=fall[stage];
-  item.rotation=[Math.sin(wave)*.8,wave*.7,Math.sin(wave)*.28,Math.sin(wave)*.2,0][stage];
-  item.scale=[1,1+Math.sin(wave)*.12,1+Math.sin(wave)*.16,.34+Math.abs(Math.cos(wave*1.8))*.66,1+Math.sin(wave*1.3)*.3][stage];
-  item.alpha=stage===4?.18+.82*Math.max(0,Math.sin(age*.21))**2:1;
+  const item=r.item,age=t-item.born,wave=age*.13+item.phase;
+  let expired=false;
+  switch(stage){
+   case 0:
+    item.x=item.origin+37*Math.sin(wave)+17*Math.sin(wave*.4);
+    item.y+=1.4+Math.sin(wave)*.6;item.rotation=Math.sin(wave)*.8;
+    break;
+   case 1:
+    item.x=item.origin+55*Math.sin(wave*.80)+9*Math.sin(wave*1.7);
+    item.y+=1.25+Math.cos(wave*.8)*.55;item.rotation=Math.sin(wave)*1.35;
+    break;
+   case 2:
+    item.x=item.origin+69*Math.cos(wave);
+    item.y=200+37*Math.sin(wave);item.rotation=.36*Math.sin(wave);
+    expired=age>=115;break;
+   case 3:
+    item.alpha=age<6?.45+age/12:age<20?1:Math.floor(age/3)%2?.22:1;
+    expired=age>=38;break;
+   case 4:
+    item.x=item.origin+31*Math.sin(wave*.7)+10*Math.sin(wave*1.7);
+    item.y+=1.08+Math.sin(wave)*.82;
+    item.scale=1+Math.sin(wave)*.3;
+    item.alpha=.18+.82*Math.max(0,Math.sin(age*.21))**2;
+    break;
+  }
+  if(expired||item.y>258){r.item=null;r.next=t+24;}
+  if(r.item&&item.alpha>=.3)
   for(let side=0;side<2;side++){
-   if(Math.abs(core.get(0,side)-item.x)>25||Math.abs(core.get(1,side)-item.y)>28)continue;
+   if(Math.abs(core.get(0,side)-item.x)>17||Math.abs(core.get(1,side)-item.y)>21)continue;
    r.item=null;r.next=t+40;
    if(++r.counts[side]===3){r.counts[side]=0;r.roll={side,born:t,end:side===1&&mode!=='local'?t+35:Infinity,effect:Math.floor(Math.random()*rouletteRewards.length)};}
    sound.tone(720,.08);break;
   }
-  if(r.item&&item.y>258){r.item=null;r.next=t+24;}
  }
  return flags.map((flag,side)=>flag|((r.active[side]?.flag||0)<<8));
 }
@@ -96,7 +119,16 @@ function drawRoulette(c,w,h,ids){
   c.rotate(item.rotation);c.scale(item.scale,stage===3?1:item.scale);
   c.globalAlpha=item.alpha;
   if(stage===4){c.shadowColor='#f7ff70';c.shadowBlur=size*.7;}
-  label(itemIcons[stage],0,0,size*1.22,'#fff087');c.restore();
+  if(stage===1){
+   const radius=size*.52;
+   c.beginPath();c.moveTo(0,-radius);
+   c.bezierCurveTo(radius*.12,-radius*.7,radius*.49,-radius*.94,radius*.68,-radius*.60);
+   c.bezierCurveTo(radius*1.05,radius*.12,radius*.38,radius*.72,0,radius);
+   c.bezierCurveTo(-radius*.56,radius*.44,-radius*1.04,-radius*.10,-radius*.63,-radius*.68);
+   c.bezierCurveTo(-radius*.43,-radius*.94,-radius*.13,-radius*.73,0,-radius);
+   c.lineWidth=1.5;c.strokeStyle='#a94572';c.stroke();c.fillStyle='#ff9cbd';c.fill();
+  }else label(itemIcons[stage],0,0,size*1.22,'#fff087');
+  c.restore();
  }
  for(let i=0;i<2;i++){
   label(itemIcons[stage]+' '+r.counts[i]+'/3',w*(i?.92:.08),edgeY,size,'#fff');
