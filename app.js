@@ -133,11 +133,11 @@ $('show-sound-test').onclick=()=>{
   option.disabled=!unlocked;tracks.add(option);
  }
  const endingTracks=[
-  ['기본 엔딩','ending-jinju.wav',heroes.some(id=>endingUnlocked(saved,id)),'기본 엔딩 1개 해금'],
-  ['최종 엔딩 · 다 같이 진주 한 바퀴','final-journey-major.wav',finalEndingUnlocked(saved),'기본 엔딩 6개 해금']
+  ['기본 엔딩','ending-jinju.wav',heroes.some(id=>endingUnlocked(saved,id))],
+  ['다 같이 진주 한 바퀴','final-journey-major.wav',finalEndingUnlocked(saved)]
  ];
- for(const [name,file,unlocked,requirement] of endingTracks){
-  const option=new Option(unlocked?name:name+' · '+requirement,file);
+ for(const [name,file,unlocked] of endingTracks){
+  const option=new Option(name+(unlocked?'':' · 클리어로 해금'),file);
   option.disabled=!unlocked;
   tracks.add(option);
  }
