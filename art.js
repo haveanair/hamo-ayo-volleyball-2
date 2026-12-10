@@ -193,13 +193,14 @@ export class Artwork {
   ctx.save();
   if(progress===1){
    const impact=age-13;
+   const spread=Math.min(1,.25+impact*.17);
    ctx.translate(atX,atY);
    const flash=Math.max(0,1-impact/5);
    if(flash){ctx.fillStyle='rgba(230,249,255,'+flash*.35+')';ctx.fillRect(-w,-h,w*2,h*2);}
    for(let ray=0;ray<13;ray++){
     const angle=ray*Math.PI*2/13+Math.sin(ray*17)*.15;
     ctx.save();ctx.rotate(angle);
-    const length=Math.hypot(w,h)*(.24+(ray*7%11)*.028);
+    const length=Math.hypot(w,h)*(.24+(ray*7%11)*.028)*spread;
     ctx.beginPath();ctx.moveTo(0,0);
     ctx.lineTo(size*.9,size*.12);ctx.lineTo(length*.56,-size*.27);
     ctx.lineTo(length*.76,size*.09);ctx.lineTo(length,0);
@@ -208,14 +209,14 @@ export class Artwork {
     ctx.strokeStyle='#eafaffdf';ctx.lineWidth=1.6;ctx.stroke();
     if(impact<18){
      const travel=impact/18, shardX=size*(1+travel*2.4);
-     ctx.globalAlpha=1-travel;ctx.filter='blur('+Math.min(4,Math.min(w,h)*.002+travel*1.8)+'px)';ctx.fillStyle='#c1f2ff';
+     ctx.globalAlpha=1-travel;ctx.filter='blur('+Math.min(8,Math.min(w,h)*.006+travel*3)+'px)';ctx.fillStyle='#c1f2ff';
      ctx.beginPath();ctx.moveTo(shardX,-size*.12);ctx.lineTo(shardX+size*.18,0);ctx.lineTo(shardX,size*.07);ctx.closePath();ctx.fill();
     }
     ctx.restore();
    }
    ctx.translate(-atX,-atY);
   }
-  if(progress>0)ctx.filter='blur('+Math.min(4,Math.min(w,h)*.0045)*progress**2+'px)';
+  if(progress>0)ctx.filter='blur('+Math.min(8,Math.min(w,h)*.011)*progress**2+'px)';
   this.ball(ctx,atX,atY,size,Math.min(age,13)*.26,true,tint);
   ctx.restore();
  }
@@ -243,7 +244,16 @@ export class Artwork {
   effects?.battlefield(ctx,w,h,time,core,v=>this.worldY(v,w,h)/h);
   const effectId=ids[phase>=3&&phase<=5?owner:lastHitter];if(effects){let lastGhost=null;for(const p of particles){const life=Math.max(0,1-(time-p.time)/(p.super?1.35:1.2));if(!life)continue;const gx=p.x*w,gy=p.y*h;if(lastGhost&&Math.hypot(gx-lastGhost.x,gy-lastGhost.y)<r*.85)continue;ctx.save();ctx.globalAlpha=.65*Math.pow(life,.75);this.ball(ctx,gx,gy,r*(.88+.12*life),p.time*.8,p.super,tint);ctx.restore();lastGhost={x:gx,y:gy}}if(power&&phase>=3&&phase<=5){effects.projectile(ctx,bx,by,r,time,effectId,(core.get(3,0)-core.get(33,0))/432*w,this.worldY(core.get(4,0),w,h)-this.worldY(core.get(34,0),w,h));effects.aura(ctx,bx,by,r,time,effectId,true)}}
   if(phase!==8)this.ball(ctx,bx,by,power?r*1.1:r,time*.8,phase>=3&&phase<=7,tint);effects?.bursts(ctx,w,h,time);ctx.restore();ctx.restore();this.foreground(ctx,stage,w,h,time,camera,this.portraitForegroundOverlay?"top":"all");ctx.restore();effects?.screen(ctx,w,h,time,core,this.images);
-  if(phase===8)this.superScreenImpact(ctx,w,h,(owner?105:327)/432*w-camera.x,this.worldY(246,w,h)-camera.y,r,Math.max(0,45-core.get(18,0)),tint);
+  if(phase===8){
+   const age=Math.max(0,45-core.get(18,0));
+   this.screenImpact={stage,tint,until:time+1.05};
+   this.superScreenImpact(ctx,w,h,(owner?105:327)/432*w-camera.x,this.worldY(246,w,h)-camera.y,r,age,tint);
+  }else if(this.screenImpact?.stage===stage&&core.get(6,0)!==0&&time<this.screenImpact.until){
+   ctx.save();
+   ctx.globalAlpha=Math.min(1,(this.screenImpact.until-time)/.42);
+   this.superScreenImpact(ctx,w,h,w*.5,h*.46,r,45,this.screenImpact.tint);
+   ctx.restore();
+  }else this.screenImpact=null;
 
  }
 }
