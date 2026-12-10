@@ -113,6 +113,7 @@ typedef struct Ball {
 typedef struct Game {
     uint8_t roulette[2];
     uint8_t deathmatch, health[2];
+    uint16_t shield_hits[2];
     int8_t roulette_velocity[2];
     uint8_t team_kind[2]; /* 0 solo, 1 rotating Pajama Parties, 2 leaf partners */
     uint8_t team_member[2];

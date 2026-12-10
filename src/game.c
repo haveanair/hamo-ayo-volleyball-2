@@ -659,7 +659,10 @@ static void award_point(Game* game)
     unsigned multiplier = game->counter_chain < 2 ? 1u : 1u << (game->counter_chain - 1);
     if(game->roulette[winner] & 1) multiplier *= 2;
     if(game->deathmatch) {
-        const unsigned damage = (game->super_phase == SUPER_GROGGY ? 28u : 12u) * multiplier;
+        unsigned damage = (game->super_phase == SUPER_GROGGY ? 28u : 12u) * multiplier;
+        const uint8_t defense = game->roulette[loser];
+        if(defense & 16) { damage = 0; ++game->shield_hits[loser]; }
+        else if(defense & 32) damage /= 2;
         game->health[loser] = damage >= game->health[loser] ? 0 : game->health[loser] - damage;
     } else {
         const unsigned score = game->scores[winner] + multiplier;

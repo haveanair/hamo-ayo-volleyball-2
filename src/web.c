@@ -22,8 +22,8 @@ static PlayerInput input(int b) {
     return p;
 }
 void step(int a, int b) {
-    g.roulette[0] = (a >> 8) & 15;
-    g.roulette[1] = (b >> 8) & 15;
+    g.roulette[0] = ((a >> 8) & 15) | ((a >> 14) & 48);
+    g.roulette[1] = ((b >> 8) & 15) | ((b >> 14) & 48);
     if((a & 4096) && g.scores[1]) --g.scores[1];
     if((b & 4096) && g.scores[0]) --g.scores[0];
     if(a & 8192) g.charge[0] = 10;
@@ -70,6 +70,7 @@ int get(int f, int s) {
     case 42:return g.server;
     case 43:return g.counter_chain < 2 ? 1 : 1 << (g.counter_chain - 1);
     case 44:return g.health[s];
+    case 45:return g.shield_hits[s];
     default:return 0;
     }
 }
