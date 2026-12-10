@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>진주 배구 미니게임</title>
-<link rel="stylesheet" href="practice.css?v=viewport-hud">
+<link rel="stylesheet" href="practice.css?v=training-rework">
 </head>
 <body>
 <main>
@@ -19,7 +19,7 @@
  <div id="touch-controls" aria-label="터치 조작"></div>
  <div id="actions">
   <label id="difficulty-label">난이도 <select id="difficulty"><option value="basic">기본</option><option value="hard">어려움</option><option value="endless">엔들리스</option></select></label>
-  <button id="start" type="button">시작</button>
+  <select id="toss-players" aria-label="토스 플레이 인원"><option value="one">1인용</option><option value="two">2인용</option></select><button id="start" type="button">시작</button>
   <button id="show-ranks" type="button">TOP 10</button>
  </div>
  <p id="status" role="status"></p>
@@ -39,6 +39,6 @@
  <p id="empty-ranks">아직 기록이 없습니다.</p>
  <ol id="top-ten"></ol>
 </dialog>
-<script type="module" src="play.js?v=viewport-hud"></script>
+<script type="module" src="play.js?v=training-rework"></script>
 </body>
 </html>

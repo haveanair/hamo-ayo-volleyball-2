@@ -73,3 +73,10 @@ input {width:9em;max-width:100%;padding:.32em;border:1px solid #aac0a8;border-ra
 ol {padding-left:2em;line-height:1.5;}
 .own {color:#19666b;}
 .latest {font-weight:bold;}
+
+#toss-players[hidden],#touch-controls [data-action="attack2"] {display:none;}
+body[data-toss-pair=true] #touch-controls [data-action="attack2"] {display:block;}
+body[data-toss-pair=true] .practice-stick {display:none;}
+@media (orientation:landscape) and (pointer:coarse) {
+ body[data-toss-pair=true] #touch-controls [data-action="attack"] {grid-column:1;}
+}
