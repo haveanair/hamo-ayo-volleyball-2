@@ -597,6 +597,15 @@ static void collide_ball_with_player(Game* game, Player* player, PlayerInput inp
         ball->expected_landing_x = (int16_t)calculate_expected_landing_x(ball);
         return;
     }
+    if(input.toss_pressed && input.x_direction != 0) {
+        ball->x_velocity = (int16_t)(input.x_direction * 6);
+        ball->y_velocity = -19;
+        ball->power_effect_ticks = 0;
+        if(game->charge[side] < 10) ++game->charge[side];
+        cue(game,side,2);
+        ball->expected_landing_x = (int16_t)calculate_expected_landing_x(ball);
+        return;
+    }
     if(upper_shot && !super_hit)
         ++game->upper_hits[side];
 

@@ -70,6 +70,7 @@ typedef struct PlayerInput {
     int8_t x_direction; /* -1, 0, 1 */
     int8_t y_direction; /* -1 up, 0, 1 down */
     uint8_t action_pressed;
+    uint8_t toss_pressed;
 } PlayerInput;
 
 typedef struct Player {

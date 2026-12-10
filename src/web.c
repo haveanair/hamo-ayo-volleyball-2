@@ -14,6 +14,7 @@ static PlayerInput input(int b) {
     p.x_direction = ((b & 2) != 0) - ((b & 1) != 0);
     p.y_direction = (b & 4) ? -1 : ((b & 8) ? 1 : 0);
     p.action_pressed = (b & 16) != 0;
+    p.toss_pressed = (b & 32) != 0;
     return p;
 }
 void step(int a, int b) {
