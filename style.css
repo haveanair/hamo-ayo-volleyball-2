@@ -364,3 +364,12 @@ body:not([data-screen=match]) #pause {display: none}
 .selection-side>.match-options{width:clamp(146px,16vw,210px);grid-template-rows:repeat(2,28px);gap:3px}
 .selection-side>.match-options>label{display:grid;grid-template-columns:minmax(0,1fr) 65px;align-items:center;justify-items:start}
 .selection-side>.match-options select{width:100%;min-width:0;max-width:none}
+
+@media(orientation:portrait) and (max-width:650px){
+ body[data-screen=selection] .selection-view,
+ body[data-screen=selection]:not([data-mode=story]) .selection-view{
+  grid-template-rows:36px 40px minmax(0,1fr) 20px 96px 104px 59px 25px!important
+ }
+ .selection-side>.match-options{align-self:start}
+ .selection-side>#start{font-size:18px!important}
+}
