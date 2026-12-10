@@ -460,3 +460,10 @@ body.touch[data-screen=match][data-mode=local] .touch-pad > .analog-stick {
 @media (orientation:landscape) and (max-height:590px) {
   .selection-side>.match-options {grid-template-rows:19px repeat(2,22px);}
 }
+
+/* Keep the cursor separate from the label without shifting the menu rows. */
+.title-actions button.menu-lit::before,
+.title-actions button:hover::before,
+.title-actions button:focus-visible::before {
+  translate: -7px 0;
+}
