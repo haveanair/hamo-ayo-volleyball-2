@@ -5,7 +5,7 @@ import {VictoryEnding} from './ending.js?v=20261210-roll-hold';
 import {versusEncounter,varyEncounter} from './versus-dialogue.js?v=20261210-variation';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork} from './art.js?v=roulette-ice-court';
+import {Artwork} from './art.js?v=ice-shatter';
 import {Sound} from './audio.js?v=20261210-test-audio';
 import {CombatEffects} from './effects.js?v=20261208-cutin-fade';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
@@ -93,7 +93,7 @@ let roulette;
 const retryRewards=['난이도 한 단계 완화','2점 먼저 시작','필살기 게이지 MAX','1분 이동 가속'];
 function resetRoulette(){
  roulette={enabled:rouletteSetting.checked,tick:0,next:24,item:null,
-  counts:[0,0],roll:null,active:[null,null],notice:null};
+  counts:[0,0],roll:null,active:[null,null],iceBrokenAt:[-Infinity,-Infinity],notice:null};
 }
 function rouletteInput(){
  const flags=[0,0];
@@ -101,10 +101,17 @@ function rouletteInput(){
  const r=roulette,live=core.get(6,0)===0;
  if(!live&&!r.roll)return flags;
  const t=++r.tick;
- for(let i=0;i<2;i++)if(r.active[i]?.until<=t)r.active[i]=null;
+ for(let i=0;i<2;i++)if(r.active[i]?.until<=t){
+  if(r.active[i].flag===8){
+   r.iceBrokenAt[i]=performance.now();
+   sound.tone(1370,.09,.045);
+   sound.tone(610,.14,.03);
+  }
+  r.active[i]=null;
+ }
  if(r.roll&&t>=r.roll.end){
   const side=r.roll.side,effect=r.roll.effect,[name,color,flag,opponent]=rouletteRewards[effect];
-  if(flag)r.active[opponent?1-side:side]={name,color,flag,until:t+((flag===1||flag===2)?500*storySpeed(matchDifficulty):250)};
+  if(flag)r.active[opponent?1-side:side]={name,color,flag,until:t+((flag===1||flag===2||flag===8)?500*storySpeed(matchDifficulty):250)};
   else if(effect===4)flags[side]=4096;
   else flags[side]=8192;
   r.notice={name,color,side,until:t+50};r.roll=null;
@@ -193,7 +200,7 @@ function drawRoulette(c,w,h,ids){
    const inset=meta.frames[0].w*scale/2+7;
    const x=Math.max(inset,Math.min(w-inset,visualCore.get(0,i)/432*w-art.camera.x));
    const y=art.worldY(visualCore.get(1,i)+30,w,h)-art.camera.y-frame.h*scale-size*.65;
-   label(effect.name+' '+Math.ceil((effect.until-t)/(effect.flag===1||effect.flag===2?25*storySpeed(matchDifficulty):25))+'초',x,Math.max(size*.5,y),size*.66,effect.color);
+   label(effect.name+' '+Math.ceil((effect.until-t)/(effect.flag===1||effect.flag===2||effect.flag===8?25*storySpeed(matchDifficulty):25))+'초',x,Math.max(size*.5,y),size*.66,effect.color);
   }
  }
  if(r.roll){
@@ -306,7 +313,7 @@ function drawStory(now){const canvas=$('court'),c=canvas.getContext('2d'),w=canv
 installTitleMotion($('title-logo'));
 let logoBlink=false;const blinkImage=new Image();blinkImage.src='assets/brand/title-logo-blink.png';
 function drawTitle(now){const blink=(now-titleAt)%4700>4510&&!matchMedia('(prefers-reduced-motion:reduce)').matches;if(blink!==logoBlink){logoBlink=blink;$('title-logo').src=blink?'assets/brand/title-logo-blink.png':'assets/brand/title-logo-2.png'}const canvas=$('title-art'),c=canvas.getContext('2d');const im=art.images.get(canvas.height>canvas.width*1.25?'assets/brand/title-background-mobile.webp':'assets/brand/title-background.png');if(canvas.width/canvas.height>2.1){const scale=canvas.width/im.width,top=im.height*.22,bottom=im.height*.24,th=top*scale,bh=bottom*scale,middle=Math.max(1,canvas.height-th-bh);c.drawImage(im,0,top,im.width,im.height-top-bottom,0,th,canvas.width,middle);c.drawImage(im,0,0,im.width,top,0,0,canvas.width,th);c.drawImage(im,0,im.height-bottom,im.width,bottom,0,canvas.height-bh,canvas.width,bh)}else{const scale=Math.max(canvas.width/im.width,canvas.height/im.height);c.drawImage(im,(canvas.width-im.width*scale)/2,(canvas.height-im.height*scale)/2,im.width*scale,im.height*scale)}}
-function renderMatch(now){const c=$('court').getContext('2d'),w=$('court').width,h=$('court').height,ids=screen==='demo'?['hamo',stages[demoStage].opponent]:names(),index=screen==='demo'?demoStage:stage;const time=now/1000,phase=core.get(17,0),superHit=phase>=3&&phase<=5,power=powerTrailOwner!==null||core.get(12,0)>0||superHit;while(trail.length&&time-trail[0].time>1.35)trail.shift();if(power){const x=visualCore.get(3,0)/432,y=art.worldY(visualCore.get(4,0),w,h)/h,prev=trail.at(-1);if(!prev||time-prev.time>=.012)trail.push({x,y,time,super:superHit});if(trail.length>80)trail.shift()}art.portraitForegroundOverlay=touch&&innerHeight>innerWidth&&innerWidth<650&&screen==='match';art.portraitGroundExtra=art.portraitForegroundOverlay?Math.round(w*innerHeight/innerWidth)-h:0;art.hudBottom=$('hud').getBoundingClientRect().height/$('court').getBoundingClientRect().height*h;art.match(c,visualCore,ids,index,time,{w,h,particles:trail,effects:combat,lastHitter,rouletteEffects:screen==='match'&&roulette?.enabled?roulette.active:[]});$('hud').classList.toggle('super-cutin',phase===2);$('points').style.transform=index===3&&w>=h&&art.shopSignBounds?'translateY('+Math.max(0,(art.shopSignBounds.y+art.shopSignBounds.h)*$('court').getBoundingClientRect().width/w+5-w*.018*$('court').getBoundingClientRect().width/w)+'px)':'';foregroundOverlay.hidden=!art.portraitForegroundOverlay;if(art.portraitForegroundOverlay){const ow=1280,oh=Math.round(ow*innerHeight/innerWidth);if(foregroundOverlay.width!==ow||foregroundOverlay.height!==oh){foregroundOverlay.width=ow;foregroundOverlay.height=oh}const front=foregroundOverlay.getContext('2d');front.clearRect(0,0,ow,oh);front.save();front.beginPath();front.rect(0,h-2,ow,oh-h+2);front.clip();art.groundLayer(front,index,ow,h,art.camera);front.restore();art.foreground(front,index,ow,oh,time,{x:art.camera.x||0,y:art.camera.y||0},'bottom')}
+function renderMatch(now){const c=$('court').getContext('2d'),w=$('court').width,h=$('court').height,ids=screen==='demo'?['hamo',stages[demoStage].opponent]:names(),index=screen==='demo'?demoStage:stage;const time=now/1000,phase=core.get(17,0),superHit=phase>=3&&phase<=5,power=powerTrailOwner!==null||core.get(12,0)>0||superHit;while(trail.length&&time-trail[0].time>1.35)trail.shift();if(power){const x=visualCore.get(3,0)/432,y=art.worldY(visualCore.get(4,0),w,h)/h,prev=trail.at(-1);if(!prev||time-prev.time>=.012)trail.push({x,y,time,super:superHit});if(trail.length>80)trail.shift()}art.portraitForegroundOverlay=touch&&innerHeight>innerWidth&&innerWidth<650&&screen==='match';art.portraitGroundExtra=art.portraitForegroundOverlay?Math.round(w*innerHeight/innerWidth)-h:0;art.hudBottom=$('hud').getBoundingClientRect().height/$('court').getBoundingClientRect().height*h;art.match(c,visualCore,ids,index,time,{w,h,particles:trail,effects:combat,lastHitter,rouletteEffects:screen==='match'&&roulette?.enabled?roulette.active:[],iceBrokenAt:screen==='match'&&roulette?.enabled?roulette.iceBrokenAt:[]});$('hud').classList.toggle('super-cutin',phase===2);$('points').style.transform=index===3&&w>=h&&art.shopSignBounds?'translateY('+Math.max(0,(art.shopSignBounds.y+art.shopSignBounds.h)*$('court').getBoundingClientRect().width/w+5-w*.018*$('court').getBoundingClientRect().width/w)+'px)':'';foregroundOverlay.hidden=!art.portraitForegroundOverlay;if(art.portraitForegroundOverlay){const ow=1280,oh=Math.round(ow*innerHeight/innerWidth);if(foregroundOverlay.width!==ow||foregroundOverlay.height!==oh){foregroundOverlay.width=ow;foregroundOverlay.height=oh}const front=foregroundOverlay.getContext('2d');front.clearRect(0,0,ow,oh);front.save();front.beginPath();front.rect(0,h-2,ow,oh-h+2);front.clip();art.groundLayer(front,index,ow,h,art.camera);front.restore();art.foreground(front,index,ow,oh,time,{x:art.camera.x||0,y:art.camera.y||0},'bottom')}
 
  drawRoulette(c,w,h,ids);
  const scoreText=`${core.get(5,0)} : ${core.get(5,1)}`;if($('points').textContent!==scoreText)$('points').textContent=scoreText;for(let i=0;i<2;i++){const charge=core.get(7,i);$('charge'+(i+1)).textContent=charge===10?'MAX · 10 / 10':charge+' / 10';$('fill'+(i+1)).style.width=charge*10+'%';$('fill'+(i+1)).parentElement.classList.toggle('max',charge===10)}
