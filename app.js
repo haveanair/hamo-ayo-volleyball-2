@@ -5,7 +5,7 @@ import {VictoryEnding} from './ending.js?v=20261210-roll-hold';
 import {versusEncounter,varyEncounter} from './versus-dialogue.js?v=20261210-variation';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork} from './art.js?v=20261208-namgang-water';
+import {Artwork} from './art.js?v=arcade-bulb-glow';
 import {Sound} from './audio.js?v=20261210-test-audio';
 import {CombatEffects} from './effects.js?v=20261208-cutin-fade';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
@@ -18,6 +18,21 @@ function storeSave(){try{localStorage.setItem(saveKey,JSON.stringify(saved))}cat
 let core=null,screen='loading',mode='story',stage=Math.min(saved.cleared,4),chosen=['hamo','ayo'],storyHero='hamo',replayHero='hamo',side=0,cursor=0,paused=false,handled=false,last=performance.now(),acc=0,t=0,lastPhase=0,voiceScore='',haptics='vibrate' in navigator;
 const analogs=new Map();
 const itemIcons=['🍃','🌸','🍡','🪙','✦'];
+const rouletteStop=$('roulette-stop');
+function reelOffset(age,stop=null){
+ if(stop===null||age<=stop)return age*.85;
+ const p=Math.min(1,(age-stop)/15);
+ return stop*.85+4.8*(1-(1-p)**3);
+}
+rouletteStop.onclick=()=>{
+ if(screen==='match'&&!paused&&roulette?.roll&&!roulette.roll.stopping){
+  const r=roulette.roll;
+  r.stopping=true;r.stop=roulette.tick-r.born;r.end=roulette.tick+15;
+  r.effect=Math.floor(reelOffset(r.stop+15,r.stop))%rouletteRewards.length;
+  rouletteStop.hidden=true;
+ }
+};
+
 const rouletteRewards=[
  ['득점 2배','#ffd66e',1,false],['이동 가속','#63f3aa',2,false],
  ['상대 감속','#ed8cff',4,true],['상대 코트 결빙','#83dcff',8,true],
@@ -29,6 +44,7 @@ rouletteSetting.onchange=()=>{try{localStorage.setItem('hamo-ayo.roulette',roule
 let roulette;
 const retryRewards=['난이도 한 단계 완화','2점 먼저 시작','필살기 게이지 MAX','30초 이동 가속'];
 function resetRoulette(){
+ rouletteStop.hidden=true;
  roulette={enabled:rouletteSetting.checked,tick:0,next:24,item:null,
   counts:[0,0],roll:null,active:[null,null],notice:null};
 }
@@ -42,16 +58,22 @@ function rouletteInput(){
   if(flag)r.active[opponent?1-side:side]={name,color,flag,until:t+250};
   else if(effect===4)flags[side]=4096;
   else flags[side]=8192;
-  r.notice={name,color,until:t+50};r.roll=null;
+  r.notice={name,color,side,until:t+50};r.roll=null;
  }
  if(!r.roll&&!r.item&&t>=r.next)
-  r.item={x:40+Math.random()*352,y:70,born:t};
+  r.item={origin:60+Math.random()*312,x:0,y:70,born:t,rotation:0,scale:1,alpha:1};
  if(r.item){
-  const item=r.item;item.y+=1.65;
+  const item=r.item,age=t-item.born,wave=age*.13;
+  const drift=[Math.sin(wave)*37+Math.sin(wave*.4)*17,Math.sin(wave*.72)*26,Math.sin(wave)*12,Math.sin(wave*.55)*9,Math.sin(wave*.7)*31+Math.sin(wave*1.7)*10];
+  const fall=[1.4+Math.sin(wave)*.6,1.12+Math.cos(wave)*.36,2.1+Math.cos(wave)*.5,1.82,1.08+Math.sin(wave)*.82];
+  item.x=item.origin+drift[stage];item.y+=fall[stage];
+  item.rotation=[Math.sin(wave)*.8,wave*.7,Math.sin(wave)*.28,Math.sin(wave)*.2,0][stage];
+  item.scale=[1,1+Math.sin(wave)*.12,1+Math.sin(wave)*.16,.34+Math.abs(Math.cos(wave*1.8))*.66,1+Math.sin(wave*1.3)*.3][stage];
+  item.alpha=stage===4?.18+.82*Math.max(0,Math.sin(age*.21))**2:1;
   for(let side=0;side<2;side++){
    if(Math.abs(core.get(0,side)-item.x)>25||Math.abs(core.get(1,side)-item.y)>28)continue;
    r.item=null;r.next=t+40;
-   if(++r.counts[side]===3){r.counts[side]=0;r.roll={side,end:t+36,effect:Math.floor(Math.random()*rouletteRewards.length)};}
+   if(++r.counts[side]===3){r.counts[side]=0;r.roll={side,born:t,end:side===1&&mode!=='local'?t+35:Infinity,effect:Math.floor(Math.random()*rouletteRewards.length)};}
    sound.tone(720,.08);break;
   }
   if(r.item&&item.y>258){r.item=null;r.next=t+24;}
@@ -63,11 +85,21 @@ function drawRoulette(c,w,h,ids){
  const r=roulette,t=r.tick;
  c.save();c.textAlign='center';c.textBaseline='middle';
  const label=(text,x,y,size,color)=>{c.font=size+'px Jua, sans-serif';c.lineWidth=Math.max(3,size*.13);c.strokeStyle='#153346';c.strokeText(text,x,y);c.fillStyle=color;c.fillText(text,x,y)};
- const size=Math.max(18,w*.025);
+ const size=Math.max(15,w*.017);
+ const edgeY=Math.max(h*.21,art.hudBottom+size*.8);
+ rouletteStop.hidden=!r.roll||r.roll.stopping||(r.roll.side===1&&mode!=='local')||paused||handled;
+ if(r.roll)rouletteStop.dataset.side=r.roll.side;
  const place=(side)=>[core.get(0,side)/432*w,art.worldY(core.get(1,side),w,h)];
- if(r.item)label(itemIcons[stage],r.item.x/432*w,art.worldY(r.item.y,w,h),size*1.4,'#fff087');
+ if(r.item){
+  const item=r.item;
+  c.save();c.translate(item.x/432*w,art.worldY(item.y,w,h));
+  c.rotate(item.rotation);c.scale(item.scale,stage===3?1:item.scale);
+  c.globalAlpha=item.alpha;
+  if(stage===4){c.shadowColor='#f7ff70';c.shadowBlur=size*.7;}
+  label(itemIcons[stage],0,0,size*1.22,'#fff087');c.restore();
+ }
  for(let i=0;i<2;i++){
-  label(itemIcons[stage]+' '+r.counts[i]+'/3',w*(i?.84:.16),h*.30,size,'#fff');
+  label(itemIcons[stage]+' '+r.counts[i]+'/3',w*(i?.92:.08),edgeY,size,'#fff');
   if(r.active[i]){
    const [x,y]=place(i);const effect=r.active[i];
    c.strokeStyle=effect.color;c.lineWidth=4;c.beginPath();c.ellipse(x,y-6,size*1.1,size*.45,0,0,Math.PI*2);c.stroke();
@@ -75,10 +107,11 @@ function drawRoulette(c,w,h,ids){
   }
  }
  if(r.roll){
-  const option=rouletteRewards[Math.floor(t/3)%rouletteRewards.length];
-  label('랜덤 주사위 발동! · '+characters[ids[r.roll.side]].name,w/2,h*.32,size,'#fff3ad');
-  label(option[0],w/2,h*.39,size*1.2,option[1]);
- }else if(r.notice?.until>t)label(r.notice.name,w/2,h*.34,size*1.25,r.notice.color);
+  const r0=r.roll, option=rouletteRewards[Math.floor(reelOffset(t-r0.born,r0.stop??null))%rouletteRewards.length];
+  const x=w*(r0.side?.87:.13);
+  label('랜덤 주사위!',x,edgeY+size*1.2,size*.8,'#fff3ad');
+  label(option[0],x,edgeY+size*2.2,size,option[1]);
+ }else if(r.notice?.until>t)label(r.notice.name,w*(r.notice.side===1?.87:.13),edgeY+size*1.3,size,r.notice.color);
  c.restore();
 }
 const recentTouchDirection=[null,null];
@@ -87,7 +120,7 @@ let story=null,storyIndex=0,storyAt=0,storyDone=null,storyOpponent='ayo',autoSto
 const keys=new Set(),edges=new Set(),pointers=new Map(),trail=[];
 function buzz(ms=7){if(haptics&&navigator.vibrate)navigator.vibrate(ms)}
 function clearInput(){recentTouchDirection.fill(null);for(const reset of analogs.values())reset();keys.clear();edges.clear();pointers.clear();document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'))}
-function show(next){art.portraitGroundExtra=0;foregroundOverlay.hidden=true;screen=next;document.body.dataset.screen=next;for(const id of ['loading','sponsor','title','selection','game','ending'])$(id).hidden=id!==(next==='match'||next==='story'||next==='demo'?'game':next);$('story-dialog').hidden=next!=='story';$('story-skip').hidden=next!=='story';if(next==='story')$('story-skip').textContent=autoStory?'타이틀로 »':'건너뛰기 »';$('hud').hidden=next==='story';$('demo-banner').hidden=next!=='demo';$('result').hidden=true;$('pause-panel').hidden=true;if(paused){paused=false;sound.setPaused(false);updatePauseIcon(false)}clearInput();fit()}
+function show(next){rouletteStop.hidden=true;art.portraitGroundExtra=0;foregroundOverlay.hidden=true;screen=next;document.body.dataset.screen=next;for(const id of ['loading','sponsor','title','selection','game','ending'])$(id).hidden=id!==(next==='match'||next==='story'||next==='demo'?'game':next);$('story-dialog').hidden=next!=='story';$('story-skip').hidden=next!=='story';if(next==='story')$('story-skip').textContent=autoStory?'타이틀로 »':'건너뛰기 »';$('hud').hidden=next==='story';$('demo-banner').hidden=next!=='demo';$('result').hidden=true;$('pause-panel').hidden=true;if(paused){paused=false;sound.setPaused(false);updatePauseIcon(false)}clearInput();fit()}
 function fit(){if(screen==='ending')endingPlayer.resize();const portrait=innerHeight>innerWidth&&innerWidth<650,head=document.querySelector('header').getBoundingClientRect().height,main=document.querySelector('main'),style=getComputedStyle(main),width=main.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),dw=portrait?900:1280,dh=800;
  const heroH=Math.max(210,innerHeight-head-(portrait?62:52)),heroW=Math.min(width,1500);document.querySelector('.hero').style.width=heroW+'px';document.querySelector('.hero').style.height=heroH+'px';$('title-art').width=1280;$('title-art').height=Math.round(1280*heroH/heroW);
  if(['match','story','demo'].includes(screen)){const reserved=portrait&&touch&&screen==='match'?(mode==='local'?168:144):0,cw=innerWidth,ch=innerHeight-reserved;document.documentElement.style.setProperty('--touch-dock',reserved+'px');const shell=$('court-shell');shell.style.width=cw+'px';shell.style.height=ch+'px';const renderW=1280,renderH=Math.round(renderW*ch/cw);if($('court').width!==renderW||$('court').height!==renderH){$('court').width=renderW;$('court').height=renderH;trail.length=0}}
@@ -130,17 +163,19 @@ function startMatch(retryReward=-1){
  if(retryReward>=0)roulette.notice={name:retryRewards[retryReward],color:'#fff3ad',until:50};
 handled=false;resetPose();acc=0;last=performance.now();lastPhase=0;combat.reset();lastHitter=0;voiceScore='';trail.length=0;powerTrailOwner=null;setNames();$('message').textContent='';$('stage-label').textContent=(mode==='story'?`${stage+1} / 5 · `:mode==='local'?'2인 대전 · ':'컴퓨터 대전 · ')+stages[stage].court;sound.playMusic(stage);$('court').focus({preventScroll:true});fit()}
 function start(){sound.unlock();sound.tone(790,.1);if(mode==='story')intro(stage,startMatch);else{stage=Number($('court-select').value);const ids=names();const lines=varyEncounter(versusEncounter(...ids),...ids,mode+stage);beginText(lines,ids[1],startMatch)}}
-function finish(){if(handled)return;handled=true;clearInput();const won=core.get(10,0)===0;const score=`${core.get(5,0)} : ${core.get(5,1)}`;if(won){saved.wins++;if(mode==='story')recordStoryWin(saved,storyHero,stage,matchDifficulty,matchTarget);storeSave()}$('result').hidden=false;$('result-kicker').textContent=won?'멋진 경기!':'한 번 더 도전!';$('result-title').textContent=mode==='local'?`${characters[names()[core.get(10,0)]].name} 승리!`:won?'멋진 승부였어요!':'다시 이어 받을 수 있어요!';$('result-score').textContent=score;const retryReward=!won&&mode!=='local'&&roulette?.enabled?(matchDifficulty===1?1+Math.floor(Math.random()*3):Math.floor(Math.random()*retryRewards.length)):-1;$('result-copy').textContent=mode==='story'?(won?stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'진주 한 바퀴를 완주했어요!':'잘했어요! 난이도 3 이상, 10점 이상으로 '+endingStageCount(saved,storyHero)+'/5 코트를 이겼어요. 다음에는 엔딩을 노려 보세요!'):'다음 만남이 기다리고 있어요.':'놓친 공보다, 다음에 받을 공을 생각해요!'):'함께한 한 판, 고마워요!';$('result-next').textContent=mode==='story'&&won?(stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'함께한 이야기 →':'타이틀로 →'):'다음 만남으로 →'):'다시 한 판 →';if(retryReward>=0){
+function finish(){if(handled)return;handled=true;clearInput();const won=core.get(10,0)===0;const score=`${core.get(5,0)} : ${core.get(5,1)}`;if(won){saved.wins++;if(mode==='story')recordStoryWin(saved,storyHero,stage,matchDifficulty,matchTarget);storeSave()}$('result').hidden=false;$('result-kicker').textContent=won?'멋진 경기!':'한 번 더 도전!';$('result-title').textContent=mode==='local'?`${characters[names()[core.get(10,0)]].name} 승리!`:won?'멋진 승부였어요!':'다시 이어 받을 수 있어요!';$('result-score').textContent=score;const retryPool=matchDifficulty===1?[1,2,3]:[0,1,2,3];let retryReward=-1;const showRetry=!won&&mode!=='local'&&roulette?.enabled;$('result-copy').textContent=mode==='story'?(won?stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'진주 한 바퀴를 완주했어요!':'잘했어요! 난이도 3 이상, 10점 이상으로 '+endingStageCount(saved,storyHero)+'/5 코트를 이겼어요. 다음에는 엔딩을 노려 보세요!'):'다음 만남이 기다리고 있어요.':'놓친 공보다, 다음에 받을 공을 생각해요!'):'함께한 한 판, 고마워요!';$('result-next').textContent=mode==='story'&&won?(stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'함께한 이야기 →':'타이틀로 →'):'다음 만남으로 →'):'다시 한 판 →';if(showRetry){
  const label=$('result-copy'),button=$('result-next');
- button.disabled=true;
- const started=performance.now();
+ const stop=$('retry-roulette-stop');stop.hidden=false;button.disabled=true;
+ const started=performance.now();let stopped=null;
+ stop.onclick=()=>{stopped=(performance.now()-started)/40;stop.hidden=true};
  function spinRetry(now){
-  if(screen!=='match'||!handled||$('result').hidden){button.disabled=false;return}
-  const elapsed=now-started;
-  if(elapsed<950){
-   label.textContent='재도전 룰렛 · '+retryRewards[Math.floor(elapsed/95)%retryRewards.length];
+  if(screen!=='match'||!handled||$('result').hidden){stop.hidden=true;button.disabled=false;return}
+  const age=(now-started)/40;
+  if(stopped===null||age<stopped+15){
+   label.textContent='재도전 룰렛 · '+retryRewards[retryPool[Math.floor(reelOffset(age,stopped))%retryPool.length]];
    requestAnimationFrame(spinRetry);
   }else{
+   retryReward=retryPool[Math.floor(reelOffset(stopped+15,stopped))%retryPool.length];
    label.textContent='재도전 룰렛 · '+retryRewards[retryReward];
    button.disabled=false;
   }
@@ -375,4 +410,4 @@ async function animateLoading() {
  requestAnimationFrame(draw);
 }
 animateLoading().catch(()=>{});
-try{const result=await Promise.all([fetch('public/game.wasm?v=retry-roulette').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame)}catch(error){$('loading-text').textContent='준비 중 문제가 생겼어요. 실행하기.cmd로 실행한 뒤 다시 시도해 주세요.';$('retry').hidden=false;console.error(error)}
+try{const result=await Promise.all([fetch('public/game.wasm?v=manual-roulette').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame)}catch(error){$('loading-text').textContent='준비 중 문제가 생겼어요. 실행하기.cmd로 실행한 뒤 다시 시도해 주세요.';$('retry').hidden=false;console.error(error)}

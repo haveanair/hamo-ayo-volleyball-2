@@ -449,3 +449,9 @@ body.touch[data-screen=match][data-mode=local] .touch-pad > .analog-stick {
   pointer-events: none;
 }
 .touch .touch-pad > .analog-stick { position: relative; }
+
+#roulette-stop {
+  position:absolute;z-index:9;top:33%;left:3%;
+  padding:.35em .55em;font-size:clamp(11px,2vmin,15px);
+}
+#roulette-stop[data-side="1"] {left:auto;right:3%}
