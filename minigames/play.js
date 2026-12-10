@@ -5,7 +5,7 @@ const games=[
  ['아요 · 하모와 연속 토스','하모와 아요가 번갈아 공을 받아요. 공이 머리 위에 내려왔을 때 공격하세요. 1인용에서는 아요만 조작하고 하모는 자동으로 받아요. 한 번 놓치면 랠리가 끝납니다.'],
  ['논개 · 남강 블로킹','좌우로 이동해 공의 길을 읽고, 타이밍에 맞춰 점프해 막으세요.'],
  ['오소 · 중앙시장 다이빙','낮게 오는 공 쪽으로 이동하다가, 방향과 공격을 함께 눌러 다이빙 리시브를 하세요.'],
- ['파워덕질 · 오락실 커맨드','표시된 공격 커맨드를 입력하세요. 점프한 뒤 방향과 공격을 누르면 코인 표적을 맞힙니다.'],
+ ['파워덕질 · 코인 표적','공중에서 공격하면 공이 날아가고, 공격 순간의 방향에 따라 궤적이 달라집니다. 공을 건너편 표적에 떨어뜨리세요.'],
  ['김시민 · 진주성 반격','바닥에 뜨는 수비 위치로 이동한 뒤, 공이 가까워지면 점프하고 공중에서 공격하세요. 키보드는 ↑ 또는 W로 점프, Space로 공격합니다.']
 ];
 const byId=id=>document.getElementById(id);
@@ -20,10 +20,10 @@ const hasMode=(stage,level)=>{
  return Boolean((unlocks[level==='endless'?'miniHard':'miniBasic']|0)&(1<<stage));
 };
 const rankKey=()=>{
- const game=mode===2?'market-dive':mode===3?'arcade-command':mode;
+ const game=mode===2?'market-dive':mode===3?'arcade-trajectory':mode;
  return difficulty.value==='basic'?game:game+'-'+difficulty.value;
 };
-difficulty.onchange=()=>{g=null;held.clear();showRanks();};
+difficulty.onchange=()=>{g=null;document.body.classList.remove('playing');held.clear();showRanks();};
 const ownKey='hamo-ayo.minigames.player.v1';
 let player='나',rankings={};
 try{player=localStorage.getItem(ownKey)||player;rankings=JSON.parse(localStorage.getItem(rankingsKey)||'{}')||{};}catch{}
@@ -67,7 +67,7 @@ const art=new Artwork();
 const combat=new CombatEffects();
 const practiceCore={get:key=>key===19?0:5};
 const successVibration=['serve','net','dive','power','counter'];
-let counterAudio=null,launchAudio=null;
+let counterAudio=null,launchAudio=null,shotCore;
 function vibrate(event){navigator.vibrate?.(vibrationPatterns[event][0]);}
 function playMatchSound(sound){
  if(!sound)return;
@@ -111,6 +111,9 @@ async function loadArt(){
   const image=new Image();image.src=new URL(file,artBase).href;
   await image.decode();art.images.set(file,image);
  }));
+ const game=await fetch(new URL('public/game.wasm?v=practice-shot',artBase));
+ if(!game.ok)throw Error('공격 연습 코어');
+ shotCore=(await WebAssembly.instantiate(await game.arrayBuffer())).instance.exports;
  art.ready=true;select(mode);
 }
 const colors=['#df9c55','#53b7bf','#e481a0','#ad9cf4','#ef7663'];
@@ -140,11 +143,11 @@ function paintText(message,x,y,size=23,color='#fff4db'){
 function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);}
 function disk(x,y,r,color){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill();}
 function playPosition(x,y){
- const frame=g?.dive>0?4:g?.hit&&g.last-g.hit.at<.23?3:y<FLOOR-4?2:0;
+ const frame=mode===3&&shotCore?.get(2,0)===2?3:g?.dive>0?4:g?.hit&&g.last-g.hit.at<.23?3:y<FLOOR-4?2:0;
  art.actor(c,actors[mode],x,y,114,frame,{facing:1});
 }
 function select(index){
- mode=index;g=null;held.clear();help.textContent=games[index][1];
+ mode=index;g=null;document.body.classList.remove('playing');held.clear();help.textContent=games[index][1];
  difficulty.value='basic';
  for(const option of difficulty.options)option.disabled=!hasMode(index,option.value);
  startButton.disabled=!art.ready;
@@ -158,14 +161,14 @@ games.forEach(([name],i)=>{
  const option=document.createElement('option');option.textContent=name;option.value=String(i);menu.append(option);
 });
 menu.onchange=()=>select(Number(menu.value));
-tossPlayers.onchange=()=>{g=null;held.clear();document.body.dataset.tossPair=String(tossPlayers.value==='two');};
+tossPlayers.onchange=()=>{g=null;document.body.classList.remove('playing');held.clear();document.body.dataset.tossPair=String(tossPlayers.value==='two');};
 byId('show-help').onclick=()=>byId('help-dialog').showModal();
 byId('show-ranks').onclick=()=>{showRanks();byId('rank-dialog').showModal();};
 function launch(){
  if(!art.ready||!hasMode(mode,difficulty.value))return;
- g={tossPair:mode===0&&tossPlayers.value==='two',legs:0,hard:difficulty.value!=='basic',endless:difficulty.value==='endless',limit:difficulty.value==='basic'?5:12,player,score:0,combo:0,round:0,last:performance.now()/1000,
+ g={tossPair:mode===0&&tossPlayers.value==='two',legs:0,hard:difficulty.value!=='basic',endless:difficulty.value==='endless',limit:difficulty.value==='basic'?5:12,player,score:0,combo:0,lives:3,round:0,last:performance.now()/1000,
   x:LEFT_START,y:FLOOR,vy:0,dive:0,done:false,note:'',at:0};
- held.clear();combat.reset();status.textContent='';g.kickoff=g.last+3;g.countLabel='';nextRound(g.kickoff);
+ document.body.classList.add('playing');held.clear();combat.reset();status.textContent='';g.kickoff=g.last+3;g.countLabel='';nextRound(g.kickoff);
 }
 function nextRound(now){
  const round=g.round++;
@@ -181,6 +184,7 @@ function nextRound(now){
   targetX:round%3===0?520:round%3===1?635:575
  };
  if(mode===0||mode===3){g.x=LEFT_START;g.y=FLOOR;g.vy=0;}
+ if(mode===3){shotCore.practice(Math.round(LEFT_START/W*432),g.hard?2:0);g.shotStarted=false;g.shotInput=null;g.shotAccumulator=0;}
 }
 function resolve(success,now,quality=100){
  if(g.resolved)return;
@@ -188,12 +192,18 @@ function resolve(success,now,quality=100){
  if(success){
   g.combo++;g.score+=quality+Math.min(g.combo-1,10)*10;
   g.note='성공 · '+g.combo+'연속';tone(930);vibrate(successVibration[mode]);
- }else{g.combo=0;g.note='놓쳤어요';tone(180);if(g.endless)finishGame('엔들리스 종료');}
+ }else{loseAttempt('놓쳤어요');}
+}
+function loseAttempt(message){
+ g.lives--;g.combo=0;
+ g.note=message+' · 남은 기회 '+g.lives+'회';
+ tone(180);
+ if(g.lives===0)finishGame('남은 기회 소진');
 }
 function finishGame(message){
  if(g.done)return;
  g.frozenBall=activeBall(g.last);g.done=true;
- status.textContent=message+' · 이번 점수 '+g.score;recordScore();
+ g.note=message;document.body.classList.remove('playing');status.textContent=message+' · 이번 점수 '+g.score;recordScore();
 }
 function advanceToss(now,scored,error=0){
  const previous=g.legs%2?RIGHT_START:LEFT_START;
@@ -209,7 +219,7 @@ function advanceToss(now,scored,error=0){
  g.packet.beat=tossDuration((g.round-1)*4)*(g.hard?.84:1);
 }
 function finishToss(){
- finishGame('랠리 종료 · 연속 토스 '+g.combo+'회');tone(180);
+ loseAttempt('랠리 종료'); if(!g.done){g.legs=0;g.cue=false;g.at=g.last+.65;}
 }
 function jump(){if(g.y>=FLOOR-1&&g.dive<=0){g.vy=-360;tone(460);}}
 function activeBall(now){
@@ -223,7 +233,7 @@ function activeBall(now){
   const q=clamp(t/p.beat,0,1.2);
   return [lerp(sender,receiver,q),239-116*4*q*(1-q)];
  }
- if(mode===3){const q=clamp((t-.75)/1.65,0,1);return [LEFT_START,274-112*Math.sin(Math.PI*q)];}
+ if(mode===3)return [shotCore.get(3,0)/432*W,art.worldY(shotCore.get(4,0),W,H)];
  if(mode===4&&t<.52)return [690,116];
  const elapsed=mode===4?t-.52:t;
  const q=clamp(elapsed/p.duration,0,1.2);
@@ -249,10 +259,7 @@ function attack(now,side=0){
   else if(t>p.beat)finishToss();
   else g.note='공이 내려올 때 공격하세요';
  }else if(mode===3){
-  const near=Math.abs(by-(g.y-26))<68;
-  if(g.y<FLOOR-12&&near&&Math.abs(bx-g.x)<58&&(p.low?held.has('down'):direction===p.side)){
-   g.hit={x:bx,y:by,toX:p.targetX,toY:p.low?285:154,at:now};resolve(true,now,125);g.note='커맨드 성공 · '+g.combo+'연속';
-  }else g.note=g.y>=FLOOR-12?'점프한 뒤 공격하세요':p.low?'아래 방향과 공격을 누르세요':'표시에 맞춰 방향과 공격을 누르세요';
+  g.shotInput=16|(held.has('left')?1:0)|(held.has('right')?2:0)|(held.has('jump')?4:0)|(held.has('down')?8:0);
  }else if(mode===2){
   if(direction&&g.y>=FLOOR-1){g.dive=.28;g.diveDirection=direction;}
  }else if(mode===4){
@@ -270,6 +277,28 @@ function attack(now,side=0){
 function update(now){
  if(g.done||now<g.kickoff)return;
  const dt=clamp(now-Math.max(g.last,g.kickoff),0,.04);g.last=now;
+ if(mode===3){
+  if(g.resolved){if(now>=g.next){if(!g.endless&&g.round>=g.limit)finishGame('훈련 완료');else nextRound(now);}return;}
+  if(now-g.at<.65)return;
+  g.shotAccumulator+=dt;
+  while(g.shotAccumulator>=.04){
+   const controls=(held.has('left')?1:0)|(held.has('right')?2:0)|(held.has('jump')?4:0)|(held.has('down')?8:0);
+   const contacts=shotCore.get(14,0);
+   shotCore.step(g.shotInput??controls,0);
+   g.shotInput=null;g.shotAccumulator-=.04;
+   g.x=shotCore.get(0,0)/432*W;g.y=art.worldY(shotCore.get(1,0)+30,W,H);
+   if(shotCore.get(14,0)>contacts&&shotCore.get(12,0)>0){g.shotStarted=true;tone(640);vibrate('power');}
+   if(shotCore.get(6,0)!==0){
+    const landing=shotCore.get(3,0)/432*W;
+    const error=Math.abs(landing-g.packet.targetX);
+    resolve(g.shotStarted&&landing>W/2&&error<68,now,Math.max(100,180-Math.floor(error)));
+    if(!g.shotStarted)g.note='공중에서 공을 공격하세요';
+    else if(landing<=W/2||error>=68)g.note='표적보다 '+(landing<g.packet.targetX?'짧았어요':'길었어요');
+    break;
+   }
+  }
+  return;
+ }
  const p=g.packet,t=now-g.at;
  const dir=(held.has('right')?1:0)-(held.has('left')?1:0);
  if(g.dive>0){
@@ -308,9 +337,10 @@ function draw(now){
  update(now);
  const p=g.packet,t=now-g.at;
  if(mode===3){
-  disk(p.targetX,p.low?285:154,30,'#7a3346');
-  disk(p.targetX,p.low?285:154,19,'#cc6071');
-  text(p.low?'점프 → ↓ + 공격':p.side<0?'점프 → ← + 공격':'점프 → → + 공격',360,77,19);
+  const y=art.worldY(252,W,H);
+  c.save();c.fillStyle='#cc607188';c.strokeStyle='#ffe477';c.lineWidth=3;
+  c.beginPath();c.ellipse(p.targetX,y,65,10,0,0,Math.PI*2);c.fill();c.stroke();c.restore();
+  text('공중에서 공격 · 방향으로 궤적 조절',360,77,19);
  }
  if(mode===4&&!g.done&&!g.resolved&&t>=0){
   c.save();c.strokeStyle='#fbd769';c.fillStyle='#ffd25a4d';c.lineWidth=3;
@@ -363,6 +393,15 @@ function draw(now){
   if(label!==g.countLabel){g.countLabel=label;tone(label==='GO'?900:530);}
   text(label,W/2,H*.49,74,'#ffdb79');
  }
+ for(let i=0;i<3;i++){
+  c.save();c.translate(26+i*20,87);
+  c.beginPath();c.moveTo(0,9);
+  c.bezierCurveTo(-19,-3,-5,-12,0,-4);
+  c.bezierCurveTo(5,-12,19,-3,0,9);
+  c.fillStyle=i<g.lives?'#ff637b':'#364658';c.fill();
+  c.strokeStyle='#fff5de';c.lineWidth=1.5;c.stroke();c.restore();
+ }
+ text('남은 기회 '+g.lives+'회',119,91,15,'#fff5de');
  text(g.endless?'Lv. '+g.round:g.round+' / '+g.limit,65,69,17);text(g.score+'점',658,69,20);
  text(g.done?'기록 저장 완료':g.note,360,353,20);
  flushText();
@@ -375,7 +414,7 @@ function down(action){
  held.add(action);
  if(action==='attack')attack(now,0);
  if(action==='attack2'&&mode===0&&g.tossPair)attack(now,1);
- if(action==='jump'&&mode!==0&&mode!==2&&!g.jumpHeld){jump();g.jumpHeld=true;}
+ if(action==='jump'&&mode!==0&&mode!==2&&mode!==3&&!g.jumpHeld){jump();g.jumpHeld=true;}
 }
 const controls={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',ArrowDown:'down',KeyS:'down',Space:'attack',Enter:'attack2'};
 const stick=document.createElement('div');stick.className='practice-stick';stick.setAttribute('aria-label','이동 및 점프');
@@ -408,11 +447,18 @@ for(const [action,label] of [['attack','공격'],['attack2','2P 공격']]){
  touchControls.append(b);
 }
 window.addEventListener('keydown',e=>{
- if(document.querySelector('dialog[open]')||e.target.closest('input,button,select')||!controls[e.code])return;
+ if(document.querySelector('dialog[open]'))return;
+ if(e.code==='Escape'&&g&&!g.done){e.preventDefault();select(mode);return;}
+ if(e.target.closest('input,button,select,a')||!controls[e.code])return;
+ if(!g||g.done){
+  if(!e.repeat&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();launch();}
+  return;
+ }
  e.preventDefault();if(!e.repeat)down(controls[e.code]);
 });
 window.addEventListener('keyup',e=>held.delete(controls[e.code]));
 window.addEventListener('blur',()=>held.clear());
+byId('leave-practice').onclick=()=>select(mode);
 byId('start').onclick=()=>{launch();byId('start').blur();};
 select(0);
 loadArt().catch(error=>{status.textContent='본편 그래픽을 불러오지 못했습니다. '+error.message;});

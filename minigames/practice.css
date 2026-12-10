@@ -80,3 +80,18 @@ body[data-toss-pair=true] .practice-stick {display:none;}
 @media (orientation:landscape) and (pointer:coarse) {
  body[data-toss-pair=true] #touch-controls [data-action="attack"] {grid-column:1;}
 }
+
+body.playing main {
+ width:100%;padding:0;grid-template: minmax(0,1fr) / minmax(0,1fr);
+ background:#102337;
+}
+.playing .menu-bar,.playing #actions,.playing #status {display:none;}
+.playing .court-frame {grid-area:1/1;align-self:stretch;}
+@media (pointer:coarse) {
+ .playing #touch-controls {
+  display:flex;position:fixed;inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  pointer-events:none;
+ }
+ .playing .practice-stick,.playing #touch-controls button {pointer-events:auto;opacity:.83;}
+}
+#leave-practice {display:none;}.playing #leave-practice {display:block;position:fixed;z-index:2;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));}

@@ -5,6 +5,16 @@ void init(int mode, int level, int score) {
     g.deathmatch = (mode & 4) != 0;
     g.health[0] = g.health[1] = 100;
 }
+void practice(int x, int level) {
+    game_init(&g, GAME_MODE_LINK, 3, 20);
+    g.rally_state = RALLY_ACTIVE;
+    g.players[0].x = x;
+    g.players[1].x = WORLD_WIDTH - PLAYER_HALF_LENGTH;
+    g.ball.x = g.ball.previous_x = x;
+    g.ball.y = g.ball.previous_y = 42;
+    g.ball.x_velocity = 0;
+    g.ball.y_velocity = level;
+}
 static unsigned demo_cycle;
 void demo(int level) {
     game_init(&g,GAME_MODE_CPU_DEMO,level,15);
