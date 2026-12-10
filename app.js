@@ -2,7 +2,7 @@ const finalPreview=location.hostname==='127.0.0.1'&&location.port==='8777'&&new 
 const endingPreview = new URLSearchParams(location.search).get('preview') === 'endings';
 import {heroes,challenges,normalizeSave,available,opponentFor,achieved,recordStoryWin,endingUnlocked,finalEndingUnlocked,endingStageCount,storySpeed,storyResumeStage} from './progression.js?v=deathmatch-unlock';
 import {VictoryEnding} from './ending.js?v=deathmatch-ending';
-import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=deathmatch-variants';
+import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
 import {Artwork} from './art.js?v=two-movement-boosts';

@@ -66,8 +66,13 @@ export function varyEncounter(lines,left,right,context='versus'){
  const key=context+':'+left+':'+right;
  const visit=encounterVisits.get(key)||0;
  encounterVisits.set(key,(visit+1)%6);
- if(visit===0)return lines;
  const stage=Number(context.slice(-1));
+ const location=locations[stage];
+ const freeMatch=/^(cpu|local)[0-4]$/.test(context);
+ if(visit===0){
+  if(!freeMatch||!location)return lines;
+  return [[left,location[0],'ready'],[right,location[1],'happy'],...lines];
+ }
  const [question,reply]=visit===5&&locations[stage]?locations[stage]:prompts[(visit-1)%4];
  const answer=styles[right][(visit-1)%4],response=styles[left][(visit+1)%4];
  if(context.startsWith('post'))return [
@@ -75,7 +80,9 @@ export function varyEncounter(lines,left,right,context='versus'){
   [left,response,'happy'],[right,answer,'happy'],
   [left,stage===4?'다섯 코트에서 배운 걸 다음 경기에도 가져갈게. 오늘 정말 고마웠어.':'오늘 승부는 기억해 둘게. 다음 코트에서도 만나자!','excited']
  ];
- return [[left,question,'ready'],[right,answer,'happy'],[left,reply,'ready'],[right,styles[right][visit%4],'excited'],[left,response,'excited']];
+ const dialogue=[[left,question,'ready'],[right,answer,'happy'],[left,reply,'ready'],[right,styles[right][visit%4],'excited'],[left,response,'excited']];
+ if(freeMatch&&location&&visit!==5)dialogue.splice(2,0,[left,location[0],'ready'],[right,location[1],'happy']);
+ return dialogue;
 }
 
 const deathmatchLines={
@@ -98,5 +105,10 @@ export function deathmatchEncounter(left,right,court){
  const visit=encounterVisits.get(key)||0;
  encounterVisits.set(key,(visit+1)%deathmatchThemes.length);
  const [opening,reply]=deathmatchThemes[visit];
- return [[left,opening,'ready'],[right,deathmatchLines[right][visit%2],'ready'],[left,reply,'ready'],[right,deathmatchLines[right][1-visit%2],'excited'],[left,deathmatchLines[left][1],'excited']];
+ const dialogue=[[left,opening,'ready'],[right,deathmatchLines[right][visit%2],'ready'],[left,reply,'ready'],[right,deathmatchLines[right][1-visit%2],'excited'],[left,deathmatchLines[left][1],'excited']];
+ if(locations[court]){
+  const [setup,response]=locations[court];
+  dialogue.splice(0,0,[left,setup,'ready'],[right,response,'happy']);
+ }
+ return dialogue;
 }
