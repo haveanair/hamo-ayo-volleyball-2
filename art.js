@@ -118,7 +118,7 @@ export class Artwork {
 
  actorAspect(id){const meta=id==='powerduk'?this.frames[id].left:this.frames[id],r=meta.frames[0];return this.actorScale(id)*(id==='hamo'?r.w*.61/255:id==='ayo'?r.w*.61/275:r.w/r.h)}
  actorScale(id){return id==='kimsimin'?1.42:id==='nongae'?1.15:1}
- actor(ctx,id,x,y,height,frame=0,{facing=1,alpha=1,bob=0,tilt=0,squash=1,dim=false,run=-1,rotation=0,flash=0}={}){
+ actor(ctx,id,x,y,height,frame=0,{facing=1,alpha=1,bob=0,tilt=0,squash=1,dim=false,run=-1,rotation=0,flash=0,colorFilter=null}={}){
   const original=this.frames[id];if(!original)return;height*=this.actorScale(id);const now=performance.now()/1000,seed=[...id].reduce((n,c)=>n+c.charCodeAt(0),0),resting=frame===0&&run<0,direction=id==='powerduk'?(facing>0?'right':'left'):null,base=direction?original[direction]||original.left:original;
   let meta=run>=0&&original.run?original.run:base;let selected=run>=0&&original.run?run%meta.frames.length:Math.min(frame,meta.frames.length-1);
   const blinkPeriod=3.7+(seed%13)*.13,blink=(now+seed*.017)%blinkPeriod>blinkPeriod-.13;
@@ -126,7 +126,7 @@ export class Artwork {
   let im=this.images.get('assets/characters/'+meta.file),r=meta.frames[selected]||meta.frames[0];if(!im)return;
   const idleHeight=original.frames[0].h,baseScale=id==='powerduk'?height/base.frames[0].h:(id==='hamo'||id==='ayo'?height*.61/(id==='hamo'?255:275):height/idleHeight),normalizer=meta===original.run?idleHeight/(meta.frames.reduce((n,r)=>n+r.h,0)/meta.frames.length):meta===base.blink?base.frames[0].h/r.h:1,scale=baseScale*normalizer,flip=id==='powerduk'?1:facing/(characters[id]?.base||1);
   if(resting){bob=0;if(id!=='powerduk')squash*=1-Math.sin(now*2.05+seed)*.014;else squash=1}
-  ctx.save();ctx.globalAlpha=alpha;ctx.filter=flash>0?`brightness(${1+flash*1.7}) saturate(1.1)`:dim?'saturate(.75) brightness(.9)':'none';ctx.translate(x,y+bob);if(rotation){ctx.translate(0,-height*.5);ctx.rotate(rotation);ctx.translate(0,height*.5)}ctx.rotate(tilt);ctx.scale(flip*squash,1/squash);ctx.drawImage(im,r.x,r.y,r.w,r.h,-r.w*scale/2,-r.h*scale,r.w*scale,r.h*scale);ctx.restore();
+  ctx.save();ctx.globalAlpha=alpha;ctx.filter=flash>0?`brightness(${1+flash*1.7}) saturate(1.1)`:colorFilter||(dim?'saturate(.75) brightness(.9)':'none');ctx.translate(x,y+bob);if(rotation){ctx.translate(0,-height*.5);ctx.rotate(rotation);ctx.translate(0,height*.5)}ctx.rotate(tilt);ctx.scale(flip*squash,1/squash);ctx.drawImage(im,r.x,r.y,r.w,r.h,-r.w*scale/2,-r.h*scale,r.w*scale,r.h*scale);ctx.restore();
  }
  icon(canvas,id){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,original=this.frames[id],meta=id==='powerduk'?original.left:original,im=this.images.get('assets/characters/'+meta.file),r=meta.frames[0];c.clearRect(0,0,w,h);if(!im)return;const fraction={hamo:.61,ayo:.66,oso:.68,nongae:.48,kimsimin:.56,powerduk:1}[id],rh=r.h*fraction,rw=r.w;const sx=r.x+(r.w-rw)/2,sy=r.y;const scale=Math.min(w*.94/rw,h*.94/rh);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(im,sx,sy,rw,rh,(w-rw*scale)/2,(h-rh*scale)/2,rw*scale,rh*scale)}
  portrait(canvas,id,time=0,frame=0,facing=1){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;c.clearRect(0,0,w,h);canvas.dataset.character=id;this.actor(c,id,w/2,h*.94,Math.min(h*.84,h*.90/this.actorScale(id)),frame,{facing,bob:Math.sin(time*2)*2})}
@@ -146,13 +146,33 @@ export class Artwork {
   ctx.save();ctx.rotate(angle);ctx.drawImage(this.volleyballTexture(),-r,-r,r*2,r*2);ctx.restore();if(power){ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();ctx.globalCompositeOperation='color';ctx.fillStyle=tint;ctx.fillRect(-r,-r,r*2,r*2);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.34;ctx.fillRect(-r,-r,r*2,r*2);ctx.restore()}const shine=ctx.createRadialGradient(-r*.37,-r*.4,r*.02,0,0,r);shine.addColorStop(0,'#ffffff55');shine.addColorStop(.5,'#ffffff00');shine.addColorStop(1,'#19365728');ctx.fillStyle=shine;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#54778b';ctx.lineWidth=Math.max(1,r*.025);ctx.stroke();ctx.restore()
  }
 
- match(ctx,core,ids,stage,time,{w,h,particles=[],effects=null,lastHitter=0}={}){const camera=this.camera,dt=Math.min(.06,Math.max(0,time-camera.time));if(camera.stage!==stage){camera.x=0;camera.y=0;camera.stage=stage}camera.time=time;const follow=1-Math.exp(-dt*3);camera.x+=((core.get(3,0)/432-.5)*Math.min(32,w*.035)-camera.x)*follow;camera.y+=(Math.max(-5,Math.min(5,(core.get(4,0)/304-.42)*12))-camera.y)*follow;ctx.save();const shake=effects?.shake(time)||{x:0,y:0};ctx.translate(shake.x,shake.y);this.backdrop(ctx,stage,w,h,time,camera);ctx.save();ctx.translate(-camera.x,-camera.y);this.court(ctx,w,h);effects?.ground(ctx,w,h,time);const phase=core.get(17,0),owner=core.get(19,0),pulse=core.get(29,0);ctx.save();if(pulse||phase===6){const a=Math.min(8,2+core.get(18,0)/7);ctx.translate(Math.sin(time*83)*a,Math.cos(time*91)*a*.65)}
+ iceCourt(ctx,w,h,side){
+  const g=this.courtGeometry(w,h);
+  const corners=side?[g.nearCenter,g.nearRight,g.farRight,g.farCenter]:[g.nearLeft,g.nearCenter,g.farCenter,g.farLeft];
+  ctx.save();ctx.beginPath();ctx.moveTo(corners[0].x,corners[0].y);
+  for(const point of corners.slice(1))ctx.lineTo(point.x,point.y);
+  ctx.closePath();ctx.clip();
+  const top=g.farCenter.y,bottom=g.nearCenter.y;
+  const sheen=ctx.createLinearGradient(0,top,0,bottom);
+  sheen.addColorStop(0,'#d1faffdb');sheen.addColorStop(.44,'#6bcaead9');sheen.addColorStop(1,'#b6edfff0');
+  ctx.fillStyle=sheen;ctx.fillRect(0,top,w,bottom-top);
+  for(let i=0;i<24;i++){
+   const x=w*(i*73%101)/100,y=top+(bottom-top)*(i*19%41)/40;
+   const length=w*(.025+(i%5)*.013);
+   ctx.strokeStyle=i%3===0?'#33779992':'#edfbffba';
+   ctx.lineWidth=i%3===0?1.2:2;
+   ctx.beginPath();ctx.moveTo(x-length,y);ctx.lineTo(x,y-length*.08);ctx.lineTo(x+length*.53,y+length*.1);ctx.stroke();
+   if(i%3===0){ctx.beginPath();ctx.moveTo(x,y-length*.08);ctx.lineTo(x+length*.14,y-length*.26);ctx.lineTo(x+length*.52,y-length*.32);ctx.stroke();}
+  }
+  ctx.restore();
+ }
+ match(ctx,core,ids,stage,time,{w,h,particles=[],effects=null,lastHitter=0,rouletteEffects=[]}={}){const camera=this.camera,dt=Math.min(.06,Math.max(0,time-camera.time));if(camera.stage!==stage){camera.x=0;camera.y=0;camera.stage=stage}camera.time=time;const follow=1-Math.exp(-dt*3);camera.x+=((core.get(3,0)/432-.5)*Math.min(32,w*.035)-camera.x)*follow;camera.y+=(Math.max(-5,Math.min(5,(core.get(4,0)/304-.42)*12))-camera.y)*follow;ctx.save();const shake=effects?.shake(time)||{x:0,y:0};ctx.translate(shake.x,shake.y);this.backdrop(ctx,stage,w,h,time,camera);ctx.save();ctx.translate(-camera.x,-camera.y);for(let side=0;side<2;side++)if(rouletteEffects[side]?.flag===8)this.iceCourt(ctx,w,h,side);this.court(ctx,w,h);effects?.ground(ctx,w,h,time);const phase=core.get(17,0),owner=core.get(19,0),pulse=core.get(29,0);ctx.save();if(pulse||phase===6){const a=Math.min(8,2+core.get(18,0)/7);ctx.translate(Math.sin(time*83)*a,Math.cos(time*91)*a*.65)}
   for(let side=0;side<2;side++){const x=core.get(0,side)/432*w,py=core.get(1,side),state=core.get(2,side),height=Math.min(h*.32,w*.25),vy=core.get(31,side),vx=core.get(30,side);let frame=state===1?2:state===2?3:state===3||state===4?4:state===5?5:Math.abs(vx)>0?1:0;
    ctx.save();ctx.fillStyle='#485c632d';ctx.beginPath();const shadowScale=Math.max(.3,1-(244-py)/220);ctx.ellipse(x,this.worldY(274,w,h),height*.33*shadowScale,height*.035*shadowScale,0,0,Math.PI*2);ctx.fill();ctx.restore();
    const visualHeight=height*this.actorScale(ids[side]),target=core.get(20,0),knocked=side===target&&phase>=6&&phase<=8,elapsed=(phase===6?34:phase===7?66:45)-core.get(18,0),direction=side?1:-1,rotation=knocked?(phase===7?direction*(.7+elapsed*.23):phase===6?direction*(.4+Math.sin(elapsed*.8)*.22):Math.sin(time*5)*.06):0;
    const rect=(ids[side]==='powerduk'?this.frames.powerduk[side?'left':'right']:this.frames[ids[side]]).frames[0],scale=(ids[side]==='hamo'||ids[side]==='ayo'?visualHeight*.61/(ids[side]==='hamo'?255:275):visualHeight/rect.h),half=knocked?visualHeight*.60:rect.w*scale/2,visualX=Math.max(half+7+camera.x,Math.min(w-half-7+camera.x,x)),rawFeet=this.worldY(py+30,w,h),feet=knocked?Math.max(visualHeight*1.08+camera.y,Math.min(h-visualHeight*.08+camera.y,rawFeet)):rawFeet,walk=state===0&&Math.abs(vx)>0?Math.sin(time*19)*height*.018:0;
    if(knocked){frame=4;this.knockTrail??=[];this.knockTrail=this.knockTrail.filter(p=>time-p.time<.16&&p.id===ids[side]);if(phase===7){for(const [i,p]of this.knockTrail.entries())this.actor(ctx,p.id,p.x,p.y,height,4,{facing:side?-1:1,rotation:p.rotation,alpha:.10+i*.04});if(!this.knockTrail.length||time-this.knockTrail.at(-1).time>.035)this.knockTrail.push({id:ids[side],x:visualX,y:feet,rotation,time})}else this.knockTrail=[]}
-   this.actor(ctx,ids[side],visualX,feet,height,frame,{facing:side?-1:1,run:state===0&&Math.abs(vx)>0&&!knocked?Math.floor(time*16):-1,bob:walk*.3,tilt:state===6?.12:state===0&&Math.abs(vx)>0?Math.sin(time*19)*.025:0,squash:state===0?1+Math.sin(time*3.1+side)*.01:1,rotation,flash:knocked&&phase===6&&elapsed<6?1:0});
+   this.actor(ctx,ids[side],visualX,feet,height,frame,{facing:side?-1:1,run:state===0&&Math.abs(vx)>0&&!knocked?Math.floor(time*16):-1,bob:walk*.3,tilt:state===6?.12:state===0&&Math.abs(vx)>0?Math.sin(time*19)*.025:0,squash:state===0?1+Math.sin(time*3.1+side)*.01:1,rotation,colorFilter:({1:"sepia(.9) saturate(2.8)",2:"sepia(.85) saturate(2.6) hue-rotate(75deg)",4:"sepia(.8) saturate(2.7) hue-rotate(248deg)",8:"sepia(.95) saturate(2.2) hue-rotate(149deg)"})[rouletteEffects[side]?.flag],flash:knocked&&phase===6&&elapsed<6?1:0});
    if(knocked&&phase===8){ctx.save();ctx.fillStyle='#ffe795';ctx.strokeStyle='#b1833a';ctx.lineWidth=1;for(let i=0;i<3;i++){const a=time*4+i*Math.PI*2/3,sx=visualX+(side?-1:1)*visualHeight*.24+Math.cos(a)*visualHeight*.19,sy=feet-visualHeight*.76+Math.sin(a)*visualHeight*.055;ctx.beginPath();for(let j=0;j<10;j++){const q=j*Math.PI/5-Math.PI/2,r=j%2?4:10;ctx.lineTo(sx+Math.cos(q)*r,sy+Math.sin(q)*r)}ctx.closePath();ctx.fill();ctx.stroke()}ctx.restore()}
 
   }
