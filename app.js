@@ -169,7 +169,7 @@ function drawRoulette(c,w,h,ids){
  const label=(text,x,y,size,color)=>{c.font=size+'px Jua, sans-serif';c.lineWidth=Math.max(3,size*.13);c.strokeStyle='#153346';c.strokeText(text,x,y);c.fillStyle=color;c.fillText(text,x,y)};
  const size=Math.max(15,w*.017);
  const edgeY=Math.max(h*.21,art.hudBottom+size*.8);
- const place=(side)=>[core.get(0,side)/432*w,art.worldY(core.get(1,side),w,h)];
+
  if(r.item){
   const item=r.item;
   c.save();c.translate(item.x/432*w,art.worldY(item.y,w,h));
@@ -184,8 +184,16 @@ function drawRoulette(c,w,h,ids){
   c.save();c.translate(counterX-size*.82,edgeY);drawCollectible(c,stage,size);c.restore();
   label(r.counts[i]+'/3',counterX+size*.33,edgeY,size,'#fff');
   if(r.active[i]){
-   const [x,y]=place(i);const effect=r.active[i];
-   label(effect.name+' '+Math.ceil((effect.until-t)/(effect.flag===1||effect.flag===2?25*storySpeed(matchDifficulty):25))+'초',x,y-size*2.3,size*.66,effect.color);
+   const id=ids[i],effect=r.active[i];
+   const meta=id==='powerduk'?art.frames[id][i?'left':'right']:art.frames[id];
+   const state=visualCore.get(2,i);
+   const frame=meta.frames[state===1?2:state===2?3:state===3||state===4?4:state===5?5:0]||meta.frames[0];
+   const actorHeight=Math.min(h*.32,w*.25)*art.actorScale(id);
+   const scale=id==='hamo'||id==='ayo'?actorHeight*.61/(id==='hamo'?255:275):actorHeight/meta.frames[0].h;
+   const inset=meta.frames[0].w*scale/2+7;
+   const x=Math.max(inset,Math.min(w-inset,visualCore.get(0,i)/432*w-art.camera.x));
+   const y=art.worldY(visualCore.get(1,i)+30,w,h)-art.camera.y-frame.h*scale-size*.65;
+   label(effect.name+' '+Math.ceil((effect.until-t)/(effect.flag===1||effect.flag===2?25*storySpeed(matchDifficulty):25))+'초',x,Math.max(size*.5,y),size*.66,effect.color);
   }
  }
  if(r.roll){
