@@ -504,7 +504,7 @@ static void move_player(Game* game, Player* player, PlayerInput input)
 
     const unsigned roulette = game->roulette[player->is_right];
     if(roulette & 2) move_speed += 3;
-    if(roulette & 4) move_speed = (move_speed + 1) / 2;
+    if((roulette & 4) && ((game->tick + player->is_right) & 1u) && !input.action_pressed) return;
     if(game->groggy_ticks[player->is_right]) return;
     if(player->state == PLAYER_LYING) {
         if(player->lying_ticks > 0) --player->lying_ticks;
