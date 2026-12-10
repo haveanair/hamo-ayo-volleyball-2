@@ -5,7 +5,7 @@ import {VictoryEnding} from './ending.js?v=deathmatch-ending';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=deathmatch-variants';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork} from './art.js?v=deathmatch-defense';
+import {Artwork} from './art.js?v=ice-fracture-items';
 import {Sound} from './audio.js?v=20261210-test-audio';
 import {CombatEffects} from './effects.js?v=20261208-cutin-fade';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
@@ -48,12 +48,12 @@ function drawCollectible(ctx,kind,size,animation=0){
    path(()=>{ctx.moveTo(-2,-5);ctx.lineTo(2,-6);ctx.lineTo(3,4);ctx.lineTo(-2,5);ctx.closePath()},'#fff1ac','#d5a042');
    break;
   case 4:{
-   const flap=3+2*Math.abs(Math.sin(animation*2));
-   oval(0,5,5,7,'#e9fa7e','#728b3d');
-   oval(-4,-1,flap,5,'#bef4f0','#508583');
-   oval(4,-1,flap,5,'#bef4f0','#508583');
-   oval(0,-4,3.5,4,'#38553c');
-   path(()=>{ctx.moveTo(-1,-7);ctx.lineTo(-4,-11);ctx.moveTo(1,-7);ctx.lineTo(4,-11)},null,'#38553c');
+   const pulse=.78+.22*Math.sin(animation);
+   const halo=ctx.createRadialGradient(0,0,1,0,0,15);
+   halo.addColorStop(0,'#fff9b8');halo.addColorStop(.24,'#faff7bf5');
+   halo.addColorStop(.53,'#d9ff5b8f');halo.addColorStop(1,'#caff4300');
+   oval(0,0,15,15,halo);
+   oval(0,0,4.6*pulse,4.6*pulse,'#ffffe5');
    break;
   }
  }
@@ -111,7 +111,7 @@ function rouletteInput(){
  for(let i=0;i<2;i++)if(r.active[i]?.until<=t){
   if(r.active[i].flag===8){
    r.iceBrokenAt[i]=performance.now();
-   sound.tone(1370,.09,.045);
+   sound.playCue([[0,1730,740,.16,.14,'triangle'],[.055,2360,1100,.15,.085,'triangle']]);
    buzz('ice');
    sound.tone(610,.14,.03);
   }
@@ -125,7 +125,7 @@ function rouletteInput(){
   buzz('roll');r.notice={name,color,side,until:t+50};r.roll=null;
  }
  if(live&&!r.roll&&!r.item&&t>=r.next){
-  const origin=stage===2?(Math.random()<.5?111:321):65+Math.random()*302;
+  const origin=stage===2?(Math.random()<.5?115:317):65+Math.random()*302;
   const [x,y]=stage===3?coinSpots[Math.floor(Math.random()*coinSpots.length)]:[origin,70];
   r.item={origin,x,y,born:t,rotation:0,scale:1,alpha:1,phase:Math.random()*Math.PI*2};
  }
@@ -142,8 +142,9 @@ function rouletteInput(){
     item.y+=1.25+Math.cos(wave*.8)*.55;item.rotation=Math.sin(wave)*1.35;
     break;
    case 2:
-    item.x=item.origin+69*Math.cos(wave);
-    item.y=200+37*Math.sin(wave);item.rotation=.36*Math.sin(wave);
+    {const orbit=age*.064+item.phase;
+     item.x=item.origin+73*Math.cos(orbit);
+     item.y=194+39*Math.sin(orbit);item.rotation=.30*Math.cos(orbit);}
     expired=age>=115;break;
    case 3:
     item.alpha=age<6?.45+age/12:age<20?1:Math.floor(age/3)%2?.22:1;
@@ -152,14 +153,14 @@ function rouletteInput(){
     item.x=item.origin+31*Math.sin(wave*.7)+10*Math.sin(wave*1.7);
     item.y+=1.08+Math.sin(wave)*.82;
     item.scale=1+Math.sin(wave)*.3;
-    item.alpha=.18+.82*Math.max(0,Math.sin(age*.21))**2;
+    item.alpha=.55+.45*Math.sin(age*.11)**4;
     break;
   }
   if(expired||item.y>258){r.item=null;r.next=t+24;}
   if(r.item&&item.alpha>=.3){
    const {width:w,height:h}=$('court'),ids=names();
    const itemX=item.x/432*w,itemY=art.worldY(item.y,w,h);
-   const radius=Math.max(8,w*.01);
+   const radius=Math.max(8,w*([.01,.01,.018,.020,.015][stage]));
    const height=Math.min(h*.32,w*.25);
    for(let side=0;side<2;side++){
     const id=ids[side],meta=id==='powerduk'?art.frames[id][side?'left':'right']:art.frames[id];
@@ -171,7 +172,9 @@ function rouletteInput(){
     if(Math.abs(x-itemX)>halfWidth+radius||itemY<feet-frame.h*scale-radius||itemY>feet+radius)continue;
    r.item=null;r.next=t+40;
    if(++r.counts[side]===3){r.counts[side]=0;r.roll={side,born:t,end:side===1&&mode!=='local'?t+35:Infinity,effect:Math.floor(Math.random()*matchRewards().length)};}
-    sound.tone(720,.08);break;
+    if(stage===3)sound.playCue([[0,988,988,.078,.17,'square'],[.072,1568,1568,.14,.14,'square']]);
+    else sound.tone(720,.08);
+    break;
    }
   }
  }
@@ -198,8 +201,7 @@ function drawRoulette(c,w,h,ids){
   c.save();c.translate(item.x/432*w,art.worldY(item.y,w,h));
   c.rotate(item.rotation);c.scale(item.scale,stage===3?1:item.scale);
   c.globalAlpha=item.alpha;
-  if(stage===4){c.shadowColor='#f7ff70';c.shadowBlur=size*.7;}
-  drawCollectible(c,stage,size*1.22,(t-item.born)*.24);
+  drawCollectible(c,stage,size*[1.22,1.22,1.85,1.92,1.65][stage],(t-item.born)*.24);
   c.restore();
  }
  for(let i=0;i<2;i++){
@@ -443,7 +445,7 @@ for(const [side,id] of ['pad1','pad2'].entries()){
  const letters=side?['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter']:['KeyA','KeyD','KeyW','KeyS','Space'];
  let pointer=null, draggedUp=false, retapUntil=0, horizontalTap=null, draggedHorizontal=0;
  const release=()=>{if(pointer!==null)pointers.delete(pointer);pointer=null;draggedUp=false;draggedHorizontal=0;knob.style.transform='';};
- analogs.set(id,()=>{release();retapUntil=0;horizontalTap=null;});
+ analogs.set(id,()=>{release();retapUntil=0;horizontalTap=null;hint.hidden=mode!=='local';});
  const drag=event=>{
   if(pointer!==event.pointerId)return;
   const box=stick.getBoundingClientRect(),x=(event.clientX-box.left-box.width/2)/(box.width/2),y=(event.clientY-box.top-box.height/2)/(box.height/2);
@@ -463,7 +465,7 @@ for(const [side,id] of ['pad1','pad2'].entries()){
  stick.onpointerdown=event=>{
   if(screen!=='match'||paused||handled||pointer!==null)return;
   event.preventDefault();sound.unlock();pointer=event.pointerId;stick.setPointerCapture(pointer);
-  const trigger=performance.now()<retapUntil;
+  const trigger=mode==='local'&&performance.now()<retapUntil;
   retapUntil=0;
   if(trigger){
    pointers.delete('dive-'+id);
@@ -477,7 +479,7 @@ for(const [side,id] of ['pad1','pad2'].entries()){
    const direction=Math.abs(x)>.16&&Math.abs(x)>=Math.abs(y)*.65?(x<0?1:2):0;
    const now=performance.now();
    const retapDirection=direction||horizontalTap?.dragDirection;
-   if(retapDirection&&horizontalTap?.direction===retapDirection&&now-horizontalTap.at<=450){
+   if(mode==='local'&&retapDirection&&horizontalTap?.direction===retapDirection&&now-horizontalTap.at<=450){
     pointers.set('dive-'+id,{direction:retapDirection,until:now+450});
     horizontalTap=null;
    }else horizontalTap=direction?{direction,at:now}:null;

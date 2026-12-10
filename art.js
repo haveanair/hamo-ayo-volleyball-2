@@ -154,8 +154,13 @@ export class Artwork {
   ctx.closePath();ctx.clip();
   const top=g.farCenter.y,bottom=g.nearCenter.y;
   const sheen=ctx.createLinearGradient(0,top,0,bottom);
-  sheen.addColorStop(0,'#d1faffdb');sheen.addColorStop(.44,'#6bcaead9');sheen.addColorStop(1,'#b6edfff0');
+  sheen.addColorStop(0,'#d5fbff');sheen.addColorStop(.37,'#70bde2');sheen.addColorStop(.68,'#368ebb');sheen.addColorStop(1,'#a1e8fc');
   ctx.fillStyle=sheen;ctx.fillRect(0,top,w,bottom-top);
+  for(let i=0;i<5;i++){
+   const y=top+(bottom-top)*(.16+i*.17);
+   ctx.fillStyle=i%2?'#d5ffff55':'#edfaff88';
+   ctx.beginPath();ctx.moveTo(0,y+w*.09);ctx.lineTo(w,y-w*.08);ctx.lineTo(w,y-w*.069);ctx.lineTo(0,y+w*.12);ctx.closePath();ctx.fill();
+  }
   for(let i=0;i<24;i++){
    const x=w*(i*73%101)/100,y=top+(bottom-top)*(i*19%41)/40;
    const length=w*(.025+(i%5)*.013);
@@ -167,22 +172,27 @@ export class Artwork {
   ctx.restore();
  }
  iceShatter(ctx,w,h,side,age){
-  if(!(age>=0&&age<.72))return;
+  if(!(age>=0&&age<1.05))return;
   const g=this.courtGeometry(w,h);
   const left=side?g.nearCenter:g.nearLeft,right=side?g.nearRight:g.nearCenter;
   const farLeft=side?g.farCenter:g.farLeft,farRight=side?g.farRight:g.farCenter;
   ctx.save();
-  ctx.globalAlpha=(1-age/.72)**.85;
-  for(let i=0;i<32;i++){
+  const life=1-age/1.05;
+  ctx.globalAlpha=life;
+  if(age<.18){
+   ctx.save();ctx.globalAlpha=1-age/.18;ctx.fillStyle='#dcfbff';
+   ctx.beginPath();ctx.moveTo(left.x,left.y);ctx.lineTo(right.x,right.y);ctx.lineTo(farRight.x,farRight.y);ctx.lineTo(farLeft.x,farLeft.y);ctx.closePath();ctx.fill();ctx.restore();
+  }
+  for(let i=0;i<46;i++){
    const u=(i*17%37)/36,v=(i*23%41)/40;
    const nearX=left.x+(right.x-left.x)*u,farX=farLeft.x+(farRight.x-farLeft.x)*u;
-   const x=farX+(nearX-farX)*v+(u-.5)*w*.48*age;
-   const y=g.farCenter.y+(g.nearCenter.y-g.farCenter.y)*v-h*(.23+v*.24)*age+h*.48*age*age;
-   const size=w*(.006+(i%6)*.003)*(1-age*.65);
+   const x=farX+(nearX-farX)*v+(u-.5)*w*.74*age;
+   const y=g.farCenter.y+(g.nearCenter.y-g.farCenter.y)*v-h*(.52+v*.38)*age+h*.55*age*age;
+   const size=Math.min(w,h)*(.016+(i%6)*.009)*(1-age*.52);
    ctx.save();ctx.translate(x,y);ctx.rotate(i+age*(i%2?9:-9));
    ctx.beginPath();ctx.moveTo(-size,-size*.28);ctx.lineTo(size*.75,-size*.64);ctx.lineTo(size*.36,size*.83);ctx.closePath();
-   ctx.fillStyle=i%3?'#a7eaff':'#effcff';ctx.fill();
-   ctx.strokeStyle='#e9fcff';ctx.lineWidth=1.3;ctx.stroke();ctx.restore();
+   ctx.fillStyle=i%3?'#82dffb':'#effcff';ctx.fill();
+   ctx.strokeStyle='#276790';ctx.lineWidth=2.8;ctx.stroke();ctx.strokeStyle='#e9fcff';ctx.lineWidth=1.1;ctx.stroke();ctx.restore();
   }
   ctx.restore();
  }
