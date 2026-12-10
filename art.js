@@ -282,8 +282,10 @@ export class Artwork {
   }
   this.net(ctx,w,h);let ballX=core.get(3,0),ballY=core.get(4,0);
   let reboundTrail=[];
-  if(phase>=6&&phase<=8){
-   const beat=phase===6?34-core.get(18,0):phase===7?100-core.get(18,0):100+(45-core.get(18,0))*.55;
+  if(phase===6||phase===7){
+   [ballX,ballY]=this.superRicochet(core,0);
+  }else if(phase===8){
+   const beat=(45-core.get(18,0))*2.5;
    [ballX,ballY]=this.superRicochet(core,beat);
    for(let i=8;i>=1;i--)if(beat-i*.85>=0)reboundTrail.push([...this.superRicochet(core,beat-i*.85),i]);
 
@@ -297,7 +299,7 @@ export class Artwork {
   }
   if(phase!==0||!this.screenImpact||core.get(6,0)===0)this.ball(ctx,bx,by,power?r*1.1:r,time*.8,phase>=3&&phase<=8,tint);effects?.bursts(ctx,w,h,time);ctx.restore();ctx.restore();this.foreground(ctx,stage,w,h,time,camera,this.portraitForegroundOverlay?"top":"all");ctx.restore();effects?.screen(ctx,w,h,time,core,this.images);
   if(phase===8){
-   const beat=100+(45-core.get(18,0))*.55;
+   const beat=(45-core.get(18,0))*2.5;
    const [before,beforeY]=this.superRicochet(core,beat-1);
    if(!this.screenImpact||this.screenImpact.started!==null)
     this.screenImpact={stage,tint,variation:Math.random()-.5,started:null};
