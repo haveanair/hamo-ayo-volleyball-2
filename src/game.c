@@ -658,8 +658,13 @@ static void award_point(Game* game)
 
     unsigned multiplier = game->counter_chain < 2 ? 1u : 1u << (game->counter_chain - 1);
     if(game->roulette[winner] & 1) multiplier *= 2;
-    unsigned score = game->scores[winner] + multiplier;
-    game->scores[winner] = score > 255 ? 255 : score;
+    if(game->deathmatch) {
+        const unsigned damage = (game->super_phase == SUPER_GROGGY ? 28u : 12u) * multiplier;
+        game->health[loser] = damage >= game->health[loser] ? 0 : game->health[loser] - damage;
+    } else {
+        const unsigned score = game->scores[winner] + multiplier;
+        game->scores[winner] = score > 255 ? 255 : score;
+    }
     game->counter_chain = 0;
     game->super_phase = 0;
     game->groggy_ticks[0] = game->groggy_ticks[1] = 0;
@@ -667,7 +672,7 @@ static void award_point(Game* game)
     game->point_winner = winner;
     game->state_ticks = 0;
 
-    if(game->scores[winner] >= game->match_win_score) {
+    if(game->deathmatch ? game->health[loser] == 0 : game->scores[winner] >= game->match_win_score) {
         game->rally_state = RALLY_MATCH_OVER;
         game->players[winner].state = PLAYER_WINNER;
         game->players[loser].state = PLAYER_LOSER;

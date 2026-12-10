@@ -16,7 +16,7 @@ export function normalizeSave(raw={}){
  }
  if(!raw.routes){routes.hamo=cleared;if(!raw.endingStages&&cleared===5)endingStages.hamo=FULL_STORY;}
  const miniBasic=(raw.miniBasic|0)&FULL_STORY,miniHard=(raw.miniHard|0)&FULL_STORY;
- return {cleared:Math.max(cleared,...Object.values(routes)),wins:Math.max(0,raw.wins|0),routes,endingStages,miniBasic:miniBasic|miniHard,miniHard};
+ return {basicEndingSeen:raw.basicEndingSeen===true,cleared:Math.max(cleared,...Object.values(routes)),wins:Math.max(0,raw.wins|0),routes,endingStages,miniBasic:miniBasic|miniHard,miniHard};
 }
 export const storySpeed=difficulty=>difficulty===5?2:difficulty===4?1.5:1;
 export const endingUnlocked=(save,id)=>save.endingStages[id]===FULL_STORY;

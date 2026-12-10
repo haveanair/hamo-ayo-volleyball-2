@@ -77,3 +77,26 @@ export function varyEncounter(lines,left,right,context='versus'){
  ];
  return [[left,question,'ready'],[right,answer,'happy'],[left,reply,'ready'],[right,styles[right][visit%4],'excited'],[left,response,'excited']];
 }
+
+const deathmatchLines={
+ hamo:['공이 거칠어져도 끝까지 받아낼게.','마지막 한 발까지 포기하지 않을게!'],
+ ayo:['이번엔 한 방 한 방이 묵직해. 준비됐어?','좋아. 내 첫 스파이크부터 받아 봐!'],
+ nongae:['한 번 흔들려도 자세를 다시 잡으면 됩니다.','마지막 공까지 침착하게 받아 내겠어요.'],
+ oso:['장터 골목을 끝까지 달리던 발을 보여 주겠소!','숨이 차도 마지막 공까지 따라가겠소.'],
+ powerduk:['체력 게이지 연결 완료. 이제부터 실전이야!','마지막 한 칸까지 플레이 계속!'],
+ kimsimin:['공 한 번에 균형이 무너질 수 있네.','전력을 다하되 마지막까지 중심을 잃지 말게.']
+};
+const deathmatchThemes=[
+ ['첫 공부터 강하게 온다면 받아낼 수 있겠어?','그럼 첫 서브에서 누가 먼저 흔들리는지 보자.'],
+ ['체력이 얼마 남지 않아도 따라갈 생각이야?','남은 힘을 어디에 쓸지가 더 중요해.'],
+ ['강한 공이 오면 피할래, 받아칠래?','한 번 제대로 받아치면 승부가 뒤집힐 수도 있지.'],
+ ['코트에 떨어진 아이템도 눈여겨봐.','공부터 살피고, 기회가 오면 내가 먼저 잡겠어.'],
+ ['이번엔 평소와 다른 타이밍으로 던져 볼까?','좋아. 마지막까지 타이밍을 읽어 보겠어.']
+];
+export function deathmatchEncounter(left,right,court){
+ const key='deathmatch:'+court+':'+left+':'+right;
+ const visit=encounterVisits.get(key)||0;
+ encounterVisits.set(key,(visit+1)%deathmatchThemes.length);
+ const [opening,reply]=deathmatchThemes[visit];
+ return [[left,opening,'ready'],[right,deathmatchLines[right][visit%2],'ready'],[left,reply,'ready'],[right,deathmatchLines[right][1-visit%2],'excited'],[left,deathmatchLines[left][1],'excited']];
+}

@@ -1,6 +1,10 @@
 #include "game.h"
 static Game g;
-void init(int mode, int level, int score) { game_init(&g, (GameMode)mode, level, score); }
+void init(int mode, int level, int score) {
+    game_init(&g, (GameMode)(mode & 3), level, score);
+    g.deathmatch = (mode & 4) != 0;
+    g.health[0] = g.health[1] = 100;
+}
 static unsigned demo_cycle;
 void demo(int level) {
     game_init(&g,GAME_MODE_CPU_DEMO,level,15);
@@ -27,6 +31,12 @@ void step(int a, int b) {
     if(g.rally_state == RALLY_GAME_START) {
         if(a & 16384) g.scores[0] = 2;
         if(a & 32768) g.charge[0] = 10;
+    }
+    if(g.deathmatch) {
+        if(a & 65536) g.health[0] = g.health[0] >= 80 ? 100 : g.health[0] + 20;
+        if(b & 65536) g.health[1] = g.health[1] >= 80 ? 100 : g.health[1] + 20;
+        if(a & 131072) g.charge[0] = 10;
+        if(b & 131072) g.charge[1] = 10;
     }
     game_tick(&g,input(a),input(b));
 }
@@ -59,6 +69,7 @@ int get(int f, int s) {
     case 41:return g.rescue_serial[s];
     case 42:return g.server;
     case 43:return g.counter_chain < 2 ? 1 : 1 << (g.counter_chain - 1);
+    case 44:return g.health[s];
     default:return 0;
     }
 }
