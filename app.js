@@ -101,7 +101,7 @@ let roulette;
 const retryRewards=['난이도 한 단계 완화','2점 먼저 시작','필살기 게이지 MAX','1분 이동 가속 1.5배','1분 이동 가속 2배'];
 function resetRoulette(){
  roulette={enabled:mode==='deathmatch'||rouletteSetting.checked,tick:0,next:24,item:null,
-  counts:[0,0],roll:null,active:[null,null],iceBrokenAt:[-Infinity,-Infinity],notice:null};
+  counts:[0,0],snackDirection:1,roll:null,active:[null,null],iceBrokenAt:[-Infinity,-Infinity],notice:null};
 }
 function rouletteInput(){
  const flags=[0,0];
@@ -130,11 +130,11 @@ function rouletteInput(){
   const [x,y]=stage===3?coinSpots[Math.floor(Math.random()*coinSpots.length)]:[origin,70];
   r.item={origin,x,y,born:t,rotation:0,scale:1,alpha:1,phase:Math.random()*Math.PI*2};
   if(stage===2){
-   const direction=Math.random()<.5?1:-1;
-   r.item.flight={direction,duration:65+Math.random()*34,
-    center:208+Math.random()*20,radius:218+Math.random()*18,
-    height:176+Math.random()*42,arc:30+Math.random()*36,
-    bend:Math.random()<.4?1:-1};
+   const direction=r.snackDirection;
+   r.snackDirection=-direction;
+   r.item.flight={direction,duration:76+Math.random()*25,
+    center:216,radius:232,
+    height:192+Math.random()*23,arc:104+Math.random()*36};
   }
  }
  if(live&&r.item){
@@ -151,13 +151,13 @@ function rouletteInput(){
     break;
    case 2:
     {
-     const {direction,duration,center,radius,height,arc,bend}=item.flight;
+     const {direction,duration,center,radius,height,arc}=item.flight;
      const progress=Math.min(1,age/duration);
      // Traverse a single half-ellipse and leave the opposite side.
-     const angle=Math.PI*(.02+.96*progress);
+     const angle=Math.acos(1-2*progress);
      item.x=center-direction*radius*Math.cos(angle);
-     item.y=height+bend*arc*Math.sin(angle);
-     item.rotation=direction*bend*.30*Math.cos(angle);
+     item.y=height-arc*Math.sin(angle);
+     item.rotation=-direction*.38*Math.cos(angle);
      expired=progress===1;
     }
     break;
