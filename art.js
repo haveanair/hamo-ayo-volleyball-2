@@ -186,6 +186,38 @@ export class Artwork {
   }
   ctx.restore();
  }
+ superScreenImpact(ctx,w,h,x,y,radius,age,tint){
+  const progress=Math.min(1,age/13);
+  const atX=x+(w*.5-x)*progress,atY=y+(h*.46-y)*progress;
+  const size=radius+(Math.min(w,h)*.20-radius)*progress**2;
+  ctx.save();
+  if(progress===1){
+   const impact=age-13;
+   ctx.translate(atX,atY);
+   const flash=Math.max(0,1-impact/5);
+   if(flash){ctx.fillStyle='rgba(230,249,255,'+flash*.35+')';ctx.fillRect(-w,-h,w*2,h*2);}
+   for(let ray=0;ray<13;ray++){
+    const angle=ray*Math.PI*2/13+Math.sin(ray*17)*.15;
+    ctx.save();ctx.rotate(angle);
+    const length=Math.hypot(w,h)*(.24+(ray*7%11)*.028);
+    ctx.beginPath();ctx.moveTo(0,0);
+    ctx.lineTo(size*.9,size*.12);ctx.lineTo(length*.56,-size*.27);
+    ctx.lineTo(length*.76,size*.09);ctx.lineTo(length,0);
+    ctx.moveTo(length*.56,-size*.27);ctx.lineTo(length*.73,-size*.65);
+    ctx.strokeStyle='#162e47ba';ctx.lineWidth=4;ctx.stroke();
+    ctx.strokeStyle='#eafaffdf';ctx.lineWidth=1.6;ctx.stroke();
+    if(impact<18){
+     const travel=impact/18, shardX=size*(1+travel*2.4);
+     ctx.globalAlpha=1-travel;ctx.fillStyle='#c1f2ff';
+     ctx.beginPath();ctx.moveTo(shardX,-size*.12);ctx.lineTo(shardX+size*.18,0);ctx.lineTo(shardX,size*.07);ctx.closePath();ctx.fill();
+    }
+    ctx.restore();
+   }
+   ctx.translate(-atX,-atY);
+  }
+  this.ball(ctx,atX,atY,size,Math.min(age,13)*.26,true,tint);
+  ctx.restore();
+ }
  match(ctx,core,ids,stage,time,{w,h,particles=[],effects=null,lastHitter=0,rouletteEffects=[],iceBrokenAt=[]}={}){const camera=this.camera,dt=Math.min(.06,Math.max(0,time-camera.time));if(camera.stage!==stage){camera.x=0;camera.y=0;camera.stage=stage}camera.time=time;const follow=1-Math.exp(-dt*3);camera.x+=((core.get(3,0)/432-.5)*Math.min(32,w*.035)-camera.x)*follow;camera.y+=(Math.max(-5,Math.min(5,(core.get(4,0)/304-.42)*12))-camera.y)*follow;ctx.save();const shake=effects?.shake(time)||{x:0,y:0};ctx.translate(shake.x,shake.y);this.backdrop(ctx,stage,w,h,time,camera);ctx.save();ctx.translate(-camera.x,-camera.y);for(let side=0;side<2;side++)if(rouletteEffects[side]?.flag===8)this.iceCourt(ctx,w,h,side);this.court(ctx,w,h);for(let side=0;side<2;side++)this.iceShatter(ctx,w,h,side,time-iceBrokenAt[side]/1000);effects?.ground(ctx,w,h,time);const phase=core.get(17,0),owner=core.get(19,0),pulse=core.get(29,0);ctx.save();if(pulse||phase===6){const a=Math.min(8,2+core.get(18,0)/7);ctx.translate(Math.sin(time*83)*a,Math.cos(time*91)*a*.65)}
   for(let side=0;side<2;side++){const x=core.get(0,side)/432*w,py=core.get(1,side),state=core.get(2,side),height=Math.min(h*.32,w*.25),vy=core.get(31,side),vx=core.get(30,side);let frame=state===1?2:state===2?3:state===3||state===4?4:state===5?5:Math.abs(vx)>0?1:0;
    ctx.save();ctx.fillStyle='#485c632d';ctx.beginPath();const shadowScale=Math.max(.3,1-(244-py)/220);ctx.ellipse(x,this.worldY(274,w,h),height*.33*shadowScale,height*.035*shadowScale,0,0,Math.PI*2);ctx.fill();ctx.restore();
@@ -196,10 +228,21 @@ export class Artwork {
    if(knocked&&phase===8){ctx.save();ctx.fillStyle='#ffe795';ctx.strokeStyle='#b1833a';ctx.lineWidth=1;for(let i=0;i<3;i++){const a=time*4+i*Math.PI*2/3,sx=visualX+(side?-1:1)*visualHeight*.24+Math.cos(a)*visualHeight*.19,sy=feet-visualHeight*.76+Math.sin(a)*visualHeight*.055;ctx.beginPath();for(let j=0;j<10;j++){const q=j*Math.PI/5-Math.PI/2,r=j%2?4:10;ctx.lineTo(sx+Math.cos(q)*r,sy+Math.sin(q)*r)}ctx.closePath();ctx.fill();ctx.stroke()}ctx.restore()}
 
   }
-  this.net(ctx,w,h);const bx=core.get(3,0)/432*w,by=this.worldY(core.get(4,0),w,h),r=2*Math.min(w*.022,h*.035),power=core.get(12,0)>0||phase>=3&&phase<=5,tint=superStyles[ids[phase>=3&&phase<=5?owner:lastHitter]]?.main||'#e8b05f';
+  this.net(ctx,w,h);let ballX=core.get(3,0),ballY=core.get(4,0);
+  if(phase===7){
+   const beat=Math.min(66,Math.max(0,66-core.get(18,0)));
+   const points=[[core.get(26,0),core.get(28,0)],[owner?365:67,267],[owner?31:401,120],[owner?155:277,25],[owner?226:206,151],[owner?105:327,246]];
+   const times=[0,16,24,36,50,66];
+   const segment=times.findIndex((end,i)=>i>0&&beat<=end);
+   const p=(beat-times[segment-1])/(times[segment]-times[segment-1]);
+   ballX=points[segment-1][0]+(points[segment][0]-points[segment-1][0])*p;
+   ballY=points[segment-1][1]+(points[segment][1]-points[segment-1][1])*p;
+  }
+  const bx=ballX/432*w,by=this.worldY(ballY,w,h),r=2*Math.min(w*.022,h*.035),power=core.get(12,0)>0||phase>=3&&phase<=5,tint=superStyles[ids[phase>=3&&phase<=5?owner:lastHitter]]?.main||'#e8b05f';
   effects?.battlefield(ctx,w,h,time,core,v=>this.worldY(v,w,h)/h);
   const effectId=ids[phase>=3&&phase<=5?owner:lastHitter];if(effects){let lastGhost=null;for(const p of particles){const life=Math.max(0,1-(time-p.time)/(p.super?1.35:1.2));if(!life)continue;const gx=p.x*w,gy=p.y*h;if(lastGhost&&Math.hypot(gx-lastGhost.x,gy-lastGhost.y)<r*.85)continue;ctx.save();ctx.globalAlpha=.65*Math.pow(life,.75);this.ball(ctx,gx,gy,r*(.88+.12*life),p.time*.8,p.super,tint);ctx.restore();lastGhost={x:gx,y:gy}}if(power&&phase>=3&&phase<=5){effects.projectile(ctx,bx,by,r,time,effectId,(core.get(3,0)-core.get(33,0))/432*w,this.worldY(core.get(4,0),w,h)-this.worldY(core.get(34,0),w,h));effects.aura(ctx,bx,by,r,time,effectId,true)}}
-  this.ball(ctx,bx,by,power?r*1.1:r,time*.8,phase>=3&&phase<=5,tint);effects?.bursts(ctx,w,h,time);ctx.restore();ctx.restore();this.foreground(ctx,stage,w,h,time,camera,this.portraitForegroundOverlay?"top":"all");ctx.restore();effects?.screen(ctx,w,h,time,core,this.images);
+  if(phase!==8)this.ball(ctx,bx,by,power?r*1.1:r,time*.8,phase>=3&&phase<=7,tint);effects?.bursts(ctx,w,h,time);ctx.restore();ctx.restore();this.foreground(ctx,stage,w,h,time,camera,this.portraitForegroundOverlay?"top":"all");ctx.restore();effects?.screen(ctx,w,h,time,core,this.images);
+  if(phase===8)this.superScreenImpact(ctx,w,h,(owner?105:327)/432*w-camera.x,this.worldY(246,w,h)-camera.y,r,Math.max(0,45-core.get(18,0)),tint);
 
  }
 }
