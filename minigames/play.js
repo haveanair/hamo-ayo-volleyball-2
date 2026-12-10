@@ -10,12 +10,14 @@ const byId=id=>document.getElementById(id);
 const canvas=byId('court'),c=canvas.getContext('2d'),status=byId('status');
 const menu=byId('menu'),help=byId('help');
 const rankingsKey='hamo-ayo.minigames.volleyball.top10.v2';
-const fromGame=new URLSearchParams(location.search).get('entry')==='game';
 let unlocks={miniBasic:0,miniHard:0};
 try{unlocks=JSON.parse(localStorage.getItem('hamo-ayo-web.v1')||'{}')||unlocks;}catch{}
 const difficulty=byId('difficulty');
-const hasMode=(stage,level)=>!fromGame||Boolean((unlocks[level==='hard'?'miniHard':'miniBasic']|0)&(1<<stage));
-const rankKey=()=>difficulty.value==='hard'?mode+'-hard':mode;
+const hasMode=(stage,level)=>{
+ if(level==='basic')return true;
+ return Boolean((unlocks[level==='endless'?'miniHard':'miniBasic']|0)&(1<<stage));
+};
+const rankKey=()=>difficulty.value==='basic'?mode:mode+'-'+difficulty.value;
 difficulty.onchange=()=>{g=null;held.clear();showRanks();};
 const ownKey='hamo-ayo.minigames.player.v1';
 let player='나',rankings={};
@@ -106,12 +108,10 @@ function playPosition(x,y){
 }
 function select(index){
  mode=index;g=null;held.clear();help.textContent=games[index][1];
- const unlocked=hasMode(index,'basic');
  difficulty.value='basic';
- byId('difficulty-label').hidden=!fromGame||!unlocked;
- difficulty.options[1].disabled=!hasMode(index,'hard');
- startButton.disabled=!art.ready||!unlocked;
- status.textContent=unlocked?'':'기본은 스토리 난이도 4 이상, 어려움은 난이도 5로 이 스테이지에서 승리하면 열립니다.';
+ for(const option of difficulty.options)option.disabled=!hasMode(index,option.value);
+ startButton.disabled=!art.ready;
+ status.textContent='';
  for(const [i,b] of [...menu.children].entries())b.setAttribute('aria-pressed',String(i===index));
  showRanks();
 }
@@ -121,7 +121,7 @@ games.forEach(([name],i)=>{
 });
 function launch(){
  if(!art.ready||!hasMode(mode,difficulty.value))return;
- g={hard:difficulty.value==='hard',player,score:0,combo:0,round:0,last:performance.now()/1000,
+ g={hard:difficulty.value!=='basic',endless:difficulty.value==='endless',limit:difficulty.value==='basic'?5:12,player,score:0,combo:0,round:0,last:performance.now()/1000,
   x:mode===1?355:180,y:FLOOR,vy:0,dive:0,done:false,note:'',at:0};
  held.clear();status.textContent='';tone(440);nextRound(g.last);
 }
@@ -145,13 +145,15 @@ function resolve(success,now,quality=100){
  if(success){
   g.combo++;g.score+=quality+Math.min(g.combo-1,10)*10;
   g.note='성공 · '+g.combo+'연속';tone(930);
- }else{g.combo=0;g.note='놓쳤어요';tone(180);}
+ }else{g.combo=0;g.note='놓쳤어요';tone(180);if(g.endless)finishGame('엔들리스 종료');}
+}
+function finishGame(message){
+ if(g.done)return;
+ g.frozenBall=activeBall(g.last);g.done=true;
+ status.textContent=message+' · 이번 점수 '+g.score;recordScore();
 }
 function finishToss(){
- if(g.done)return;
- g.done=true;g.frozenBall=activeBall(g.last);
- status.textContent='랠리 종료 · 연속 토스 '+g.combo+'회 · 이번 점수 '+g.score;
- recordScore();tone(180);
+ finishGame('랠리 종료 · 연속 토스 '+g.combo+'회');tone(180);
 }
 function jump(){if(g.y>=FLOOR-1&&g.dive<=0){g.vy=-360;tone(460);}}
 function activeBall(now){
@@ -183,7 +185,9 @@ function attack(now){
    const previous=g.round%2?180:550;
    g.combo++;g.score+=(error<.075?150:90)+Math.min(g.combo-1,10)*10;
    g.lastTossAt=now;g.lastTossX=previous;
-   nextRound(now);g.note='연속 토스 '+g.combo+'회';tone(930);
+   g.note='연속 토스 '+g.combo+'회';tone(930);
+   if(!g.endless&&g.round>=g.limit)finishGame('훈련 완료 · 연속 토스 '+g.combo+'회');
+   else nextRound(now);
   }else finishToss();
  }else if(mode===2){
   const near=Math.abs(by-(g.y-26))<53;
@@ -211,7 +215,7 @@ function update(now){
  g.y=Math.min(FLOOR,g.y+g.vy*dt);g.vy=g.y<FLOOR?g.vy+880*dt:0;
  if(g.resolved){
   if(now>=g.next){
-   if(g.round===12){g.done=true;status.textContent='훈련 완료 · 이번 점수 '+g.score;recordScore();}
+   if(!g.endless&&g.round>=g.limit)finishGame('훈련 완료');
    else nextRound(now);
   }
   return;
@@ -249,7 +253,7 @@ function draw(now){
   if(!g.done&&g.cue)text('지금!',g.round%2?180:550,174,25,'#ffe073');
  }else playPosition(g.x,g.y);
  const [x,y]=g.frozenBall||activeBall(now);art.ball(c,x,y,mode===4?15:12,now*4,mode===4);
- text(mode===0?g.combo+'회':g.round+' / 12',65,69,17);text(g.score+'점',658,69,20);
+ text(g.endless?'Lv. '+g.round:g.round+' / '+g.limit,65,69,17);text(g.score+'점',658,69,20);
  text(g.done?'기록 저장 완료':g.note,360,353,20);
 }
 function down(action){
