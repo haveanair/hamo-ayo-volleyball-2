@@ -27,6 +27,7 @@ const rouletteSetting=$('roulette-setting');
 try{rouletteSetting.checked=localStorage.getItem('hamo-ayo.roulette')==='on'}catch{}
 rouletteSetting.onchange=()=>{try{localStorage.setItem('hamo-ayo.roulette',rouletteSetting.checked?'on':'off')}catch{}};
 let roulette;
+const retryRewards=['난이도 한 단계 완화','2점 먼저 시작','필살기 게이지 MAX','30초 이동 가속'];
 function resetRoulette(){
  roulette={enabled:rouletteSetting.checked,tick:0,next:24,item:null,
   counts:[0,0],roll:null,active:[null,null],notice:null};
@@ -70,7 +71,7 @@ function drawRoulette(c,w,h,ids){
   if(r.active[i]){
    const [x,y]=place(i);const effect=r.active[i];
    c.strokeStyle=effect.color;c.lineWidth=4;c.beginPath();c.ellipse(x,y-6,size*1.1,size*.45,0,0,Math.PI*2);c.stroke();
-   label(effect.name+' '+Math.ceil((effect.until-t)/25)+'초',x,y-size*2.3,size*.66,effect.color);
+   label(effect.name+' '+Math.ceil((effect.until-t)/(effect.name==='재도전 가속'?25*storySpeed(matchDifficulty):25))+'초',x,y-size*2.3,size*.66,effect.color);
   }
  }
  if(r.roll){
@@ -116,9 +117,37 @@ function intro(index,after,demo=false){const hero=demo?'hamo':storyHero;storyOpp
 function beginText(lines,opponent,after){story=lines;storyOpponent=opponent;storyIndex=0;storyDone=after;autoStory=false;show('story');setLine()}
 function setLine(){storyAt=performance.now();dialogueBlip=0;const line=story[storyIndex];$('speaker').textContent=characters[line[0]].name;$('speaker').style.background=characters[line[0]].color+'45';$('speaker').style.color=characters[line[0]].ink;$('dialogue').textContent='';$('dialogue-count').textContent=`${storyIndex+1} / ${story.length}`;$('dialogue-next').textContent=storyIndex===story.length-1?'준비 완료 ▸':'다음 ▸';$('live').textContent=characters[line[0]].name+': '+line[1]}
 function nextLine(){if(screen!=='story')return;if(autoStory){home();return}const line=story[storyIndex],count=Math.floor((performance.now()-storyAt)/24);if(count<line[1].length){storyAt=performance.now()-line[1].length*24;return}if(++storyIndex>=story.length){const fn=storyDone;story=null;fn?.()}else{setLine();sound.tone(story[storyIndex][0]==='hamo'?640:460,.035,.012)}}
-function startMatch(){show('match');matchDifficulty=mode==='local'?3:Number($('level').value);matchTarget=Number($('win-score').value);core.init(mode==='local'?1:0,Math.min(3,matchDifficulty),matchTarget);resetRoulette();handled=false;resetPose();acc=0;last=performance.now();lastPhase=0;combat.reset();lastHitter=0;voiceScore='';trail.length=0;powerTrailOwner=null;setNames();$('message').textContent='';$('stage-label').textContent=(mode==='story'?`${stage+1} / 5 · `:mode==='local'?'2인 대전 · ':'컴퓨터 대전 · ')+stages[stage].court;sound.playMusic(stage);$('court').focus({preventScroll:true});fit()}
+function startMatch(retryReward=-1){
+ show('match');
+ const selectedDifficulty=mode==='local'?3:Number($('level').value);
+ matchDifficulty=retryReward===0?Math.max(1,selectedDifficulty-1):selectedDifficulty;
+ matchTarget=Number($('win-score').value);
+ core.init(mode==='local'?1:0,Math.min(3,matchDifficulty),matchTarget);
+ resetRoulette();
+ if(retryReward===1)core.step(16384,0);
+ if(retryReward===2)core.step(32768,0);
+ if(retryReward===3)roulette.active[0]={name:'재도전 가속',color:'#63f3aa',flag:2,until:750*storySpeed(matchDifficulty)};
+ if(retryReward>=0)roulette.notice={name:retryRewards[retryReward],color:'#fff3ad',until:50};
+handled=false;resetPose();acc=0;last=performance.now();lastPhase=0;combat.reset();lastHitter=0;voiceScore='';trail.length=0;powerTrailOwner=null;setNames();$('message').textContent='';$('stage-label').textContent=(mode==='story'?`${stage+1} / 5 · `:mode==='local'?'2인 대전 · ':'컴퓨터 대전 · ')+stages[stage].court;sound.playMusic(stage);$('court').focus({preventScroll:true});fit()}
 function start(){sound.unlock();sound.tone(790,.1);if(mode==='story')intro(stage,startMatch);else{stage=Number($('court-select').value);const ids=names();const lines=varyEncounter(versusEncounter(...ids),...ids,mode+stage);beginText(lines,ids[1],startMatch)}}
-function finish(){if(handled)return;handled=true;clearInput();const won=core.get(10,0)===0;const score=`${core.get(5,0)} : ${core.get(5,1)}`;if(won){saved.wins++;if(mode==='story')recordStoryWin(saved,storyHero,stage,matchDifficulty,matchTarget);storeSave()}$('result').hidden=false;$('result-kicker').textContent=won?'멋진 경기!':'한 번 더 도전!';$('result-title').textContent=mode==='local'?`${characters[names()[core.get(10,0)]].name} 승리!`:won?'멋진 승부였어요!':'다시 이어 받을 수 있어요!';$('result-score').textContent=score;$('result-copy').textContent=mode==='story'?(won?stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'진주 한 바퀴를 완주했어요!':'잘했어요! 난이도 3 이상, 10점 이상으로 '+endingStageCount(saved,storyHero)+'/5 코트를 이겼어요. 다음에는 엔딩을 노려 보세요!'):'다음 만남이 기다리고 있어요.':'놓친 공보다, 다음에 받을 공을 생각해요!'):'함께한 한 판, 고마워요!';$('result-next').textContent=mode==='story'&&won?(stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'함께한 이야기 →':'타이틀로 →'):'다음 만남으로 →'):'다시 한 판 →';$('result-next').onclick=()=>{if(mode==='story'&&won){const done=()=>{if(stage===4){if(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero))ending();else home()}else{stage++;intro(stage,startMatch)}};beginText(storyHero==='hamo'?victories[stage]:[[names()[1],characters[storyHero].name+'의 공은 끝까지 방심할 수 없었어. 함께한 승부를 기억할게.','happy'],[storyHero,['첫 번째 문을 넘었어. 이제 남강에서 기다릴 다음 친구를 만나자!','물빛에 오늘의 약속을 남겼어. 다음은 중앙시장으로!','장바구니보다 추억이 더 무거워졌네. 다음 코트에서도 잘 부탁해!','마지막 기록은 진주성에서 완성하자. 불빛을 따라 출발!','마지막 공까지 이어 받았어. 함께한 친구들에게 인사하러 가자!'][stage],'happy']],names()[1],done)}else if(mode==='story')intro(stage,startMatch);else startMatch()};sound.tone(won?880:350,.26,.03);buzz(14)}
+function finish(){if(handled)return;handled=true;clearInput();const won=core.get(10,0)===0;const score=`${core.get(5,0)} : ${core.get(5,1)}`;if(won){saved.wins++;if(mode==='story')recordStoryWin(saved,storyHero,stage,matchDifficulty,matchTarget);storeSave()}$('result').hidden=false;$('result-kicker').textContent=won?'멋진 경기!':'한 번 더 도전!';$('result-title').textContent=mode==='local'?`${characters[names()[core.get(10,0)]].name} 승리!`:won?'멋진 승부였어요!':'다시 이어 받을 수 있어요!';$('result-score').textContent=score;const retryReward=!won&&mode!=='local'&&roulette?.enabled?(matchDifficulty===1?1+Math.floor(Math.random()*3):Math.floor(Math.random()*retryRewards.length)):-1;$('result-copy').textContent=mode==='story'?(won?stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'진주 한 바퀴를 완주했어요!':'잘했어요! 난이도 3 이상, 10점 이상으로 '+endingStageCount(saved,storyHero)+'/5 코트를 이겼어요. 다음에는 엔딩을 노려 보세요!'):'다음 만남이 기다리고 있어요.':'놓친 공보다, 다음에 받을 공을 생각해요!'):'함께한 한 판, 고마워요!';$('result-next').textContent=mode==='story'&&won?(stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'함께한 이야기 →':'타이틀로 →'):'다음 만남으로 →'):'다시 한 판 →';if(retryReward>=0){
+ const label=$('result-copy'),button=$('result-next');
+ button.disabled=true;
+ const started=performance.now();
+ function spinRetry(now){
+  if(screen!=='match'||!handled||$('result').hidden){button.disabled=false;return}
+  const elapsed=now-started;
+  if(elapsed<950){
+   label.textContent='재도전 룰렛 · '+retryRewards[Math.floor(elapsed/95)%retryRewards.length];
+   requestAnimationFrame(spinRetry);
+  }else{
+   label.textContent='재도전 룰렛 · '+retryRewards[retryReward];
+   button.disabled=false;
+  }
+ }
+ requestAnimationFrame(spinRetry);
+}
+$('result-next').onclick=()=>{if(retryReward>=0){if(mode==='story')intro(stage,()=>startMatch(retryReward));else startMatch(retryReward);return}if(mode==='story'&&won){const done=()=>{if(stage===4){if(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero))ending();else home()}else{stage++;intro(stage,startMatch)}};beginText(storyHero==='hamo'?victories[stage]:[[names()[1],characters[storyHero].name+'의 공은 끝까지 방심할 수 없었어. 함께한 승부를 기억할게.','happy'],[storyHero,['첫 번째 문을 넘었어. 이제 남강에서 기다릴 다음 친구를 만나자!','물빛에 오늘의 약속을 남겼어. 다음은 중앙시장으로!','장바구니보다 추억이 더 무거워졌네. 다음 코트에서도 잘 부탁해!','마지막 기록은 진주성에서 완성하자. 불빛을 따라 출발!','마지막 공까지 이어 받았어. 함께한 친구들에게 인사하러 가자!'][stage],'happy']],names()[1],done)}else if(mode==='story')intro(stage,startMatch);else startMatch()};sound.tone(won?880:350,.26,.03);buzz(14)}
 function ending(hero=storyHero){replayHero=hero;show('ending');endingPlayer.start(performance.now(),hero)}
 
 function startDemo(){sound.stopVoices();demoAt=performance.now();demoElapsed=0;demoPhase='play';core.demo(demoStage+1);resetPose();show('demo');handled=false;lastPhase=0;combat.reset();lastHitter=0;trail.length=0;powerTrailOwner=null;setNames();$('stage-label').textContent='데모 · '+stages[demoStage].court;$('message').textContent='';sound.playMusic(demoStage);acc=0;last=performance.now()}
@@ -346,4 +375,4 @@ async function animateLoading() {
  requestAnimationFrame(draw);
 }
 animateLoading().catch(()=>{});
-try{const result=await Promise.all([fetch('public/game.wasm?v=volley-roulette').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame)}catch(error){$('loading-text').textContent='준비 중 문제가 생겼어요. 실행하기.cmd로 실행한 뒤 다시 시도해 주세요.';$('retry').hidden=false;console.error(error)}
+try{const result=await Promise.all([fetch('public/game.wasm?v=retry-roulette').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame)}catch(error){$('loading-text').textContent='준비 중 문제가 생겼어요. 실행하기.cmd로 실행한 뒤 다시 시도해 주세요.';$('retry').hidden=false;console.error(error)}
