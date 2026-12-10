@@ -309,9 +309,9 @@ export class Artwork {
    impact.y=Math.max(.25,Math.min(.65,.42+Math.sign(ballY-beforeY)*.10+impact.variation*.26));
   }else if(phase===0&&this.screenImpact?.stage===stage&&core.get(6,0)!==0){
    const impact=this.screenImpact;
-   if(impact.started===null){impact.started=time;impact.until=time+3.63;}
+   const flight=.18,hold=2.15,fade=.65;
+   if(impact.started===null){impact.started=time;impact.until=time+flight+hold+fade;}
    const elapsed=time-impact.started;
-   const flight=.18,hold=2.7,fade=.75;
    if(elapsed<flight+hold+fade){
     const age=elapsed<flight?elapsed/flight*13:13+(elapsed-flight)*25;
     if(elapsed>=flight&&!impact.sounded){impact.sounded=true;onScreenImpact?.();}

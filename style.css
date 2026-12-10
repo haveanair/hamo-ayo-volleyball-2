@@ -465,7 +465,15 @@ body.touch[data-screen=match][data-mode=local] .touch-pad > .analog-stick {
 .title-actions button.menu-lit::before,
 .title-actions button:hover::before,
 .title-actions button:focus-visible::before {
-  translate: -7px 0;
+  left: -12px !important;
+  translate: none;
+}
+@media (max-width:650px) and (orientation:portrait) {
+ .title-actions button.menu-lit::before,
+ .title-actions button:hover::before,
+ .title-actions button:focus-visible::before {
+  left: -4px !important;
+ }
 }
 
 .death-health{height:clamp(10px,2.1cqw,25px);position:relative;overflow:hidden;background:#391c29;border:2px solid #fff0a3;border-radius:3px;margin:2px 0 4px}
