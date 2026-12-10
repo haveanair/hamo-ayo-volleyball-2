@@ -204,10 +204,10 @@ function drawRoulette(c,w,h,ids){
  const label=(text,x,y,size,color)=>{c.font=size+'px Jua, sans-serif';c.lineWidth=Math.max(3,size*.13);c.strokeStyle='#153346';c.strokeText(text,x,y);c.fillStyle=color;c.fillText(text,x,y)};
  const size=Math.max(15,w*.017);
  const courtRect=$('court').getBoundingClientRect();
- const scaleX=w/courtRect.width,scaleY=h/courtRect.height;
+ const scaleY=h/courtRect.height;
  const meterAnchor=side=>{
   const rect=$('charge'+(side+1)).parentElement.getBoundingClientRect();
-  return [(rect.left+rect.width/2-courtRect.left)*scaleX,(rect.bottom-courtRect.top)*scaleY+size*.85];
+  return (rect.bottom-courtRect.top)*scaleY+size*.85;
  };
 
  if(r.item){
@@ -219,9 +219,11 @@ function drawRoulette(c,w,h,ids){
   c.restore();
  }
  for(let i=0;i<2;i++){
-  const [counterX,edgeY]=meterAnchor(i);
-  c.save();c.translate(counterX-size*.82,edgeY);drawCollectible(c,stage,size);c.restore();
-  label(r.counts[i]+'/3',counterX+size*.33,edgeY,size,'#fff');
+  const edgeY=meterAnchor(i),edge=Math.max(size*.65,w*.018);
+  const iconX=i?w-edge-size*1.75:edge+size*.5;
+  const countX=i?w-edge:edge+size*1.75;
+  c.save();c.translate(iconX,edgeY);drawCollectible(c,stage,size);c.restore();
+  c.textAlign=i?'right':'left';label(r.counts[i]+'/3',countX,edgeY,size,'#fff');c.textAlign='center';
   if(r.active[i]){
    const id=ids[i],effect=r.active[i];
    const meta=id==='powerduk'?art.frames[id][i?'left':'right']:art.frames[id];
@@ -237,12 +239,14 @@ function drawRoulette(c,w,h,ids){
  }
  if(r.roll){
   const r0=r.roll, option=matchRewards()[Math.floor(reelOffset(t-r0.born,r0.stop??null))%matchRewards().length];
-  const [x,edgeY]=meterAnchor(r0.side);
+  const edgeY=meterAnchor(r0.side),edge=Math.max(size*.65,w*.018),x=r0.side?w-edge:edge;
+  c.textAlign=r0.side?'right':'left';
   label('랜덤 주사위!',x,edgeY+size*1.2,size*.8,'#fff3ad');
   label(option[0],x,edgeY+size*2.2,size,option[1]);
   if(!r0.stopping&&(r0.side===0||mode==='local'))label(touch?'공격으로 정지':(r0.side?'Enter':'Space')+'로 정지',x,edgeY+size*3.2,size*.78,'#fff');
  }else if(r.notice?.until>t){
-  const [x,edgeY]=meterAnchor(r.notice.side===1?1:0);
+  const side=r.notice.side===1?1:0,edgeY=meterAnchor(side),edge=Math.max(size*.65,w*.018),x=side?w-edge:edge;
+  c.textAlign=side?'right':'left';
   label(r.notice.name,x,edgeY+size*1.3,size,r.notice.color);
  }
  c.restore();
