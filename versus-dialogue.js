@@ -40,18 +40,40 @@ kimsimin:['같은 자리에 같은 수비가 둘이라. 빈틈을 찾기 어렵�
 };
 export function versusEncounter(left,right){if(left===right)return mirrors[left].map((text,i)=>[i%2?right:left,text,i%3===0?'happy':'ready']);const key=[left,right].sort().join('|'),script=scripts[key];if(!script)throw Error('대화 조합 누락: '+key);return script.map(([speaker,text],i)=>[speaker,text,i===script.length-1?'excited':i%3===0?'happy':'ready'])}
 
-const openings=[
- ['첫 공은 어디로 보낼 생각이야?','힌트는 하나만 줄게. 끝까지 공을 봐!'],
- ['아까 연습할 때 공이 네트 위에 딱 멈췄어.','이번엔 어느 쪽으로 떨어질지 끝까지 보자.'],
- ['방금 응원 소리 들었어? 내 이름 같았는데!','둘 다 부른 거야. 한 명만 뛰면 경기가 안 되잖아!'],
- ['코트 반대편은 멀어 보이는데 공은 금방 오더라.','그러니까 인사는 지금 해 두자. 잘 부탁해!'],
- ['세 번쯤 이어 받으면 몸이 풀릴 것 같아.','세다가 네 번째 공을 놓치면 내가 하나부터 다시 셀게!']
+const styles={
+ hamo:['하모! 한 번 더 이어 받아 볼래.','좋은 공이면 상대여도 박수 칠 거야!','공이 떨어질 자리에서 기다려 볼게.','내가 먼저 달려갈게. 응원도 같이 보내자!'],
+ ayo:['첫 공부터 내 쪽을 잘 봐!','흥, 다음 공은 내가 먼저 잡을 거야.','망설이면 늦어. 난 빈 곳부터 노릴래!','다음엔 셋까지 셀 필요도 없어. 바로 간다!'],
+ nongae:['발끝에 힘을 빼면 한 발 더 닿는답니다.','물결처럼 천천히 보고, 움직일 때는 단단하게요.','서두르지 않고 마지막까지 공을 보겠어요.','잠깐 숨을 고르고 다시 받아 보아요.'],
+ oso:['이 골목 저 골목 뛰던 발을 보여 주겠소!','손님을 맞듯 오는 공부터 반갑게 맞겠소.','빈자리를 찾아내는 건 장날에 익혔소이다.','허허, 다음번에는 그 공도 놓치지 않겠소!'],
+ powerduk:['연속 입력 감지! 다음 동작을 예측한다!','실패 기록 저장. 새 공략을 불러오겠어!','코인 한 개면 재도전 준비 완료!','최고 기록 갱신은 다음 랠리에서 확인한다!'],
+ kimsimin:['한 발을 먼저 내딛되 빈자리를 남기지 말게.','급할수록 수비의 자리를 지키는 법일세.','곧게만 오는 공은 없으니 끝까지 살피게.','마지막 공까지 버틴 것을 기억하겠네.']
+};
+const prompts=[
+ ['첫 서브는 길게 보낼까, 짧게 보낼까?','그러면 첫 공에서 서로의 습관부터 드러나겠네.'],
+ ['네트에 걸친 공이면 어느 쪽으로 뛰겠어?','떨어지기 전에 알아맞히는 내기를 해도 되겠어.'],
+ ['점수보다 오래 이어 받는 걸 겨뤄 보면 어떨까?','좋아. 먼저 포기하는 쪽이 지는 거야.'],
+ ['방금 밟은 자리가 미끄럽던데, 거기까지 뛸 수 있어?','그 자리는 기억해 둘게. 반대로 오면 더 재미있겠군.']
+];
+const locations=[
+ ['공북문 아래에서 공 튀는 소리가 크게 울렸어.','문 안쪽까지 들리겠어. 이번엔 늦지 않게 받아 보자.'],
+ ['남강 물 위로 공 그림자가 따라오네.','물결은 느긋하지만 코트 위의 공은 빠를 거야.'],
+ ['중앙시장 골목을 돌아오니 벌써 배가 고파.','한 랠리만 더 이어 받고 간식 고르러 가자.'],
+ ['오락기 화면에 불이 들어왔어. 새 기록을 노려 볼까?','구경하던 손님도 보고 있네. 첫 공부터 멋지게 보내 줘.'],
+ ['진주성 벽에 불빛이 지나갔어. 다음 불빛까지 공을 이어 볼까?','불빛이 바뀌어도 코트에서 눈을 떼면 안 되겠어.']
 ];
 const encounterVisits=new Map();
 export function varyEncounter(lines,left,right,context='versus'){
  const key=context+':'+left+':'+right;
  const visit=encounterVisits.get(key)||0;
- encounterVisits.set(key,(visit+1)%openings.length);
- const [first,second]=openings[visit];
- return [[left,first,'ready'],[right,second,'happy'],...lines];
+ encounterVisits.set(key,(visit+1)%6);
+ if(visit===0)return lines;
+ const stage=Number(context.slice(-1));
+ const [question,reply]=visit===5&&locations[stage]?locations[stage]:prompts[(visit-1)%4];
+ const answer=styles[right][(visit-1)%4],response=styles[left][(visit+1)%4];
+ if(context.startsWith('post'))return [
+  [right,['첫 서브에서 내가 먼저 움직였어야 했어.','네트에 걸친 공을 아직도 잊을 수가 없어.','점수를 세는 것도 잊고 받아쳤네.','마지막에 발을 헛디뎠지만 좋은 승부였어.','이 코트에서 보낸 마지막 공이 오래 기억나겠어.'][visit-1],'ready'],
+  [left,response,'happy'],[right,answer,'happy'],
+  [left,stage===4?'다섯 코트에서 배운 걸 다음 경기에도 가져갈게. 오늘 정말 고마웠어.':'오늘 승부는 기억해 둘게. 다음 코트에서도 만나자!','excited']
+ ];
+ return [[left,question,'ready'],[right,answer,'happy'],[left,reply,'ready'],[right,styles[right][visit%4],'excited'],[left,response,'excited']];
 }

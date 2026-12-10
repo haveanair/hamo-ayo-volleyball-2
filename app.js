@@ -2,10 +2,10 @@ const finalPreview=location.hostname==='127.0.0.1'&&location.port==='8777'&&new 
 const endingPreview = new URLSearchParams(location.search).get('preview') === 'endings';
 import {heroes,challenges,normalizeSave,available,opponentFor,achieved,recordStoryWin,endingUnlocked,finalEndingUnlocked,endingStageCount,storySpeed,storyResumeStage} from './progression.js?v=ending-resume';
 import {VictoryEnding} from './ending.js?v=20261210-roll-hold';
-import {versusEncounter,varyEncounter} from './versus-dialogue.js?v=20261210-variation';
+import {versusEncounter,varyEncounter} from './versus-dialogue.js?v=encounter-variants';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork} from './art.js?v=near-screen-depth';
+import {Artwork} from './art.js?v=straight-reflections';
 import {Sound} from './audio.js?v=20261210-test-audio';
 import {CombatEffects} from './effects.js?v=20261208-cutin-fade';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
@@ -299,7 +299,7 @@ function finish(){if(handled)return;handled=true;clearInput();const won=core.get
  }
  requestAnimationFrame(spinRetry);
 }
-$('result-next').onclick=()=>{if(retryReward>=0){if(mode==='story')intro(stage,()=>startMatch(retryReward));else startMatch(retryReward);return}if(mode==='story'&&won){const done=()=>{if(stage===4){if(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero))ending();else home()}else{stage++;intro(stage,startMatch)}};beginText(storyHero==='hamo'?victories[stage]:[[names()[1],characters[storyHero].name+'의 공은 끝까지 방심할 수 없었어. 함께한 승부를 기억할게.','happy'],[storyHero,['첫 번째 문을 넘었어. 이제 남강에서 기다릴 다음 친구를 만나자!','물빛에 오늘의 약속을 남겼어. 다음은 중앙시장으로!','장바구니보다 추억이 더 무거워졌네. 다음 코트에서도 잘 부탁해!','마지막 기록은 진주성에서 완성하자. 불빛을 따라 출발!','마지막 공까지 이어 받았어. 함께한 친구들에게 인사하러 가자!'][stage],'happy']],names()[1],done)}else if(mode==='story')intro(stage,startMatch);else startMatch()};sound.tone(won?880:350,.26,.03);buzz('point')}
+$('result-next').onclick=()=>{if(retryReward>=0){if(mode==='story')intro(stage,()=>startMatch(retryReward));else startMatch(retryReward);return}if(mode==='story'&&won){const done=()=>{if(stage===4){if(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero))ending();else home()}else{stage++;intro(stage,startMatch)}};beginText(varyEncounter(storyHero==='hamo'?victories[stage]:[[names()[1],characters[storyHero].name+'의 공은 끝까지 방심할 수 없었어. 함께한 승부를 기억할게.','happy'],[storyHero,['첫 번째 문을 넘었어. 이제 남강에서 기다릴 다음 친구를 만나자!','물빛에 오늘의 약속을 남겼어. 다음은 중앙시장으로!','장바구니보다 추억이 더 무거워졌네. 다음 코트에서도 잘 부탁해!','마지막 기록은 진주성에서 완성하자. 불빛을 따라 출발!','마지막 공까지 이어 받았어. 함께한 친구들에게 인사하러 가자!'][stage],'happy']],...names(),'post'+stage),names()[1],done)}else if(mode==='story')intro(stage,startMatch);else startMatch()};sound.tone(won?880:350,.26,.03);buzz('point')}
 function ending(hero=storyHero){replayHero=hero;show('ending');endingPlayer.start(performance.now(),hero)}
 
 function startDemo(){sound.stopVoices();demoAt=performance.now();demoElapsed=0;demoPhase='play';core.demo(demoStage+1);resetPose();show('demo');handled=false;lastPhase=0;combat.reset();lastHitter=0;trail.length=0;powerTrailOwner=null;setNames();$('stage-label').textContent='데모 · '+stages[demoStage].court;$('message').textContent='';sound.playMusic(demoStage);acc=0;last=performance.now()}

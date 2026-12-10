@@ -186,6 +186,16 @@ export class Artwork {
   }
   ctx.restore();
  }
+ superRicochet(core,tick){
+  const owner=core.get(19,0);
+  const reflect=(position,min,max)=>{
+   const span=max-min,offset=((position-min)%(2*span)+2*span)%(2*span);
+   return min+(offset>span?2*span-offset:offset);
+  };
+  const x=Math.max(25,Math.min(407,core.get(26,0)));
+  const y=Math.max(24,Math.min(262,core.get(28,0)));
+  return [reflect(x+(owner?-16:16)*tick,25,407),reflect(y-11*tick,24,262)];
+ }
  superScreenImpact(ctx,w,h,x,y,radius,age,tint,impactX,impactY){
   const progress=Math.min(1,age/13);
   const foregroundBlur=h*.003;
@@ -247,33 +257,9 @@ export class Artwork {
   this.net(ctx,w,h);let ballX=core.get(3,0),ballY=core.get(4,0);
   let reboundTrail=[];
   if(phase===6||phase===7){
-   // Start the ricochets at contact and keep them moving until the final ground hit.
-   const beat=phase===6?34-core.get(18,0):34+66-core.get(18,0);
-   const mirror=x=>owner?432-x:x;
-   const points=[[core.get(26,0),core.get(28,0)],[mirror(406),90],[mirror(300),27],[mirror(214),185],
-    [mirror(347),267],[mirror(401),120],[mirror(277),25],[mirror(206),151],[mirror(327),246]];
-   const times=[0,10,21,34,50,58,70,84,100];
-   const sample=(tick)=>{
-    const segment=times.findIndex((end,i)=>i>0&&tick<=end);
-    const p=(tick-times[segment-1])/(times[segment]-times[segment-1]);
-    return points[segment-1].map((value,axis)=>value+(points[segment][axis]-value)*p);
-   };
-   [ballX,ballY]=sample(beat);
-   for(let i=8;i>=1;i--)if(beat-i*1.4>=0)reboundTrail.push([...sample(beat-i*1.4),i]);
-   // Keep the foreground projectile clear of the knocked character after contact.
-   const target=core.get(20,0);
-   const targetX=core.get(0,target),targetY=core.get(1,target);
-   const separate=(x,y)=>{
-    const dx=x-targetX,dy=y-(targetY-10);
-    const distance=Math.hypot(dx,dy);
-    if(distance>=58)return [x,y];
-    if(!distance)return [x,y-58];
-    return [x+dx*(58-distance)/distance,y+dy*(58-distance)/distance];
-   };
-   if(beat>3&&beat<96){
-    [ballX,ballY]=separate(ballX,ballY);
-    reboundTrail=reboundTrail.map(([x,y,i])=>[...separate(x,y),i]);
-   }
+   const beat=phase===6?34-core.get(18,0):100-core.get(18,0);
+   [ballX,ballY]=this.superRicochet(core,beat);
+   for(let i=8;i>=1;i--)if(beat-i*.85>=0)reboundTrail.push([...this.superRicochet(core,beat-i*.85),i]);
 
   }
   const bx=ballX/432*w,by=this.worldY(ballY,w,h),r=2*Math.min(w*.022,h*.035),power=core.get(12,0)>0||phase>=3&&phase<=5,tint=superStyles[ids[phase>=3&&phase<=5?owner:lastHitter]]?.main||'#e8b05f';
@@ -287,15 +273,17 @@ export class Artwork {
   if(phase===8){
    const age=Math.max(0,45-core.get(18,0));
    if(!this.screenImpact?.flying){
-    const from=owner?105:327, direction=owner?-1:1;
+    const [from,fromY]=this.superRicochet(core,100);
+    const [before,beforeY]=this.superRicochet(core,99);
+    const direction=Math.sign(from-before),vertical=Math.sign(fromY-beforeY);
     const variation=Math.random()-.5;
     this.screenImpact={stage,tint,flying:true,
      x:Math.max(.25,Math.min(.75,from/432+direction*.06+variation*.27)),
-     y:.48+variation*.26};
+     y:Math.max(.25,Math.min(.65,.42+vertical*.075+variation*.26)),from,fromY};
    }
    const impact=this.screenImpact;
    impact.until=time+2.2;
-   this.superScreenImpact(ctx,w,h,(owner?105:327)/432*w-camera.x,this.worldY(246,w,h)-camera.y,r,age,tint,impact.x,impact.y);
+   this.superScreenImpact(ctx,w,h,impact.from/432*w-camera.x,this.worldY(impact.fromY,w,h)-camera.y,r,age,tint,impact.x,impact.y);
   }else if(this.screenImpact?.stage===stage&&core.get(6,0)!==0&&time<this.screenImpact.until){
    const impact=this.screenImpact;
    impact.flying=false;
