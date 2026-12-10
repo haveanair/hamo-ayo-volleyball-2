@@ -1,4 +1,4 @@
-import {Artwork} from '../art.js?v=shared-ball-radius';
+import {Artwork} from '../art.js?v=fireworks-behind-fortress';
 const games=[
  ['아요 · 하모와 연속 토스','하모와 아요가 번갈아 공을 받아요. 공이 받는 친구의 머리 위에 내려왔을 때 공격을 누르세요. 한 번 놓치면 랠리가 끝납니다.'],
  ['논개 · 남강 블로킹','좌우로 이동해 공의 길을 읽고, 타이밍에 맞춰 점프해 막으세요.'],
