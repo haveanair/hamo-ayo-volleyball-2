@@ -89,7 +89,7 @@ const rouletteRewards=[
  ['상대 점수 −1','#ff927c',0,true],['필살기 게이지 +2','#fff3ad',0,false]
 ];
 const rouletteSetting=$('roulette-setting');
-try{rouletteSetting.checked=localStorage.getItem('hamo-ayo.roulette')==='on'}catch{}
+try{rouletteSetting.checked=localStorage.getItem('hamo-ayo.roulette')!=='off'}catch{}
 rouletteSetting.onchange=()=>{try{localStorage.setItem('hamo-ayo.roulette',rouletteSetting.checked?'on':'off')}catch{}};
 let roulette;
 const retryRewards=['난이도 한 단계 완화','2점 먼저 시작','필살기 게이지 MAX','30초 이동 가속'];

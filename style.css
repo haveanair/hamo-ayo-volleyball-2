@@ -373,14 +373,14 @@ body:not([data-screen=match]) #pause {display: none}
 }
 
 .selection-side>.match-options{display:grid;grid-template-rows:repeat(2,minmax(22px,auto))}
-.match-options>label:last-child{grid-row:2}
+.match-options>label:last-child{grid-row:3}
 
 .selection-side>.match-options {
   --numeric-width: 85px;
   --label-width: 7em;
   right: 5%;
   width: max-content;
-  grid-template-rows: repeat(2, 28px);
+  grid-template-rows: 22px repeat(2, 28px);
   gap: 3px;
 }
 .selection-side>.match-options>label {
@@ -407,7 +407,7 @@ body:not([data-screen=match]) #pause {display: none}
 @media(orientation:portrait) and (max-width:650px){
  body[data-screen=selection] .selection-view,
  body[data-screen=selection]:not([data-mode=story]) .selection-view{
-  grid-template-rows:36px 40px minmax(0,1fr) 20px 96px 104px 59px 25px!important
+  grid-template-rows:36px 40px minmax(0,1fr) 20px 96px 104px 86px 25px!important
  }
  .selection-side>.match-options{align-self:start}
  .selection-side>#start{font-size:18px!important}
@@ -456,3 +456,13 @@ body.touch[data-screen=match][data-mode=local] .touch-pad > .analog-stick {
   padding:.35em .55em;font-size:clamp(11px,2vmin,15px);
 }
 #roulette-stop[data-side="1"] {left:auto;right:max(3%,env(safe-area-inset-right))}
+
+.selection-side>.match-options>.roulette-option {
+  font-size:clamp(12px,1.5vw,17px);
+  grid-template-columns:max-content 20px;
+  gap:8px;
+}
+.roulette-option input {margin:0;width:17px;height:17px;accent-color:#24758a;}
+@media (orientation:landscape) and (max-height:590px) {
+  .selection-side>.match-options {grid-template-rows:19px repeat(2,22px);}
+}
