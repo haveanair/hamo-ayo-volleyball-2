@@ -20,6 +20,13 @@ export function normalizeSave(raw={}){
 }
 export const storySpeed=difficulty=>difficulty===5?2:difficulty===4?1.5:1;
 export const endingUnlocked=(save,id)=>save.endingStages[id]===FULL_STORY;
+export function storyResumeStage(save,id){
+ const latest=Math.min(save.routes[id],4);
+ for(let stage=0;stage<latest;stage++){
+  if((save.endingStages[id]&(1<<stage))===0)return stage;
+ }
+ return latest;
+}
 export const finalEndingUnlocked=save=>heroes.every(id=>endingUnlocked(save,id));
 export const endingStageCount=(save,id)=>Array.from({length:5},(_,i)=>i).filter(i=>save.endingStages[id]&(1<<i)).length;
 export function recordStoryWin(save,id,stage,difficulty,target){
