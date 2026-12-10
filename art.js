@@ -188,6 +188,8 @@ export class Artwork {
  }
  superScreenImpact(ctx,w,h,x,y,radius,age,tint,impactX,impactY){
   const progress=Math.min(1,age/13);
+  const foregroundBlur=h*.003;
+  const impactBlur=Math.max(foregroundBlur*4,Math.min(14,Math.min(w,h)*.018));
   const approach=progress**2;
   const atX=x+(impactX*w-x)*approach,atY=y+(impactY*h-y)*approach;
   const maxRadius=Math.min(w,h)*.33;
@@ -208,12 +210,12 @@ export class Artwork {
     ctx.lineTo(size*.9,size*.12);ctx.lineTo(length*.56,-size*.27);
     ctx.lineTo(length*.76,size*.09);ctx.lineTo(length,0);
     ctx.moveTo(length*.56,-size*.27);ctx.lineTo(length*.73,-size*.65);
-    ctx.filter='blur('+Math.min(12,Math.min(w,h)*.014)+'px)';
+    ctx.filter='blur('+impactBlur*.85+'px)';
     ctx.strokeStyle='#162e47ba';ctx.lineWidth=4;ctx.stroke();
     ctx.strokeStyle='#eafaffdf';ctx.lineWidth=1.6;ctx.stroke();
     if(impact<18){
      const travel=impact/18, shardX=size*(1+travel*2.4);
-     ctx.globalAlpha=1-travel;ctx.filter='blur('+Math.min(8,Math.min(w,h)*.006+travel*3)+'px)';ctx.fillStyle='#c1f2ff';
+     ctx.globalAlpha=1-travel;ctx.filter='blur('+impactBlur*(.68+travel*.4)+'px)';ctx.fillStyle='#c1f2ff';
      ctx.beginPath();ctx.moveTo(shardX,-size*.12);ctx.lineTo(shardX+size*.18,0);ctx.lineTo(shardX,size*.07);ctx.closePath();ctx.fill();
     }
     ctx.restore();
@@ -224,11 +226,11 @@ export class Artwork {
    const trail=(progress-.45)/.55;
    ctx.save();
    ctx.globalAlpha*=.24*trail;
-   ctx.filter='blur('+Math.min(12,size*.12)+'px)';
+   ctx.filter='blur('+Math.max(foregroundBlur*2,size*.10)+'px)';
    this.ball(ctx,atX+(x-atX)*.18,atY+(y-atY)*.18,size*.81,age*.26,true,tint);
    ctx.restore();
   }
-  if(progress>0)ctx.filter='blur('+Math.min(14,Math.min(w,h)*.018)*progress**2+'px)';
+  if(progress>0)ctx.filter='blur('+impactBlur*progress+'px)';
   this.ball(ctx,atX,atY,size,Math.min(age,13)*.26,true,tint);
   ctx.restore();
  }
