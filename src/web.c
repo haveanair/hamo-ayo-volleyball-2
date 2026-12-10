@@ -22,8 +22,8 @@ static PlayerInput input(int b) {
     return p;
 }
 void step(int a, int b) {
-    g.roulette[0] = ((a >> 8) & 15) | ((a >> 14) & 48);
-    g.roulette[1] = ((b >> 8) & 15) | ((b >> 14) & 48);
+    g.roulette[0] = ((a >> 8) & 15) | ((a >> 14) & 112);
+    g.roulette[1] = ((b >> 8) & 15) | ((b >> 14) & 112);
     if((a & 4096) && g.scores[1]) --g.scores[1];
     if((b & 4096) && g.scores[0]) --g.scores[0];
     if(a & 8192) g.charge[0] = 10;

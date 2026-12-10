@@ -881,7 +881,8 @@ void game_tick(Game* game, PlayerInput player_one_input, PlayerInput player_two_
         PlayerInput motion = inputs[index];
         const int16_t previous_x = player->x;
         move_player(game, player, motion);
-        if(game->roulette[index] & 2) {
+        const uint8_t boost = game->roulette[index];
+        if((boost & 2) || ((boost & 64) && ((game->tick + index) & 1u) == 0)) {
             motion.action_pressed = 0;
             move_player(game, player, motion);
             player->x_velocity = (int8_t)(player->x - previous_x);
