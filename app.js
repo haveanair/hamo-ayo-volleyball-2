@@ -61,19 +61,27 @@ function drawCollectible(ctx,kind,size,animation=0){
 }
 const coinSpots=[[58,230],[100,198],[153,216],[183,185],[249,185],[279,216],[332,198],[374,230]];
 const rouletteStop=$('roulette-stop');
+$('game').append(rouletteStop);
+const reelBrakeTicks=70;
+const reelSpeed=.85;
 function reelOffset(age,stop=null){
- if(stop===null||age<=stop)return age*.85;
- const p=Math.min(1,(age-stop)/15);
- return stop*.85+4.8*(1-(1-p)**3);
+ if(stop===null||age<=stop)return age*reelSpeed;
+ const p=Math.min(1,(age-stop)/reelBrakeTicks);
+ return stop*reelSpeed+reelSpeed*reelBrakeTicks*(1-(1-p)**3)/3;
 }
-rouletteStop.onclick=()=>{
+function stopMatchRoulette(){
  if(screen==='match'&&!paused&&roulette?.roll&&!roulette.roll.stopping){
   const r=roulette.roll;
-  r.stopping=true;r.stop=roulette.tick-r.born;r.end=roulette.tick+15;
-  r.effect=Math.floor(reelOffset(r.stop+15,r.stop))%rouletteRewards.length;
+  r.stopping=true;r.stop=roulette.tick-r.born;r.end=roulette.tick+reelBrakeTicks;
+  r.effect=Math.floor(reelOffset(r.stop+reelBrakeTicks,r.stop))%rouletteRewards.length;
   rouletteStop.hidden=true;
  }
-};
+}
+rouletteStop.addEventListener('pointerdown',event=>{
+ if(event.button!==0)return;
+ event.preventDefault();stopMatchRoulette();
+});
+rouletteStop.onclick=stopMatchRoulette;
 
 const rouletteRewards=[
  ['득점 2배','#ffd66e',1,false],['이동 가속','#63f3aa',2,false],
@@ -92,8 +100,10 @@ function resetRoulette(){
 }
 function rouletteInput(){
  const flags=[0,0];
- if(!roulette?.enabled||screen!=='match'||core.get(6,0)!==0)return flags;
- const r=roulette,t=++r.tick;
+ if(!roulette?.enabled||screen!=='match')return flags;
+ const r=roulette,live=core.get(6,0)===0;
+ if(!live&&!r.roll)return flags;
+ const t=++r.tick;
  for(let i=0;i<2;i++)if(r.active[i]?.until<=t)r.active[i]=null;
  if(r.roll&&t>=r.roll.end){
   const side=r.roll.side,effect=r.roll.effect,[name,color,flag,opponent]=rouletteRewards[effect];
@@ -102,12 +112,12 @@ function rouletteInput(){
   else flags[side]=8192;
   r.notice={name,color,side,until:t+50};r.roll=null;
  }
- if(!r.roll&&!r.item&&t>=r.next){
+ if(live&&!r.roll&&!r.item&&t>=r.next){
   const origin=stage===2?(Math.random()<.5?111:321):65+Math.random()*302;
   const [x,y]=stage===3?coinSpots[Math.floor(Math.random()*coinSpots.length)]:[origin,70];
   r.item={origin,x,y,born:t,rotation:0,scale:1,alpha:1,phase:Math.random()*Math.PI*2};
  }
- if(r.item){
+ if(live&&r.item){
   const item=r.item,age=t-item.born,wave=age*.13+item.phase;
   let expired=false;
   switch(stage){
@@ -238,11 +248,11 @@ function finish(){if(handled)return;handled=true;clearInput();const won=core.get
  function spinRetry(now){
   if(screen!=='match'||!handled||$('result').hidden){stop.hidden=true;button.disabled=false;return}
   const age=(now-started)/40;
-  if(stopped===null||age<stopped+15){
+  if(stopped===null||age<stopped+reelBrakeTicks){
    label.textContent='재도전 룰렛 · '+retryRewards[retryPool[Math.floor(reelOffset(age,stopped))%retryPool.length]];
    requestAnimationFrame(spinRetry);
   }else{
-   retryReward=retryPool[Math.floor(reelOffset(stopped+15,stopped))%retryPool.length];
+   retryReward=retryPool[Math.floor(reelOffset(stopped+reelBrakeTicks,stopped))%retryPool.length];
    label.textContent='재도전 룰렛 · '+retryRewards[retryReward];
    button.disabled=false;
   }
@@ -477,4 +487,4 @@ async function animateLoading() {
  requestAnimationFrame(draw);
 }
 animateLoading().catch(()=>{});
-try{const result=await Promise.all([fetch('public/game.wasm?v=manual-roulette').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame)}catch(error){$('loading-text').textContent='준비 중 문제가 생겼어요. 실행하기.cmd로 실행한 뒤 다시 시도해 주세요.';$('retry').hidden=false;console.error(error)}
+try{const result=await Promise.all([fetch('public/game.wasm?v=roulette-brake').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame)}catch(error){$('loading-text').textContent='준비 중 문제가 생겼어요. 실행하기.cmd로 실행한 뒤 다시 시도해 주세요.';$('retry').hidden=false;console.error(error)}

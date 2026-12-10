@@ -516,8 +516,8 @@ static void move_player(Game* game, Player* player, PlayerInput input)
     else if(player->state == PLAYER_DIVING) velocity_x = player->diving_direction * 8;
 
     if((roulette & 10) && player->state < PLAYER_DIVING) {
-        const int previous = player->x_velocity;
-        const int change = (roulette & 8) ? 1 : 2;
+        const int previous = game->roulette_velocity[player->is_right];
+        const int change = (roulette & 8) ? ((game->tick % 3u) == 0u ? 1 : 0) : 2;
         velocity_x = previous + clamp_int(velocity_x - previous,-change,change);
     }
     int old_x = player->x;
@@ -531,6 +531,7 @@ static void move_player(Game* game, Player* player, PlayerInput input)
     }
 
     player->x_velocity = (int8_t)(player->x - old_x);
+    game->roulette_velocity[player->is_right] = player->x_velocity;
     if(player->state < PLAYER_DIVING && input.y_direction == -1 &&
        player->y == PLAYER_GROUND_Y) {
         player->y_velocity = -16;
