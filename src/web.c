@@ -31,6 +31,25 @@ static PlayerInput input(int b) {
     p.toss_direction = ((b & 64) != 0) - ((b & 32) != 0);
     return p;
 }
+void game_setup_counter_practice(Game* game, int receiver_x);
+int game_super_in_flight(const Game* game);
+void counter_practice(int receiver_x) { game_setup_counter_practice(&g, receiver_x); }
+int counter_probe(int mask) {
+    if (!game_super_in_flight(&g)) return -1;
+    Game trial = g;
+    PlayerInput motion = input(mask & ~16);
+    for (int ticks = 0; ticks < 24; ++ticks) {
+        Game attempt = trial;
+        PlayerInput attack = motion;
+        attack.action_pressed = 1;
+        game_tick(&attempt, attack, (PlayerInput){0});
+        if (attempt.counter_serial != trial.counter_serial) return ticks;
+        game_tick(&trial, motion, (PlayerInput){0});
+        if (!game_super_in_flight(&trial)) break;
+    }
+    return -1;
+}
+
 void step(int a, int b) {
     g.roulette[0] = ((a >> 8) & 15) | ((a >> 14) & 112);
     g.roulette[1] = ((b >> 8) & 15) | ((b >> 14) & 112);

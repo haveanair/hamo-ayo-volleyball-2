@@ -318,6 +318,18 @@ static void activate_super(Game* game, int side, int vertical_speed)
     game->ball.power_effect_ticks=24;
 }
 
+int game_super_in_flight(const Game* game) { return game->super_phase == SUPER_FIRE; }
+
+void game_setup_counter_practice(Game* game, int receiver_x) {
+    game_init(game, GAME_MODE_LINK, 3, 20);
+    game->rally_state = RALLY_ACTIVE;
+    game->players[0].x = (int16_t)receiver_x;
+    game->players[1].x = 350;
+    game->ball.x = game->ball.previous_x = game->players[1].x;
+    game->ball.y = game->ball.previous_y = game->players[1].y - 30;
+    activate_super(game, 1, 0);
+}
+
 static uint8_t demo_save_before_ground(Game* game)
 {
     Player* receiver;
