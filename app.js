@@ -141,12 +141,23 @@ function rouletteInput(){
     break;
   }
   if(expired||item.y>258){r.item=null;r.next=t+24;}
-  if(r.item&&item.alpha>=.3)
-  for(let side=0;side<2;side++){
-   if(Math.abs(core.get(0,side)-item.x)>17||Math.abs(core.get(1,side)-item.y)>21)continue;
+  if(r.item&&item.alpha>=.3){
+   const {width:w,height:h}=$('court'),ids=names();
+   const itemX=item.x/432*w,itemY=art.worldY(item.y,w,h);
+   const radius=Math.max(8,w*.01);
+   const height=Math.min(h*.32,w*.25);
+   for(let side=0;side<2;side++){
+    const id=ids[side],meta=id==='powerduk'?art.frames[id][side?'left':'right']:art.frames[id];
+    const frame=meta.frames[0],visualHeight=height*art.actorScale(id);
+    const scale=id==='hamo'||id==='ayo'?visualHeight*.61/(id==='hamo'?255:275):visualHeight/frame.h;
+    const halfWidth=frame.w*scale/2;
+    const x=Math.max(halfWidth+7+art.camera.x,Math.min(w-halfWidth-7+art.camera.x,core.get(0,side)/432*w));
+    const feet=art.worldY(core.get(1,side)+30,w,h);
+    if(Math.abs(x-itemX)>halfWidth+radius||itemY<feet-frame.h*scale-radius||itemY>feet+radius)continue;
    r.item=null;r.next=t+40;
    if(++r.counts[side]===3){r.counts[side]=0;r.roll={side,born:t,end:side===1&&mode!=='local'?t+35:Infinity,effect:Math.floor(Math.random()*rouletteRewards.length)};}
-   sound.tone(720,.08);break;
+    sound.tone(720,.08);break;
+   }
   }
  }
  return flags.map((flag,side)=>flag|((r.active[side]?.flag||0)<<8));
