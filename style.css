@@ -476,25 +476,20 @@ body.touch[data-screen=match][data-mode=local] .touch-pad > .analog-stick {
  }
 }
 
-.death-health{height:clamp(10px,2.1cqw,25px);position:relative;overflow:hidden;background:#391c29;border:2px solid #fff0a3;border-radius:3px;margin:2px 0 4px}
-.death-health i{display:block;height:100%;background:linear-gradient(#ffef72,#ff8231);transition:width .22s ease}
+.death-health{height:clamp(17px,3.0cqw,35px);position:relative;overflow:hidden;background:#bc2635;border:2px solid #491b2d;border-radius:3px;margin:2px 0 4px}
+.death-health i{display:block;height:100%;background:linear-gradient(#efff85 0%,#baff1f 38%,#73d906 100%);transition:width .22s ease}
 .hud>div:last-child .death-health i{margin-left:auto}
-.death-health span{position:absolute;inset:0;text-align:center;color:#fff;font-size:clamp(9px,1.35cqw,16px);text-shadow:1px 1px #571e16}
+.death-health span{position:absolute;inset:0;text-align:center;color:#fff;font-size:clamp(9px,1.35cqw,16px);font-weight:700;text-shadow:0 1px 2px #22142c,0 0 3px #22142c}
 #death-vs {
-  position:relative;isolation:isolate;display:grid;place-items:center;align-self:start;
-  width:clamp(62px,12cqw,154px);height:clamp(42px,8cqw,104px);
-  color:#ffe54c;font:italic 900 clamp(28px,6.2cqw,81px)/.9 Impact,"Arial Black",sans-serif;
-  letter-spacing:-.06em;transform:rotate(-9deg);
-  -webkit-text-stroke:clamp(2px,.4cqw,5px) #421124;
-  paint-order:stroke fill;text-shadow:0 3px 0 #6e1428,0 5px 0 #331221;
- }
- #death-vs::before,#death-vs::after {
-  content:"";position:absolute;z-index:-1;inset:0;
-  clip-path:polygon(1% 32%,19% 29%,10% 6%,37% 17%,44% 0,59% 16%,84% 3%,79% 24%,100% 28%,88% 47%,99% 70%,77% 70%,81% 96%,57% 84%,41% 100%,32% 83%,9% 96%,17% 68%,0 60%,10% 47%);
- }
- #death-vs::before {background:#3b1226}
- #death-vs::after {inset:3px;background:radial-gradient(ellipse at 46% 43%,#ff5945 0%,#ed2838 49%,#96162c 100%)}
-
+  display:block;
+  align-self:start;
+  width:clamp(70px,13cqw,170px);
+  aspect-ratio:3/2;
+  margin:0 auto;
+  padding:0;
+  object-fit:contain;
+  filter:drop-shadow(0 3px 3px #37102780);
+}
 body[data-mode=deathmatch] .match-options>label#level-label{grid-row:2}
 
 body[data-mode=deathmatch] #selection::before {
