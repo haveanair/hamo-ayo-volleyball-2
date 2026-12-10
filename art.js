@@ -194,7 +194,7 @@ export class Artwork {
   };
   const x=Math.max(25,Math.min(407,core.get(26,0)));
   const y=Math.max(24,Math.min(262,core.get(28,0)));
-  return [reflect(x+(owner?-16:16)*tick,25,407),reflect(y-11*tick,24,262)];
+  return [reflect(x+(owner?19:-19)*tick,25,407),reflect(y-11*tick,24,262)];
  }
  superScreenImpact(ctx,w,h,x,y,radius,age,tint,impactX,impactY){
   const progress=Math.min(1,age/13);
@@ -244,7 +244,7 @@ export class Artwork {
   this.ball(ctx,atX,atY,size,Math.min(age,13)*.26,true,tint);
   ctx.restore();
  }
- match(ctx,core,ids,stage,time,{w,h,particles=[],effects=null,lastHitter=0,rouletteEffects=[],iceBrokenAt=[]}={}){const camera=this.camera,dt=Math.min(.06,Math.max(0,time-camera.time));if(camera.stage!==stage){camera.x=0;camera.y=0;camera.stage=stage}camera.time=time;const follow=1-Math.exp(-dt*3);camera.x+=((core.get(3,0)/432-.5)*Math.min(32,w*.035)-camera.x)*follow;camera.y+=(Math.max(-5,Math.min(5,(core.get(4,0)/304-.42)*12))-camera.y)*follow;ctx.save();const shake=effects?.shake(time)||{x:0,y:0};ctx.translate(shake.x,shake.y);this.backdrop(ctx,stage,w,h,time,camera);ctx.save();ctx.translate(-camera.x,-camera.y);for(let side=0;side<2;side++)if(rouletteEffects[side]?.flag===8)this.iceCourt(ctx,w,h,side);this.court(ctx,w,h);for(let side=0;side<2;side++)this.iceShatter(ctx,w,h,side,time-iceBrokenAt[side]/1000);effects?.ground(ctx,w,h,time);const phase=core.get(17,0),owner=core.get(19,0),pulse=core.get(29,0);ctx.save();if(pulse||phase===6){const a=Math.min(8,2+core.get(18,0)/7);ctx.translate(Math.sin(time*83)*a,Math.cos(time*91)*a*.65)}
+ match(ctx,core,ids,stage,time,{w,h,particles=[],effects=null,lastHitter=0,rouletteEffects=[],iceBrokenAt=[],onScreenImpact=null}={}){const camera=this.camera,dt=Math.min(.06,Math.max(0,time-camera.time));if(camera.stage!==stage){camera.x=0;camera.y=0;camera.stage=stage}camera.time=time;const follow=1-Math.exp(-dt*3);camera.x+=((core.get(3,0)/432-.5)*Math.min(32,w*.035)-camera.x)*follow;camera.y+=(Math.max(-5,Math.min(5,(core.get(4,0)/304-.42)*12))-camera.y)*follow;ctx.save();const shake=effects?.shake(time)||{x:0,y:0};ctx.translate(shake.x,shake.y);this.backdrop(ctx,stage,w,h,time,camera);ctx.save();ctx.translate(-camera.x,-camera.y);for(let side=0;side<2;side++)if(rouletteEffects[side]?.flag===8)this.iceCourt(ctx,w,h,side);this.court(ctx,w,h);for(let side=0;side<2;side++)this.iceShatter(ctx,w,h,side,time-iceBrokenAt[side]/1000);effects?.ground(ctx,w,h,time);const phase=core.get(17,0),owner=core.get(19,0),pulse=core.get(29,0);ctx.save();if(pulse||phase===6){const a=Math.min(8,2+core.get(18,0)/7);ctx.translate(Math.sin(time*83)*a,Math.cos(time*91)*a*.65)}
   for(let side=0;side<2;side++){const x=core.get(0,side)/432*w,py=core.get(1,side),state=core.get(2,side),height=Math.min(h*.32,w*.25),vy=core.get(31,side),vx=core.get(30,side);let frame=state===1?2:state===2?3:state===3||state===4?4:state===5?5:Math.abs(vx)>0?1:0;
    ctx.save();ctx.fillStyle='#485c632d';ctx.beginPath();const shadowScale=Math.max(.3,1-(244-py)/220);ctx.ellipse(x,this.worldY(274,w,h),height*.33*shadowScale,height*.035*shadowScale,0,0,Math.PI*2);ctx.fill();ctx.restore();
    const visualHeight=height*this.actorScale(ids[side]),target=core.get(20,0),knocked=side===target&&phase>=6&&phase<=8,elapsed=(phase===6?34:phase===7?66:45)-core.get(18,0),direction=side?1:-1,rotation=knocked?(phase===7?direction*(.7+elapsed*.23):phase===6?direction*(.4+Math.sin(elapsed*.8)*.22):Math.sin(time*5)*.06):0;
@@ -256,8 +256,8 @@ export class Artwork {
   }
   this.net(ctx,w,h);let ballX=core.get(3,0),ballY=core.get(4,0);
   let reboundTrail=[];
-  if(phase===6||phase===7){
-   const beat=phase===6?34-core.get(18,0):100-core.get(18,0);
+  if(phase>=6&&phase<=8){
+   const beat=phase===6?34-core.get(18,0):phase===7?100-core.get(18,0):100+(45-core.get(18,0))*.55;
    [ballX,ballY]=this.superRicochet(core,beat);
    for(let i=8;i>=1;i--)if(beat-i*.85>=0)reboundTrail.push([...this.superRicochet(core,beat-i*.85),i]);
 
@@ -269,28 +269,29 @@ export class Artwork {
    ctx.save();ctx.globalAlpha=.62*(1-i/9);ctx.filter='blur('+i*.42+'px)';
    this.ball(ctx,x/432*w,this.worldY(y,w,h),r*(1-i*.044),time*.8-i*.13,true,tint);ctx.restore();
   }
-  if(phase!==8)this.ball(ctx,bx,by,power?r*1.1:r,time*.8,phase>=3&&phase<=7,tint);effects?.bursts(ctx,w,h,time);ctx.restore();ctx.restore();this.foreground(ctx,stage,w,h,time,camera,this.portraitForegroundOverlay?"top":"all");ctx.restore();effects?.screen(ctx,w,h,time,core,this.images);
+  if(phase!==0||!this.screenImpact||core.get(6,0)===0)this.ball(ctx,bx,by,power?r*1.1:r,time*.8,phase>=3&&phase<=8,tint);effects?.bursts(ctx,w,h,time);ctx.restore();ctx.restore();this.foreground(ctx,stage,w,h,time,camera,this.portraitForegroundOverlay?"top":"all");ctx.restore();effects?.screen(ctx,w,h,time,core,this.images);
   if(phase===8){
-   const age=Math.max(0,45-core.get(18,0));
-   if(!this.screenImpact?.flying){
-    const [from,fromY]=this.superRicochet(core,100);
-    const [before,beforeY]=this.superRicochet(core,99);
-    const direction=Math.sign(from-before),vertical=Math.sign(fromY-beforeY);
-    const variation=Math.random()-.5;
-    this.screenImpact={stage,tint,flying:true,
-     x:Math.max(.25,Math.min(.75,from/432+direction*.06+variation*.27)),
-     y:Math.max(.25,Math.min(.65,.42+vertical*.075+variation*.26)),from,fromY};
-   }
+   const beat=100+(45-core.get(18,0))*.55;
+   const [before,beforeY]=this.superRicochet(core,beat-1);
+   if(!this.screenImpact||this.screenImpact.started!==null)
+    this.screenImpact={stage,tint,variation:Math.random()-.5,started:null};
    const impact=this.screenImpact;
-   impact.until=time+2.2;
-   this.superScreenImpact(ctx,w,h,impact.from/432*w-camera.x,this.worldY(impact.fromY,w,h)-camera.y,r,age,tint,impact.x,impact.y);
-  }else if(this.screenImpact?.stage===stage&&core.get(6,0)!==0&&time<this.screenImpact.until){
+   impact.from=ballX;impact.fromY=ballY;
+   impact.x=Math.max(.25,Math.min(.75,ballX/432+Math.sign(ballX-before)*.15+impact.variation*.27));
+   impact.y=Math.max(.25,Math.min(.65,.42+Math.sign(ballY-beforeY)*.10+impact.variation*.26));
+  }else if(phase===0&&this.screenImpact?.stage===stage&&core.get(6,0)!==0){
    const impact=this.screenImpact;
-   impact.flying=false;
-   ctx.save();
-   ctx.globalAlpha=Math.min(1,(impact.until-time)/.66);
-   this.superScreenImpact(ctx,w,h,impact.x*w,impact.y*h,r,45,impact.tint,impact.x,impact.y);
-   ctx.restore();
+   if(impact.started===null){impact.started=time;impact.until=time+3.63;}
+   const elapsed=time-impact.started;
+   const flight=.18,hold=2.7,fade=.75;
+   if(elapsed<flight+hold+fade){
+    const age=elapsed<flight?elapsed/flight*13:13+(elapsed-flight)*25;
+    if(elapsed>=flight&&!impact.sounded){impact.sounded=true;onScreenImpact?.();}
+    ctx.save();
+    ctx.globalAlpha=Math.min(1,(flight+hold+fade-elapsed)/fade);
+    this.superScreenImpact(ctx,w,h,impact.from/432*w-camera.x,this.worldY(impact.fromY,w,h)-camera.y,r,age,impact.tint,impact.x,impact.y);
+    ctx.restore();
+   }else this.screenImpact=null;
   }else this.screenImpact=null;
 
  }
