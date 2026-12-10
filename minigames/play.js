@@ -10,6 +10,13 @@ const byId=id=>document.getElementById(id);
 const canvas=byId('court'),c=canvas.getContext('2d'),status=byId('status');
 const menu=byId('menu'),help=byId('help');
 const rankingsKey='hamo-ayo.minigames.volleyball.top10.v2';
+const fromGame=new URLSearchParams(location.search).get('entry')==='game';
+let unlocks={miniBasic:0,miniHard:0};
+try{unlocks=JSON.parse(localStorage.getItem('hamo-ayo-web.v1')||'{}')||unlocks;}catch{}
+const difficulty=byId('difficulty');
+const hasMode=(stage,level)=>!fromGame||Boolean((unlocks[level==='hard'?'miniHard':'miniBasic']|0)&(1<<stage));
+const rankKey=()=>difficulty.value==='hard'?mode+'-hard':mode;
+difficulty.onchange=()=>{g=null;held.clear();showRanks();};
 const ownKey='hamo-ayo.minigames.player.v1';
 let player='나',rankings={};
 try{player=localStorage.getItem(ownKey)||player;rankings=JSON.parse(localStorage.getItem(rankingsKey)||'{}')||{};}catch{}
@@ -21,7 +28,7 @@ playerInput.onchange=()=>{
 };
 function showRanks(latest=null){
  const list=byId('top-ten');
- const entries=rankings[mode]||[];
+ const entries=rankings[rankKey()]||[];
  list.replaceChildren();
  for(const entry of entries.slice(0,10)){
   const li=document.createElement('li');
@@ -36,13 +43,13 @@ function showRanks(latest=null){
 }
 function recordScore(){
  const entry={player:g.player,score:g.score};
- const entries=rankings[mode]||[];
+ const entries=rankings[rankKey()]||[];
  entries.push(entry);
  entries.sort((a,b)=>b.score-a.score);
  // Keep each player's best even if it falls below the visible ten.
  const published=entries.slice(0,10);
  for(const item of entries)if(!published.some(other=>other.player===item.player))published.push(item);
- rankings[mode]=published;
+ rankings[rankKey()]=published;
  try{localStorage.setItem(rankingsKey,JSON.stringify(rankings))}catch{}
  showRanks(entry);
 }
@@ -69,7 +76,7 @@ async function loadArt(){
   const image=new Image();image.src=new URL(file,artBase).href;
   await image.decode();art.images.set(file,image);
  }));
- art.ready=true;startButton.disabled=false;status.textContent='';
+ art.ready=true;select(mode);
 }
 const colors=['#df9c55','#53b7bf','#e481a0','#ad9cf4','#ef7663'];
 const buttons=byId('actions');
@@ -98,7 +105,13 @@ function playPosition(x,y){
  art.actor(c,actors[mode],x,y,114,frame,{facing:1});
 }
 function select(index){
- mode=index;g=null;held.clear();help.textContent=games[index][1];status.textContent='';
+ mode=index;g=null;held.clear();help.textContent=games[index][1];
+ const unlocked=hasMode(index,'basic');
+ difficulty.value='basic';
+ byId('difficulty-label').hidden=!fromGame||!unlocked;
+ difficulty.options[1].disabled=!hasMode(index,'hard');
+ startButton.disabled=!art.ready||!unlocked;
+ status.textContent=unlocked?'':'기본은 스토리 난이도 4 이상, 어려움은 난이도 5로 이 스테이지에서 승리하면 열립니다.';
  for(const [i,b] of [...menu.children].entries())b.setAttribute('aria-pressed',String(i===index));
  showRanks();
 }
@@ -107,7 +120,8 @@ games.forEach(([name],i)=>{
  button.onclick=()=>select(i);menu.append(button);
 });
 function launch(){
- g={player,score:0,combo:0,round:0,last:performance.now()/1000,
+ if(!art.ready||!hasMode(mode,difficulty.value))return;
+ g={hard:difficulty.value==='hard',player,score:0,combo:0,round:0,last:performance.now()/1000,
   x:mode===1?355:180,y:FLOOR,vy:0,dive:0,done:false,note:'',at:0};
  held.clear();status.textContent='';tone(440);nextRound(g.last);
 }
@@ -117,10 +131,10 @@ function nextRound(now){
  g.at=now;g.cue=false;g.resolved=false;g.impact=null;g.hit=null;
  g.packet={
   lane,
-  duration:Math.max(.68,1.44-round*.035),
+  duration:Math.max(.58,(1.44-round*.035)*(g.hard?.8:1)),
   side:round%2?1:-1,
   low:round%3===2,
-  beat:tossDuration(round),
+  beat:tossDuration(round)*(g.hard?.8:1),
   targetX:round%3===0?520:round%3===1?635:575
  };
  if(mode===0||mode===2){g.x=180;g.y=FLOOR;g.vy=0;}
