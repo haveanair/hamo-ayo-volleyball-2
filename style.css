@@ -373,3 +373,5 @@ body:not([data-screen=match]) #pause {display: none}
  .selection-side>.match-options{align-self:start}
  .selection-side>#start{font-size:18px!important}
 }
+
+@media(orientation:portrait) and (max-width:650px){body[data-screen=selection] .selection-view{grid-template-columns:repeat(2,minmax(0,1fr))}.selection-side>.match-options{justify-content:stretch}.selection-side>.match-options>label{min-width:0}}
