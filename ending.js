@@ -51,7 +51,13 @@ export class VictoryEnding{
   this.roll=root.querySelector('.ending-roll');this.rollTrack=root.querySelector('.ending-roll-track');
   this.rollControls=root.querySelector('.ending-roll-controls');
   this.rollSpeedLabel=root.querySelector('#ending-roll-speed');
-  this.roll.onclick=()=>this.speedUpRoll();
+  this.roll.onpointerdown=e=>{
+   if(!this.rolling||e.button!==0)return;
+   this.roll.setPointerCapture(e.pointerId);
+   this.setRollSpeed(2);
+  };
+  this.roll.onpointerup=this.roll.onpointercancel=this.roll.onlostpointercapture=()=>this.setRollSpeed(1);
+  window.addEventListener('blur',()=>this.setRollSpeed(1));
   root.querySelector('#ending-roll-skip').onclick=()=>this.finishRoll();
   this.canvas=root.querySelector('canvas');this.canvasSize=new ResizeObserver(()=>this.resize());this.canvasSize.observe(this.canvas);root.querySelector('.ending-dialogue').onclick=()=>this.next();root.querySelector('#ending-skip').onclick=()=>this.credits();root.querySelector('#ending-home').onclick=onHome;this.resize()}
  resize(){
@@ -66,7 +72,7 @@ export class VictoryEnding{
  start(now,hero='hamo'){this.journey=hero==='final';const epilogue=this.journey?finalJourney:endings[hero]||endings.hamo;lines=epilogue.lines;this.root.querySelector('.ending-heading h1').textContent=epilogue.title;this.root.querySelector('.ending-heading').hidden=false;this.started=now;this.index=0;this.roll.hidden=true;this.rollControls.hidden=true;this.rolling=false;this.rollPlayed=false;this.lineAt=now;this.root.querySelector('.ending-dialogue').hidden=false;this.root.querySelector('.ending-credits').hidden=true;this.root.querySelector('#ending-home').hidden=true;this.root.querySelector('#ending-skip').hidden=false;if(!this.journey)this.sound.playEnding();this.soundButton.hidden=!this.sound.musicEnabled||!this.sound.music.paused||this.sound.music.ended;this.sound.praise();this.resize();this.updateLine()}
  updateLine(){this.lastSpeechChar=0;const line=lines[this.index];if(this.journey)this.sound.playMusic(line[2]);this.root.dataset.endingLocation=String(line[2]??4);this.root.dataset.endingSpeaker=line[0];this.root.querySelector('.ending-heading small').textContent=this.journey?stages[line[2]].court:'다섯 스테이지를 모두 클리어했어요';this.root.querySelector('#ending-speaker').textContent=characters[line[0]].name;this.root.querySelector('#ending-line').textContent='';this.root.querySelector('#ending-next').textContent=this.index===lines.length-1?'함께한 사람들 ▸':'다음 ▸'}
  resumeSound(){this.sound.unlock();}
- next(){this.resumeSound();if(this.rolling){this.speedUpRoll();return}if(this.index>=lines.length)return;const now=performance.now(),line=lines[this.index];if(now-this.lineAt<line[1].length*32){this.lineAt=now-line[1].length*32;return}if(++this.index>=lines.length)this.credits();else{this.lineAt=now;this.updateLine();this.sound.tone(620,.06,.025)}}
+ next(){this.resumeSound();if(this.rolling)return;if(this.index>=lines.length)return;const now=performance.now(),line=lines[this.index];if(now-this.lineAt<line[1].length*32){this.lineAt=now-line[1].length*32;return}if(++this.index>=lines.length)this.credits();else{this.lineAt=now;this.updateLine();this.sound.tone(620,.06,.025)}}
  credits(){this.resumeSound();if(this.rolling)return;if(this.journey&&!this.rollPlayed){this.startRoll();return}this.showFinalScene()}
  showFinalScene(){this.index=lines.length;this.root.querySelector('.ending-dialogue').hidden=true;this.root.querySelector('.ending-credits').hidden=false;this.root.querySelector('#ending-home').hidden=false;this.root.querySelector('#ending-skip').hidden=true}
  startRoll(){
@@ -111,16 +117,16 @@ export class VictoryEnding{
   }
   this.rolling=true;
   this.rollAt=performance.now();this.rollOffset=0;this.rollSpeed=1;
-  this.rollSpeedLabel.textContent='화면을 누르면 2배속';
+  this.rollSpeedLabel.textContent='화면을 누르는 동안 2배속';
   this.rollTrack.style.transform='translateY(0)';
   this.roll.hidden=false;this.rollControls.hidden=false;
  }
  rollDistance(now){return this.rollOffset+(now-this.rollAt)*.045*this.rollSpeed;}
- speedUpRoll(){
-  if(!this.rolling||this.rollSpeed===2)return;
+ setRollSpeed(speed){
+  if(!this.rolling||this.rollSpeed===speed)return;
   const now=performance.now();
-  this.rollOffset=this.rollDistance(now);this.rollAt=now;this.rollSpeed=2;
-  this.rollSpeedLabel.textContent='2배속';
+  this.rollOffset=this.rollDistance(now);this.rollAt=now;this.rollSpeed=speed;
+  this.rollSpeedLabel.textContent=speed===2?'2배속':'화면을 누르는 동안 2배속';
  }
  finishRoll(){
   this.rolling=false;this.roll.hidden=true;this.rollControls.hidden=true;
