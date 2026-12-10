@@ -188,8 +188,11 @@ export class Artwork {
  }
  superScreenImpact(ctx,w,h,x,y,radius,age,tint){
   const progress=Math.min(1,age/13);
-  const atX=x+(w*.5-x)*progress,atY=y+(h*.46-y)*progress;
-  const size=radius+(Math.min(w,h)*.20-radius)*progress**2;
+  const approach=progress**2;
+  const atX=x+(w*.5-x)*approach,atY=y+(h*.46-y)*approach;
+  const maxRadius=Math.min(w,h)*.33;
+  const recoil=age>13?1+.09*Math.exp(-(age-13)/4)*Math.sin((age-13)*1.3):1;
+  const size=(radius+(maxRadius-radius)*progress**3)*recoil;
   ctx.save();
   if(progress===1){
    const impact=age-13;
@@ -215,6 +218,14 @@ export class Artwork {
     ctx.restore();
    }
    ctx.translate(-atX,-atY);
+  }
+  if(progress>.45&&progress<1){
+   const trail=(progress-.45)/.55;
+   ctx.save();
+   ctx.globalAlpha*=.24*trail;
+   ctx.filter='blur('+Math.min(12,size*.12)+'px)';
+   this.ball(ctx,atX+(x-atX)*.18,atY+(y-atY)*.18,size*.81,age*.26,true,tint);
+   ctx.restore();
   }
   if(progress>0)ctx.filter='blur('+Math.min(8,Math.min(w,h)*.011)*progress**2+'px)';
   this.ball(ctx,atX,atY,size,Math.min(age,13)*.26,true,tint);
