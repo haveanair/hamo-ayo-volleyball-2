@@ -719,12 +719,17 @@ static void settle_airborne_player(Player* player) {
     }
 }
 
-static uint8_t advance_super(Game* g) {
+static uint8_t advance_super(Game* g, const PlayerInput inputs[2]) {
     int phase=g->super_phase, elapsed;
     if(!phase || phase==SUPER_FIRE)return 0;
     for(int side=0;phase!=SUPER_FREEZE&&phase!=SUPER_CUTIN&&phase!=SUPER_LAUNCH&&side<2;side++){
         if(side==g->super_target&&(phase==SUPER_EXPLOSION||phase==SUPER_BOUNCE||phase==SUPER_GROGGY))continue;
-        settle_airborne_player(&g->players[side]);
+        if((phase==SUPER_EXPLOSION||phase==SUPER_BOUNCE||phase==SUPER_GROGGY)
+            && !g->players[side].computer) {
+            move_player(g,&g->players[side],inputs[side]);
+        } else {
+            settle_airborne_player(&g->players[side]);
+        }
     }
     if(g->phase_ticks) --g->phase_ticks;
     if(phase==SUPER_LAUNCH&&g->team_kind[g->super_owner]==2){
@@ -829,9 +834,9 @@ void game_tick(Game* game, PlayerInput player_one_input, PlayerInput player_two_
         return;
     }
 
-    if(advance_super(game)) return;
     inputs[0] = player_one_input;
     inputs[1] = player_two_input;
+    if(advance_super(game, inputs)) return;
 
     if(game->super_phase == SUPER_FIRE) {
         Player* target=&game->players[game->super_target];
