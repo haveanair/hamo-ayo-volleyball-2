@@ -476,7 +476,7 @@ body.touch[data-screen=match][data-mode=local] .touch-pad > .analog-stick {
  }
 }
 
-.death-health{height:clamp(17px,3.0cqw,35px);position:relative;overflow:hidden;background:#bc2635;border:2px solid #491b2d;border-radius:3px;margin:2px 0 4px}
+.death-health{height:clamp(24px,4cqw,46px);position:relative;overflow:hidden;background:#bc2635;border:2px solid #491b2d;border-radius:3px;margin:2px 0 4px}
 .death-health i{display:block;height:100%;background:linear-gradient(#efff85 0%,#baff1f 38%,#73d906 100%);transition:width .22s ease}
 .hud>div:last-child .death-health i{margin-left:auto}
 .death-health span{position:absolute;inset:0;text-align:center;color:#fff;font-size:clamp(9px,1.35cqw,16px);font-weight:700;text-shadow:0 1px 2px #22142c,0 0 3px #22142c}
