@@ -55,19 +55,32 @@ function recordScore(){
  try{localStorage.setItem(rankingsKey,JSON.stringify(rankings))}catch{}
  showRanks(entry);
 }
-const W=720,H=370,FLOOR=314;
+const W=720,H=370;
 const art=new Artwork();
+const FLOOR=art.worldY(274,W,H);
 const actors=['ayo','nongae','oso','powerduk','kimsimin'];
 const artBase=new URL('../',import.meta.url);
 const startButton=byId('start');
 startButton.disabled=true;
 async function loadArt(){
  status.textContent='본편 코트와 캐릭터를 불러오는 중…';
- const manifestUrl=new URL('assets/characters/frames.json',artBase);
- const response=await fetch(manifestUrl);
- if(!response.ok)throw Error('캐릭터 정보');
- art.frames=await response.json();
- const files=new Set(Array.from({length:5},(_,i)=>'assets/courts/stage-'+(i+1)+'.webp'));
+ const read=async file=>{
+  const response=await fetch(new URL(file,artBase));
+  if(!response.ok)throw Error(file);
+  return response.json();
+ };
+ const [frames,depth,dronePaths]=await Promise.all([
+  read('assets/characters/frames.json'),
+  read('assets/parallax/layers.json'),
+  read('assets/characters/drone-paths.json')
+ ]);
+ art.frames=frames;
+ art.layers=depth.enabled?depth.stages:[];
+ art.dronePaths=dronePaths;
+ const files=new Set([
+  ...Array.from({length:5},(_,i)=>'assets/courts/stage-'+(i+1)+'.webp'),
+  ...art.layers.flatMap(layer=>Object.values(layer).filter(value=>typeof value==='string'&&value.startsWith('assets/')))
+ ]);
  for(const id of [...actors,'hamo']){
   const meta=art.frames[id];
   for(const frames of [meta,meta.run,meta.left,meta.right,meta.blink,meta.left?.blink,meta.right?.blink]){
@@ -233,12 +246,10 @@ function update(now){
 }
 function draw(now){
  rect(0,0,W,H,'#102337');
- if(art.ready){art.backdrop(c,mode,W,H,now);rect(0,0,W,H,'#10233732');}
+ if(art.ready){art.backdrop(c,mode,W,H,now);art.court(c,W,H);}
  text(games[mode][0],W/2,38,26,colors[mode]);
- if(!g){if(art.ready){art.actor(c,actors[mode],mode===0?180:350,FLOOR,116,0,{facing:1});if(mode===0)art.actor(c,'hamo',550,FLOOR,120,0,{facing:-1});text('시작을 눌러 도전하세요',W/2,116);}return}
+ if(!g){if(art.ready){art.actor(c,actors[mode],mode===0?180:350,FLOOR,116,0,{facing:1});if(mode===0)art.actor(c,'hamo',550,FLOOR,120,0,{facing:-1});art.net(c,W,H);art.foreground(c,mode,W,H,now);text('시작을 눌러 도전하세요',W/2,116);}return}
  update(now);
- rect(28,FLOOR,W-56,3,'#e8cf93');
- if(mode!==0){rect(505,188,3,126,'#d8ebed');for(let y=190;y<310;y+=10)rect(503,y,7,1,'#7aabaf');}
  const p=g.packet,t=now-g.at;
  if(mode===2){
   disk(p.targetX,p.low?285:154,30,'#7a3346');
@@ -253,7 +264,9 @@ function draw(now){
   if(!g.done&&g.cue)text('지금!',g.round%2?180:550,174,25,'#ffe073');
  }else playPosition(g.x,g.y);
  const [x,y]=g.frozenBall||activeBall(Math.max(now,g.kickoff));
+ art.net(c,W,H);
  art.ball(c,x,y,art.ballRadius(W,H),now*.8,mode===4);
+ art.foreground(c,mode,W,H,now);
  if(now<g.kickoff+.42){
   const label=now<g.kickoff?String(Math.ceil(g.kickoff-now)):'GO';
   if(label!==g.countLabel){g.countLabel=label;tone(label==='GO'?900:530);}
