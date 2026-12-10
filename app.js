@@ -5,7 +5,7 @@ import {VictoryEnding} from './ending.js?v=deathmatch-ending';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork} from './art.js?v=two-movement-boosts';
+import {Artwork} from './art.js?v=buff-label-colors';
 import {Sound} from './audio.js?v=roulette-cues';
 import {CombatEffects} from './effects.js?v=20261208-cutin-fade';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
@@ -240,7 +240,17 @@ function drawRoulette(c,w,h,ids){
    const inset=meta.frames[0].w*scale/2+7;
    const x=Math.max(inset,Math.min(w-inset,visualCore.get(0,i)/432*w-art.camera.x));
    const y=art.worldY(visualCore.get(1,i)+30,w,h)-art.camera.y-frame.h*scale-size*.65;
-   label(effect.name+' '+Math.ceil((effect.until-t)/(effect.flag!==4?25*storySpeed(matchDifficulty):25))+'초',x,Math.max(size*.5,y),size*.66,effect.color);
+   const seconds=Math.ceil((effect.until-t)/(effect.flag!==4?25*storySpeed(matchDifficulty):25));
+   const caption=effect.name+' · '+seconds+'초';
+   const fontSize=size*.84,centerY=Math.max(fontSize,y);
+   c.font=fontSize+'px Jua, sans-serif';
+   const boxWidth=c.measureText(caption).width+fontSize;
+   const centerX=Math.max(boxWidth/2+4,Math.min(w-boxWidth/2-4,x));
+   c.fillStyle='#172335e6';
+   c.beginPath();
+   c.roundRect(centerX-boxWidth/2,centerY-fontSize*.73,boxWidth,fontSize*1.46,fontSize*.34);
+   c.fill();
+   label(caption,centerX,centerY,fontSize,effect.color);
   }
  }
  if(r.roll){
