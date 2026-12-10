@@ -153,7 +153,7 @@ $('help').onclick=()=>{sound.unlock();if(screen==='match'&&!handled)pause(true);
 for(const b of document.querySelectorAll('.touch-pad [data-key]')){b.addEventListener('pointerdown',e=>{if(screen!=='match'||paused||handled)return;e.preventDefault();sound.unlock();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{key:b.dataset.key,button:b});if(b.dataset.key==='Space'||b.dataset.key==='Enter')edges.add(b.dataset.key);b.classList.add('pressed');buzz(5)});const release=e=>{const p=pointers.get(e.pointerId);pointers.delete(e.pointerId);if(p&&![...pointers.values()].some(other=>other.button===p.button))p.button.classList.remove('pressed')};for(const evt of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(evt,release)}
 for(const [side,id] of ['pad1','pad2'].entries()){
  const pad=$(id),stick=document.createElement('div'),knob=document.createElement('span');
- stick.className='analog-stick';stick.setAttribute('aria-label','드래그 이동과 점프');stick.append(knob);pad.append(stick);
+ stick.className='analog-stick';stick.setAttribute('aria-label','원형 스틱. 위로 밀어 점프하고 손을 뗀 뒤 다시 터치하면 초필살기');const hint=document.createElement('small');hint.className='analog-hint';hint.textContent='↑ 밀고 다시 터치';stick.append(knob,hint);pad.append(stick);
  const letters=side?['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter']:['KeyA','KeyD','KeyW','KeyS','Space'];
  let pointer=null, draggedUp=false, retapUntil=0;
  const release=()=>{if(pointer!==null)pointers.delete(pointer);pointer=null;draggedUp=false;knob.style.transform='';};
