@@ -163,7 +163,7 @@ for(const [side,id] of ['pad1','pad2'].entries()){
   const box=stick.getBoundingClientRect(),x=(event.clientX-box.left-box.width/2)/(box.width/2),y=(event.clientY-box.top-box.height/2)/(box.height/2);
   const distance=Math.max(1,Math.hypot(x,y));
   knob.style.transform='translate('+x/distance*box.width*.31+'px,'+y/distance*box.height*.31+'px)';
-  const directions=[];if(Math.abs(x)>.28)directions.push(letters[x<0?0:1]);if(Math.abs(y)>.28)directions.push(letters[y<0?2:3]);
+  const directions=[];if(Math.abs(x)>.28)directions.push(letters[x<0?0:1]);if(y<-.55)directions.push(letters[2]);else if(y>.28)directions.push(letters[3]);
   pointers.set(pointer,{directions,button:stick});
  };
  stick.onpointerdown=event=>{

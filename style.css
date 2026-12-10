@@ -349,7 +349,7 @@ body:not([data-screen=match]) #pause {display: none}
 #counter-multiplier{z-index:9;color:#9d3025;top:35%;font-size:clamp(24px,5cqw,65px)}
 
 .analog-stick{display:none}
-.touch .touch-pad>.analog-stick{width:clamp(65px,14vmin,114px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#142e4d66;border:2px solid #fff9;touch-action:none}
+.touch .touch-pad>.analog-stick{width:clamp(94px,25vmin,130px);flex:none;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#142e4d66;border:2px solid #fff9;touch-action:none}
 .touch .touch-pad>.analog-stick span{width:39%;aspect-ratio:1;border-radius:50%;background:#fff4d9db;pointer-events:none}
 .touch .touch-pad button[data-key]:not(.attack),.touch .touch-pad>div:not(.analog-stick){display:none!important}
 
