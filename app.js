@@ -90,7 +90,7 @@ const rouletteSetting=$('roulette-setting');
 try{rouletteSetting.checked=localStorage.getItem('hamo-ayo.roulette')!=='off'}catch{}
 rouletteSetting.onchange=()=>{try{localStorage.setItem('hamo-ayo.roulette',rouletteSetting.checked?'on':'off')}catch{}};
 let roulette;
-const retryRewards=['난이도 한 단계 완화','2점 먼저 시작','필살기 게이지 MAX','30초 이동 가속'];
+const retryRewards=['난이도 한 단계 완화','2점 먼저 시작','필살기 게이지 MAX','1분 이동 가속'];
 function resetRoulette(){
  roulette={enabled:rouletteSetting.checked,tick:0,next:24,item:null,
   counts:[0,0],roll:null,active:[null,null],notice:null};
@@ -242,7 +242,7 @@ function startMatch(retryReward=-1){
  resetRoulette();
  if(retryReward===1)core.step(16384,0);
  if(retryReward===2)core.step(32768,0);
- if(retryReward===3)roulette.active[0]={name:'재도전 가속',color:'#63f3aa',flag:2,until:750*storySpeed(matchDifficulty)};
+ if(retryReward===3)roulette.active[0]={name:'재도전 가속',color:'#63f3aa',flag:2,until:1500*storySpeed(matchDifficulty)};
  if(retryReward>=0)roulette.notice={name:retryRewards[retryReward],color:'#fff3ad',until:50};
 handled=false;resetPose();acc=0;last=performance.now();lastPhase=0;combat.reset();lastHitter=0;voiceScore='';trail.length=0;powerTrailOwner=null;setNames();$('message').textContent='';$('stage-label').textContent=(mode==='story'?`${stage+1} / 5 · `:mode==='local'?'2인 대전 · ':'컴퓨터 대전 · ')+stages[stage].court;sound.playMusic(stage);$('court').focus({preventScroll:true});fit()}
 function start(){sound.unlock();sound.tone(790,.1);if(mode==='story')intro(stage,startMatch);else{stage=Number($('court-select').value);const ids=names();const lines=varyEncounter(versusEncounter(...ids),...ids,mode+stage);beginText(lines,ids[1],startMatch)}}
