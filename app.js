@@ -186,7 +186,12 @@ function drawRoulette(c,w,h,ids){
  c.save();c.textAlign='center';c.textBaseline='middle';
  const label=(text,x,y,size,color)=>{c.font=size+'px Jua, sans-serif';c.lineWidth=Math.max(3,size*.13);c.strokeStyle='#153346';c.strokeText(text,x,y);c.fillStyle=color;c.fillText(text,x,y)};
  const size=Math.max(15,w*.017);
- const edgeY=Math.max(h*.21,art.hudBottom+size*.8);
+ const courtRect=$('court').getBoundingClientRect();
+ const scaleX=w/courtRect.width,scaleY=h/courtRect.height;
+ const meterAnchor=side=>{
+  const rect=$('charge'+(side+1)).parentElement.getBoundingClientRect();
+  return [(rect.left+rect.width/2-courtRect.left)*scaleX,(rect.bottom-courtRect.top)*scaleY+size*.85];
+ };
 
  if(r.item){
   const item=r.item;
@@ -198,7 +203,7 @@ function drawRoulette(c,w,h,ids){
   c.restore();
  }
  for(let i=0;i<2;i++){
-  const counterX=w*(i?.92:.08);
+  const [counterX,edgeY]=meterAnchor(i);
   c.save();c.translate(counterX-size*.82,edgeY);drawCollectible(c,stage,size);c.restore();
   label(r.counts[i]+'/3',counterX+size*.33,edgeY,size,'#fff');
   if(r.active[i]){
@@ -216,11 +221,14 @@ function drawRoulette(c,w,h,ids){
  }
  if(r.roll){
   const r0=r.roll, option=matchRewards()[Math.floor(reelOffset(t-r0.born,r0.stop??null))%matchRewards().length];
-  const x=w*(r0.side?.87:.13);
+  const [x,edgeY]=meterAnchor(r0.side);
   label('랜덤 주사위!',x,edgeY+size*1.2,size*.8,'#fff3ad');
   label(option[0],x,edgeY+size*2.2,size,option[1]);
   if(!r0.stopping&&(r0.side===0||mode==='local'))label(touch?'공격으로 정지':(r0.side?'Enter':'Space')+'로 정지',x,edgeY+size*3.2,size*.78,'#fff');
- }else if(r.notice?.until>t)label(r.notice.name,w*(r.notice.side===1?.87:.13),edgeY+size*1.3,size,r.notice.color);
+ }else if(r.notice?.until>t){
+  const [x,edgeY]=meterAnchor(r.notice.side===1?1:0);
+  label(r.notice.name,x,edgeY+size*1.3,size,r.notice.color);
+ }
  c.restore();
 }
 const recentTouchDirection=[null,null];
