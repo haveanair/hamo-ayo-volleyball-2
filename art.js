@@ -242,12 +242,15 @@ export class Artwork {
 
   }
   this.net(ctx,w,h);let ballX=core.get(3,0),ballY=core.get(4,0);
-  if(phase===7){
-   const beat=Math.min(66,Math.max(0,66-core.get(18,0)));
-   const points=[[core.get(26,0),core.get(28,0)],[owner?365:67,267],[owner?31:401,120],[owner?155:277,25],[owner?226:206,151],[owner?105:327,246]];
-   const times=[0,16,24,36,50,66];
+  if(phase===6||phase===7){
+   // Start the ricochets at contact and keep them moving until the final ground hit.
+   const beat=phase===6?34-core.get(18,0):34+66-core.get(18,0);
+   const mirror=x=>owner?432-x:x;
+   const points=[[core.get(26,0),core.get(28,0)],[mirror(406),90],[mirror(300),27],[mirror(214),185],
+    [mirror(347),267],[mirror(401),120],[mirror(277),25],[mirror(206),151],[mirror(327),246]];
+   const times=[0,10,21,34,50,58,70,84,100];
    const segment=times.findIndex((end,i)=>i>0&&beat<=end);
-   const p=(beat-times[segment-1])/(times[segment]-times[segment-1]);
+   const p=Math.max(0,Math.min(1,(beat-times[segment-1])/(times[segment]-times[segment-1])));
    ballX=points[segment-1][0]+(points[segment][0]-points[segment-1][0])*p;
    ballY=points[segment-1][1]+(points[segment][1]-points[segment-1][1])*p;
   }
