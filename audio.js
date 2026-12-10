@@ -64,6 +64,12 @@ export class Sound {
    o.start(t);o.stop(t+duration);
   }
  }
+ rouletteTick(){
+  this.playCue([[0,960,640,.030,.07,'triangle']]);
+ }
+ rouletteConfirm(){
+  this.playCue([[0,659,659,.09,.12,'triangle'],[.07,880,880,.11,.13,'triangle'],[.15,1175,1175,.21,.15,'triangle']]);
+ }
  jump(preview=false){this.playCue([[0,240,540,.13,preview?.34:.11,'triangle']])}
  action(dive,preview=false){this.playCue([[0,dive?305:1060,dive?125:230,.13,preview?.32:.09,'triangle']])}
  // A short pressure transient followed by the resonant shell of the ball.

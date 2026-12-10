@@ -6,7 +6,7 @@ import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialog
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
 import {Artwork} from './art.js?v=two-movement-boosts';
-import {Sound} from './audio.js?v=20261210-test-audio';
+import {Sound} from './audio.js?v=roulette-cues';
 import {CombatEffects} from './effects.js?v=20261208-cutin-fade';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
 const combat=new CombatEffects();let lastHitter=0;
@@ -118,12 +118,17 @@ function rouletteInput(){
   }
   r.active[i]=null;
  }
+ if(r.roll){
+  const reel=r.roll;
+  const slot=Math.floor(reelOffset(t-reel.born,reel.stop??null));
+  if(slot!==reel.lastAudioSlot&&t<reel.end){reel.lastAudioSlot=slot;sound.rouletteTick();}
+ }
  if(r.roll&&t>=r.roll.end){
   const side=r.roll.side,effect=r.roll.effect,[name,color,flag,opponent]=matchRewards()[effect];
   if(flag)r.active[opponent?1-side:side]={name,color,flag,until:t+((flag!==4)?500*storySpeed(matchDifficulty):250)};
   else if(effect===3)flags[side]=mode==='deathmatch'?65536:4096;
   else flags[side]=mode==='deathmatch'?131072:8192;
-  buzz('roll');r.notice={name,color,side,until:t+50};r.roll=null;
+  sound.rouletteConfirm();buzz('roll');r.notice={name,color,side,until:t+50};r.roll=null;
  }
  if(live&&!r.roll&&!r.item&&t>=r.next){
   const origin=65+Math.random()*302;
@@ -322,18 +327,20 @@ function start(){sound.unlock();sound.tone(790,.1);if(mode==='story')intro(stage
 function finish(){if(handled)return;handled=true;clearInput();const won=core.get(10,0)===0;const score=mode==='deathmatch'?'':`${core.get(5,0)} : ${core.get(5,1)}`;if(won){saved.wins++;if(mode==='story')recordStoryWin(saved,storyHero,stage,matchDifficulty,matchTarget);storeSave()}$('result').hidden=false;$('result-kicker').textContent=won?'멋진 경기!':'한 번 더 도전!';$('result-title').textContent=mode==='local'?`${characters[names()[core.get(10,0)]].name} 승리!`:won?'멋진 승부였어요!':'다시 이어 받을 수 있어요!';$('result-score').hidden=mode==='deathmatch';$('result-score').textContent=score;const retryPool=matchDifficulty===1?[1,2,3]:[0,1,2,3];let retryReward=-1;const showRetry=!won&&mode!=='local'&&mode!=='deathmatch'&&roulette?.enabled;$('result-copy').textContent=mode==='story'?(won?stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'진주 한 바퀴를 완주했어요!':'잘했어요! 난이도 3 이상, 10점 이상으로 '+endingStageCount(saved,storyHero)+'/5 코트를 이겼어요. 다음에는 엔딩을 노려 보세요!'):'다음 만남이 기다리고 있어요.':'놓친 공보다, 다음에 받을 공을 생각해요!'):'함께한 한 판, 고마워요!';$('result-next').textContent=mode==='story'&&won?(stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'함께한 이야기 →':'타이틀로 →'):'다음 만남으로 →'):'다시 한 판 →';if(showRetry){
  const label=$('result-copy'),button=$('result-next');
  button.disabled=true;
- const started=performance.now();let stopped=null;
+ const started=performance.now();let stopped=null,lastAudioSlot=-1;
  stopRetryRoulette=()=>{if(stopped===null)stopped=(performance.now()-started)/40;};
  function spinRetry(now){
   if(screen!=='match'||!handled||$('result').hidden){button.disabled=false;return}
   const age=(now-started)/40;
   if(stopped===null||age<stopped+reelBrakeTicks){
-   label.textContent='재도전 룰렛 · '+retryRewards[retryPool[Math.floor(reelOffset(age,stopped))%retryPool.length]]+(stopped===null?(touch?' · 공격으로 정지':' · Space로 정지'):'');
+   const slot=Math.floor(reelOffset(age,stopped));
+   if(slot!==lastAudioSlot){lastAudioSlot=slot;sound.rouletteTick();}
+   label.textContent='재도전 룰렛 · '+retryRewards[retryPool[slot%retryPool.length]]+(stopped===null?(touch?' · 공격으로 정지':' · Space로 정지'):'');
    requestAnimationFrame(spinRetry);
   }else{
    retryReward=retryPool[Math.floor(reelOffset(stopped+reelBrakeTicks,stopped))%retryPool.length];
    label.textContent='재도전 룰렛 · '+retryRewards[retryReward];
-   stopRetryRoulette=null;button.disabled=false;
+   sound.rouletteConfirm();buzz('roll');stopRetryRoulette=null;button.disabled=false;
   }
  }
  requestAnimationFrame(spinRetry);
@@ -412,6 +419,8 @@ for(const slider of [musicSlider,effectsSlider])slider.oninput=()=>{
  try{localStorage.setItem(volumeKey,JSON.stringify({music:Number(musicSlider.value),effects:Number(effectsSlider.value)}))}catch{}
 };
 const testEffects=[
+ ['roulette-tick','룰렛 회전',()=>sound.rouletteTick()],
+ ['roulette-confirm','룰렛 결과 확정',()=>sound.rouletteConfirm()],
  ['receive','일반 서브 / 리시브',()=>sound.receive(false)],
  ['power','파워샷',()=>sound.receive(true)],
  ['floor','공이 바닥에 닿는 소리',()=>sound.ballImpact('floor')],
