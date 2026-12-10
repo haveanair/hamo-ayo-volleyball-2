@@ -34,11 +34,11 @@ typedef struct CpuProfile {
     uint8_t mistake_percent;
 } CpuProfile;
 
-/* Difficulty profiles retained from the final Hamo/Ayo v4 build. */
+/* CPU settings for the three standard difficulty tiers. */
 static const CpuProfile CPU_PROFILES[CPU_STAGE_COUNT] = {
- {12,82,26,28,96,70,24,4,38},
- {11,72,25,31,102,78,30,4,45},
- {6,38,15,45,135,112,62,5,14},
+ {17,99,32,21,94,52,15,3,55},
+ {14,86,28,26,101,63,23,4,42},
+ {9,53,20,36,122,89,44,5,23},
  {2,4,4,60,170,156,94,7,0},
  {1,0,3,64,178,168,100,7,0}
 };
@@ -577,7 +577,10 @@ static void move_player(Game* game, Player* player, PlayerInput input)
 
 static uint8_t player_ball_overlap(const Game* game, const Player* player, const Ball* ball)
 {
-    return (uint8_t)(iabs(ball->x - player->x) <= PLAYER_HALF_LENGTH &&
+    const int reach = player->computer && game->mode != GAME_MODE_CPU_DEMO
+        ? PLAYER_HALF_LENGTH - (game->cpu_level == 1u ? 7 : game->cpu_level == 2u ? 5 : 3)
+        : PLAYER_HALF_LENGTH;
+    return (uint8_t)(iabs(ball->x - player->x) <= reach &&
                      iabs(ball->y - player->y) <= PLAYER_HALF_LENGTH);
 }
 
