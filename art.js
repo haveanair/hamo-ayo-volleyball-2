@@ -208,6 +208,7 @@ export class Artwork {
     ctx.lineTo(size*.9,size*.12);ctx.lineTo(length*.56,-size*.27);
     ctx.lineTo(length*.76,size*.09);ctx.lineTo(length,0);
     ctx.moveTo(length*.56,-size*.27);ctx.lineTo(length*.73,-size*.65);
+    ctx.filter='blur('+Math.min(12,Math.min(w,h)*.014)+'px)';
     ctx.strokeStyle='#162e47ba';ctx.lineWidth=4;ctx.stroke();
     ctx.strokeStyle='#eafaffdf';ctx.lineWidth=1.6;ctx.stroke();
     if(impact<18){

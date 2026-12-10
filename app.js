@@ -5,7 +5,7 @@ import {VictoryEnding} from './ending.js?v=20261210-roll-hold';
 import {versusEncounter,varyEncounter} from './versus-dialogue.js?v=20261210-variation';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork} from './art.js?v=ricochet-trail-impact';
+import {Artwork} from './art.js?v=soft-screen-cracks';
 import {Sound} from './audio.js?v=20261210-test-audio';
 import {CombatEffects} from './effects.js?v=20261208-cutin-fade';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
