@@ -22,8 +22,8 @@ void step(int a, int b) {
     g.roulette[1] = (b >> 8) & 15;
     if((a & 4096) && g.scores[1]) --g.scores[1];
     if((b & 4096) && g.scores[0]) --g.scores[0];
-    if(a & 8192) g.charge[0] = g.charge[0] >= 8 ? 10 : g.charge[0] + 2;
-    if(b & 8192) g.charge[1] = g.charge[1] >= 8 ? 10 : g.charge[1] + 2;
+    if(a & 8192) g.charge[0] = 10;
+    if(b & 8192) g.charge[1] = 10;
     if(g.rally_state == RALLY_GAME_START) {
         if(a & 16384) g.scores[0] = 2;
         if(a & 32768) g.charge[0] = 10;

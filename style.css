@@ -450,12 +450,6 @@ body.touch[data-screen=match][data-mode=local] .touch-pad > .analog-stick {
 }
 .touch .touch-pad > .analog-stick { position: relative; }
 
-#roulette-stop {
-  position:fixed;z-index:80;top:38%;left:max(3%,env(safe-area-inset-left));
-  pointer-events:auto;touch-action:manipulation;
-  padding:.35em .55em;font-size:clamp(11px,2vmin,15px);
-}
-#roulette-stop[data-side="1"] {left:auto;right:max(3%,env(safe-area-inset-right))}
 
 .selection-side>.match-options>.roulette-option {
   font-size:clamp(12px,1.5vw,17px);
