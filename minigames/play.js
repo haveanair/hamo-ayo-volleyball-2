@@ -300,7 +300,7 @@ function nextRound(now){
  const lesson=shotLessons[g.drillClears%shotLessons.length];
  Object.assign(g,{at:now,serveAt:now,resolved:false,resolvedAt:null,counterPhase:-1,shotAccumulator:0,pressed:[false,false],diveRebound:false,tossBuffer:[0,0],
   queuedDive:null,
-  trail:[],lastHitter:0,coins:[],coinsTaken:0,shotStarted:false,shotDirection:null,shotMask:null,shotQueuedUntil:0,jumpQueuedUntil:0,queuedShotMask:0,guideUsed:false,guideUntil:0,endedAt:null,
+  trail:[],lastHitter:0,coins:[],coinsTaken:0,shotStarted:false,shotDirection:null,shotMask:null,shotQueuedUntil:0,jumpQueuedUntil:0,queuedShotMask:0,endedAt:null,
   stageIntroUntil:previousRound!==g.round?now+1.8:now,
   packet:{lane,counterPhase,lesson,diveVariant:g.diveSaves%3}});
  combat.reset();art.screenImpact=null;
@@ -617,22 +617,13 @@ function update(now){
   return;
  }
  const tickInterval=.04;
- g.shotAccumulator+=mode===3&&!g.hard&&!g.shotStarted?dt*(.60+.1*Math.min(g.round-1,4)):dt;
+ g.shotAccumulator+=dt;
  while(g.shotAccumulator>=tickInterval){
-  if(mode===3&&!g.hard&&!g.shotStarted&&!g.guideUsed&&shotCore.get(2,0)===1){
-   const lesson=g.packet.lesson;
-   if(shotCore.receive_probe(lesson.direction,3)===0){
-    g.guideUsed=true;g.guideUntil=now+1.2-.14*Math.min(g.round-1,4);
-   }
-  }
   if(mode===3&&g.shotQueuedUntil){
    if(now>g.shotQueuedUntil||shotCore.get(2,0)>1)g.shotQueuedUntil=0;
    else if(shotCore.get(2,0)===1&&shotCore.receive_probe(g.queuedShotMask,3)===0){
     g.shotMask=g.queuedShotMask;g.pressed[0]=true;g.shotQueuedUntil=0;
    }
-  }
-  if(mode===3&&now<(g.guideUntil??0)&&!g.pressed[0]){
-   g.shotAccumulator=0;return;
   }
   const before=[shotCore.get(14,0),shotCore.get(14,1)];
   const previousState=shotCore.get(2,0);
@@ -1078,18 +1069,18 @@ function down(action){
     g.queuedDive=null;
    }
    if(mode===3){
-    const lesson=g.packet.lesson;
     const mask=practiceMask(0);
     const state=shotCore.get(2,0);
+    const buffer=g.hard?0:([.32,.20,.12][g.round-1]??0);
     if(state!==1){
-     if(!g.hard&&state===0&&((mask&4)||g.jumpQueuedUntil>now)){
-      g.queuedShotMask=mask;g.shotQueuedUntil=Math.max(now,g.serveAt)+1.2;
+     if(buffer&&state===0&&((mask&4)||g.jumpQueuedUntil>now)){
+      g.queuedShotMask=mask;g.shotQueuedUntil=Math.max(now,g.serveAt)+buffer;
       g.note='점프와 공격 입력 받음';
      }else g.note='먼저 점프한 뒤 공중에서 공격하세요';
      return;
     }
-    if(!g.hard&&shotCore.receive_probe(mask,3)!==0){
-     g.queuedShotMask=mask;g.shotQueuedUntil=now+1.2;
+    if(buffer&&shotCore.receive_probe(mask,3)!==0){
+     g.queuedShotMask=mask;g.shotQueuedUntil=now+buffer;
      g.note='공격 입력 받음 · 공이 가까워지면 발동';
      return;
     }
