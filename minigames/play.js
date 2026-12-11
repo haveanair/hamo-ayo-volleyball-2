@@ -637,12 +637,13 @@ function drawRaceBackdrop(now,distance){
  const clouds=art.images.get(layers.clouds);
  if(clouds)drawRaceStrip(strip('clouds',clouds,0,clouds.height,frame.dw,frame.dh,true),distance+now*185,.09,frame.y-15);
  drawRaceStrip(strip('water',water,water.height*460/941,water.height*140/941,middleW,185*scale),distance,.24,frame.y+365*scale);
- const bankTop=Math.round(middle.height*.65);
- const banks=strip('banks',middle,0,bankTop,middleW,middleH*.65);
+ const bankTop=Math.round(middle.height*.625);
+ const bankY=frame.y+bankTop*scale;
+ const banks=strip('banks',middle,0,bankTop,middleW,bankTop*scale);
  drawRaceStrip(banks,distance,.13,frame.y);
 
- const nearBank=strip('near-bank',middle,bankTop,middle.height-bankTop,middleW,middleH*.35,true);
- drawRaceStrip(nearBank,distance,.80,frame.y+middleH*.65,Math.floor(nearBank.width*.86));
+ const nearBank=strip('near-bank',middle,bankTop,middle.height-bankTop,middleW,(middle.height-bankTop)*scale,true);
+ drawRaceStrip(nearBank,distance,1,bankY,Math.floor(nearBank.width*.86));
  const floorTop=Math.ceil(court.height*.6429);
  drawRaceStrip(strip('court',court,floorTop,court.height-floorTop,frame.dw,H-frame.floorTop+2),distance,1,frame.floorTop);
  const boat=art.images.get(layers.boat);
@@ -651,7 +652,7 @@ function drawRaceBackdrop(now,distance){
   c.drawImage(boat,(W-frame.dw)/2-roam+170,frame.y+Math.sin(now*1.45),frame.dw,frame.dh*.91);
  }
 }
-function drawRaceForeground(now,distance){
+function drawRaceForeground(){
  const layers=art.layers[1];
  if(!layers)return;
  const canopyFile=layers.canopy||layers.foreground;
@@ -675,9 +676,9 @@ function drawRaceForeground(now,distance){
   const region=art.foregroundPart(file,side,true);
   if(!region)continue;
   const height=H*.20,width=height*region.w/region.h;
-  const tile=raceStrip('flowers'+side,source,region.x,region.y,region.w,region.h,width,height,true);
+  const tile=raceStrip('flowers'+side,source,region.x,region.y,region.w,region.h,width,height);
   c.save();c.filter='blur(1.2px)';
-  drawRaceStrip(tile,distance,.66,H-height*.61+Math.sin(now*.8+side)*2,Math.max(W*.57,tile.width*.92));
+  c.drawImage(tile,side?W-tile.width+6:-6,Math.round(H-height));
   c.restore();
  }
 }
@@ -736,7 +737,7 @@ function drawRunners(now){
    }
   }
  }
- drawRaceForeground(now,camera);
+ drawRaceForeground();
  if(g.water){
   const x=g.water.x-camera,y=raceGround-Math.max(14,150-(now-g.water.at)*165);
   c.save();c.translate(x,y);c.fillStyle='#77dafa';c.strokeStyle='#e6ffff';c.lineWidth=2;
