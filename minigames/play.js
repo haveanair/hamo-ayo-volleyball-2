@@ -250,6 +250,8 @@ function showSetup(visible){
 }
 const fullscreen=byId('fullscreen');
 const embedded=window.parent!==window;
+const demoIndex=new URLSearchParams(location.search).get('demo');
+const practiceDemo=embedded&&/^[0-4]$/.test(demoIndex??'');
 function inheritedFullscreen(){
  return embedded&&Boolean(window.parent.document.fullscreenElement);
 }
@@ -420,6 +422,7 @@ function loseAttempt(message){
  if(g.lives===0)finishGame('남은 기회 소진','over');
 }
 function finishGame(message,outcome='clear'){
+ if(practiceDemo){nextRound(practiceTime());return;}
  if(g.done)return;
  g.endedAt=g.last;g.done=true;
  g.note=message;
@@ -578,7 +581,7 @@ function updateRunners(now,dt){
   r.rank=++g.finishers;r.points+=rankBonus[r.rank-1];
   if(r.human){tone(930);vibrate('serve');}
  }
- const humans=g.runners.filter(r=>r.human);
+ const humans=practiceDemo?g.runners:g.runners.filter(r=>r.human);
  const visible=humans.filter(r=>r.hearts&&!r.rank);
  const focus=visible.length?(Math.min(...visible.map(r=>r.distance))+Math.max(...visible.map(r=>r.distance)))/2:g.cameraDistance+140;
  g.cameraDistance+=(Math.max(-116,focus-140)-g.cameraDistance)*Math.min(1,dt*3.8);
@@ -646,7 +649,10 @@ function update(now){
  if(g.done||now<g.kickoff)return;
  const dt=clamp(now-Math.max(g.last,g.kickoff),0,.18);g.last=now;
  if(now<g.stageIntroUntil)return;
- if(mode===1){updateRunners(now,dt);return;}
+ if(mode===1){
+  if(practiceDemo)for(const runner of g.runners)runner.human=false;
+  updateRunners(now,dt);return;
+ }
  if((mode===0||mode===2||mode===3)&&now<g.serveAt)return;
  if(g.resolved){
   if(mode===4&&g.counterReturn&&!g.counterDefeat){
@@ -707,6 +713,18 @@ function update(now){
   const previousState=shotCore.get(2,0);
   const jumpEdge=mode===3&&g.jumpQueuedUntil>now?4:0;
   let a=(mode===3&&g.shotMask!==null?g.shotMask:practiceMask(0))|jumpEdge|(mode===0?(g.tossBuffer[0]>0?64:0):(g.pressed[0]?16:0));
+  if(practiceDemo){
+   const x=shotCore.get(0,0),landing=shotCore.get(47,0);
+   const move=landing<x-10?1:landing>x+10?2:0;
+   if(mode===0)a=move|64;
+   if(mode===2)a=[1,2].find(direction=>shotCore.receive_probe(direction,2)===0)??move;
+   if(mode===2&&shotCore.receive_probe(a,2)===0)a|=16;
+   if(mode===3){
+    const direction=g.packet.lesson.direction;
+    a=previousState===0?4:direction|(shotCore.receive_probe(direction,3)===0?16:0);
+   }
+   if(mode===4)a=shotCore.counter_probe(0)===0?16:shotCore.counter_probe(4)>=0?4:move;
+  }
   if(mode===2&&g.queuedDive){
    const {direction,expires}=g.queuedDive;
    if(now>expires||previousState!==0)g.queuedDive=null;
@@ -1123,6 +1141,7 @@ function draw(now){
    [mode===1&&now<(g.raceStageUntil??0)?'페이스 상승':stageName,W/2,top+78,25]];
  }
  text(g.note,W/2,H-17,20);
+ if(practiceDemo)text('미니게임 데모 · '+games[mode][0],W/2,H-45,20,'#ffdf86');
  flushText(announcement);
 
 }
@@ -1216,6 +1235,9 @@ for(const [action,label] of [['attack','공격'],['attack2','2P 공격']]){
  touchControls.append(b);
 }
 window.addEventListener('keydown',e=>{
+ if(practiceDemo&&['Escape','Enter','Space'].includes(e.code)){
+  e.preventDefault();window.parent.postMessage('minigames:return',location.origin);return;
+ }
  if(document.querySelector('dialog[open]'))return;
  if(e.code==='KeyF'&&!e.target.matches('input,textarea,select')){e.preventDefault();if(!e.repeat)fullscreen.click();return;}
  if(!result.hidden){
@@ -1349,5 +1371,9 @@ function showGames(){
 }
 byId('back-to-games').onclick=showGames;
 showGames();
-loadArt().catch(error=>{status.textContent='본편 그래픽을 불러오지 못했습니다. '+error.message;});
+loadArt().then(()=>{
+ if(!practiceDemo)return;
+ select(Number(demoIndex));launch();
+ window.parent.postMessage('minigames:demo-ready',location.origin);
+}).catch(error=>{status.textContent='본편 그래픽을 불러오지 못했습니다. '+error.message;});
 requestAnimationFrame(function frame(now){draw(practiceTime(now));requestAnimationFrame(frame);});
