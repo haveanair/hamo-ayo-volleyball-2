@@ -113,3 +113,15 @@ body.expanded-view main {position:fixed;inset:0;}
 #top-ten li span:last-child {text-align:right;}
 #top-ten li:first-child,#top-ten .own {color:#ffcf73;}
 #top-ten .latest {background:#ffffff1c;}
+
+#result {position:relative;grid-area:1/1;z-index:1;display:grid;place-items:center;min-height:100%;padding:2.5rem 1rem 1rem;background:#133741c4;color:#ffefd0;text-align:center;}
+.show-result .court-frame {position:fixed;inset:0;pointer-events:none;}
+body.show-result main {display:grid;background:#102337;overflow:auto;}
+.result-copy {width:min(100%,42rem);display:grid;gap:.35rem;justify-items:center;}
+.result-copy :is(h1,p){margin:0;}
+#result-title {font-size:clamp(1.65rem,6vmin,3rem);}
+#result-game,#result-rank {color:#ffdb82;}
+#result-score {font-size:clamp(2.4rem,10vmin,5rem);color:#ffcd6f;}
+#result .setup-buttons {flex-flow:row wrap;justify-content:center;gap:.7rem 1.2rem;margin-top:.5rem;}
+#result button {border:0;background:none;color:#fff3d7;font-size:clamp(1rem,3.6vmin,1.35rem);padding:.3em .45em;}
+#result button:is(:focus-visible,:hover){color:#ffcc68;outline:2px solid currentColor;outline-offset:3px;}

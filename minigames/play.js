@@ -63,6 +63,7 @@ function recordScore(){
  rankings[rankKey()]=published;
  try{localStorage.setItem(rankingsKey,JSON.stringify(rankings))}catch{}
  showRanks(entry);
+ return [...byId('top-ten').children].findIndex(item=>item.classList.contains('latest'))+1;
 }
 const W=720,H=370;
 
@@ -143,8 +144,19 @@ function paintText(message,x,y,size=23,color='#fff4db'){
 }
 function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);}
 const setup=byId('setup');
+const result=byId('result');
+const stageMusic=new Audio();
+stageMusic.loop=true;
+stageMusic.volume=.135;
+function playStageMusic(){
+ const file=new URL('assets/audio/stage-'+(mode+1)+'.mp3',artBase).href;
+ if(stageMusic.src!==file)stageMusic.src=file;
+ void stageMusic.play().catch(()=>{});
+}
 const courtFrame=canvas.parentElement;
 function showSetup(visible){
+ result.hidden=true;
+ document.body.classList.remove('show-result');
  setup.hidden=!visible;
  courtFrame.hidden=visible;
  document.body.classList.toggle('playing',!visible);
@@ -167,6 +179,7 @@ document.addEventListener('fullscreenchange',syncFullscreen);
 new MutationObserver(syncFullscreen).observe(document.body,{attributes:true,attributeFilter:['class']});
 syncFullscreen();
 function select(index){
+ stageMusic.pause();
  mode=index;document.body.style.setProperty('--stage-art','url(../assets/courts/stage-'+(index+1)+'.webp)');g=null;showSetup(true);held.clear();help.textContent=games[index][1];
  selection.difficulty='basic';
  startButton.disabled=!art.ready;
@@ -205,7 +218,7 @@ function launch(){
  g={tossPair:mode<=1&&selection.players==='two',hard:selection.difficulty!=='basic',
   endless:selection.difficulty==='endless',limit:selection.difficulty==='basic'?5:12,
   player,score:0,combo:0,lives:3,round:0,diveSaves:0,drillClears:0,last:now,kickoff:now+3,note:''};
- showSetup(false);held.clear();status.textContent='';
+ showSetup(false);held.clear();status.textContent='';playStageMusic();
  nextRound(g.kickoff);
 }
 function nextRound(now){
@@ -254,7 +267,17 @@ function loseAttempt(message){
 function finishGame(message){
  if(g.done)return;
  g.endedAt=g.last;g.done=true;
- g.note=message;showSetup(true);status.textContent=message+' · 이번 점수 '+g.score;recordScore();
+ g.note=message;
+ const rank=recordScore();
+ byId('result-game').textContent=games[mode][0];
+ byId('result-message').textContent=message;
+ byId('result-score').textContent=g.score.toLocaleString()+'점';
+ byId('result-rank').textContent=rank?'TOP 10 · '+rank+'위':'';
+ result.hidden=false;
+ document.body.classList.remove('playing');
+ document.body.classList.add('show-result');
+ held.clear();byId('retry').focus({preventScroll:true});
+
 }
 function practiceMask(side){
  const prefix=side?'2':'';
@@ -484,7 +507,7 @@ function drawRunners(now){
 }
 
 function draw(now){
- if(setup.hidden===false)return;
+ if(!setup.hidden||!result.hidden)return;
  rect(0,0,W,H,'#102337');
  if(art.ready){art.backdrop(c,mode,W,H,now);art.court(c,W,H);}
 
@@ -632,6 +655,7 @@ for(const [action,label] of [['attack','공격'],['attack2','2P 공격']]){
 }
 window.addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]'))return;
+ if(!result.hidden){if(e.code==='Escape'){e.preventDefault();select(mode);}return;}
  if(e.code==='Escape'&&g&&!g.done){e.preventDefault();select(mode);return;}
  if(!controls[e.code])return;
  if(!g||g.done){
@@ -644,6 +668,11 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>held.delete(controlFor(e.code)));
 window.addEventListener('blur',()=>held.clear());
 byId('leave-practice').onclick=()=>select(mode);
+byId('retry').onclick=()=>{launch();byId('retry').blur();};
+byId('result-menu').onclick=()=>select(mode);
+byId('result-ranks').onclick=()=>byId('rank-dialog').showModal();
+window.addEventListener('pagehide',()=>stageMusic.pause());
+
 byId('start').onclick=()=>{launch();byId('start').blur();};
 const characters=Object.entries({hamo:'하모',ayo:'아요',nongae:'논개',oso:'오소',kimsimin:'김시민'});
 const difficultyChoices=[['basic','기본'],['hard','어려움'],['endless','엔들리스']];
