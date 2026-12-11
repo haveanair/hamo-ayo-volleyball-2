@@ -689,7 +689,8 @@ function update(now){
   return;
  }
  const tickInterval=.04;
- g.shotAccumulator+=dt;
+ const tempo=mode===3?1+Math.min(g.round-1,4)*.20:1;
+ g.shotAccumulator+=dt*tempo;
  while(g.shotAccumulator>=tickInterval){
   if(mode===3&&g.shotQueuedUntil){
    if(now>g.shotQueuedUntil||shotCore.get(2,0)>1)g.shotQueuedUntil=0;
