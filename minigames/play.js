@@ -3,7 +3,7 @@ import {vibrationPatterns} from '../vibration-patterns.js';
 import {Artwork} from '../art.js?v=solo-drills';
 const games=[
  ['하모와 아요 · 연속 토스','하모와 아요가 번갈아 공을 받아요. 공이 내려올 때 토스 버튼을 누르세요. 좌우로 움직여 공을 받습니다. 1인용에서는 하모를 조작하고 아요는 자동으로 받아요. 놓치면 기회 하나를 잃습니다.'],
- ['남강 장애물 조깅','4인 레이스입니다. 좌우로 앞뒤 이동을 하고 네트를 점프로 넘으세요. 점프 중에 다시 누르면 2단 점프. 내려오는 공을 3번 쳐내면 룰렛이 돌고 점프 버튼으로 멈춥니다. 1P는 A/D·Space, 2P는 방향키·Enter. 다섯 코스를 달리며 골인 순위별 보너스가 누적됩니다.'],
+ ['남강 장애물 조깅','4인 레이스입니다. 좌우로 앞뒤 이동을 하고 네트를 점프로 넘으세요. 점프 중에 다시 누르면 2단 점프. 내려오는 공을 3번 쳐내면 룰렛이 돌고 공격 버튼으로 멈춥니다. 1P는 A/D 이동·W 점프·Space 공격, 2P는 방향키 이동/점프·Enter 공격. 물은 스태미너를 회복합니다. 다섯 구간을 이어 달리고 마지막에 골인합니다.'],
  ['오소 · 중앙시장 다이빙','낮게 오는 공을 방향과 공격으로 받아내세요. 단계마다 세 번 받아내면 다음 단계로 넘어가고, 기본은 다섯 단계까지 진행됩니다.'],
  ['파워덕질 · 코인 표적','공중에서 공격하면 공이 날아가고, 공격 순간의 방향에 따라 궤적이 달라집니다. 공을 건너편 표적에 떨어뜨리세요.'],
  ['김시민 · 진주성 반격','상대마다 세 번 반격하면 다음 상대가 등장합니다. 1·2레벨은 제자리 반격, 3·4레벨은 노란 위치로 이동 후 반격, 5레벨부터는 공 궤적을 보고 이동합니다. 공이 다가올 때 점프한 뒤 초록색 ‘지금 공격!’ 안내를 확인하세요. 키보드는 ↑ 또는 W로 점프, Space로 공격합니다.']
@@ -190,7 +190,7 @@ function select(index){
  startButton.disabled=!art.ready;
  status.textContent='';
  document.body.dataset.runner=String(index===1);
- for(const button of touchControls.querySelectorAll('button')){const action=index===1?'점프':index===0?'토스':'공격';button.textContent=(button.dataset.action==='attack2'?'2P ':'')+action;button.setAttribute('aria-label',button.textContent);}
+ for(const button of touchControls.querySelectorAll('button')){const action=index===0?'토스':'공격';button.textContent=(button.dataset.action==='attack2'?'2P ':'')+action;button.setAttribute('aria-label',button.textContent);}
  document.body.dataset.tossPair=String(index<=1&&selection.players==='two');
  showRanks();
  syncArcade();
@@ -260,8 +260,9 @@ function nextRound(now){
   const previous=g.runners;
   const rivals=['nongae','oso','ayo','hamo','kimsimin'].filter(id=>!humans.includes(id)).slice(0,4-humans.length);
   g.course=raceCourses[Math.min(round,courseCount-1)];
+  g.courseStart=0;g.nextWater=now+3;g.water=null;
   g.runners=[...humans,...rivals].map((id,i)=>({id,i,human:i<humans.length,distance:0,height:0,velocity:0,
-   hearts:3,hitUntil:0,jumps:0,balls:previous?.[i]?.balls??0,totalBalls:previous?.[i]?.totalBalls??0,points:0,rank:0,net:0,nextDrop:now+1.4+i*.37}));
+   hearts:3,stamina:100,hitUntil:0,jumps:0,balls:previous?.[i]?.balls??0,totalBalls:previous?.[i]?.totalBalls??0,points:0,rank:0,net:0,nextDrop:now+1.4+i*.37}));
   g.cameraDistance=-116;g.finishers=0;return;
  }
  if(mode===0){
@@ -326,7 +327,6 @@ function practiceMask(side){
 }
 function raceJump(runner,now){
  if(!runner||!runner.hearts||runner.rank)return;
- if(runner.roulette?.stop===null){runner.roulette.stop=now;return;}
  if(runner.jumps>=2)return;
  const power=runner.effect?.key==='jump'&&runner.effect.until>now?1.27:1;
  runner.velocity=(runner.jumps===0?485:350)*power;runner.jumps++;
@@ -361,34 +361,73 @@ function updateRaceBonus(runner,now){
   if(runner.balls===3){runner.balls=0;runner.roulette={at:now,stop:null};}
  }
 }
+function raceImpactSound(){
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)return;
+  audio??=new Audio();
+  if(audio.state!=='running')void audio.resume().catch(()=>{});
+  const t=audio.currentTime,body=audio.createOscillator(),bass=audio.createGain();
+  body.type='triangle';body.frequency.setValueAtTime(175,t);body.frequency.exponentialRampToValueAtTime(48,t+.15);
+  bass.gain.setValueAtTime(.32,t);bass.gain.exponentialRampToValueAtTime(.001,t+.19);
+  body.connect(bass);bass.connect(audio.destination);body.start(t);body.stop(t+.2);
+  const buffer=audio.createBuffer(1,Math.round(audio.sampleRate*.12),audio.sampleRate),samples=buffer.getChannelData(0);
+  for(let i=0;i<samples.length;i++)samples[i]=(Math.random()*2-1)*Math.exp(-i/(samples.length*.18));
+  const crack=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();
+  crack.buffer=buffer;filter.type='highpass';filter.frequency.value=700;gain.gain.value=.26;
+  crack.connect(filter);filter.connect(gain);gain.connect(audio.destination);crack.start(t);
+ }catch{}
+}
+function raceAttack(r,now){
+ if(!r||!r.hearts||r.rank||r.attackUntil>now)return;
+ if(r.roulette?.stop===null){r.roulette.stop=now;return;}
+ r.attackUntil=now+.34;
+ const rival=g.runners.filter(other=>other!==r&&other.hearts&&!other.rank&&other.hitUntil<=now&&
+  Math.abs(other.distance-r.distance)<64&&Math.abs(other.height-r.height)<70)
+  .sort((a,b)=>Math.abs(a.distance-r.distance)-Math.abs(b.distance-r.distance))[0];
+ if(!rival){tone(270);return;}
+ rival.hitUntil=now+.48;
+ if(rival.jumps)rival.velocity=-430;
+ g.raceImpact={x:rival.distance,y:raceGround+runnerDepth[rival.i]-rival.height-46,at:now};
+ raceImpactSound();vibrate('power');
+}
 function updateRunners(now,dt){
- if(g.courseResult){
-  if(now>=g.courseResult.next){
-   g.courseResult=null;g.kickoff=now+3;held.clear();nextRound(g.kickoff);
-  }
-  return;
+ const {finish,obstacles,pace}=g.course;
+ const finishLine=g.courseStart+finish;
+ const finalCourse=!g.endless&&g.round>=g.limit;
+ if(now>=g.nextWater&&!g.water){
+  const leader=Math.max(...g.runners.map(r=>r.distance));
+  g.water={x:leader+240,at:now};g.nextWater=now+3.5+Math.random()*2;
  }
- const {finish:finishLine,obstacles}=g.course;
+ if(g.water&&now-g.water.at>3.4)g.water=null;
  const finishers=[];
  for(const r of g.runners){
   if(!r.hearts||r.rank)continue;
   const net=obstacles[r.net],previous=r.distance;
+  const netX=net?g.courseStart+net.x:Infinity;
+  if(r.human){
+   r.stamina=Math.max(0,r.stamina-dt*2.3);
+   if(g.water&&now-g.water.at>.65&&Math.abs(r.distance-g.water.x)<26&&r.height<45){
+    r.stamina=Math.min(100,r.stamina+24);g.water=null;tone(860);vibrate('receive');
+   }
+  }
   const effect=r.effect?.until>now?r.effect.key:'';
   const direction=r.human?(held.has(r.i?'right2':'right')?1:0)-(held.has(r.i?'left2':'left')?1:0):0;
-  const {pace}=g.course;
+
   const speedScale=(222+pace)/222;
   const base=r.human?222+pace:(203+r.i*4+Math.sin(now*1.4+r.i)*13)*speedScale;
   let speed=(direction<0?-95:base+direction*88*speedScale)*(effect==='speed'?1.35:1);
   if(g.hard&&!r.human)speed*=1.12;
-  if(r.hitUntil>now)speed*=.53;
-  if(!r.human&&net&&net.x-r.distance<speed*(.30+r.i*.021)&&r.jumps===0)raceJump(r,now);
+  if(r.hitUntil>now)speed*=.32;
+  if(r.human&&r.stamina<28&&speed>0)speed*=.75+r.stamina/112;
+  if(!r.human&&net&&netX-r.distance<speed*(.30+r.i*.021)&&r.jumps===0)raceJump(r,now);
   r.distance=Math.max(0,r.distance+speed*dt);
 
   if(r.jumps){
    r.height=Math.max(0,r.height+r.velocity*dt);r.velocity-=1180*dt;
    if(r.height===0&&r.velocity<0)r.jumps=r.velocity=0;
   }
-  if(net&&previous<net.x&&r.distance>=net.x){
+  if(net&&previous<netX&&r.distance>=netX){
    r.net++;
    if(r.height<net.height){
     if(effect==='shield'){
@@ -399,7 +438,7 @@ function updateRunners(now,dt){
    }
   }
   updateRaceBonus(r,now);
-  if(r.distance>=finishLine)finishers.push({r,fraction:(finishLine-previous)/Math.max(1,r.distance-previous)});
+  if(finalCourse&&r.distance>=finishLine)finishers.push({r,fraction:(finishLine-previous)/Math.max(1,r.distance-previous)});
  }
  for(const {r} of finishers.sort((a,b)=>a.fraction-b.fraction)){
   r.rank=++g.finishers;r.points+=rankBonus[r.rank-1];
@@ -411,14 +450,18 @@ function updateRunners(now,dt){
  g.cameraDistance+=(Math.max(-116,focus-140)-g.cameraDistance)*Math.min(1,dt*3.8);
  if(humans.every(r=>!r.hearts||r.rank)){
   const order=humans.filter(r=>r.rank).sort((a,b)=>a.rank-b.rank);
-  g.score+=Math.max(...humans.map(r=>r.points));
+  g.score=Math.max(...humans.map(r=>r.points));
   const details=humans.map(r=>(r.i+1)+'P '+(r.rank?r.rank+'위 · 순위 보너스 +'+rankBonus[r.rank-1]+'점':'탈락')).join(' / ');
   if(!order.length)finishGame(details,'over');
-  else if(!g.endless&&g.round>=g.limit)finishGame(g.round+'코스 완주 · '+details,'clear');
-  else{
-   g.courseResult={details,next:now+3};
-   held.clear();
-  }
+  else finishGame(g.round+'코스 완주 · '+details,'clear');
+  return;
+ }
+ const leader=Math.max(...g.runners.map(r=>r.distance));
+ if(!finalCourse&&leader>=finishLine){
+  g.courseStart=finishLine;g.round++;
+  g.course=raceCourses[Math.min(g.round-1,courseCount-1)];
+  for(const r of g.runners)r.net=0;
+  g.raceStageUntil=now+1.5;
  }
 }
 function update(now){
@@ -556,7 +599,8 @@ function update(now){
 function drawRunners(now){
  const camera=g.cameraDistance;
  const ballRadius=art.ballRadius(W,H);
- const {finish:finishLine,obstacles}=g.course;
+ const {finish,obstacles}=g.course;
+ const finishLine=g.courseStart+finish;
  art.backdrop(c,1,W,H,now,{x:camera*.014,y:0});
  const ranking=[...g.runners].sort((a,b)=>(a.rank||5)-(b.rank||5)||b.distance-a.distance);
  c.save();c.strokeStyle='#fff3cdb0';c.setLineDash([24,16]);c.lineDashOffset=-camera%40;
@@ -566,19 +610,19 @@ function drawRunners(now){
  c.restore();
  const {frontBottom,frontTop}=art.netGeometry(W,H);
  for(const net of obstacles){
-  const x=net.x-camera;if(x< -100||x>W+100)continue;
+  const x=g.courseStart+net.x-camera;if(x< -100||x>W+100)continue;
   c.save();c.translate(x,raceGround+22);
   c.scale(1,net.height/(frontBottom.y-frontTop.y));c.translate(-frontBottom.x,-frontBottom.y);
   art.net(c,W,H);c.restore();
  }
  const goal=finishLine-camera;
- if(goal> -20&&goal<W)for(let j=0;j<16;j++)
+ if(!g.endless&&g.round===g.limit&&goal> -20&&goal<W)for(let j=0;j<16;j++)
   rect(goal+j%2*7,raceGround-30+Math.floor(j/2)*7,7,7,(j%2+Math.floor(j/2))%2?'#fff6dc':'#2d4147');
  for(const r of [...g.runners].reverse()){
   const lane=raceGround+runnerDepth[r.i],x=r.distance-camera;
   if(x>-55&&x<W+55){
-   art.actor(c,r.id,x,lane-r.height,r.human?110:99,!r.hearts?4:r.jumps?2:0,
-    {facing:1,run:r.hearts&&!r.rank&&!r.jumps?Math.floor(now*15):-1,alpha:r.hearts?1:.45});
+   art.actor(c,r.id,x,lane-r.height,r.human?110:99,!r.hearts||r.hitUntil>now?4:r.attackUntil>now?3:r.jumps?2:0,
+    {facing:1,run:r.hearts&&!r.rank&&!r.jumps&&!(r.attackUntil>now)&&!(r.hitUntil>now)?Math.floor(now*15):-1,alpha:r.hearts?1:.45});
    if(r.human)text((r.i+1)+'P',x,lane-r.height-94,16);
   }
   if(r.ball&&r.ball.y!==undefined)art.ball(c,r.ball.x-camera,lane-r.ball.y,ballRadius,now*4);
@@ -589,29 +633,40 @@ function drawRunners(now){
    const hudX=r.i?560:145;
    text((r.i+1)+'P · '+(ranking.indexOf(r)+1)+'위 · '+r.points+'점',hudX,30,23,'#ffdf86');
    text('♥'.repeat(r.hearts)+'♡'.repeat(3-r.hearts)+'   공 '+r.balls+'/3 · 누적 '+r.totalBalls,hudX,53,19,'#ffadb9');
+   rect(hudX-61,62,122,7,'#163047');
+   rect(hudX-61,62,122*r.stamina/100,7,r.stamina<28?'#ff8b6b':'#72e1f1');
+   text('스태미너 '+Math.ceil(r.stamina)+'%',hudX,82,13,'#b9f3ff');
    const effect=r.roulette?raceEffects[rouletteIndex(r.roulette,now)]:r.effect?.until>now?r.effect:null;
    if(r.roulette){
     const active=rouletteIndex(r.roulette,now);
     for(const [index,item] of raceEffects.entries()){
      c.save();c.globalAlpha=index===active?1:.42;
-     rect(hudX-54+index*28,64,24,7,item.color);c.restore();
+     rect(hudX-54+index*28,88,24,7,item.color);c.restore();
     }
    }
    if(effect){
-    const label=r.roulette?(r.roulette.stop===null?'점프로 정지 · ':'룰렛 · ')+effect.name:
+    const label=r.roulette?(r.roulette.stop===null?'공격으로 정지 · ':'룰렛 · ')+effect.name:
      effect.name+' · '+Math.ceil(effect.until-now)+'초';
-    text(label,hudX,90,17,effect.color);
+    text(label,hudX,109,17,effect.color);
    }
   }
  }
  art.foreground(c,1,W,H,now,{x:camera*.018,y:0});
- const leader=Math.max(...g.runners.map(r=>r.distance));
- text('골인까지 '+Math.max(0,100-Math.floor(leader/finishLine*100))+'%',W/2,100,17);
- if(g.courseResult){
-  rect(105,128,W-210,105,'#173846e8');
-  text(g.round+'코스 골인! · 누적 '+g.score.toLocaleString()+'점',W/2,164,25,'#ffdf86');
-  text(g.courseResult.details,W/2,194,17);text('다음 코스 준비',W/2,219,16);
+ if(g.water){
+  const x=g.water.x-camera,y=raceGround-Math.max(14,150-(now-g.water.at)*165);
+  c.save();c.translate(x,y);c.fillStyle='#77dafa';c.strokeStyle='#e6ffff';c.lineWidth=2;
+  c.beginPath();c.moveTo(0,-14);c.bezierCurveTo(17,5,8,14,0,14);c.bezierCurveTo(-8,14,-17,5,0,-14);c.fill();c.stroke();c.restore();
  }
+ if(g.raceImpact&&now-g.raceImpact.at<.26){
+  const {x,y}=g.raceImpact;const age=now-g.raceImpact.at;
+  c.save();c.translate(x-camera,y);c.globalAlpha=1-age/.26;c.strokeStyle='#fff0a5';c.lineWidth=4;
+  for(let i=0;i<8;i++){
+   const angle=i*Math.PI/4,inner=8+age*37,outer=22+age*65;
+   c.beginPath();c.moveTo(Math.cos(angle)*inner,Math.sin(angle)*inner);c.lineTo(Math.cos(angle)*outer,Math.sin(angle)*outer);c.stroke();
+  }
+  c.restore();
+ }
+ if(now<(g.raceStageUntil??0))text('스테이지 '+g.round+' · 페이스 상승',W/2,166,29,'#ffdf86');
 }
 
 function draw(now){
@@ -736,7 +791,8 @@ function down(action){
  held.add(action);
  const side=action==='attack2'||action==='jump2'?1:0;
  if(mode===1){
-  if(!g.courseResult&&(action.startsWith('attack')||action.startsWith('jump')))raceJump(g.runners[side],now);
+  if(action.startsWith('attack'))raceAttack(g.runners[side],now);
+  else if(action.startsWith('jump'))raceJump(g.runners[side],now);
  }else if(action==='attack'||action==='attack2'&&g.tossPair){
   if(mode===0)g.tossBuffer[side]=shotCore.get(14,0)===0?8:4;
   else{
