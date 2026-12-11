@@ -252,10 +252,10 @@ const raceCourses=Array.from({length:courseCount},(_,index)=>{
  })};
 });
 const shotLessons=[
- {direction:4, name:'상단 스파이크', key:'↑ 또는 W', stick:'위', x:100, feed:124, vx:-2},
- {direction:8, name:'하단 스파이크', key:'↓ 또는 S', stick:'아래', x:175, feed:164, vx:1},
- {direction:2, name:'앞 공격', key:'→ 또는 D', stick:'오른쪽', x:148, feed:167, vx:-1},
- {direction:1, name:'뒤 공격', key:'← 또는 A', stick:'왼쪽', x:175, feed:164, vx:1}
+ {direction:4, name:'상단 스파이크', cue:'위로 공격', x:100, feed:124, vx:-2},
+ {direction:8, name:'하단 스파이크', cue:'아래로 공격', x:175, feed:164, vx:1},
+ {direction:2, name:'앞 공격', cue:'앞으로 공격', x:148, feed:167, vx:-1},
+ {direction:1, name:'뒤 공격', cue:'뒤로 공격', x:175, feed:164, vx:1}
 ];
 const tossesPerStage=7;
 const tossLevels=[
@@ -977,13 +977,8 @@ function draw(now){
     const attackWindow=airborne&&!g.shotStarted?shotCore.receive_probe(lesson.direction,3):-1;
     const timeIsRight=attackWindow===0;
     const targetReady=timeIsRight&&matches;
-    const touch=getComputedStyle(touchControls).display!=='none';
-    const jump=touch?'스틱을 위로 밀어 점프':'↑ 또는 W로 점프';
-    const attack=touch?'스틱 '+lesson.stick+' + 공격 버튼':lesson.key+'를 누른 채 Space';
     text(lesson.name,W/2,90,20,'#ffdf86');
-    text('1. '+jump+'   2. 공중에서 '+attack,W/2,113,16);
-    if(!g.shotStarted&&airborne)text(targetReady?'지금 '+(touch?'공격 버튼':'Space')+'!':
-     timeIsRight?'공에 닿기 전에 공격 방향을 맞추세요':'공에 닿기 전에 공격하세요',W/2,132,15,targetReady?'#a5ffc0':'#fff5de');
+    if(!g.shotStarted)text(airborne?lesson.cue:'점프',W/2,122,26,targetReady?'#a5ffc0':'#fff5de');
    }
   }
   if(mode===4&&!g.done&&!g.resolved){
