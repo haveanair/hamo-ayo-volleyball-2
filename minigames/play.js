@@ -199,7 +199,7 @@ const courseCount=5;
 const raceCourses=[.47,.60,.73,.86,1].map((length,index)=>{
  const finish=Math.round(4600*length);
  return {finish,obstacles:obstacles.filter(net=>net.x<finish-200)
-  .map(net=>({...net,height:Math.round(net.height*(.70+index*.075))}))};
+  .map(net=>({...net,height:56+Math.round(net.height*(.18+index*.055))}))};
 });
 const shotLessons=[
  {direction:0, name:'기본 토스', command:'↑ 점프 → 공격', setup:'뒤 코트 · 머리 위 공', x:72, feed:72, vx:0, target:350, radius:40},
@@ -298,7 +298,7 @@ function raceJump(runner,now){
  if(runner.roulette?.stop===null){runner.roulette.stop=now;return;}
  if(runner.jumps>=2)return;
  const power=runner.effect?.key==='jump'&&runner.effect.until>now?1.27:1;
- runner.velocity=(runner.jumps===0?420:350)*power;runner.jumps++;
+ runner.velocity=(runner.jumps===0?485:350)*power;runner.jumps++;
  if(runner.human){tone(460);vibrate('jump');}
 }
 function rouletteIndex(roulette,now){
@@ -348,7 +348,7 @@ function updateRunners(now,dt){
   let speed=(direction<0?-95:base+direction*88)*(effect==='speed'?1.35:effect==='slow'?.68:1);
   if(g.hard&&!r.human)speed*=1.12;
   if(r.hitUntil>now)speed*=.53;
-  if(!r.human&&net&&net.x-r.distance<speed*(.21+r.i*.021)&&r.jumps===0)raceJump(r,now);
+  if(!r.human&&net&&net.x-r.distance<speed*(.30+r.i*.021)&&r.jumps===0)raceJump(r,now);
   r.distance=Math.max(0,r.distance+speed*dt);
 
   if(r.jumps){
@@ -494,7 +494,7 @@ function drawRunners(now){
  c.restore();
  const {frontBottom,frontTop}=art.netGeometry(W,H);
  for(const net of obstacles){
-  const x=net.x-camera;if(x< -45||x>W+45)continue;
+  const x=net.x-camera;if(x< -100||x>W+100)continue;
   c.save();c.translate(x,raceGround+22);
   c.scale(1,net.height/(frontBottom.y-frontTop.y));c.translate(-frontBottom.x,-frontBottom.y);
   art.net(c,W,H);c.restore();
