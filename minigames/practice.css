@@ -115,6 +115,7 @@ body.expanded-view main {position:fixed;inset:0;}
 #top-ten {list-style:none;padding:0;margin:.65rem 0 0;font-variant-numeric:tabular-nums;}
 #top-ten li {display:grid;grid-template-columns:2.4em minmax(0,1fr) 5.5em;gap:.65em;padding:.25em .45em;border-bottom:1px solid #fff2;}
 #top-ten li span:nth-child(2) {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#top-ten time {display:block;font-size:.78em;color:#fff0c6;white-space:normal;}
 #top-ten li span:last-child {text-align:right;}
 #top-ten li:first-child,#top-ten .own {color:#ffcf73;}
 #top-ten .latest {background:#ffffff1c;}

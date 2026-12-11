@@ -29,23 +29,29 @@ const ownKey='hamo-ayo.minigames.player.v1';
 let player='나',rankings={};
 try{player=localStorage.getItem(ownKey)||player;rankings=JSON.parse(localStorage.getItem(rankingsKey)||'{}')||{};}catch{}
 const playerInput=byId('player');playerInput.value=player;
-playerInput.onchange=()=>{
- player=playerInput.value.trim()||'나';playerInput.value=player;
- try{localStorage.setItem(ownKey,player)}catch{}
- showRanks();
-};
+const rankEntry=byId('rank-entry');
+let pendingEntry=null;
 const arcadeNames=['하모','아요','논개','오소','김시민','진주별','남강바람','시장친구','성벽지기','강변산책'];
 const arcadeScores=[1900,1600,1350,1100,900,750,600,450,300,150];
+function rankBoard(entries){
+ const targets=arcadeNames.map((name,index)=>({player:name,score:arcadeScores[index],preset:true}));
+ return [...entries,...targets].sort((a,b)=>b.score-a.score||Number(Boolean(a.preset))-Number(Boolean(b.preset))).slice(0,10);
+}
 function showRanks(latest=null){
  const list=byId('top-ten');
  const entries=rankings[rankKey()]||[];
- const targets=arcadeNames.map((name,index)=>({player:name,score:arcadeScores[index],preset:true}));
- const board=[...entries,...targets].sort((a,b)=>b.score-a.score||Number(Boolean(a.preset))-Number(Boolean(b.preset))).slice(0,10);
+ const board=rankBoard(entries);
  list.replaceChildren();
  for(const [index,entry] of board.entries()){
   const li=document.createElement('li');
   for(const value of [String(index+1).padStart(2,'0'),entry.player,entry.score.toLocaleString()]){
    const column=document.createElement('span');column.textContent=value;li.append(column);
+  }
+  if(entry.finishedAt){
+   const time=document.createElement('time');
+   time.dateTime=entry.finishedAt;
+   time.textContent=new Date(entry.finishedAt).toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'short'});
+   li.children[1].append(time);
   }
   if(!entry.preset&&entry.player===player)li.classList.add('own');
   if(entry===latest)li.classList.add('latest');
@@ -54,19 +60,29 @@ function showRanks(latest=null){
  const best=entries.find(entry=>entry.player===player);
  byId('best').textContent=best?'내 최고 '+best.score.toLocaleString()+'점':'내 최고 기록 없음';
 }
-function recordScore(){
- const entry={player:g.player,score:g.score};
- const entries=rankings[rankKey()]||[];
- entries.push(entry);
+function recordScore(entry,key){
+ const entries=[...(rankings[key]||[]),entry];
  entries.sort((a,b)=>b.score-a.score);
  // Keep each player's best even if it falls below the visible ten.
  const published=entries.slice(0,10);
  for(const item of entries)if(!published.some(other=>other.player===item.player))published.push(item);
- rankings[rankKey()]=published;
- try{localStorage.setItem(rankingsKey,JSON.stringify(rankings))}catch{}
+ rankings[key]=published;
+ try{localStorage.setItem(rankingsKey,JSON.stringify(rankings));localStorage.setItem(ownKey,player)}catch{}
  showRanks(entry);
  return [...byId('top-ten').children].findIndex(item=>item.classList.contains('latest'))+1;
 }
+byId('rank-entry-form').onsubmit=event=>{
+ event.preventDefault();
+ const name=playerInput.value.trim();
+ if(!pendingEntry||!name)return;
+ const {key,entry}=pendingEntry;
+ player=entry.player=name;
+ const rank=recordScore(entry,key);
+ byId('result-rank').textContent=rank?'TOP 10 · '+rank+'위':'';
+ rankEntry.close();
+};
+byId('skip-rank-entry').onclick=()=>rankEntry.close();
+rankEntry.addEventListener('close',()=>{pendingEntry=null;byId('retry').focus({preventScroll:true});});
 const W=720;
 let H=370;
 let renderScale=1;
@@ -329,7 +345,7 @@ function launch(){
  const lives=mode>=3?5:3;
  g={tossPair:mode<=1&&selection.players==='two',hard:selection.difficulty!=='basic',
   endless:selection.difficulty==='endless',limit:courseCount,
-  player,score:0,combo:0,maxLives:lives,lives,round:0,diveSaves:0,tossSaves:0,drillClears:0,counterSaves:0,last:now,kickoff:now+3,note:''};
+  score:0,combo:0,maxLives:lives,lives,round:0,diveSaves:0,tossSaves:0,drillClears:0,counterSaves:0,last:now,kickoff:now+3,note:''};
  showSetup(false);held.clear();recentStickDirection=null;status.textContent='';playStageMusic();
  nextRound(g.kickoff);
 }
@@ -404,7 +420,9 @@ function finishGame(message,outcome='clear'){
  if(g.done)return;
  g.endedAt=g.last;g.done=true;
  g.note=message;
- const rank=recordScore();
+ const key=rankKey();
+ const entry={score:g.score,finishedAt:new Date().toISOString()};
+ const rank=rankBoard([...(rankings[key]||[]),entry]).indexOf(entry)+1;
  byId('result-game').textContent=games[mode][0];
  result.dataset.outcome=outcome;
  byId('result-title').textContent={over:'게임 오버',clear:'축하합니다! 클리어!',finish:'경기 종료'}[outcome];
@@ -417,6 +435,12 @@ function finishGame(message,outcome='clear'){
  document.body.classList.remove('playing');
  document.body.classList.add('show-result');
  held.clear();byId('retry').focus({preventScroll:true});
+ if(rank){
+  pendingEntry={key,entry};
+  playerInput.value='';
+  rankEntry.showModal();
+  playerInput.focus();
+ }
 
 }
 function practiceMask(side){
