@@ -1,10 +1,10 @@
 import {CombatEffects} from '../effects.js';
 import {vibrationPatterns} from '../vibration-patterns.js';
-import {Artwork} from '../art.js?v=fireworks-behind-fortress';
+import {Artwork} from '../art.js?v=solo-drills';
 const games=[
  ['하모와 아요 · 연속 토스','하모와 아요가 번갈아 공을 받아요. 공이 내려올 때 토스 버튼을 누르세요. 좌우로 움직여 공을 받습니다. 1인용에서는 하모를 조작하고 아요는 자동으로 받아요. 놓치면 기회 하나를 잃습니다.'],
  ['남강 장애물 조깅','4인 레이스입니다. 좌우로 앞뒤 이동을 하고 네트를 점프로 넘으세요. 점프 중에 다시 누르면 2단 점프. 내려오는 공을 3번 쳐내면 룰렛이 돌고 점프 버튼으로 멈춥니다. 1P는 A/D·Space, 2P는 방향키·Enter. 1위는 코스 클리어, 골인 순위별 보너스가 있습니다.'],
- ['오소 · 중앙시장 다이빙','낮게 오는 공 쪽으로 이동하다가, 방향과 공격을 함께 눌러 다이빙 리시브를 하세요.'],
+ ['오소 · 중앙시장 다이빙','낮게 오는 공을 방향과 공격으로 받아내세요. 단계마다 세 번 받아내면 다음 단계로 넘어가고, 기본은 다섯 단계까지 진행됩니다.'],
  ['파워덕질 · 코인 표적','공중에서 공격하면 공이 날아가고, 공격 순간의 방향에 따라 궤적이 달라집니다. 공을 건너편 표적에 떨어뜨리세요.'],
  ['김시민 · 진주성 반격','1·2레벨은 제자리 반격, 3·4레벨은 노란 위치로 이동 후 반격, 5레벨부터는 공 궤적을 보고 이동합니다. 공이 다가올 때 점프한 뒤 초록색 ‘지금 공격!’ 안내를 확인하세요. 키보드는 ↑ 또는 W로 점프, Space로 공격합니다.']
 ];
@@ -115,7 +115,7 @@ async function loadArt(){
   const image=new Image();image.src=new URL(file,artBase).href;
   await image.decode();art.images.set(file,image);
  }));
- const game=await fetch(new URL('public/game.wasm?v=shared-track-opening',artBase));
+ const game=await fetch(new URL('public/game.wasm?v=dive-five-levels',artBase));
  if(!game.ok)throw Error('공격 연습 코어');
  shotCore=(await WebAssembly.instantiate(await game.arrayBuffer())).instance.exports;
  art.ready=true;select(mode);
@@ -197,15 +197,16 @@ function launch(){
  const now=performance.now()/1000;
  g={tossPair:mode<=1&&selection.players==='two',hard:selection.difficulty!=='basic',
   endless:selection.difficulty==='endless',limit:selection.difficulty==='basic'?5:12,
-  player,score:0,combo:0,lives:3,round:0,last:now,kickoff:now+3,note:''};
+  player,score:0,combo:0,lives:3,round:0,diveSaves:0,last:now,kickoff:now+3,note:''};
  showSetup(false);held.clear();status.textContent='';
  nextRound(g.kickoff);
 }
 function nextRound(now){
- const round=g.round++;
+ const round=mode===2?Math.floor(g.diveSaves/3):g.round;
+ g.round=round+1;
  const counterPhase=round<2?0:round<4?1:2;
  const lane=defenderLanes[round%defenderLanes.length];
- Object.assign(g,{at:now,serveAt:now,resolved:false,resolvedAt:null,counterPhase:-1,shotAccumulator:0,pressed:[false,false],tossBuffer:[0,0],
+ Object.assign(g,{at:now,serveAt:now,resolved:false,resolvedAt:null,counterPhase:-1,shotAccumulator:0,pressed:[false,false],diveRebound:false,tossBuffer:[0,0],
   trail:[],lastHitter:0,shotStarted:false,endedAt:null,
   packet:{lane,counterPhase,targetX:[520,610,575][round%3]}});
  combat.reset();art.screenImpact=null;
@@ -217,7 +218,7 @@ function nextRound(now){
   g.cameraDistance=-116;g.finishers=0;return;
  }
  if(mode===4)shotCore.counter_practice(73);
- else shotCore.practice(mode===2?132:73,g.hard?2:0,mode);
+ else shotCore.practice(mode===2?132:73,mode===2?Math.min(round+(g.hard?2:0),6):g.hard?2:0,mode);
 }
 function resolve(success,now,quality=100){
  if(g.resolved)return;
@@ -331,9 +332,9 @@ function update(now){
  if(mode===0&&now<g.serveAt)return;
  if(g.resolved){
   if(now<g.next){
-   if(mode===4&&!g.done){
+   if((mode===4||mode===2&&g.diveRebound)&&!g.done){
     g.shotAccumulator+=dt;
-    while(g.shotAccumulator>=.04){
+    while(g.shotAccumulator>=.04&&(mode!==2||shotCore.get(6,0)===0)){
      shotCore.step(practiceMask(0),0);g.shotAccumulator-=.04;
      const phase=shotCore.get(17,0);
      if(phase===4)g.trail.push({x:shotCore.get(3,0)/432,y:art.worldY(shotCore.get(4,0),W,H)/H,super:true,time:now});
@@ -342,7 +343,7 @@ function update(now){
    }
    return;
   }
-  if(!g.endless&&g.round>=g.limit)finishGame('훈련 완료');else nextRound(now);
+  if(!g.endless&&(mode===2?g.diveSaves>=g.limit*3:g.round>=g.limit))finishGame('훈련 완료');else nextRound(now);
   return;
  }
  // Use the match engine's fixed 40 ms tick and its unmodified input masks.
@@ -371,7 +372,12 @@ function update(now){
    g.lastHitter=side;
    const contact=shotCore.get(46,side);
    if(mode===3&&side===0&&contact===3){g.shotStarted=true;vibrate('power');}
-   if(mode===2&&side===0&&contact===2){resolve(true,now,120);break;}
+   if(mode===2&&side===0&&contact===2){
+    g.diveSaves++;g.diveRebound=true;
+    resolve(true,now,120);g.next=now+1.7;
+    g.note='다이빙 성공! · '+((g.diveSaves-1)%3+1)+'/3';
+    break;
+   }
    if(mode===0&&contact===1)g.tossBuffer[side]=0;
    if(mode===0&&contact===1&&(side===0||g.tossPair)){
     g.combo++;
@@ -452,10 +458,10 @@ function draw(now){
  if(!g)return;
  update(now);
  const p=g.packet;
- const sceneTime=g.endedAt??(mode===4?now:g.resolvedAt??now);
+ const sceneTime=g.endedAt??(mode===4||mode===2&&g.diveRebound?now:g.resolvedAt??now);
  if(mode===1)drawRunners(sceneTime);
  else{
-  art.match(c,shotCore,mode===4?counterIds:[actors[mode],mode===0?'ayo':'hamo'],mode,sceneTime,
+  art.match(c,shotCore,mode===4?counterIds:(mode===0?[actors[mode],'ayo']:[actors[mode]]),mode,sceneTime,
    {w:W,h:H,particles:g.trail,effects:combat,lastHitter:g.lastHitter});
   if(mode===0&&now>=g.kickoff){
    const ballX=shotCore.get(3,0),side=ballX>=216?1:0;
@@ -503,6 +509,7 @@ function draw(now){
   c.strokeStyle='#fff5de';c.lineWidth=1.5;c.stroke();c.restore();
  }
  if(mode!==1)text('남은 기회 '+g.lives+'회',119,91,15,'#fff5de');
+ if(mode===2)text('리시브 '+(g.diveRebound?(g.diveSaves-1)%3+1:g.diveSaves%3)+' / 3',W/2,75,19);
  if(mode!==1){text(g.endless?'Lv. '+g.round:g.round+' / '+g.limit,65,69,17);text(g.score+'점',658,69,20);}
  text(g.note,360,353,20);
  flushText();

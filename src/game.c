@@ -165,6 +165,7 @@ void game_init(Game* game, GameMode mode, uint8_t cpu_level, uint8_t match_win_s
     game->voice_serial[0] = game->voice_serial[1] = 0;
     game->voice_cue[0] = game->voice_cue[1] = 0;
     game->toss_practice = 0;
+    game->solo_practice = 0;
     game->contacts[0] = game->contacts[1] = 0;
     game->contact_kind[0] = game->contact_kind[1] = 0;
     game->upper_hits[0] = game->upper_hits[1] = 0;
@@ -947,6 +948,7 @@ void game_tick(Game* game, PlayerInput player_one_input, PlayerInput player_two_
     }
     for(index = 0; index < 2; ++index) {
         Player* player = &game->players[index];
+        if(game->solo_practice && index == 1) continue;
         if(game->toss_practice &&
             (!inputs[index].toss_direction || game->ball.y_velocity <= 0 ||
              (game->ball.x >= WORLD_HALF_WIDTH) != player->is_right)) {

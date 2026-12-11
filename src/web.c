@@ -14,6 +14,7 @@ void practice(int x, int level, int drill) {
     g.ball.y = g.ball.previous_y = 42;
     g.ball.x_velocity = 0;
     g.ball.y_velocity = level;
+    g.solo_practice = drill == 2 || drill == 3;
     if (drill == 0) {
         g.toss_practice = 1;
         g.players[1].x = WORLD_WIDTH - x;
@@ -22,9 +23,9 @@ void practice(int x, int level, int drill) {
         g.ball.x_velocity = -1;
         g.ball.y_velocity = 0;
     } else if (drill == 2) {
-        g.ball.x = g.ball.previous_x = x + (level ? 154 : 136);
-        g.ball.y = g.ball.previous_y = 119;
-        g.ball.x_velocity = level ? -10 : -9;
+        g.ball.x = g.ball.previous_x = x + 136 + level * 3;
+        g.ball.y = g.ball.previous_y = 119 + level % 3 * 7;
+        g.ball.x_velocity = -9 - level / 2;
         g.ball.y_velocity = 0;
     }
 }
