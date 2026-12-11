@@ -353,9 +353,11 @@ function update(now){
   if(!g.endless&&(mode===2?g.diveSaves>=g.limit*3:g.round>=g.limit))finishGame('훈련 완료');else nextRound(now);
   return;
  }
- // Use the match engine's fixed 40 ms tick and its unmodified input masks.
+ // Basic toss uses a slower match clock so the on-screen cue leaves time to react.
+ const basicToss=mode===0&&!g.hard;
+ const tickInterval=basicToss?.08:.04;
  g.shotAccumulator+=dt;
- while(g.shotAccumulator>=.04){
+ while(g.shotAccumulator>=tickInterval){
   const before=[shotCore.get(14,0),shotCore.get(14,1)];
   const previousState=shotCore.get(2,0);
   const a=practiceMask(0)|(mode===0?(g.tossBuffer[0]>0?64:0):(g.pressed[0]?16:0));
@@ -365,7 +367,7 @@ function update(now){
    b=(landing<x-6?1:landing>x+6?2:0)|(ball>216?32:0);
   }
   shotCore.step(a,b);
-  g.pressed.fill(false);g.shotAccumulator-=.04;
+  g.pressed.fill(false);g.shotAccumulator-=tickInterval;
   for(let side=0;side<2;side++)g.tossBuffer[side]=Math.max(0,g.tossBuffer[side]-1);
   const phase=shotCore.get(17,0);
   if(phase!==g.counterPhase){
@@ -540,7 +542,7 @@ function down(action){
  if(mode===1){
   if(action.startsWith('attack')||action.startsWith('jump'))raceJump(g.runners[side],now);
  }else if(action==='attack'||action==='attack2'&&g.tossPair){
-  if(mode===0)g.tossBuffer[side]=shotCore.get(14,0)===0?5:3;
+  if(mode===0)g.tossBuffer[side]=shotCore.get(14,0)===0?8:4;
   else g.pressed[side]=true;
  }
 }
