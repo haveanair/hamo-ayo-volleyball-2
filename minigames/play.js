@@ -116,7 +116,7 @@ async function loadArt(){
   const image=new Image();image.src=new URL(file,artBase).href;
   await image.decode();art.images.set(file,image);
  }));
- const game=await fetch(new URL('public/game.wasm?v=trajectory-lessons',artBase));
+ const game=await fetch(new URL('public/game.wasm?v=trajectory-angle-window',artBase));
  if(!game.ok)throw Error('공격 연습 코어');
  shotCore=(await WebAssembly.instantiate(await game.arrayBuffer())).instance.exports;
  art.ready=true;select(mode);
@@ -202,11 +202,11 @@ const raceCourses=[.47,.60,.73,.86,1].map((length,index)=>{
   .map(net=>({...net,height:56+Math.round(net.height*(.18+index*.055))}))};
 });
 const shotLessons=[
- {direction:0, name:'기본 토스', command:'↑ 점프 → 공격', setup:'뒤 코트 · 머리 위 공', x:72, feed:72, vx:0, target:350, radius:40},
- {direction:2, name:'앞으로 토스', command:'↑ 점프 → → 방향 + 공격', setup:'중간 코트 · 앞에서 오는 공', x:100, feed:124, vx:-2, target:390, radius:24},
- {direction:1, name:'뒤로 토스', command:'↑ 점프 → ← 방향 + 공격', setup:'네트 쪽 · 뒤에서 오는 공', x:135, feed:108, vx:2, target:350, radius:15},
- {direction:4, name:'상단 토스', command:'↑ 점프 → ↑ 유지 + 공격', setup:'네트 앞 · 높이 띄워 깊게 착지', x:148, feed:167, vx:-1, target:403, radius:10},
- {direction:8, name:'아래로 토스', command:'↑ 점프 → ↓ 방향 + 공격', setup:'네트 바로 앞 · 아래로 눌러 깊게 보내기', x:175, feed:164, vx:1, target:375, radius:7}
+ {direction:0, name:'기본 토스', command:'↑ 점프 → 공격', setup:'뒤 코트 · 머리 위 공', x:72, feed:72, vx:0, target:350, radius:48},
+ {direction:2, name:'앞으로 토스', command:'↑ 점프 → → 방향 + 공격', setup:'중간 코트 · 앞에서 오는 공', x:100, feed:124, vx:-2, target:390, radius:32},
+ {direction:1, name:'뒤로 토스', command:'↑ 점프 → ← 방향 + 공격', setup:'네트 쪽 · 뒤에서 오는 공', x:135, feed:108, vx:2, target:375, radius:35},
+ {direction:4, name:'상단 토스', command:'↑ 점프 → ↑ 유지 + 공격', setup:'네트 앞 · 높이 띄워 깊게 착지', x:148, feed:167, vx:-1, target:403, radius:23},
+ {direction:8, name:'아래로 토스', command:'↑ 점프 → ↓ 방향 + 공격', setup:'네트 바로 앞 · 아래로 눌러 깊은 표적에 착지', x:175, feed:164, vx:1, target:375, radius:25}
 ];
 const rankBonus=[1500,950,600,300];
 const raceEffects=[
@@ -233,7 +233,7 @@ function nextRound(now){
  const lane=defenderLanes[round%defenderLanes.length];
  const lesson=shotLessons[round%shotLessons.length];
  Object.assign(g,{at:now,serveAt:now,resolved:false,resolvedAt:null,counterPhase:-1,shotAccumulator:0,pressed:[false,false],diveRebound:false,tossBuffer:[0,0],
-  trail:[],lastHitter:0,shotStarted:false,shotDirection:null,endedAt:null,
+  trail:[],lastHitter:0,shotStarted:false,shotDirection:null,guideUsed:false,guideUntil:0,endedAt:null,
   packet:{lane,counterPhase,lesson,targetX:lesson.target/432*W,targetRadius:lesson.radius/432*W}});
  combat.reset();art.screenImpact=null;
  if(mode===1){
@@ -410,6 +410,15 @@ function update(now){
  const tickInterval=.04;
  g.shotAccumulator+=dt;
  while(g.shotAccumulator>=tickInterval){
+  if(mode===3&&!g.hard&&!g.shotStarted&&!g.guideUsed&&shotCore.get(2,0)===1){
+   const lesson=g.packet.lesson;
+   if(shotCore.shot_target_probe(lesson.direction,lesson.target,lesson.radius,127)){
+    g.guideUsed=true;g.guideUntil=now+.48;
+   }
+  }
+  if(mode===3&&now<(g.guideUntil??0)&&!g.pressed[0]){
+   g.shotAccumulator=0;return;
+  }
   const before=[shotCore.get(14,0),shotCore.get(14,1)];
   const previousState=shotCore.get(2,0);
   const a=practiceMask(0)|(mode===0?(g.tossBuffer[0]>0?64:0):(g.pressed[0]?16:0));
@@ -585,15 +594,15 @@ function draw(now){
    if(!g.resolved){
     const airborne=shotCore.get(2,0)===1;
     const lesson=g.packet.lesson;
-    const probe=airborne?shotCore.receive_probe(lesson.direction,3):-1;
+    const targetReady=airborne&&shotCore.shot_target_probe(lesson.direction,lesson.target,lesson.radius,127);
     text(lesson.name+' · '+lesson.setup,360,90,20,'#ffdf86');
     if(g.shotStarted){
      const landingX=shotCore.get(47,0)/432*W-art.camera.x;
      c.beginPath();c.ellipse(landingX,FLOOR-25-art.camera.y,18,5,0,0,Math.PI*2);
      c.strokeStyle='#ffe67a';c.lineWidth=2;c.stroke();
     }
-    text(probe===0?'지금 공격! · 지정 방향 유지':
-     lesson.command,360,114,16,probe===0?'#a5ffc0':'#fff5de');
+    text(targetReady?'지금 공격! · 지정 방향 유지':
+     lesson.command,360,114,16,targetReady?'#a5ffc0':'#fff5de');
    }
   }
   if(mode===4&&!g.done&&!g.resolved){

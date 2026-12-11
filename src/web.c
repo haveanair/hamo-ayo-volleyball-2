@@ -89,6 +89,24 @@ int receive_probe(int mask, int kind) {
     return -1;
 }
 
+int shot_target_probe(int mask, int target, int radius, int vertical) {
+    Game trial = g;
+    PlayerInput action = input(mask | 16);
+    int hit = 0;
+    for (int tick = 0; tick < 90 && trial.rally_state == RALLY_ACTIVE; ++tick) {
+        game_tick(&trial, action, (PlayerInput){0});
+        action.action_pressed = 0;
+        if (trial.contacts[0] != g.contacts[0] && !hit) {
+            if (trial.contact_kind[0] != 3 ||
+                (vertical != 127 && trial.ball.y_velocity != vertical)) return 0;
+            hit = 1;
+        }
+    }
+    int error = trial.ball.x - target;
+    return hit && trial.rally_state != RALLY_ACTIVE && trial.ball.x > WORLD_HALF_WIDTH &&
+           error >= -radius && error <= radius;
+}
+
 void step(int a, int b) {
     g.roulette[0] = ((a >> 8) & 15) | ((a >> 14) & 112);
     g.roulette[1] = ((b >> 8) & 15) | ((b >> 14) & 112);
