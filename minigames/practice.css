@@ -125,3 +125,7 @@ body.show-result main {display:grid;background:#102337;overflow:auto;}
 #result .setup-buttons {flex-flow:row wrap;justify-content:center;gap:.7rem 1.2rem;margin-top:.5rem;}
 #result button {border:0;background:none;color:#fff3d7;font-size:clamp(1rem,3.6vmin,1.35rem);padding:.3em .45em;}
 #result button:is(:focus-visible,:hover){color:#ffcc68;outline:2px solid currentColor;outline-offset:3px;}
+
+#result[data-outcome="over"] #result-title {color:#ff92a2;}
+#result[data-outcome="clear"] #result-title {color:#a7ffd4;}
+#result-ranks {order:-1;}

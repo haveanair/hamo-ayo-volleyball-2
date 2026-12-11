@@ -205,10 +205,10 @@ const shotLessons=[
 ];
 const rankBonus=[1500,950,600,300];
 const raceEffects=[
- {name:'높은 점프',key:'jump'},
- {name:'이동 가속',key:'speed'},
- {name:'이동 감속',key:'slow'},
- {name:'하트 회복',key:'heal'}
+ {name:'높은 점프',key:'jump',color:'#65dcff'},
+ {name:'이동 가속',key:'speed',color:'#ffe46a'},
+ {name:'이동 감속',key:'slow',color:'#d8a1ff'},
+ {name:'하트 회복',key:'heal',color:'#ff91a6'}
 ];
 const raceGround=313;
 const runnerDepth=[12,4,-4,-12];
@@ -262,21 +262,23 @@ function loseAttempt(message){
  g.lives--;g.combo=0;
  g.note=message+' · 남은 기회 '+g.lives+'회';
  tone(180);
- if(g.lives===0)finishGame('남은 기회 소진');
+ if(g.lives===0)finishGame('남은 기회 소진','over');
 }
-function finishGame(message){
+function finishGame(message,outcome='clear'){
  if(g.done)return;
  g.endedAt=g.last;g.done=true;
  g.note=message;
  const rank=recordScore();
  byId('result-game').textContent=games[mode][0];
+ result.dataset.outcome=outcome;
+ byId('result-title').textContent={over:'게임 오버',clear:'축하합니다! 클리어!',finish:'경기 종료'}[outcome];
  byId('result-message').textContent=message;
  byId('result-score').textContent=g.score.toLocaleString()+'점';
  byId('result-rank').textContent=rank?'TOP 10 · '+rank+'위':'';
  result.hidden=false;
  document.body.classList.remove('playing');
  document.body.classList.add('show-result');
- held.clear();byId('retry').focus({preventScroll:true});
+ held.clear();byId('result-ranks').focus({preventScroll:true});
 
 }
 function practiceMask(side){
@@ -362,7 +364,7 @@ function updateRunners(now,dt){
   const order=humans.filter(r=>r.rank).sort((a,b)=>a.rank-b.rank);
   g.score=Math.max(...humans.map(r=>r.points));
   const details=humans.map(r=>(r.i+1)+'P '+(r.rank?r.rank+'위 · 순위 보너스 +'+rankBonus[r.rank-1]+'점':'탈락')).join(' / ');
-  finishGame((order[0]?.rank===1?'코스 클리어! · ':'')+details);
+  finishGame(details,order[0]?.rank===1?'clear':order.length?'finish':'over');
  }
 }
 function update(now){
@@ -496,9 +498,19 @@ function drawRunners(now){
    const hudX=r.i?560:145;
    text((r.i+1)+'P · '+(ranking.indexOf(r)+1)+'위 · '+r.points+'점',hudX,30,23,'#ffdf86');
    text('♥'.repeat(r.hearts)+'♡'.repeat(3-r.hearts)+'   공 '+r.balls+'/3',hudX,53,19,'#ffadb9');
-   const effect=r.roulette?(r.roulette.stop===null?'룰렛 · 점프로 정지':'룰렛')+' · '+raceEffects[rouletteIndex(r.roulette,now)].name:
-    r.effect?.until>now?r.effect.name+' · '+Math.ceil(r.effect.until-now)+'초':'';
-   if(effect)text(effect,hudX,77,17,'#fff3ac');
+   const effect=r.roulette?raceEffects[rouletteIndex(r.roulette,now)]:r.effect?.until>now?r.effect:null;
+   if(r.roulette){
+    const active=rouletteIndex(r.roulette,now);
+    for(const [index,item] of raceEffects.entries()){
+     c.save();c.globalAlpha=index===active?1:.42;
+     rect(hudX-54+index*28,64,24,7,item.color);c.restore();
+    }
+   }
+   if(effect){
+    const label=r.roulette?(r.roulette.stop===null?'점프로 정지 · ':'룰렛 · ')+effect.name:
+     effect.name+' · '+Math.ceil(effect.until-now)+'초';
+    text(label,hudX,90,17,effect.color);
+   }
   }
  }
  art.foreground(c,1,W,H,now,{x:camera*.018,y:0});
