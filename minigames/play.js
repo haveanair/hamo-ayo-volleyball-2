@@ -238,6 +238,7 @@ function launch(){
  nextRound(g.kickoff);
 }
 function nextRound(now){
+ const previousRound=g.round;
  const round=mode===0?Math.floor(g.tossSaves/4):mode===2?Math.floor(g.diveSaves/3):mode>=3?g.drillClears:g.round;
  g.round=round+1;
  const counterPhase=round<2?0:round<4?1:2;
@@ -245,6 +246,7 @@ function nextRound(now){
  const lesson=shotLessons[round%shotLessons.length];
  Object.assign(g,{at:now,serveAt:now,resolved:false,resolvedAt:null,counterPhase:-1,shotAccumulator:0,pressed:[false,false],diveRebound:false,tossBuffer:[0,0],
   trail:[],lastHitter:0,shotStarted:false,shotDirection:null,hitMask:null,shotMask:null,guideUsed:false,guideUntil:0,endedAt:null,
+  stageIntroUntil:previousRound!==g.round?now+1.8:now,
   packet:{lane,counterPhase,lesson,targetX:lesson.target/432*W,targetRadius:lesson.radius/432*W}});
  combat.reset();art.screenImpact=null;
  if(mode===1){
@@ -259,18 +261,18 @@ function nextRound(now){
  if(mode===0){
   const toss=tossLevels[round%tossLevels.length];
   shotCore.practice(toss.x,toss.height,0,toss.feed,toss.vx);
-  g.serveAt=now+.85;
-  g.note='레벨 '+g.round+' · '+toss.name;
+  g.serveAt=Math.max(now+.85,g.stageIntroUntil);
+  g.note='';
  }else if(mode===4)shotCore.counter_practice(73);
  else if(mode===3)shotCore.practice(lesson.x,0,3,lesson.feed,lesson.vx);
  else shotCore.practice(mode===2?132:73,mode===2?Math.min(round+(g.hard?2:0),6):g.hard?2:0,mode);
 
  if(mode===2){
   const newLevel=g.diveSaves%3===0;
-  g.serveAt=now+(newLevel?1.2:.65);
+  g.serveAt=Math.max(now+(newLevel?1.2:.65),g.stageIntroUntil);
   g.note=newLevel?'레벨 '+g.round+' · 다이빙 준비':'다음 공 준비';
  }
- if(mode===3)g.serveAt=now+.85;
+ if(mode===3)g.serveAt=Math.max(now+.85,g.stageIntroUntil);
 }
 function resolve(success,now,quality=100){
  if(g.resolved)return;
@@ -410,6 +412,7 @@ function updateRunners(now,dt){
 function update(now){
  if(g.done||now<g.kickoff)return;
  const dt=clamp(now-Math.max(g.last,g.kickoff),0,.18);g.last=now;
+ if(now<g.stageIntroUntil)return;
  if(mode===1){updateRunners(now,dt);return;}
  if((mode===0||mode===2||mode===3)&&now<g.serveAt)return;
  if(g.resolved){
@@ -570,7 +573,7 @@ function drawRunners(now){
  }
  art.foreground(c,1,W,H,now,{x:camera*.018,y:0});
  const leader=Math.max(...g.runners.map(r=>r.distance));
- text('코스 '+g.round+(g.endless?'':' / '+g.limit)+' · 골인까지 '+Math.max(0,100-Math.floor(leader/finishLine*100))+'%',W/2,100,17);
+ text('골인까지 '+Math.max(0,100-Math.floor(leader/finishLine*100))+'%',W/2,100,17);
  if(g.courseResult){
   rect(105,128,W-210,105,'#173846e8');
   text(g.round+'코스 골인! · 누적 '+g.score.toLocaleString()+'점',W/2,164,25,'#ffdf86');
@@ -605,7 +608,7 @@ function draw(now){
     c.beginPath();c.ellipse(markerX,FLOOR-25-art.camera.y,18,5,0,0,Math.PI*2);
     c.strokeStyle='#ffe67a';c.lineWidth=2;c.stroke();
    }
-   text(now<g.serveAt?'다음 공 준비':active?(side+1)+'P · '+(approaching||early?'지금 토스!':shotCore.get(14,0)===0?'첫 공 · '+tossLevels[(g.round-1)%tossLevels.length].name:'낙하 지점으로 이동'):'아요가 받을 차례',W/2,105,21,(approaching||early)&&active?'#a5ffc0':'#ffdf86');
+   if(now>=g.stageIntroUntil)text(now<g.serveAt?'다음 공 준비':active?(side+1)+'P · '+(approaching||early?'지금 토스!':shotCore.get(14,0)===0?'첫 공 · '+tossLevels[(g.round-1)%tossLevels.length].name:'낙하 지점으로 이동'):'아요가 받을 차례',W/2,105,21,(approaching||early)&&active?'#a5ffc0':'#ffdf86');
   }
   if(mode===2&&!g.resolved&&now>=g.kickoff){
    const ready=now>=g.serveAt;
@@ -674,7 +677,17 @@ function draw(now){
   text('리시브 '+saves+' / 3',W/2,81,19);
  }
  if(mode===0)text('토스 '+(g.tossSaves%4)+' / 4',W/2,77,18);
- if(mode!==1){text(g.endless?'Lv. '+g.round:g.round+' / '+g.limit,65,69,17);text(g.score+'점',658,69,20);}
+ if(mode!==1)text(g.score+'점',658,69,20);
+ const stage='스테이지 '+g.round+(g.endless?'':' / '+g.limit);
+ const stageName=mode===0?tossLevels[(g.round-1)%tossLevels.length].name:
+  mode===1?'남강 레이스':mode===2?'다이빙 리시브':
+  mode===3?g.packet.lesson.name:['제자리 반격','표시 위치로 이동','공 궤적 읽기'][g.packet.counterPhase];
+ text(stage+' · '+stageName,W/2,32,21,'#ffdf86');
+ if(now>=g.kickoff+.42&&now<g.stageIntroUntil){
+  rect(118,122,W-236,110,'#173846ed');
+  text(stage,W/2,162,34,'#ffdf86');
+  text(stageName,W/2,200,25);
+ }
  text(g.note,360,353,20);
  flushText();
 
