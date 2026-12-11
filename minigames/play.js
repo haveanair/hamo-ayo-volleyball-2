@@ -1009,9 +1009,11 @@ function draw(now){
     c.save();c.translate(-art.camera.x,-art.camera.y);c.strokeStyle='#fbd769';c.fillStyle='#ffd25a4d';c.lineWidth=3;
     c.beginPath();c.ellipse(p.lane,FLOOR+2,36,8,0,0,Math.PI*2);c.fill();c.stroke();c.restore();
    }
-   rect(204,119,312,16,'#172a42');
-   rect(489,119,27,16,'#538b5c');
-   if(probe>=0)rect(204+312*(1-Math.min(probe,11)/11)-2,115,4,24,probe===0?'#9effba':'#fff3cf');
+   const gaugeWidth=224,gaugeLeft=(W-gaugeWidth)/2,gaugeTop=120;
+   const successWidth=gaugeWidth/11;
+   rect(gaugeLeft,gaugeTop,gaugeWidth,11,'#172a42');
+   rect(gaugeLeft+gaugeWidth-successWidth,gaugeTop,successWidth,11,'#538b5c');
+   if(probe>=0)rect(gaugeLeft+gaugeWidth*(1-Math.min(probe,11)/11)-2,gaugeTop-3,4,17,probe===0?'#9effba':'#fff3cf');
    const jumpReady=probe<0&&shotCore.counter_probe(practiceMask(0)|4)>=0;
    text(probe===0?'지금 공격!':probe>0?'공격까지 '+probe+'프레임':jumpReady?'지금 점프!':g.counterPhase<4?'공 발사 준비':'공 접근 중',W/2,168,21,probe===0?'#9effba':'#ffc962');
   }
