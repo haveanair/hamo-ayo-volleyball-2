@@ -116,7 +116,7 @@ async function loadArt(){
   const image=new Image();image.src=new URL(file,artBase).href;
   await image.decode();art.images.set(file,image);
  }));
- const game=await fetch(new URL('public/game.wasm?v=forward-super',artBase));
+ const game=await fetch(new URL('public/game.wasm?v=normal-power-drills',artBase));
  if(!game.ok)throw Error('공격 연습 코어');
  shotCore=(await WebAssembly.instantiate(await game.arrayBuffer())).instance.exports;
  art.ready=true;select(mode);
@@ -205,7 +205,7 @@ const shotLessons=[
  {direction:0, name:'기본 토스', command:'↑ 점프 → 공격', setup:'뒤 코트 · 머리 위 공', x:72, feed:72, vx:0, target:350, radius:48},
  {direction:2, name:'앞으로 토스', command:'↑ 점프 → → 방향 + 공격', setup:'중간 코트 · 앞에서 오는 공', x:100, feed:124, vx:-2, target:390, radius:32},
  {direction:1, name:'뒤로 토스', command:'↑ 점프 → ← 방향 + 공격', setup:'네트 쪽 · 뒤에서 오는 공', x:135, feed:108, vx:2, target:375, radius:35},
- {direction:6, superShot:true, name:'앞으로 슈퍼볼', command:'↑ 점프 → ↑와 →를 함께 유지 + 공격', setup:'게이지 최대 · 전방으로 초필살기', x:148, feed:167, vx:-1, target:403, radius:23},
+ {direction:6, name:'전방 상단 파워슛', command:'↑ 점프 → ↑와 →를 함께 유지 + 공격', setup:'네트 앞 · 앞으로 높게 띄워 짧게 착지', x:148, feed:167, vx:-1, target:270, radius:24},
  {direction:8, name:'아래로 토스', command:'↑ 점프 → ↓ 방향 + 공격', setup:'네트 바로 앞 · 아래로 눌러 깊은 표적에 착지', x:175, feed:164, vx:1, target:375, radius:25}
 ];
 const rankBonus=[1500,950,600,300];
@@ -246,7 +246,7 @@ function nextRound(now){
   g.cameraDistance=-116;g.finishers=0;return;
  }
  if(mode===4)shotCore.counter_practice(73);
- else if(mode===3)shotCore.practice(lesson.x,lesson.superShot?1:0,3,lesson.feed,lesson.vx);
+ else if(mode===3)shotCore.practice(lesson.x,0,3,lesson.feed,lesson.vx);
  else shotCore.practice(mode===2?132:73,mode===2?Math.min(round+(g.hard?2:0),6):g.hard?2:0,mode);
  if(mode===0)g.serveAt=now+.6;
  if(mode===2){
@@ -435,7 +435,7 @@ function update(now){
   const phase=shotCore.get(17,0);
   if(phase!==g.counterPhase){
    g.counterPhase=phase;
-   if(mode===4||mode===3)combat.change(phase,mode===3?actors[mode]:counterIds[shotCore.get(19,0)],shotCore,now,y=>art.worldY(y,W,H)/H);
+   if(mode===4)combat.change(phase,counterIds[shotCore.get(19,0)],shotCore,now,y=>art.worldY(y,W,H)/H);
    if(phase===4){playMatchSound(launchAudio);vibrate('launch');}
   }
   if(previousState!==shotCore.get(2,0)&&shotCore.get(2,0)===1)tone(460);
@@ -463,12 +463,6 @@ function update(now){
    g.trail.push({x:shotCore.get(3,0)/432,y:art.worldY(shotCore.get(4,0),W,H)/H,super:phase>0,time:now});
   }
   g.trail=g.trail.filter(sample=>now-sample.time<1.35);
-  if(mode===3&&g.packet.lesson.superShot&&shotCore.get(21,0)>0){
-   const success=shotCore.get(16,0)>0&&g.hitMask===g.packet.lesson.direction&&
-    Math.abs(shotCore.get(26,0)-g.packet.lesson.target)<=g.packet.lesson.radius;
-   resolve(success,now,160);if(success)g.note='앞으로 슈퍼볼 성공!';
-   break;
-  }
   if(mode===4&&shotCore.get(22,0)>0){resolve(true,now,160);g.next=now+1.1;g.note='반격 성공!';playMatchSound(counterAudio);break;}
   if(mode===4&&shotCore.get(21,0)>0){
    resolve(false,now);
@@ -485,7 +479,7 @@ function update(now){
    else {
     const practiceHit=mode===3&&g.shotStarted&&landing>W/2;
     const lesson=g.packet.lesson;
-    const directionMatches=g.shotDirection===lesson.direction;
+    const directionMatches=lesson.direction===6?g.shotDirection===4&&g.hitMask===6:g.shotDirection===lesson.direction;
     const success=mode===3&&practiceHit&&directionMatches&&error<=g.packet.targetRadius;
     resolve(success,now,Math.max(100,180-Math.floor(error)));
     if(mode===3&&!g.done)g.note=!g.shotStarted?'점프한 뒤 공중에서 공격하세요':
@@ -599,7 +593,6 @@ function draw(now){
   if(mode===3){
    c.save();c.translate(-art.camera.x,-art.camera.y);c.fillStyle='#cc607188';c.strokeStyle='#ffe477';c.lineWidth=3;
    c.beginPath();c.ellipse(p.targetX,art.worldY(252,W,H),p.targetRadius,10,0,0,Math.PI*2);c.fill();c.stroke();c.restore();
-   if(g.packet.lesson.superShot)text(shotCore.get(7,0)===10?'필살기 MAX':'슈퍼볼 발동',W/2,139,17);
    if(!g.resolved){
     const airborne=shotCore.get(2,0)===1;
     const lesson=g.packet.lesson;

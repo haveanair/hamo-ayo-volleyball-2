@@ -15,10 +15,6 @@ void practice(int x, int level, int drill, int feed_x, int feed_velocity) {
     g.ball.x_velocity = 0;
     g.ball.y_velocity = level;
     g.solo_practice = drill == 2 || drill == 3;
-    if (drill == 3 && level > 0) {
-        g.charge[0] = 10;
-        g.players[1].x = 400;
-    }
     if (drill == 3 && feed_x > 0) {
         g.ball.x = g.ball.previous_x = feed_x;
         g.ball.x_velocity = feed_velocity;
@@ -97,13 +93,9 @@ int shot_target_probe(int mask, int target, int radius, int vertical) {
     Game trial = g;
     PlayerInput action = input(mask | 16);
     int hit = 0;
-    for (int tick = 0; tick < 150 && trial.rally_state == RALLY_ACTIVE; ++tick) {
+    for (int tick = 0; tick < 90 && trial.rally_state == RALLY_ACTIVE; ++tick) {
         game_tick(&trial, action, (PlayerInput){0});
         action.action_pressed = 0;
-        if (trial.impact_serial != g.impact_serial && trial.supers_used[0] != g.supers_used[0]) {
-            int impact_error = trial.impact_x - target;
-            return impact_error >= -radius && impact_error <= radius;
-        }
         if (trial.contacts[0] != g.contacts[0] && !hit) {
             if (trial.contact_kind[0] != 3 ||
                 (vertical != 127 && trial.ball.y_velocity != vertical)) return 0;
