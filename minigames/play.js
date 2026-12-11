@@ -10,20 +10,19 @@ const games=[
 ];
 const byId=id=>document.getElementById(id);
 const canvas=byId('court'),c=canvas.getContext('2d'),status=byId('status');
-const menu=byId('menu'),help=byId('help');
+const help=byId('help');
+const selection={difficulty:'basic',players:'one',runners:['hamo','ayo']};
 const rankingsKey='hamo-ayo.minigames.volleyball.top10.v3';
 let unlocks={miniBasic:0,miniHard:0};
 try{unlocks=JSON.parse(localStorage.getItem('hamo-ayo-web.v1')||'{}')||unlocks;}catch{}
-const difficulty=byId('difficulty');
 const hasMode=(stage,level)=>{
  if(level==='basic')return true;
  return Boolean((unlocks[level==='endless'?'miniHard':'miniBasic']|0)&(1<<stage));
 };
 const rankKey=()=>{
  const game=mode===2?'market-dive':mode===3?'arcade-trajectory':mode;
- return difficulty.value==='basic'?game:game+'-'+difficulty.value;
+ return selection.difficulty==='basic'?game:game+'-'+selection.difficulty;
 };
-difficulty.onchange=()=>{g=null;showSetup(true);held.clear();showRanks();};
 const ownKey='hamo-ayo.minigames.player.v1';
 let player='나',rankings={};
 try{player=localStorage.getItem(ownKey)||player;rankings=JSON.parse(localStorage.getItem(rankingsKey)||'{}')||{};}catch{}
@@ -117,10 +116,6 @@ async function loadArt(){
  art.ready=true;select(mode);
 }
 const touchControls=byId('touch-controls');
-const tossPlayers=byId('toss-players');
-const runnerPicks=[byId('runner-1'),byId('runner-2')];
-for(const picker of runnerPicks)for(const [id,name] of Object.entries({hamo:'하모',ayo:'아요',nongae:'논개',oso:'오소',kimsimin:'김시민'}))picker.add(new Option(name,id));
-runnerPicks[1].value='ayo';
 const held=new Set();
 let mode=0,g=null,audio=null;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
@@ -168,34 +163,25 @@ new MutationObserver(syncFullscreen).observe(document.body,{attributes:true,attr
 syncFullscreen();
 function select(index){
  mode=index;g=null;showSetup(true);held.clear();help.textContent=games[index][1];
- difficulty.value='basic';
- for(const option of difficulty.options)option.disabled=!hasMode(index,option.value);
+ selection.difficulty='basic';
  startButton.disabled=!art.ready;
  status.textContent='';
- menu.value=String(index);
- tossPlayers.hidden=index>1;
- runnerPicks[0].hidden=index!==1;runnerPicks[1].hidden=index!==1||tossPlayers.value!=='two';
  document.body.dataset.runner=String(index===1);
  for(const button of touchControls.querySelectorAll('button')){const action=index===1?'점프':index===0?'토스':'공격';button.textContent=(button.dataset.action==='attack2'?'2P ':'')+action;button.setAttribute('aria-label',button.textContent);}
- document.body.dataset.tossPair=String(index<=1&&tossPlayers.value==='two');
+ document.body.dataset.tossPair=String(index<=1&&selection.players==='two');
  showRanks();
  syncArcade();
 }
-games.forEach(([name],i)=>{
- const option=document.createElement('option');option.textContent=name;option.value=String(i);menu.append(option);
-});
-menu.onchange=()=>select(Number(menu.value));
-tossPlayers.onchange=()=>{g=null;showSetup(true);held.clear();runnerPicks[1].hidden=mode!==1||tossPlayers.value!=='two';document.body.dataset.tossPair=String(tossPlayers.value==='two');};
 byId('show-help').onclick=()=>byId('help-dialog').showModal();
 byId('show-ranks').onclick=()=>{showRanks();byId('rank-dialog').showModal();};
 const counterIds=['kimsimin','ayo'];
 const obstacles=[540,990,1460,1820,2350,2720,3180,3610,4040];
 const finishLine=4480;
 function launch(){
- if(!art.ready||!hasMode(mode,difficulty.value))return;
+ if(!art.ready||!hasMode(mode,selection.difficulty))return;
  const now=performance.now()/1000;
- g={tossPair:mode<=1&&tossPlayers.value==='two',hard:difficulty.value!=='basic',
-  endless:difficulty.value==='endless',limit:difficulty.value==='basic'?5:12,
+ g={tossPair:mode<=1&&selection.players==='two',hard:selection.difficulty!=='basic',
+  endless:selection.difficulty==='endless',limit:selection.difficulty==='basic'?5:12,
   player,score:0,combo:0,lives:3,round:0,last:now,kickoff:now+3,note:''};
  showSetup(false);held.clear();status.textContent='';
  nextRound(g.kickoff);
@@ -209,7 +195,7 @@ function nextRound(now){
   packet:{lane,counterPhase,targetX:[520,610,575][round%3]}});
  combat.reset();art.screenImpact=null;
  if(mode===1){
-  g.runners=runnerPicks.slice(0,g.tossPair?2:1).map(picker=>({id:picker.value,distance:0,height:0,velocity:0,alive:true}));
+  g.runners=selection.runners.slice(0,g.tossPair?2:1).map(id=>({id,distance:0,height:0,velocity:0,alive:true}));
   g.decorativeBall=null;g.nextDrop=now+2+Math.random()*2;return;
  }
  if(mode===4)shotCore.counter_practice(73);
@@ -463,8 +449,9 @@ for(const [action,label] of [['attack','공격'],['attack2','2P 공격']]){
 window.addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]'))return;
  if(e.code==='Escape'&&g&&!g.done){e.preventDefault();select(mode);return;}
- if(e.target.closest('input,button,select,a')||!controls[e.code])return;
+ if(!controls[e.code])return;
  if(!g||g.done){
+  if(e.target.closest('input,button,a'))return;
   if(!e.repeat&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();launch();}
   return;
  }
@@ -474,21 +461,28 @@ window.addEventListener('keyup',e=>held.delete(controlFor(e.code)));
 window.addEventListener('blur',()=>held.clear());
 byId('leave-practice').onclick=()=>select(mode);
 byId('start').onclick=()=>{launch();byId('start').blur();};
-const optionMenus=[menu,difficulty,tossPlayers,...runnerPicks];
-const stepButtons=new Map();
-for(const selectBox of optionMenus){
- const row=document.createElement('div');row.className='arcade-row';
+const characters=Object.entries({hamo:'하모',ayo:'아요',nongae:'논개',oso:'오소',kimsimin:'김시민'});
+const difficultyChoices=[['basic','기본'],['hard','어려움'],['endless','엔들리스']];
+const menuRows=[
+ bindArcadeRow('menu','게임 선택',()=>games.map(([name],index)=>[index,name]),()=>mode,select),
+ bindArcadeRow('difficulty','난이도',()=>difficultyChoices.filter(([level])=>hasMode(mode,level)),
+  ()=>selection.difficulty,level=>{selection.difficulty=level;g=null;status.textContent='';showRanks();}),
+ bindArcadeRow('toss-players','플레이 인원',()=>[['one','1인용'],['two','2인용']],
+  ()=>selection.players,players=>{selection.players=players;g=null;status.textContent='';document.body.dataset.tossPair=String(players==='two');},()=>mode<=1),
+ ...selection.runners.map((_,side)=>bindArcadeRow('runner-'+(side+1),(side+1)+'P 달리기 캐릭터',
+  ()=>characters,()=>selection.runners[side],id=>{selection.runners[side]=id;},()=>mode===1&&(!side||selection.players==='two')))
+];
+function bindArcadeRow(id,label,choices,current,change,visible=()=>true){
+ const row=byId(id);
  const previous=document.createElement('button'),next=document.createElement('button');
  previous.type=next.type='button';previous.textContent='‹';next.textContent='›';
- const label=selectBox.getAttribute('aria-label');
  previous.setAttribute('aria-label',label+' 이전');next.setAttribute('aria-label',label+' 다음');
  const value=document.createElement('span');value.className='arcade-value';value.setAttribute('aria-live','polite');
  function step(direction){
-  const options=[...selectBox.options].filter(option=>!option.disabled);
-  const index=options.findIndex(option=>option.selected);
-  if(options.length<2)return;
-  selectBox.value=options[(index+direction+options.length)%options.length].value;
-  selectBox.dispatchEvent(new Event('change'));syncArcade();
+  const entries=choices();
+  if(entries.length<2)return;
+  const index=entries.findIndex(([id])=>id===current());
+  change(entries[(index+direction+entries.length)%entries.length][0]);syncArcade();
  }
  previous.onclick=()=>step(-1);next.onclick=()=>step(1);
  row.append(previous,value,next);
@@ -497,16 +491,14 @@ for(const selectBox of optionMenus){
    event.preventDefault();step(event.code==='ArrowLeft'?-1:1);
   }
  });
- selectBox.before(row);selectBox.classList.add('menu-state');
- stepButtons.set(selectBox,{row,previous,next,value,label});
+ return ()=>{
+  const entries=choices();
+  row.hidden=!visible();
+  value.textContent=(id==='menu'?'':label+' · ')+(entries.find(([id])=>id===current())?.[1]??'');
+  previous.disabled=next.disabled=entries.length<2;
+ };
 }
-function syncArcade(){
- for(const [selectBox,{row,previous,next,value,label}] of stepButtons){
-  row.hidden=selectBox.hidden;
-  value.textContent=(selectBox===menu?'':label+' · ')+(selectBox.selectedOptions[0]?.textContent??'');
-  previous.disabled=next.disabled=[...selectBox.options].filter(option=>!option.disabled).length<2;
- }
-}
+function syncArcade(){for(const refresh of menuRows)refresh();}
 setup.addEventListener('keydown',event=>{
  if(!['ArrowUp','ArrowDown'].includes(event.code))return;
  const items=[...setup.querySelectorAll('button:not(:disabled),a')].filter(item=>item.getClientRects().length);
@@ -515,8 +507,6 @@ setup.addEventListener('keydown',event=>{
  const current=items.indexOf(document.activeElement),delta=event.code==='ArrowUp'?-1:1;
  items[(current+delta+items.length)%items.length].focus();
 });
-const setupObserver=new MutationObserver(syncArcade);
-for(const item of optionMenus)setupObserver.observe(item,{attributes:true,attributeFilter:['hidden'],subtree:true});
 select(0);
 loadArt().catch(error=>{status.textContent='본편 그래픽을 불러오지 못했습니다. '+error.message;});
 requestAnimationFrame(function frame(now){draw(now/1000);requestAnimationFrame(frame);});
