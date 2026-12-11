@@ -415,6 +415,7 @@ function update(now){
 }
 function drawRunners(now){
  const camera=g.cameraDistance;
+ const ballRadius=art.ballRadius(W,H);
  art.backdrop(c,1,W,H,now,{x:camera*.014,y:0});
  const ranking=[...g.runners].sort((a,b)=>(a.rank||5)-(b.rank||5)||b.distance-a.distance);
  c.save();c.strokeStyle='#fff3cdb0';c.setLineDash([24,16]);c.lineDashOffset=-camera%40;
@@ -426,7 +427,7 @@ function drawRunners(now){
  for(const net of obstacles){
   const x=net.x-camera;if(x< -45||x>W+45)continue;
   c.save();c.translate(x,raceGround+22);
-  c.scale(.76,net.height/(frontBottom.y-frontTop.y));c.translate(-frontBottom.x,-frontBottom.y);
+  c.scale(1,net.height/(frontBottom.y-frontTop.y));c.translate(-frontBottom.x,-frontBottom.y);
   art.net(c,W,H);c.restore();
  }
  const goal=finishLine-camera;
@@ -439,9 +440,9 @@ function drawRunners(now){
     {facing:1,run:r.hearts&&!r.rank&&!r.jumps?Math.floor(now*15):-1,alpha:r.hearts?1:.45});
    if(r.human)text((r.i+1)+'P',x,lane-r.height-94,16);
   }
-  if(r.ball&&r.ball.y!==undefined)art.ball(c,r.ball.x-camera,lane-r.ball.y,11,now*4);
+  if(r.ball&&r.ball.y!==undefined)art.ball(c,r.ball.x-camera,lane-r.ball.y,ballRadius,now*4);
   if(r.hitBall&&now-r.hitBall.at<.44){
-   const age=now-r.hitBall.at;art.ball(c,r.hitBall.x-camera+age*160,lane-r.hitBall.y-age*150+age*age*260,11,now*8);
+   const age=now-r.hitBall.at;art.ball(c,r.hitBall.x-camera+age*160,lane-r.hitBall.y-age*150+age*age*260,ballRadius,now*8);
   }
   if(r.human){
    const hudX=r.i?560:145;
