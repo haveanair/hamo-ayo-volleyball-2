@@ -252,11 +252,11 @@ const raceCourses=Array.from({length:courseCount},(_,index)=>{
  })};
 });
 const shotLessons=[
- {direction:0, name:'기본 토스', command:'↑ 점프 → 공격', setup:'뒤 코트 · 머리 위 공', x:72, feed:72, vx:0, target:350, radius:48},
- {direction:2, name:'앞으로 토스', command:'↑ 점프 → → 방향 + 공격', setup:'중간 코트 · 앞에서 오는 공', x:100, feed:124, vx:-2, target:390, radius:32},
- {direction:1, name:'뒤로 토스', command:'↑ 점프 → ← 방향 + 공격', setup:'네트 쪽 · 뒤에서 오는 공', x:135, feed:108, vx:2, target:375, radius:35},
- {direction:6, name:'전방 상단 파워슛', command:'↑ 점프 → ↑와 →를 함께 유지 + 공격', setup:'네트 앞 · 앞으로 높게 띄워 짧게 착지', x:148, feed:167, vx:-1, target:270, radius:24},
- {direction:8, name:'아래로 토스', command:'↑ 점프 → ↓ 방향 + 공격', setup:'네트 바로 앞 · 아래로 눌러 깊은 표적에 착지', x:175, feed:164, vx:1, target:375, radius:25}
+ {direction:0, name:'공중 공격', command:'점프한 뒤 방향을 떼고 공격', setup:'머리 위 공', x:72, feed:72, vx:0},
+ {direction:4, name:'상단 스파이크', command:'점프한 뒤 위 방향을 유지하며 공격', setup:'앞에서 다가오는 공', x:100, feed:124, vx:-2},
+ {direction:8, name:'하단 스파이크', command:'점프한 뒤 아래 방향을 유지하며 공격', setup:'네트 앞으로 들어오는 공', x:175, feed:164, vx:1},
+ {direction:0, name:'이동 후 공중 공격', command:'공 아래로 이동한 뒤 점프 · 공중에서 공격', setup:'네트 앞으로 흐르는 공', x:148, feed:167, vx:-1},
+ {direction:4, name:'이동 후 상단 스파이크', command:'공 아래로 이동한 뒤 점프 · 위 방향 + 공격', setup:'네트 앞을 지나는 공', x:175, feed:164, vx:1}
 ];
 const tossesPerStage=7;
 const tossLevels=[
@@ -301,7 +301,7 @@ function nextRound(now){
  const lesson=shotLessons[round%shotLessons.length];
  Object.assign(g,{at:now,serveAt:now,resolved:false,resolvedAt:null,counterPhase:-1,shotAccumulator:0,pressed:[false,false],diveRebound:false,tossBuffer:[0,0],
   queuedDive:null,
-  trail:[],lastHitter:0,coins:[],coinsTaken:0,shotStarted:false,shotDirection:null,hitMask:null,shotMask:null,shotQueuedUntil:0,jumpQueuedUntil:0,queuedShotMask:0,guideUsed:false,guideUntil:0,endedAt:null,
+  trail:[],lastHitter:0,coins:[],coinsTaken:0,shotStarted:false,shotDirection:null,shotMask:null,shotQueuedUntil:0,jumpQueuedUntil:0,queuedShotMask:0,guideUsed:false,guideUntil:0,endedAt:null,
   stageIntroUntil:previousRound!==g.round?now+1.8:now,
   packet:{lane,counterPhase,lesson,diveVariant:g.diveSaves%3}});
  combat.reset();art.screenImpact=null;
@@ -530,10 +530,9 @@ function planShotCoins(lesson){
   for(let i=0;i<delay;i++)shotGuideCore.step(0,0);
   shotGuideCore.step(4,0);
   for(let tick=0;tick<18&&shotGuideCore.get(2,0)===1;tick++){
-   if(shotGuideCore.shot_target_probe(lesson.direction,lesson.target,lesson.radius,127)){
-    const coins=sampleShotCoins(shotGuideCore);
-    if(coins.length)return coins;
-   }
+   shotGuideCore.shot_target_probe(lesson.direction,216,216,127);
+   const coins=sampleShotCoins(shotGuideCore);
+   if(coins.length)return coins;
    shotGuideCore.step(0,0);
   }
  }
@@ -557,7 +556,7 @@ function sampleShotCoins(engine){
 
 function alignShotCoins(mask){
  const {direction}=g.packet.lesson;
- if((mask&15)!==direction)return;
+ if((mask&12)!==direction)return;
  // Use the live ball and player state when predicting the commanded shot.
  // The engine retains the simulated flight samples even on a short landing.
  shotCore.shot_target_probe(mask,216,216,127);
@@ -616,12 +615,12 @@ function update(now){
   return;
  }
  const tickInterval=.04;
- g.shotAccumulator+=dt;
+ g.shotAccumulator+=mode===3&&!g.hard&&!g.shotStarted?dt*.75:dt;
  while(g.shotAccumulator>=tickInterval){
   if(mode===3&&!g.hard&&!g.shotStarted&&!g.guideUsed&&shotCore.get(2,0)===1){
    const lesson=g.packet.lesson;
    if(shotCore.receive_probe(lesson.direction,3)===0){
-    g.guideUsed=true;g.guideUntil=now+.48;
+    g.guideUsed=true;g.guideUntil=now+.85;
    }
   }
   if(mode===3&&g.shotQueuedUntil){
@@ -667,7 +666,7 @@ function update(now){
    if(shotCore.get(14,side)===before[side])continue;
    g.lastHitter=side;
    const contact=shotCore.get(46,side);
-   if(mode===3&&side===0&&contact===3){g.note='파워슛 발동!';g.shotStarted=true;g.shotDirection=shotCore.get(50,0);g.hitMask=g.shotMask;vibrate('power');}
+   if(mode===3&&side===0&&contact===3){g.note='파워슛 발동!';g.shotStarted=true;const direction=shotCore.get(50,0);g.shotDirection=direction&12;vibrate('power');}
    if(mode===2&&side===0&&contact===2){
     g.diveSaves++;g.diveRebound=true;
     resolve(true,now,120);g.next=now+2.5;
@@ -727,7 +726,7 @@ function update(now){
    }
    else {
     const lesson=g.packet.lesson;
-    const directionMatches=lesson.direction===6?g.shotDirection===4&&g.hitMask===6:g.shotDirection===lesson.direction;
+    const directionMatches=g.shotDirection===lesson.direction;
     const success=mode===3&&g.shotStarted&&directionMatches;
     const coinBonus=g.coinsTaken*30;
     resolve(success,now,100+coinBonus);
@@ -980,11 +979,11 @@ function draw(now){
     const airborne=shotCore.get(2,0)===1;
     const lesson=g.packet.lesson;
     const heldMask=practiceMask(0);
-    const matches=(heldMask&15)===lesson.direction;
+    const matches=(heldMask&12)===lesson.direction;
     const timeIsRight=airborne&&!g.shotStarted&&shotCore.receive_probe(lesson.direction,3)===0;
-    const targetReady=timeIsRight&&(matches||!g.hard&&heldMask===0);
+    const targetReady=timeIsRight&&matches;
     text(lesson.name+' · '+lesson.setup,360,90,20,'#ffdf86');
-    text(targetReady?(matches?'지금 공격!':'지금 공격! · 안내 방향 보조'):timeIsRight?'먼저 지정 방향을 맞추세요 · '+lesson.command:
+    text(targetReady?'지금 공격!':timeIsRight?'먼저 지정 방향을 맞추세요 · '+lesson.command:
      lesson.command,360,114,16,targetReady?'#a5ffc0':'#fff5de');
    }
   }
@@ -1082,17 +1081,13 @@ function down(action){
     const state=shotCore.get(2,0);
     if(state!==1){
      if(!g.hard&&state===0&&((mask&4)||g.jumpQueuedUntil>now)){
-      g.queuedShotMask=mask&3?mask:lesson.direction;g.shotQueuedUntil=Math.max(now,g.serveAt)+.55;
+      g.queuedShotMask=mask;g.shotQueuedUntil=Math.max(now,g.serveAt)+.85;
       g.note='점프와 공격 입력 받음';
      }else g.note='먼저 점프한 뒤 공중에서 공격하세요';
      return;
     }
-    if(!g.hard&&mask===0&&shotCore.receive_probe(lesson.direction,3)===0){
-     g.shotQueuedUntil=0;g.shotMask=lesson.direction;
-     g.pressed[side]=true;return;
-    }
     if(!g.hard&&shotCore.receive_probe(mask,3)!==0){
-     g.queuedShotMask=mask;g.shotQueuedUntil=now+.48;
+     g.queuedShotMask=mask;g.shotQueuedUntil=now+.85;
      g.note='공격 입력 받음 · 공이 가까워지면 발동';
      return;
     }
