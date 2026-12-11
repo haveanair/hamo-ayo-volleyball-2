@@ -652,7 +652,23 @@ function drawRaceBackdrop(now,distance){
  }
 }
 function drawRaceForeground(now,distance){
- const file=art.layers[1]?.foregroundBottom;
+ const layers=art.layers[1];
+ if(!layers)return;
+ const canopyFile=layers.canopy||layers.foreground;
+ const canopy=art.images.get(canopyFile);
+ if(canopy){
+  for(const side of [0,1]){
+   const part=art.foregroundPart(canopyFile,side,false)||art.foregroundPart(canopyFile,0,false);
+   if(!part)continue;
+   const height=H*.27;
+   const tile=raceStrip('canopy'+side,canopy,part.x,part.y,part.w,part.h,height*part.w/part.h,height,true);
+   const anchor=side?W*.76:-tile.width*.22;
+   c.save();c.filter='blur(1.1px)';
+   c.drawImage(tile,Math.round(anchor),Math.round(-height*.17));
+   c.restore();
+  }
+ }
+ const file=layers.foregroundBottom;
  if(!file)return;
  const source=art.images.get(file);
  for(const side of [0,1]){
@@ -661,7 +677,7 @@ function drawRaceForeground(now,distance){
   const height=H*.20,width=height*region.w/region.h;
   const tile=raceStrip('flowers'+side,source,region.x,region.y,region.w,region.h,width,height,true);
   c.save();c.filter='blur(1.2px)';
-  drawRaceStrip(tile,distance,1.23,H-height*.61+Math.sin(now*.8+side)*2,Math.max(W*.57,tile.width*.92));
+  drawRaceStrip(tile,distance,.66,H-height*.61+Math.sin(now*.8+side)*2,Math.max(W*.57,tile.width*.92));
   c.restore();
  }
 }
