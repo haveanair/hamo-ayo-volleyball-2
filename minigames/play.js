@@ -1000,7 +1000,7 @@ function draw(now){
     const timeIsRight=attackWindow===0;
     const targetReady=timeIsRight&&matches;
     text(lesson.name,W/2,90,20,'#ffdf86');
-    if(!g.shotStarted)text(airborne?lesson.cue:'점프',W/2,122,26,targetReady?'#a5ffc0':'#fff5de');
+    if(!g.shotStarted)text('점프 · '+lesson.cue,W/2,122,26,targetReady?'#a5ffc0':'#fff5de');
    }
   }
   if(mode===4&&!g.done&&!g.resolved){
