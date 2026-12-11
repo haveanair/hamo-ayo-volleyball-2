@@ -134,3 +134,9 @@ body.show-result main {display:grid;background:#102337;overflow:auto;}
  color:#994f08;
  text-shadow:0 0 8px #ffda7880,0 1px 0 #fff;
 }
+
+/* Extend the stage artwork into fullscreen letterboxing. */
+:fullscreen :is(.playing,.show-result) .court-frame,
+body.expanded-view:is(.playing,.show-result) .court-frame {
+ background:var(--stage-art) center / cover no-repeat;
+}
