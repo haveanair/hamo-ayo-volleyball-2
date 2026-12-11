@@ -146,14 +146,26 @@ function tone(hz){
  }catch{}
 }
 const overlayText=[];
+const hudObstacles=[];
 function text(...args){overlayText.push(args);}
+function reserveHud(x,y,width,height){
+ hudObstacles.push({left:x,right:x+width,top:y,bottom:y+height});
+}
 function flushText(announcement){
  const labels=overlayText.splice(0);
+ const occupied=hudObstacles.splice(0);
  if(announcement){
   for(const args of announcement)paintText(...args);
   return;
  }
- const occupied=[];
+ const court=canvas.getBoundingClientRect();
+ for(const control of document.querySelectorAll('#fullscreen,#leave-practice,#pause-practice,#touch-controls button,.practice-stick')){
+  const bounds=control.getBoundingClientRect();
+  if(!bounds.width||!bounds.height)continue;
+  const sx=W/court.width,sy=H/court.height;
+  occupied.push({left:(bounds.left-court.left)*sx-4,right:(bounds.right-court.left)*sx+4,
+   top:(bounds.top-court.top)*sy-4,bottom:(bounds.bottom-court.top)*sy+4});
+ }
  for(const [message,x,y,size=23,color] of labels.sort((a,b)=>a[2]-b[2])){
   if(!message)continue;
   c.font=size+'px Jua, sans-serif';
@@ -162,12 +174,13 @@ function flushText(announcement){
   const center=clamp(x,halfWidth,W-halfWidth);
   const ascent=Math.max(size*.78,metrics.actualBoundingBoxAscent)+3;
   const descent=Math.max(size*.18,metrics.actualBoundingBoxDescent)+3;
-  let baseline=clamp(y,ascent,H-descent);
-  let overlap;
-  while((overlap=occupied.find(box=>center+halfWidth>box.left&&center-halfWidth<box.right&&baseline-ascent<box.bottom&&baseline+descent>box.top))){
-   baseline=overlap.bottom+ascent+2;
-  }
-  if(baseline+descent>H)continue;
+  const column=occupied.filter(box=>center+halfWidth>box.left&&center-halfWidth<box.right);
+  const desired=clamp(y,ascent,H-descent);
+  const candidates=[desired,...column.flatMap(box=>[box.bottom+ascent+2,box.top-descent-2])];
+  const baseline=candidates.sort((a,b)=>Math.abs(a-desired)-Math.abs(b-desired)).find(candidate=>
+   candidate>=ascent&&candidate+descent<=H&&
+   column.every(box=>candidate-ascent>=box.bottom||candidate+descent<=box.top));
+  if(baseline===undefined)continue;
   occupied.push({left:center-halfWidth,right:center+halfWidth,top:baseline-ascent,bottom:baseline+descent});
   paintText(message,center,baseline,size,color);
  }
@@ -883,10 +896,12 @@ function drawRunners(now){
    text((r.i+1)+'P · '+(ranking.indexOf(r)+1)+'위 · '+r.points+'점',hudX,30,23,'#ffdf86');
    text('♥'.repeat(r.hearts)+'♡'.repeat(3-r.hearts)+'   공 '+r.balls+'/3 · 누적 '+r.totalBalls,hudX,53,19,'#ffadb9');
    rect(hudX-61,62,122,7,'#163047');
+   reserveHud(hudX-61,61,122,9);
    rect(hudX-61,62,122*r.stamina/100,7,r.stamina<28?'#ff8b6b':'#72e1f1');
    text('스태미너 '+Math.ceil(r.stamina)+'%',hudX,82,13,'#b9f3ff');
    const effect=r.roulette?raceEffects[rouletteIndex(r.roulette,now)]:r.effect?.until>now?r.effect:null;
    if(r.roulette){
+    reserveHud(hudX-54,87,108,9);
     const active=rouletteIndex(r.roulette,now);
     for(const [index,item] of raceEffects.entries()){
      c.save();c.globalAlpha=index===active?1:.42;
@@ -1011,6 +1026,7 @@ function draw(now){
    }
    const gaugeWidth=224,gaugeLeft=(W-gaugeWidth)/2,gaugeTop=120;
    const successWidth=gaugeWidth/11;
+   reserveHud(gaugeLeft-3,gaugeTop-4,gaugeWidth+6,19);
    rect(gaugeLeft,gaugeTop,gaugeWidth,11,'#172a42');
    rect(gaugeLeft+gaugeWidth-successWidth,gaugeTop,successWidth,11,'#538b5c');
    if(probe>=0)rect(gaugeLeft+gaugeWidth*(1-Math.min(probe,11)/11)-2,gaugeTop-3,4,17,probe===0?'#9effba':'#fff3cf');
@@ -1032,6 +1048,7 @@ function draw(now){
   c.fillStyle=i<g.lives?'#ff637b':'#364658';c.fill();
   c.strokeStyle='#fff5de';c.lineWidth=1.5;c.stroke();c.restore();
  }
+ if(mode!==1)reserveHud(16,76,g.maxLives*20,22);
  if(mode!==1)text('남은 기회 '+g.lives+'회',119+(g.maxLives-3)*20,91,15,'#fff5de');
  if(mode===4){
   const count=g.counterSaves%3|| (g.counterDefeat?3:0);
@@ -1040,6 +1057,7 @@ function draw(now){
  if(mode===2){
   text(['네트 앞 낮은 공','뒤 코트 높은 공','빠른 잔상공'][g.packet.diveVariant],W/2,54,16,'#ffdf86');
   const saves=g.diveRebound?(g.diveSaves-1)%3+1:g.diveSaves%3;
+  reserveHud(W/2-27,59,54,12);
   for(let i=0;i<3;i++){
    c.beginPath();c.arc(W/2+(i-1)*20,65,5,0,Math.PI*2);
    c.fillStyle=i<saves?'#6cebb0':'#243c44';c.fill();
