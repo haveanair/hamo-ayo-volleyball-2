@@ -147,6 +147,24 @@ function paintText(message,x,y,size=23,color='#fff4db'){
 function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);}
 const setup=byId('setup');
 const result=byId('result');
+const pauseButton=byId('pause-practice');
+const pauseDialog=byId('practice-paused');
+let pausedAt=null, pausedDuration=0;
+function practiceTime(now=performance.now()){
+ return ((pausedAt??now)-pausedDuration)/1000;
+}
+pauseButton.onclick=()=>{
+ if(!g||g.done||!setup.hidden||pausedAt!==null)return;
+ pausedAt=performance.now();held.clear();actionKeys.clear();
+ g.pressed.fill(false);g.tossBuffer.fill(0);
+ stageMusic.pause();pauseDialog.showModal();
+};
+pauseDialog.onclose=()=>{
+ if(pausedAt===null)return;
+ pausedDuration+=performance.now()-pausedAt;pausedAt=null;
+ if(g&&!g.done&&setup.hidden)playStageMusic();
+};
+byId('practice-resume').onclick=()=>pauseDialog.close();
 const actionKeys=new Set();
 let resultInputAfter=0;
 let resultKeyDown=null;
@@ -259,7 +277,7 @@ const raceGround=313;
 const runnerDepth=[12,4,-4,-12];
 function launch(){
  if(!art.ready||!hasMode(mode,selection.difficulty))return;
- const now=performance.now()/1000;
+ const now=practiceTime();
  g={tossPair:mode<=1&&selection.players==='two',hard:selection.difficulty!=='basic',
   endless:selection.difficulty==='endless',limit:courseCount,
   player,score:0,combo:0,maxLives:mode===4?5:3,lives:mode===4?5:3,round:0,diveSaves:0,tossSaves:0,drillClears:0,counterSaves:0,last:now,kickoff:now+3,note:''};
@@ -518,13 +536,20 @@ function update(now){
  if(mode===1){updateRunners(now,dt);return;}
  if((mode===0||mode===2||mode===3)&&now<g.serveAt)return;
  if(g.resolved){
+  if(mode===4&&g.counterReturn&&!g.counterDefeat){
+   g.returnX+=dt*950;
+   g.trail.push({x:g.returnX/W,y:g.returnY/H,super:true,time:now});
+   g.trail=g.trail.filter(sample=>now-sample.time<.28);
+   if(g.returnX<W+art.ballRadius(W,H)+35)return;
+   nextRound(now);return;
+  }
   if(now<g.next||mode===4&&g.counterReturn&&(shotCore.get(6,0)===0||art.screenImpact)){
    if((mode===4&&g.counterReturn||mode===2&&g.diveRebound)&&!g.done){
     g.shotAccumulator+=dt;
     while(g.shotAccumulator>=.04&&shotCore.get(6,0)===0){
      const beforeImpact=shotCore.get(27,0);
      shotCore.step(practiceMask(0),0);g.shotAccumulator-=.04;
-     if(mode===4&&!g.counterDefeat)shotCore.release_practice_return();
+
      const phase=shotCore.get(17,0);
      if(mode===4&&phase!==g.counterPhase){
       g.counterPhase=phase;
@@ -633,6 +658,10 @@ function update(now){
   if(mode===4&&shotCore.get(22,0)>0){
    g.counterSaves++;g.counterReturn=true;
    g.counterDefeat=g.counterSaves%3===0;
+   if(!g.counterDefeat){
+    g.returnX=shotCore.get(3,0)/432*W;
+    g.returnY=art.worldY(shotCore.get(4,0),W,H);
+   }
    resolve(true,now,160);
    g.next=now+(g.counterDefeat?9.2:.9);
    g.note='반격 성공! · '+((g.counterSaves-1)%3+1)+'/3';
@@ -836,7 +865,14 @@ function draw(now){
  else{
   const entrance=mode===4&&g.counterEntranceAt!==null?
    clamp((now-g.counterEntranceAt)/1.1,0,1):1;
-  art.match(c,shotCore,mode===4?['kimsimin',g.counterOpponent[0]]:(mode===0?[actors[mode],'ayo']:[actors[mode]]),mode,sceneTime,
+  const visualCore=mode===4&&g.counterReturn&&!g.counterDefeat?{
+   get(field,side){
+    if(field===3)return g.returnX/W*432;
+    if(field===17)return 0;
+    return shotCore.get(field,side);
+   }
+  }:shotCore;
+  art.match(c,visualCore,mode===4?['kimsimin',g.counterOpponent[0]]:(mode===0?[actors[mode],'ayo']:[actors[mode]]),mode,sceneTime,
    {w:W,h:H,particles:g.trail,effects:combat,lastHitter:g.lastHitter,opponentOffset:W*.52*(1-entrance)**2,
     onScreenImpact:mode===4&&g.counterDefeat?()=>{playMatchSound(impactAudio);vibrate('screen');}:null});
   if(mode===0&&now>=g.kickoff){
@@ -955,7 +991,7 @@ function draw(now){
 }
 function down(action){
  if(!g||g.done)return;
- const now=performance.now()/1000;
+ const now=practiceTime();
  if(now<g.kickoff)return;
  held.add(action);
  if(mode===3&&action==='jump'&&shotCore.get(2,0)===0)g.jumpQueuedUntil=Math.max(now,g.serveAt)+.32;
@@ -1039,7 +1075,7 @@ window.addEventListener('keydown',e=>{
   }
   return;
  }
- if(e.code==='Escape'&&g&&!g.done){e.preventDefault();select(mode);return;}
+ if(e.code==='Escape'&&g&&!g.done){e.preventDefault();if(!e.repeat)pauseButton.click();return;}
  if(!controls[e.code])return;
  if(!g||g.done){
   if(e.target.closest('input,button,a'))return;
@@ -1149,4 +1185,4 @@ window.addEventListener('keydown',event=>{
 });
 select(0);
 loadArt().catch(error=>{status.textContent='본편 그래픽을 불러오지 못했습니다. '+error.message;});
-requestAnimationFrame(function frame(now){draw(now/1000);requestAnimationFrame(frame);});
+requestAnimationFrame(function frame(now){draw(practiceTime(now));requestAnimationFrame(frame);});

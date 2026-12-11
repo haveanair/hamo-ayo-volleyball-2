@@ -139,3 +139,14 @@ body.show-result main {display:grid;background:#102337;overflow:auto;}
 body:is(.playing,.show-result) .court-frame {
  background:var(--stage-art) center / cover no-repeat;
 }
+
+#pause-practice {display:none;}
+.playing #pause-practice {
+ display:grid;place-items:center;position:fixed;z-index:5;
+ top:max(4px,env(safe-area-inset-top));
+ left:calc(63% + 2 * (clamp(23px,4vw,32px) + 3px));
+ width:clamp(23px,4vw,32px);height:clamp(23px,4vw,32px);
+ padding:0;border:0;background:transparent;color:#173f4c;
+}
+#pause-practice svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 2px #fff);}
+#practice-paused {text-align:center;}
