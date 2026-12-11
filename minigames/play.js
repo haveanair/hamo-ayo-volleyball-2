@@ -65,7 +65,8 @@ function recordScore(){
  showRanks(entry);
  return [...byId('top-ten').children].findIndex(item=>item.classList.contains('latest'))+1;
 }
-const W=720,H=370;
+const W=720;
+let H=370;
 
 const defenderLanes=[135,219,270,174,248,156,118,232];
 const art=new Artwork();
@@ -79,7 +80,7 @@ function playMatchSound(sound){
  sound.currentTime=0;
  void sound.play().catch(()=>{});
 }
-const FLOOR=art.worldY(274,W,H);
+let FLOOR=art.worldY(274,W,H);
 const actors=['hamo','nongae','oso','powerduk','kimsimin'];
 const artBase=new URL('../',import.meta.url);
 const startButton=byId('start');
@@ -273,7 +274,7 @@ const raceEffects=[
  {name:'실드 · 충돌 1회 보호',key:'shield',color:'#d8a1ff'},
  {name:'하트 회복',key:'heal',color:'#ff91a6'}
 ];
-const raceGround=313;
+let raceGround=313;
 const runnerDepth=[12,4,-4,-12];
 function launch(){
  if(!art.ready||!hasMode(mode,selection.difficulty))return;
@@ -435,7 +436,7 @@ function raceAttack(r,now){
  if(!rival){tone(270);return;}
  rival.hitUntil=now+.48;
  if(rival.jumps)rival.velocity=-430;
- g.raceImpact={x:rival.distance,y:raceGround+runnerDepth[rival.i]-rival.height-46,at:now};
+ g.raceImpact={x:rival.distance,y:runnerDepth[rival.i]-rival.height-46,at:now};
  raceImpactSound();vibrate('power');
 }
 function updateRunners(now,dt){
@@ -538,7 +539,7 @@ function update(now){
  if(g.resolved){
   if(mode===4&&g.counterReturn&&!g.counterDefeat){
    g.returnX+=dt*950;
-   g.trail.push({x:g.returnX/W,y:g.returnY/H,super:true,time:now});
+   g.trail.push({x:g.returnX/W,y:art.worldY(g.returnY,W,H)/H,super:true,time:now});
    g.trail=g.trail.filter(sample=>now-sample.time<.28);
    if(g.returnX<W+art.ballRadius(W,H)+35)return;
    nextRound(now);return;
@@ -660,7 +661,7 @@ function update(now){
    g.counterDefeat=g.counterSaves%3===0;
    if(!g.counterDefeat){
     g.returnX=shotCore.get(3,0)/432*W;
-    g.returnY=art.worldY(shotCore.get(4,0),W,H);
+    g.returnY=shotCore.get(4,0);
    }
    resolve(true,now,160);
    g.next=now+(g.counterDefeat?9.2:.9);
@@ -842,7 +843,7 @@ function drawRunners(now){
  }
  if(g.raceImpact&&now-g.raceImpact.at<.26){
   const {x,y}=g.raceImpact;const age=now-g.raceImpact.at;
-  c.save();c.translate(x-camera,y);c.globalAlpha=1-age/.26;c.strokeStyle='#fff0a5';c.lineWidth=4;
+  c.save();c.translate(x-camera,raceGround+y);c.globalAlpha=1-age/.26;c.strokeStyle='#fff0a5';c.lineWidth=4;
   for(let i=0;i<8;i++){
    const angle=i*Math.PI/4,inner=8+age*37,outer=22+age*65;
    c.beginPath();c.moveTo(Math.cos(angle)*inner,Math.sin(angle)*inner);c.lineTo(Math.cos(angle)*outer,Math.sin(angle)*outer);c.stroke();
@@ -852,12 +853,22 @@ function drawRunners(now){
  if(now<(g.raceStageUntil??0))text('스테이지 '+g.round+' · 페이스 상승',W/2,166,29,'#ffdf86');
 }
 
-function draw(now){
- if(!setup.hidden||!result.hidden)return;
- rect(0,0,W,H,'#102337');
- if(art.ready){art.backdrop(c,mode,W,H,now);art.court(c,W,H);}
+function fitCourt(){
+ const {width,height}=canvas.getBoundingClientRect();
+ if(!width||!height)return false;
+ const nextHeight=Math.max(1,Math.round(W*height/width));
+ if(canvas.height!==nextHeight){
+  canvas.height=H=nextHeight;
+  FLOOR=art.worldY(274,W,H);
+  raceGround=H*313/370;
+  raceStrips.clear();
+  if(g)g.trail.length=0;
+ }
+ return true;
+}
 
- if(!g)return;
+function draw(now){
+ if(!setup.hidden||!result.hidden||!g||!fitCourt())return;
  update(now);
  const p=g.packet;
  const sceneTime=g.endedAt??(mode===4||mode===2&&g.diveRebound?now:g.resolvedAt??now);
@@ -981,11 +992,12 @@ function draw(now){
   mode===3?g.packet.lesson.name:['이동 없이 점프 반격','표시 위치로 이동','공 궤적 읽기'][g.packet.counterPhase];
  text(stage+' · '+stageName,W/2,32,21,'#ffdf86');
  if(now>=g.kickoff+.42&&now<g.stageIntroUntil){
-  rect(118,122,W-236,110,'#173846ed');
-  text(stage,W/2,162,34,'#ffdf86');
-  text(stageName,W/2,200,25);
+  const top=H*.48-55;
+  rect(118,top,W-236,110,'#173846ed');
+  text(stage,W/2,top+40,34,'#ffdf86');
+  text(stageName,W/2,top+78,25);
  }
- text(g.note,360,353,20);
+ text(g.note,W/2,H-17,20);
  flushText();
 
 }
