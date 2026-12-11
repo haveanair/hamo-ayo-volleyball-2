@@ -165,6 +165,7 @@ void game_init(Game* game, GameMode mode, uint8_t cpu_level, uint8_t match_win_s
     game->voice_serial[0] = game->voice_serial[1] = 0;
     game->voice_cue[0] = game->voice_cue[1] = 0;
     game->contacts[0] = game->contacts[1] = 0;
+    game->contact_kind[0] = game->contact_kind[1] = 0;
     game->upper_hits[0] = game->upper_hits[1] = 0;
     game->supers_used[0] = game->supers_used[1] = 0;
     game->charge[0] = game->charge[1] = 0;
@@ -605,6 +606,9 @@ static void collide_ball_with_player(Game* game, Player* player, PlayerInput inp
     uint8_t upper_shot = (uint8_t)(player->state == PLAYER_POWER_HIT && (player->power_upward || input.y_direction == -1));
     uint8_t super_hit = (uint8_t)(upper_shot && game->charge[side] == 10);
     ++game->contacts[side];
+    game->contact_kind[side] = player->state == PLAYER_POWER_HIT ? 3 :
+        input.toss_direction ? 1 : player->state == PLAYER_DIVING ? 2 :
+        player->state == PLAYER_JUMPING ? 4 : 0;
     if(game->mode == GAME_MODE_CPU_DEMO) {
         /* Every demo receive sends a readable arc to the other court. */
         int speed = ((side ? 108 : 324) - ball->x) / 30;

@@ -139,6 +139,7 @@ typedef struct Game {
     uint32_t voice_serial[2];
     uint8_t voice_cue[2];
     uint32_t contacts[2];
+    uint8_t contact_kind[2]; /* 1 toss, 2 dive, 3 air attack, 4 airborne receive */
     uint32_t upper_hits[2];
     uint32_t supers_used[2];
     uint8_t charge[2];

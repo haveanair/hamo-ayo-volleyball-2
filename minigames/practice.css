@@ -76,7 +76,7 @@ ol {padding-left:2em;line-height:1.5;}
 
 #toss-players[hidden],#touch-controls [data-action="attack2"] {display:none;}
 body[data-toss-pair=true] #touch-controls [data-action="attack2"] {display:block;}
-body[data-toss-pair=true] .practice-stick {display:none;}
+.practice-stick[data-side="1"] {display:none;}
 @media (orientation:landscape) and (pointer:coarse) {
  body[data-toss-pair=true] #touch-controls [data-action="attack"] {grid-column:1;}
 }
@@ -95,3 +95,27 @@ body.playing main {
  .playing .practice-stick,.playing #touch-controls button {pointer-events:auto;opacity:.83;}
 }
 #leave-practice {display:none;}.playing #leave-practice {display:block;position:fixed;z-index:2;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));}
+
+/* Keep the canvas geometry stable while moving between menu, match and result. */
+main,body.playing main {
+ position:relative;width:100%;height:100dvh;padding:0;gap:0;
+ display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);
+ background:#102337;
+}
+.court-frame {grid-area:1/1;}
+.menu-bar,#actions,#status {
+ position:absolute;z-index:1;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));
+}
+.menu-bar {top:max(8px,env(safe-area-inset-top));}
+#actions {bottom:max(32px,calc(env(safe-area-inset-bottom) + 28px));flex-wrap:wrap;}
+#status {bottom:max(5px,env(safe-area-inset-bottom));color:#fff5df;text-shadow:0 1px 4px #102337;pointer-events:none;}
+#touch-controls {display:none;}
+#actions [hidden] {display:none;}
+body[data-runner=true] .practice-stick {display:none;}
+@media(pointer:coarse){
+ .playing #touch-controls {display:flex;justify-content:space-between;}
+ .playing[data-runner=true][data-toss-pair=false] #touch-controls {justify-content:flex-end;}
+}
+
+body.playing[data-toss-pair=true][data-runner=false] .practice-stick[data-side="1"] {display:grid;order:4;}
+body.playing[data-toss-pair=true][data-runner=false] #touch-controls [data-action="attack2"] {order:3;}

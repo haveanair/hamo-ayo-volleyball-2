@@ -5,7 +5,7 @@ void init(int mode, int level, int score) {
     g.deathmatch = (mode & 4) != 0;
     g.health[0] = g.health[1] = 100;
 }
-void practice(int x, int level) {
+void practice(int x, int level, int drill) {
     game_init(&g, GAME_MODE_LINK, 3, 20);
     g.rally_state = RALLY_ACTIVE;
     g.players[0].x = x;
@@ -14,6 +14,18 @@ void practice(int x, int level) {
     g.ball.y = g.ball.previous_y = 42;
     g.ball.x_velocity = 0;
     g.ball.y_velocity = level;
+    if (drill == 0) {
+        g.players[1].x = WORLD_WIDTH - x;
+        g.ball.x = g.ball.previous_x = x + 42;
+        g.ball.y = g.ball.previous_y = 116;
+        g.ball.x_velocity = -3;
+        g.ball.y_velocity = 1;
+    } else if (drill == 2) {
+        g.ball.x = g.ball.previous_x = x + (level ? 154 : 136);
+        g.ball.y = g.ball.previous_y = 119;
+        g.ball.x_velocity = level ? -10 : -9;
+        g.ball.y_velocity = 0;
+    }
 }
 static unsigned demo_cycle;
 void demo(int level) {
@@ -112,6 +124,8 @@ int get(int f, int s) {
     case 43:return g.counter_chain < 2 ? 1 : 1 << (g.counter_chain - 1);
     case 44:return g.health[s];
     case 45:return g.shield_hits[s];
+    case 46:return g.contact_kind[s];
+    case 47:return g.ball.expected_landing_x;
     default:return 0;
     }
 }
