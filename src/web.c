@@ -30,10 +30,13 @@ void practice(int x, int level, int drill, int feed_x, int feed_velocity) {
         static const int positions[] = {376, 390, 404};
         static const int heights[] = {60, 41, 63};
         static const int lift[] = {-6, -6, -4};
+        static const int pace[] = {8, 9, 10, 11, 12, 13, 14};
+        if (level < 0) level = 0;
+        if (level > 6) level = 6;
         const int variant = feed_x >= 0 && feed_x < 3 ? feed_x : 0;
         g.ball.x = g.ball.previous_x = positions[variant];
-        g.ball.y = g.ball.previous_y = heights[variant] - level * 2 + (variant == 2 ? level * 9 : 0);
-        g.ball.x_velocity = -8 - level / 2 - (variant == 2 ? 4 : variant);
+        g.ball.y = g.ball.previous_y = heights[variant] + level * (variant == 2 ? 9 : 4);
+        g.ball.x_velocity = -pace[level] - (variant == 2 ? 4 : variant);
         g.ball.y_velocity = lift[variant];
         if (variant == 2) g.ball.power_effect_ticks = 52;
     }
