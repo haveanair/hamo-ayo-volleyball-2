@@ -164,6 +164,7 @@ void game_init(Game* game, GameMode mode, uint8_t cpu_level, uint8_t match_win_s
     game->counter_chain = 0;
     game->voice_serial[0] = game->voice_serial[1] = 0;
     game->voice_cue[0] = game->voice_cue[1] = 0;
+    game->toss_practice = 0;
     game->contacts[0] = game->contacts[1] = 0;
     game->contact_kind[0] = game->contact_kind[1] = 0;
     game->upper_hits[0] = game->upper_hits[1] = 0;
@@ -597,6 +598,35 @@ static uint8_t player_ball_overlap(const Game* game, const Player* player, const
                      iabs(ball->y - player->y) <= PLAYER_HALF_LENGTH);
 }
 
+/* Select a serve velocity using the same net, ceiling and floor rules as a match. */
+static void practice_toss(Ball* ball, int side, int precision) {
+    int target = side ? 108 - precision * 3 : 324 + precision * 3;
+    int best_error = 32767;
+    for (int speed = 4; speed <= 24; ++speed) {
+        for (int lift = 14; lift <= 26; ++lift) {
+            Ball trial = *ball;
+            trial.x_velocity = (int16_t)(side ? -speed : speed);
+            trial.y_velocity = (int16_t)-lift;
+            int crossed = 0;
+            for (int frame = 0; frame < 64; ++frame) {
+                if (move_ball_against_world(&trial)) {
+                    if (crossed && (side ? trial.x < WORLD_HALF_WIDTH - 25 : trial.x > WORLD_HALF_WIDTH + 25)) {
+                        int error = iabs(trial.x - target) * 2 + iabs(lift - 19);
+                        if (error < best_error) {
+                            best_error = error;
+                            ball->x_velocity = (int16_t)(side ? -speed : speed);
+                            ball->y_velocity = (int16_t)-lift;
+                        }
+                    }
+                    break;
+                }
+                if (trial.x_velocity != (side ? -speed : speed)) break;
+                if (side ? trial.x < WORLD_HALF_WIDTH : trial.x > WORLD_HALF_WIDTH) crossed = 1;
+            }
+        }
+    }
+}
+
 static void collide_ball_with_player(Game* game, Player* player, PlayerInput input)
 {
     Ball* ball = &game->ball;
@@ -628,6 +658,7 @@ static void collide_ball_with_player(Game* game, Player* player, PlayerInput inp
     if(input.toss_direction && player->state != PLAYER_POWER_HIT) {
         ball->x_velocity = (int16_t)(input.toss_direction * 6);
         ball->y_velocity = -19;
+        if (game->toss_practice) practice_toss(ball, side, clamp_int(ball->y - player->y, -18, 18));
         ball->power_effect_ticks = 0;
         if(game->charge[side] < 10) ++game->charge[side];
         cue(game,side,2);
@@ -916,6 +947,10 @@ void game_tick(Game* game, PlayerInput player_one_input, PlayerInput player_two_
     }
     for(index = 0; index < 2; ++index) {
         Player* player = &game->players[index];
+        if(game->toss_practice && !inputs[index].toss_direction) {
+            player->collision_latched = 0;
+            continue;
+        }
         if(player_ball_overlap(game, player, &game->ball)) {
             if(!player->collision_latched) {
                 collide_ball_with_player(game, player, inputs[index]);

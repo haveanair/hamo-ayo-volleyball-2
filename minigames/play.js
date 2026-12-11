@@ -111,7 +111,7 @@ async function loadArt(){
   const image=new Image();image.src=new URL(file,artBase).href;
   await image.decode();art.images.set(file,image);
  }));
- const game=await fetch(new URL('public/game.wasm?v=match-drills-runner',artBase));
+ const game=await fetch(new URL('public/game.wasm?v=toss-rally-score',artBase));
  if(!game.ok)throw Error('공격 연습 코어');
  shotCore=(await WebAssembly.instantiate(await game.arrayBuffer())).instance.exports;
  art.ready=true;select(mode);
@@ -204,7 +204,7 @@ function nextRound(now){
  const round=g.round++;
  const counterPhase=round<2?0:round<4?1:2;
  const lane=defenderLanes[round%defenderLanes.length];
- Object.assign(g,{at:now,resolved:false,resolvedAt:null,counterPhase:-1,shotAccumulator:0,pressed:[false,false],
+ Object.assign(g,{at:now,resolved:false,resolvedAt:null,counterPhase:-1,shotAccumulator:0,pressed:[false,false],tossBuffer:[0,0],
   trail:[],lastHitter:0,shotStarted:false,endedAt:null,
   packet:{lane,counterPhase,targetX:[520,610,575][round%3]}});
  combat.reset();art.screenImpact=null;
@@ -286,14 +286,15 @@ function update(now){
  while(g.shotAccumulator>=.04){
   const before=[shotCore.get(14,0),shotCore.get(14,1)];
   const previousState=shotCore.get(2,0);
-  const a=practiceMask(0)|(g.pressed[0]?(mode===0?64:16):0);
-  let b=practiceMask(1)|(g.pressed[1]?(mode===0?32:16):0);
+  const a=practiceMask(0)|(mode===0?(g.tossBuffer[0]>0?64:0):(g.pressed[0]?16:0));
+  let b=practiceMask(1)|(mode===0?(g.tossBuffer[1]>0?32:0):(g.pressed[1]?16:0));
   if(mode===0&&!g.tossPair){
    const x=shotCore.get(0,1),ball=shotCore.get(3,0),landing=shotCore.get(47,0);
    b=(landing<x-6?1:landing>x+6?2:0)|(ball>216?32:0);
   }
   shotCore.step(a,b);
   g.pressed.fill(false);g.shotAccumulator-=.04;
+  for(let side=0;side<2;side++)g.tossBuffer[side]=Math.max(0,g.tossBuffer[side]-1);
   const phase=shotCore.get(17,0);
   if(phase!==g.counterPhase){
    g.counterPhase=phase;
@@ -307,9 +308,12 @@ function update(now){
    const contact=shotCore.get(46,side);
    if(mode===3&&side===0&&contact===3){g.shotStarted=true;vibrate('power');}
    if(mode===2&&side===0&&contact===2){resolve(true,now,120);break;}
+   if(mode===0&&contact===1)g.tossBuffer[side]=0;
    if(mode===0&&contact===1&&(side===0||g.tossPair)){
-    g.combo++;g.score+=100+Math.min(g.combo-1,10)*10;
-    g.round=1+Math.floor(g.score/400);g.note='연속 토스 '+g.combo+'회';tone(930);vibrate('serve');
+    g.combo++;
+    const points=100+Math.min(g.combo-1,10)*10;
+    g.score+=points;
+    g.round=1+Math.floor(g.score/400);g.note='토스 성공! +'+points+'점 · '+g.combo+'연속';tone(930);vibrate('serve');
     if(!g.endless&&g.round>g.limit){g.round=g.limit;finishGame('훈련 완료');break;}
    }
   }
@@ -414,7 +418,10 @@ function down(action){
   if(runner?.alive&&!runner.jumping&&(action.startsWith('attack')||action.startsWith('jump'))){
    runner.jumping=true;runner.velocity=430;runner.height=1;tone(460);
   }
- }else if(action==='attack'||action==='attack2'&&g.tossPair)g.pressed[side]=true;
+ }else if(action==='attack'||action==='attack2'&&g.tossPair){
+  if(mode===0)g.tossBuffer[side]=3;
+  else g.pressed[side]=true;
+ }
 }
 const controls={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',ArrowDown:'down',KeyS:'down',Space:'attack',Enter:'attack2'};
 function controlFor(code){

@@ -15,6 +15,7 @@ void practice(int x, int level, int drill) {
     g.ball.x_velocity = 0;
     g.ball.y_velocity = level;
     if (drill == 0) {
+        g.toss_practice = 1;
         g.players[1].x = WORLD_WIDTH - x;
         g.ball.x = g.ball.previous_x = x + 42;
         g.ball.y = g.ball.previous_y = 116;
