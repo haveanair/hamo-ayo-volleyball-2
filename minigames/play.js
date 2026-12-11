@@ -118,7 +118,7 @@ async function loadArt(){
   const image=new Image();image.src=new URL(file,artBase).href;
   await image.decode();art.images.set(file,image);
  }));
- const game=await fetch(new URL('public/game.wasm?v=coin-path-training',artBase));
+ const game=await fetch(new URL('public/game.wasm?v=counter-return-flight',artBase));
  if(!game.ok)throw Error('공격 연습 코어');
  shotCore=(await WebAssembly.instantiate(await game.arrayBuffer())).instance.exports;
  art.ready=true;select(mode);
@@ -284,6 +284,7 @@ function nextRound(now){
  }else if(mode===4){
   g.counterOpponent=counterOpponents[round%counterOpponents.length];
   g.counterDefeat=false;
+  g.counterReturn=false;
   shotCore.counter_practice(73);
  }
  else if(mode===3)shotCore.practice(lesson.x,0,3,lesson.feed,lesson.vx);
@@ -504,12 +505,13 @@ function update(now){
  if(mode===1){updateRunners(now,dt);return;}
  if((mode===0||mode===2||mode===3)&&now<g.serveAt)return;
  if(g.resolved){
-  if(now<g.next||mode===4&&g.counterDefeat&&(shotCore.get(6,0)===0||art.screenImpact)){
-   if((mode===4&&(!g.counterSaves||g.counterDefeat)||mode===2&&g.diveRebound)&&!g.done){
+  if(now<g.next||mode===4&&g.counterReturn&&(shotCore.get(6,0)===0||art.screenImpact)){
+   if((mode===4&&g.counterReturn||mode===2&&g.diveRebound)&&!g.done){
     g.shotAccumulator+=dt;
     while(g.shotAccumulator>=.04&&shotCore.get(6,0)===0){
      const beforeImpact=shotCore.get(27,0);
      shotCore.step(practiceMask(0),0);g.shotAccumulator-=.04;
+     if(mode===4&&!g.counterDefeat)shotCore.release_practice_return();
      const phase=shotCore.get(17,0);
      if(mode===4&&phase!==g.counterPhase){
       g.counterPhase=phase;
@@ -528,7 +530,7 @@ function update(now){
        ground?'ground':elapsed===36?'ceiling':elapsed===50?'net':'wall');
       if(ground){playMatchSound(impactAudio);vibrate('superFloor');}
      }
-     if(phase===4||mode===2&&shotCore.get(12,0)>0)g.trail.push({x:shotCore.get(3,0)/432,y:art.worldY(shotCore.get(4,0),W,H)/H,super:true,time:now});
+     if(phase===4||shotCore.get(12,0)>0)g.trail.push({x:shotCore.get(3,0)/432,y:art.worldY(shotCore.get(4,0),W,H)/H,super:true,time:now});
     }
     g.trail=g.trail.filter(sample=>now-sample.time<1.35);
     if(mode===2&&shotCore.get(6,0)!==0)g.next=Math.min(g.next,now+.36);
@@ -616,7 +618,7 @@ function update(now){
   }
   g.trail=g.trail.filter(sample=>now-sample.time<1.35);
   if(mode===4&&shotCore.get(22,0)>0){
-   g.counterSaves++;
+   g.counterSaves++;g.counterReturn=true;
    g.counterDefeat=g.counterSaves%3===0;
    resolve(true,now,160);
    g.next=now+(g.counterDefeat?9.2:.9);

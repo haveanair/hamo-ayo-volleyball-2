@@ -128,6 +128,15 @@ int shot_target_probe(int mask, int target, int radius, int vertical) {
            error >= -radius && error <= radius;
 }
 
+void release_practice_return(void) {
+    if (!g.counter_serial || g.super_owner != 0 || !game_super_in_flight(&g)) return;
+    g.super_phase = 0;
+    g.solo_practice = 1;
+    g.ball.x_velocity = 19;
+    g.ball.y_velocity = -12;
+    g.ball.power_effect_ticks = 32;
+}
+
 void step(int a, int b) {
     g.roulette[0] = ((a >> 8) & 15) | ((a >> 14) & 112);
     g.roulette[1] = ((b >> 8) & 15) | ((b >> 14) & 112);
