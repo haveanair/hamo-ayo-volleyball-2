@@ -98,7 +98,7 @@ body.expanded-view main {position:fixed;inset:0;}
 #setup::before {content:"";position:absolute;inset:0 -22%;z-index:-1;background:linear-gradient(90deg,transparent,#fff5dbf0 18% 82%,transparent);pointer-events:none;}
 #setup #actions,.setup-buttons {display:flex;flex-direction:column;align-items:stretch;gap:clamp(.15rem,1vh,.55rem);}
 .arcade-row {display:grid;grid-template-columns:2.3rem minmax(0,1fr) 2.3rem;align-items:center;gap:.45rem;color:#286c7b;}
-.arcade-value {font-size:clamp(1.08rem,4vmin,1.55rem);text-shadow:0 1px 0 #fff9;}
+.arcade-value {grid-column:2;grid-row:1;font-size:clamp(1.08rem,4vmin,1.55rem);text-shadow:0 1px 0 #fff9;}
 #setup button,#setup .back-link {border:0;border-radius:0;background:transparent;color:#286c7b;text-shadow:0 1px 0 #fff9;font-size:clamp(1rem,3.8vmin,1.45rem);text-decoration:none;}
 #setup .setup-buttons button,#setup .back-link {margin:0;text-align:left;padding:.22em .35em .22em 2.75rem;position:relative;}
 #setup :is(button,a):is(:focus-visible,:hover) {color:#a8600c;text-shadow:0 0 8px #ffda7880,0 1px 0 #fff;outline:none;}
@@ -128,3 +128,9 @@ body.show-result main {display:grid;background:#102337;overflow:auto;}
 
 #result[data-outcome="over"] #result-title {color:#ff92a2;}
 #result[data-outcome="clear"] #result-title {color:#a7ffd4;}
+
+#setup .arcade-row:focus {outline:none;}
+#setup .arcade-row:focus-within .arcade-value {
+ color:#994f08;
+ text-shadow:0 0 8px #ffda7880,0 1px 0 #fff;
+}

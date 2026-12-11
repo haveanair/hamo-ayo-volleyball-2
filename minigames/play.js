@@ -196,7 +196,7 @@ function select(index){
  document.body.dataset.tossPair=String(index<=1&&selection.players==='two');
  showRanks();
  syncArcade();
- if(!setup.contains(document.activeElement))byId('menu').querySelector('button').focus({preventScroll:true});
+ if(!setup.contains(document.activeElement))byId('menu').focus({preventScroll:true});
  playStageMusic();
 }
 byId('show-help').onclick=()=>byId('help-dialog').showModal();
@@ -1042,8 +1042,10 @@ const menuRows=[
 ];
 function bindArcadeRow(id,label,choices,current,change,visible=()=>true){
  const row=byId(id);
+ row.tabIndex=0;
+ row.setAttribute('role','group');
  const previous=document.createElement('button'),next=document.createElement('button');
- previous.type=next.type='button';previous.textContent='‹';next.textContent='›';
+ previous.type=next.type='button';previous.tabIndex=next.tabIndex=-1;previous.textContent='‹';next.textContent='›';
  previous.setAttribute('aria-label',label+' 이전');next.setAttribute('aria-label',label+' 다음');
  const value=document.createElement('span');value.className='arcade-value';value.setAttribute('aria-live','polite');
  function step(direction){
@@ -1063,6 +1065,8 @@ function bindArcadeRow(id,label,choices,current,change,visible=()=>true){
   const entries=choices();
   row.hidden=!visible();
   value.textContent=(id==='menu'?'':label+' · ')+(entries.find(([id])=>id===current())?.[1]??'');
+  row.setAttribute('aria-label',label+': '+(entries.find(([id])=>id===current())?.[1]??''));
+  previous.hidden=next.hidden=entries.length<2;
   previous.disabled=next.disabled=entries.length<2;
  };
 }
@@ -1076,11 +1080,11 @@ window.addEventListener('keydown',event=>{
  const horizontal=code==='ArrowLeft'||code==='ArrowRight';
  const current=document.activeElement;
  if(vertical||horizontal&&panel!==setup){
-  const items=[...panel.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled)')]
-   .filter(item=>item.getClientRects().length&&(panel!==setup||!item.closest('.arcade-row')||item===item.parentElement.firstElementChild));
+  const items=[...panel.querySelectorAll('.arcade-row[tabindex],button:not(:disabled),a[href],input:not(:disabled)')]
+   .filter(item=>item.getClientRects().length&&(panel!==setup||!item.closest('.arcade-row')||item.matches('.arcade-row')));
   if(!items.length)return;
   event.preventDefault();
-  const index=items.indexOf(current.closest('.arcade-row')?.firstElementChild??current);
+  const index=items.indexOf(current.closest('.arcade-row')??current);
   const direction=code==='ArrowUp'||code==='ArrowLeft'?-1:1;
   items[index<0?(direction>0?0:items.length-1):(index+direction+items.length)%items.length].focus();
  }else if(code==='Escape'&&panel===setup){
