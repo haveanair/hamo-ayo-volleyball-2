@@ -16,7 +16,7 @@ button,input {font:inherit;}
 button {touch-action:manipulation;}
 button:disabled {opacity:.55;}
 .court-frame { min-height:0; min-width:0; display:grid; place-items:center; }
-canvas { width:100%; height:100%; min-height:0; object-fit:contain; display:block; touch-action:none; }
+canvas { width:100%; height:100%; min-height:0; display:block; touch-action:none; }
 #touch-controls { display:none; align-items:center; justify-content:space-between; }
 .practice-stick {
   width:clamp(52px,14vmin,102px);
@@ -133,11 +133,6 @@ body.show-result main {display:grid;background:#102337;overflow:auto;}
 #setup .arcade-row:focus-within .arcade-value {
  color:#994f08;
  text-shadow:0 0 8px #ffda7880,0 1px 0 #fff;
-}
-
-/* Keep the court artwork visible around the undistorted canvas in every window mode. */
-body:is(.playing,.show-result) .court-frame {
- background:var(--stage-art) center / cover no-repeat;
 }
 
 #pause-practice {display:none;}
