@@ -166,6 +166,7 @@ void game_init(Game* game, GameMode mode, uint8_t cpu_level, uint8_t match_win_s
     game->voice_cue[0] = game->voice_cue[1] = 0;
     game->toss_practice = 0;
     game->solo_practice = 0;
+    game->practice_shot_direction = 0;
     game->contacts[0] = game->contacts[1] = 0;
     game->contact_kind[0] = game->contact_kind[1] = 0;
     game->upper_hits[0] = game->upper_hits[1] = 0;
@@ -686,6 +687,10 @@ static void collide_ball_with_player(Game* game, Player* player, PlayerInput inp
     if(abs_y_velocity < 15) ball->y_velocity = -15;
 
     if(player->state == PLAYER_POWER_HIT) {
+        if (game->solo_practice) {
+            game->practice_shot_direction = upper_shot ? 4 : input.y_direction > 0 ? 8 :
+                input.x_direction < 0 ? 1 : input.x_direction > 0 ? 2 : 0;
+        }
         if(ball->x < WORLD_HALF_WIDTH) {
             ball->x_velocity = (int16_t)((iabs(input.x_direction) + 1) * 10);
         } else {

@@ -142,6 +142,7 @@ typedef struct Game {
     uint32_t contacts[2];
     uint8_t toss_practice;
     uint8_t solo_practice;
+    uint8_t practice_shot_direction;
     uint8_t contact_kind[2]; /* 1 toss, 2 dive, 3 air attack, 4 airborne receive */
     uint32_t upper_hits[2];
     uint32_t supers_used[2];

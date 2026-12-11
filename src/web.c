@@ -64,6 +64,27 @@ int counter_probe(int mask) {
     return -1;
 }
 
+int receive_probe(int mask, int kind) {
+    Game trial = g;
+    const PlayerInput motion = input(mask & ~16);
+    for (int tick = 0; tick < 8 && trial.rally_state == RALLY_ACTIVE; ++tick) {
+        Game attempt = trial;
+        PlayerInput action = motion;
+        action.action_pressed = 1;
+        for (int elapsed = 0; elapsed < 14 && attempt.rally_state == RALLY_ACTIVE; ++elapsed) {
+            game_tick(&attempt, action, (PlayerInput){0});
+            if (attempt.contacts[0] != trial.contacts[0]) {
+                if (attempt.contact_kind[0] == kind) return tick;
+                break;
+            }
+            action.action_pressed = 0;
+        }
+        game_tick(&trial, motion, (PlayerInput){0});
+        if (trial.contacts[0] != g.contacts[0]) break;
+    }
+    return -1;
+}
+
 void step(int a, int b) {
     g.roulette[0] = ((a >> 8) & 15) | ((a >> 14) & 112);
     g.roulette[1] = ((b >> 8) & 15) | ((b >> 14) & 112);
@@ -130,6 +151,7 @@ int get(int f, int s) {
     case 47:return g.ball.expected_landing_x;
     case 48:return g.ball.y_velocity;
     case 49:return TOSS_PRACTICE_REACH_ABOVE;
+    case 50:return g.practice_shot_direction;
     default:return 0;
     }
 }
