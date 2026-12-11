@@ -294,6 +294,7 @@ function nextRound(now){
  const lane=defenderLanes[round%defenderLanes.length];
  const lesson=shotLessons[round%shotLessons.length];
  Object.assign(g,{at:now,serveAt:now,resolved:false,resolvedAt:null,counterPhase:-1,shotAccumulator:0,pressed:[false,false],diveRebound:false,tossBuffer:[0,0],
+  queuedDive:null,
   trail:[],lastHitter:0,coins:[],coinsTaken:0,shotStarted:false,shotDirection:null,hitMask:null,shotMask:null,shotQueuedUntil:0,jumpQueuedUntil:0,queuedShotMask:0,guideUsed:false,guideUntil:0,endedAt:null,
   stageIntroUntil:previousRound!==g.round?now+1.8:now,
   packet:{lane,counterPhase,lesson,diveVariant:g.diveSaves%3,targetX:lesson.target/432*W,targetRadius:lesson.radius/432*W}});
@@ -602,7 +603,15 @@ function update(now){
   const before=[shotCore.get(14,0),shotCore.get(14,1)];
   const previousState=shotCore.get(2,0);
   const jumpEdge=mode===3&&g.jumpQueuedUntil>now?4:0;
-  const a=(mode===3&&g.shotMask!==null?g.shotMask:practiceMask(0))|jumpEdge|(mode===0?(g.tossBuffer[0]>0?64:0):(g.pressed[0]?16:0));
+  let a=(mode===3&&g.shotMask!==null?g.shotMask:practiceMask(0))|jumpEdge|(mode===0?(g.tossBuffer[0]>0?64:0):(g.pressed[0]?16:0));
+  if(mode===2&&g.queuedDive){
+   const {direction,expires}=g.queuedDive;
+   if(now>expires||previousState!==0)g.queuedDive=null;
+   else if(shotCore.receive_probe(direction,2)===0){
+    a=direction|16;
+    g.queuedDive=null;
+   }
+  }
   let b=practiceMask(1)|(mode===0?(g.tossBuffer[1]>0?32:0):(g.pressed[1]?16:0));
   if(mode===0&&!g.tossPair){
    const x=shotCore.get(0,1),ball=shotCore.get(3,0),landing=shotCore.get(47,0);
@@ -1028,6 +1037,17 @@ function down(action){
  }else if(action==='attack'||action==='attack2'&&g.tossPair){
   if(mode===0)g.tossBuffer[side]=shotCore.get(14,0)===0?8:4;
   else{
+   if(mode===2&&!g.hard&&!g.resolved&&now>=g.serveAt&&shotCore.get(2,0)===0){
+    const direction=practiceMask(0)&3;
+    if(direction===1||direction===2){
+     const wait=shotCore.receive_probe(direction,2);
+     if(wait>0&&wait<=3){
+      g.queuedDive={direction,expires:now+.16};
+      return;
+     }
+    }
+    g.queuedDive=null;
+   }
    if(mode===3){
     const lesson=g.packet.lesson;
     const mask=practiceMask(0);
