@@ -2,7 +2,7 @@ import {CombatEffects} from '../effects.js';
 import {vibrationPatterns} from '../vibration-patterns.js';
 import {Artwork} from '../art.js?v=solo-drills';
 const games=[
- ['하모와 아요 · 연속 토스','하모와 아요가 번갈아 공을 받아요. 공이 내려올 때 토스 버튼을 누르세요. 좌우로 움직여 공을 받습니다. 1인용에서는 하모를 조작하고 아요는 자동으로 받아요. 놓치면 기회 하나를 잃습니다.'],
+ ['하모와 아요 · 연속 토스','하모와 아요가 번갈아 공을 받아요. 공이 내려올 때 토스 버튼을 누르세요. 좌우로 움직여 공을 받습니다. 1인용에서는 하모를 조작하고 아요는 자동으로 받아요. 각 스테이지에서 토스 7회 성공이 목표이며, 일곱 번째는 파워 잔상볼입니다. 놓치면 기회 하나를 잃습니다.'],
  ['남강 장애물 조깅','4인 레이스입니다. 좌우로 앞뒤 이동을 하고 네트를 점프로 넘으세요. 점프 중에 다시 누르면 2단 점프. 내려오는 공을 3번 쳐내면 룰렛이 돌고 공격 버튼으로 멈춥니다. 1P는 A/D 이동·W 점프·Space 공격, 2P는 방향키 이동/점프·Enter 공격. 물은 스태미너를 회복합니다. 다섯 구간을 이어 달리고 마지막에 골인합니다.'],
  ['오소 · 중앙시장 다이빙','낮게 오는 공을 방향과 공격으로 받아내세요. 단계마다 세 번 받아내면 다음 단계로 넘어가고, 기본은 다섯 단계까지 진행됩니다.'],
  ['파워덕질 · 코인 표적','공중에서 공격하면 공이 날아가고, 공격 순간의 방향에 따라 궤적이 달라집니다. 공을 건너편 표적에 떨어뜨리세요.'],
@@ -218,6 +218,7 @@ const shotLessons=[
  {direction:6, name:'전방 상단 파워슛', command:'↑ 점프 → ↑와 →를 함께 유지 + 공격', setup:'네트 앞 · 앞으로 높게 띄워 짧게 착지', x:148, feed:167, vx:-1, target:270, radius:24},
  {direction:8, name:'아래로 토스', command:'↑ 점프 → ↓ 방향 + 공격', setup:'네트 바로 앞 · 아래로 눌러 깊은 표적에 착지', x:175, feed:164, vx:1, target:375, radius:25}
 ];
+const tossesPerStage=7;
 const tossLevels=[
  {name:'제자리 토스', x:73, feed:91, vx:-1, height:86},
  {name:'앞으로 이동', x:73, feed:164, vx:0, height:70},
@@ -245,7 +246,7 @@ function launch(){
 }
 function nextRound(now){
  const previousRound=g.round;
- const round=mode===0?Math.floor(g.tossSaves/4):mode===2?Math.floor(g.diveSaves/3):mode===4?Math.floor(g.counterSaves/3):mode===3?g.drillClears:g.round;
+ const round=mode===0?Math.floor(g.tossSaves/tossesPerStage):mode===2?Math.floor(g.diveSaves/3):mode===4?Math.floor(g.counterSaves/3):mode===3?g.drillClears:g.round;
  g.round=round+1;
  const counterPhase=round<2?0:round<4?1:2;
  const lane=defenderLanes[round%defenderLanes.length];
@@ -550,14 +551,15 @@ function update(now){
     g.score+=points;
     g.tossSaves++;
     g.note='토스 성공! +'+points+'점 · '+g.combo+'연속';tone(930);vibrate('serve');
-    if(g.tossSaves%4===0){
+    if(g.tossSaves%tossesPerStage===0){
      if(!g.endless&&g.round>=g.limit){finishGame('토스 랠리 5단계 완료');break;}
      nextRound(now);break;
     }
    }
   }
-  if(shotCore.get(12,0)>0||mode===3&&g.shotStarted&&shotCore.get(6,0)===0){
-   g.trail.push({x:shotCore.get(3,0)/432,y:art.worldY(shotCore.get(4,0),W,H)/H,super:phase>0,time:now});
+  const tossPower=mode===0&&g.tossSaves%tossesPerStage===tossesPerStage-1;
+  if(tossPower||shotCore.get(12,0)>0||mode===3&&g.shotStarted&&shotCore.get(6,0)===0){
+   g.trail.push({x:shotCore.get(3,0)/432,y:art.worldY(shotCore.get(4,0),W,H)/H,super:tossPower||phase>0,time:now});
   }
   g.trail=g.trail.filter(sample=>now-sample.time<1.35);
   if(mode===4&&shotCore.get(22,0)>0){
@@ -768,7 +770,11 @@ function draw(now){
   }
   text('리시브 '+saves+' / 3',W/2,81,19);
  }
- if(mode===0)text('토스 '+(g.tossSaves%4)+' / 4',W/2,77,18);
+ if(mode===0){
+  const count=g.tossSaves%tossesPerStage;
+  text('토스 '+count+' / '+tossesPerStage,W/2,77,18);
+  if(count===tossesPerStage-1)text('마지막 공 · 파워 잔상볼',W/2,128,19,'#ffb56e');
+ }
  if(mode!==1)text(g.score+'점',658,69,20);
  const stage='스테이지 '+g.round+(g.endless?'':' / '+g.limit);
  const stageName=mode===0?tossLevels[(g.round-1)%tossLevels.length].name:
