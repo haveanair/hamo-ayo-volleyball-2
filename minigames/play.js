@@ -515,7 +515,9 @@ function update(now){
       g.counterPhase=phase;
       combat.change(phase,shotCore.get(19,0)?g.counterOpponent[0]:'kimsimin',shotCore,now,y=>art.worldY(y,W,H)/H);
       if(g.counterDefeat&&phase===6){
-       g.note=g.counterOpponent[1]+' 피격!';
+       const recovered=g.lives<3;
+       if(recovered)g.lives++;
+       g.note=g.counterOpponent[1]+' 격파!'+(recovered?' · 체력 +1':'');
        playMatchSound(impactAudio);vibrate('impact');
       }
      }
