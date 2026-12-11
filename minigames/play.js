@@ -115,7 +115,7 @@ async function loadArt(){
   const image=new Image();image.src=new URL(file,artBase).href;
   await image.decode();art.images.set(file,image);
  }));
- const game=await fetch(new URL('public/game.wasm?v=guided-drills',artBase));
+ const game=await fetch(new URL('public/game.wasm?v=trajectory-lessons',artBase));
  if(!game.ok)throw Error('공격 연습 코어');
  shotCore=(await WebAssembly.instantiate(await game.arrayBuffer())).instance.exports;
  art.ready=true;select(mode);
@@ -184,11 +184,11 @@ const obstacles=[390,810,1150,1490,1920,2260,2600,3020,3400,3820,4160]
  .map((x,i)=>({x,height:[27,48,36,63,30,53,70,34,58,43,65][i]}));
 const finishLine=4600;
 const shotLessons=[
- [0,'공중에서 공격 · 네트 넘기'],
- [2,'→ 앞으로 토스'],
- [1,'← 뒤로 토스'],
- [8,'↓ 아래로 토스'],
- [null,'자유 입력 · 표적 명중']
+ {direction:0, name:'기본 토스', command:'↑ 점프 → 공격', setup:'뒤 코트 · 머리 위 공', x:72, feed:72, vx:0, target:350, radius:40},
+ {direction:2, name:'앞으로 토스', command:'↑ 점프 → → 방향 + 공격', setup:'중간 코트 · 앞에서 오는 공', x:100, feed:124, vx:-2, target:390, radius:24},
+ {direction:1, name:'뒤로 토스', command:'↑ 점프 → ← 방향 + 공격', setup:'네트 쪽 · 뒤에서 오는 공', x:135, feed:108, vx:2, target:350, radius:15},
+ {direction:4, name:'상단 토스', command:'↑ 점프 → ↑ 유지 + 공격', setup:'네트 앞 · 높이 띄워 깊게 착지', x:148, feed:167, vx:-1, target:403, radius:10},
+ {direction:8, name:'아래로 토스', command:'↑ 점프 → ↓ 방향 + 공격', setup:'네트 바로 앞 · 아래로 눌러 깊게 보내기', x:175, feed:164, vx:1, target:375, radius:7}
 ];
 const rankBonus=[1500,950,600,300];
 const raceEffects=[
@@ -213,9 +213,10 @@ function nextRound(now){
  g.round=round+1;
  const counterPhase=round<2?0:round<4?1:2;
  const lane=defenderLanes[round%defenderLanes.length];
+ const lesson=shotLessons[round%shotLessons.length];
  Object.assign(g,{at:now,serveAt:now,resolved:false,resolvedAt:null,counterPhase:-1,shotAccumulator:0,pressed:[false,false],diveRebound:false,tossBuffer:[0,0],
   trail:[],lastHitter:0,shotStarted:false,shotDirection:null,endedAt:null,
-  packet:{lane,counterPhase,targetX:[520,610,575][round%3]}});
+  packet:{lane,counterPhase,lesson,targetX:lesson.target/432*W,targetRadius:lesson.radius/432*W}});
  combat.reset();art.screenImpact=null;
  if(mode===1){
   const humans=selection.runners.slice(0,g.tossPair?2:1);
@@ -225,6 +226,7 @@ function nextRound(now){
   g.cameraDistance=-116;g.finishers=0;return;
  }
  if(mode===4)shotCore.counter_practice(73);
+ else if(mode===3)shotCore.practice(lesson.x,0,3,lesson.feed,lesson.vx);
  else shotCore.practice(mode===2?132:73,mode===2?Math.min(round+(g.hard?2:0),6):g.hard?2:0,mode);
  if(mode===0)g.serveAt=now+.6;
  if(mode===2){
@@ -422,13 +424,13 @@ function update(now){
    }
    else {
     const practiceHit=mode===3&&g.shotStarted&&landing>W/2;
-    const lesson=shotLessons[Math.min(g.round-1,4)];
-    const directionMatches=g.shotDirection===lesson[0];
-    const success=mode===3&&(g.round===1?practiceHit:g.round<=4?g.shotStarted&&directionMatches:practiceHit&&error<68);
-    resolve(success,now,g.round<=4?120:Math.max(100,180-Math.floor(error)));
+    const lesson=g.packet.lesson;
+    const directionMatches=g.shotDirection===lesson.direction;
+    const success=mode===3&&practiceHit&&directionMatches&&error<=g.packet.targetRadius;
+    resolve(success,now,Math.max(100,180-Math.floor(error)));
     if(mode===3&&!g.done)g.note=!g.shotStarted?'점프한 뒤 공중에서 공격하세요':
-     g.round<=4?(success?'성공! · '+lesson[1]:lesson[1]+' 입력을 확인하세요'):
-     success?'표적 명중!':!practiceHit?'공이 네트를 넘어야 해요':
+     !directionMatches?lesson.name+' · 방향 입력을 확인하세요':
+     success?'표적 명중! · '+lesson.name:!practiceHit?'공이 네트를 넘어야 해요':
      landing<g.packet.targetX?'표적 앞에 떨어졌어요':'표적 뒤에 떨어졌어요';
    }
    break;
@@ -519,22 +521,20 @@ function draw(now){
    text(now<g.serveAt?'방향을 누르며 공격하면 다이빙':cue,W/2,112,20,left===0||right===0?'#a5ffc0':'#ffdf86');
   }
   if(mode===3){
-   if(g.round>=5){
    c.save();c.translate(-art.camera.x,-art.camera.y);c.fillStyle='#cc607188';c.strokeStyle='#ffe477';c.lineWidth=3;
-   c.beginPath();c.ellipse(p.targetX,art.worldY(252,W,H),65,10,0,0,Math.PI*2);c.fill();c.stroke();c.restore();
-   }
+   c.beginPath();c.ellipse(p.targetX,art.worldY(252,W,H),p.targetRadius,10,0,0,Math.PI*2);c.fill();c.stroke();c.restore();
    if(!g.resolved){
     const airborne=shotCore.get(2,0)===1;
-    const lesson=shotLessons[Math.min(g.round-1,4)];
-    const probe=airborne?shotCore.receive_probe(lesson[0]??practiceMask(0),3):-1;
-    text(lesson[1],360,90,21,'#ffdf86');
+    const lesson=g.packet.lesson;
+    const probe=airborne?shotCore.receive_probe(lesson.direction,3):-1;
+    text(lesson.name+' · '+lesson.setup,360,90,20,'#ffdf86');
     if(g.shotStarted){
      const landingX=shotCore.get(47,0)/432*W-art.camera.x;
      c.beginPath();c.ellipse(landingX,FLOOR-25-art.camera.y,18,5,0,0,Math.PI*2);
      c.strokeStyle='#ffe67a';c.lineWidth=2;c.stroke();
     }
     text(probe===0?'지금 공격! · 지정 방향 유지':
-     '① ↑ 점프   ② 지정 방향 유지 + 공격',360,114,16,probe===0?'#a5ffc0':'#fff5de');
+     lesson.command,360,114,16,probe===0?'#a5ffc0':'#fff5de');
    }
   }
   if(mode===4&&!g.done&&!g.resolved){

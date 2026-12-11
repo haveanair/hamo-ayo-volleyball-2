@@ -5,7 +5,7 @@ void init(int mode, int level, int score) {
     g.deathmatch = (mode & 4) != 0;
     g.health[0] = g.health[1] = 100;
 }
-void practice(int x, int level, int drill) {
+void practice(int x, int level, int drill, int feed_x, int feed_velocity) {
     game_init(&g, GAME_MODE_LINK, 3, 20);
     g.rally_state = RALLY_ACTIVE;
     g.players[0].x = x;
@@ -15,6 +15,10 @@ void practice(int x, int level, int drill) {
     g.ball.x_velocity = 0;
     g.ball.y_velocity = level;
     g.solo_practice = drill == 2 || drill == 3;
+    if (drill == 3 && feed_x > 0) {
+        g.ball.x = g.ball.previous_x = feed_x;
+        g.ball.x_velocity = feed_velocity;
+    }
     if (drill == 0) {
         g.toss_practice = 1;
         g.players[1].x = WORLD_WIDTH - x;
