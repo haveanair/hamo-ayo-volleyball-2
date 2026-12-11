@@ -170,15 +170,27 @@ function showSetup(visible){
  document.body.classList.toggle('playing',!visible);
 }
 const fullscreen=byId('fullscreen');
+const embedded=window.parent!==window;
+function inheritedFullscreen(){
+ return embedded&&Boolean(window.parent.document.fullscreenElement);
+}
+if(embedded){
+ setup.querySelector('.back-link').addEventListener('click',event=>{
+  event.preventDefault();
+  window.parent.postMessage('minigames:return',location.origin);
+ });
+ window.parent.document.addEventListener('fullscreenchange',syncFullscreen);
+}
 fullscreen.onclick=async()=>{
  try{
-  if(document.fullscreenElement)await document.exitFullscreen();
+  if(inheritedFullscreen())await window.parent.document.exitFullscreen();
+  else if(document.fullscreenElement)await document.exitFullscreen();
   else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
   else document.body.classList.toggle('expanded-view');
  }catch{document.body.classList.toggle('expanded-view');}
 };
 function syncFullscreen(){
- const active=Boolean(document.fullscreenElement)||document.body.classList.contains('expanded-view');
+ const active=inheritedFullscreen()||Boolean(document.fullscreenElement)||document.body.classList.contains('expanded-view');
  const label=active?'전체 화면 해제':'전체 화면';
  fullscreen.setAttribute('aria-label',label);fullscreen.title=label;
  fullscreen.setAttribute('aria-pressed',String(active));
