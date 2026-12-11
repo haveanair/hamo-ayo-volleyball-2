@@ -7,7 +7,7 @@ const games=[
  ['하모와 아요 · 연속 토스','하모와 아요가 번갈아 공을 받아요. 공이 내려올 때 토스 버튼을 누르세요. 좌우로 움직여 공을 받습니다. 1인용에서는 하모를 조작하고 아요는 자동으로 받아요. 각 스테이지에서 토스 7회 성공이 목표이며, 일곱 번째는 파워 잔상볼입니다. 놓치면 기회 하나를 잃습니다.'],
  ['남강 장애물 조깅','4인 레이스입니다. 좌우로 앞뒤 이동을 하고 네트를 점프로 넘으세요. 점프 중에 다시 누르면 2단 점프. 내려오는 공을 3번 쳐내면 룰렛이 돌고 공격 버튼으로 멈춥니다. 1P는 A/D 이동·W 점프·Space 공격, 2P는 방향키 이동/점프·Enter 공격. 물 한 개는 스태미너를 10% 회복합니다. 다섯 구간을 이어 달리고 마지막에 골인합니다.'],
  ['오소 · 중앙시장 다이빙','낮게 오는 공을 방향과 공격으로 받아내세요. 단계마다 세 번 받아내면 다음 단계로 넘어가고, 기본은 다섯 단계까지 진행됩니다.'],
- ['파워덕질 · 코인 표적','공중에서 공격하면 공이 날아가고, 공격 순간의 방향에 따라 궤적이 달라집니다. 공을 건너편 표적에 떨어뜨리세요.'],
+ ['파워덕질 · 코인 표적','점프한 뒤 안내된 방향 커맨드로 공을 쳐내면 성공입니다. 공이 지나가며 모은 동전은 보너스 점수가 됩니다.'],
  ['김시민 · 진주성 반격','상대마다 세 번 반격하면 다음 상대가 등장합니다. 1·2레벨은 이동 없이 점프 후 반격, 3·4레벨은 노란 위치로 이동 후 반격, 5레벨부터는 공 궤적을 보고 이동합니다. 공이 다가올 때 점프한 뒤 초록색 ‘지금 공격!’ 안내를 확인하세요. 키보드는 ↑ 또는 W로 점프, Space로 공격합니다.']
 ];
 const byId=id=>document.getElementById(id);
@@ -303,7 +303,7 @@ function nextRound(now){
   queuedDive:null,
   trail:[],lastHitter:0,coins:[],coinsTaken:0,shotStarted:false,shotDirection:null,hitMask:null,shotMask:null,shotQueuedUntil:0,jumpQueuedUntil:0,queuedShotMask:0,guideUsed:false,guideUntil:0,endedAt:null,
   stageIntroUntil:previousRound!==g.round?now+1.8:now,
-  packet:{lane,counterPhase,lesson,diveVariant:g.diveSaves%3,targetX:lesson.target/432*W,targetRadius:lesson.radius/432*W}});
+  packet:{lane,counterPhase,lesson,diveVariant:g.diveSaves%3}});
  combat.reset();art.screenImpact=null;
  if(mode===1){
   const humans=selection.runners.slice(0,g.tossPair?2:1);
@@ -610,7 +610,7 @@ function update(now){
  while(g.shotAccumulator>=tickInterval){
   if(mode===3&&!g.hard&&!g.shotStarted&&!g.guideUsed&&shotCore.get(2,0)===1){
    const lesson=g.packet.lesson;
-   if(shotCore.shot_target_probe(lesson.direction,lesson.target,lesson.radius,127)){
+   if(shotCore.receive_probe(lesson.direction,3)===0){
     g.guideUsed=true;g.guideUntil=now+.48;
    }
   }
@@ -676,7 +676,7 @@ function update(now){
     }
    }
   }
-  if(mode===3&&g.shotStarted&&shotCore.get(6,0)===0){
+  if(mode===3&&g.shotStarted){
    const x=shotCore.get(3,0),y=shotCore.get(4,0);
    const fromX=shotCore.get(33,0),fromY=shotCore.get(34,0);
    const dx=x-fromX,dy=y-fromY,lengthSquared=dx*dx+dy*dy;
@@ -710,22 +710,19 @@ function update(now){
    break;
   }
   if(!g.resolved&&shotCore.get(6,0)!==0){
-   const landing=shotCore.get(3,0)/432*W;
-   const error=Math.abs(landing-g.packet.targetX);
    if(mode===0){
     loseAttempt('랠리 종료');
     if(!g.done){const note=g.note;nextRound(now);g.note=note;}
    }
    else {
-    const practiceHit=mode===3&&g.shotStarted&&landing>W/2;
     const lesson=g.packet.lesson;
     const directionMatches=lesson.direction===6?g.shotDirection===4&&g.hitMask===6:g.shotDirection===lesson.direction;
-    const success=mode===3&&practiceHit&&directionMatches&&error<=g.packet.targetRadius;
-    resolve(success,now,Math.max(100,180-Math.floor(error))*(1+g.coinsTaken));
+    const success=mode===3&&g.shotStarted&&directionMatches;
+    const coinBonus=g.coinsTaken*30;
+    resolve(success,now,100+coinBonus);
     if(mode===3&&!g.done)g.note=!g.shotStarted?'점프한 뒤 공중에서 공격하세요':
      !directionMatches?lesson.name+' · 방향 입력을 확인하세요':
-     success?'표적 명중! · 점수 ×'+(1+g.coinsTaken):!practiceHit?'공이 네트를 넘어야 해요':
-     landing<g.packet.targetX?'표적 앞에 떨어졌어요':'표적 뒤에 떨어졌어요';
+     '커맨드 성공!'+(coinBonus?' · 동전 보너스 +'+coinBonus+'점':'');
    }
    break;
   }
@@ -960,28 +957,21 @@ function draw(now){
    text(now<g.serveAt?'방향을 누르며 공격하면 다이빙':cue,W/2,112,20,left===0||right===0?'#a5ffc0':'#ffdf86');
   }
   if(mode===3){
-   c.save();c.translate(-art.camera.x,-art.camera.y);c.fillStyle='#cc607188';c.strokeStyle='#ffe477';c.lineWidth=3;
-   c.beginPath();c.ellipse(p.targetX,art.worldY(252,W,H),p.targetRadius,10,0,0,Math.PI*2);c.fill();c.stroke();c.restore();
    for(const coin of g.coins){
     if(coin.taken)continue;
     const x=coin.x/432*W-art.camera.x,y=art.worldY(coin.y,W,H)-art.camera.y;
     c.beginPath();c.ellipse(x,y,8+Math.abs(Math.cos(now*8))*4,12,0,0,Math.PI*2);
     c.fillStyle='#ffd269';c.fill();c.strokeStyle='#7a4718';c.lineWidth=2;c.stroke();
    }
-   text('동전 '+g.coinsTaken+' · 표적 명중 시 ×'+(1+g.coinsTaken),W/2,144,17,'#ffdf86');
+   text('동전 '+g.coinsTaken+' · 보너스 +'+g.coinsTaken*30+'점',W/2,144,17,'#ffdf86');
    if(!g.resolved){
     const airborne=shotCore.get(2,0)===1;
     const lesson=g.packet.lesson;
     const heldMask=practiceMask(0);
     const matches=(heldMask&15)===lesson.direction;
-    const timeIsRight=airborne&&!g.shotStarted&&shotCore.shot_target_probe(lesson.direction,lesson.target,lesson.radius,127);
+    const timeIsRight=airborne&&!g.shotStarted&&shotCore.receive_probe(lesson.direction,3)===0;
     const targetReady=timeIsRight&&(matches||!g.hard&&heldMask===0);
     text(lesson.name+' · '+lesson.setup,360,90,20,'#ffdf86');
-    if(g.shotStarted){
-     const landingX=shotCore.get(47,0)/432*W-art.camera.x;
-     c.beginPath();c.ellipse(landingX,FLOOR-25-art.camera.y,18,5,0,0,Math.PI*2);
-     c.strokeStyle='#ffe67a';c.lineWidth=2;c.stroke();
-    }
     text(targetReady?(matches?'지금 공격!':'지금 공격! · 안내 방향 보조'):timeIsRight?'먼저 지정 방향을 맞추세요 · '+lesson.command:
      lesson.command,360,114,16,targetReady?'#a5ffc0':'#fff5de');
    }
@@ -1085,7 +1075,7 @@ function down(action){
      }else g.note='먼저 점프한 뒤 공중에서 공격하세요';
      return;
     }
-    if(!g.hard&&mask===0&&shotCore.shot_target_probe(lesson.direction,lesson.target,lesson.radius,127)){
+    if(!g.hard&&mask===0&&shotCore.receive_probe(lesson.direction,3)===0){
      g.shotQueuedUntil=0;g.shotMask=lesson.direction;
      g.pressed[side]=true;return;
     }
