@@ -1,6 +1,8 @@
 import {CombatEffects} from '../effects.js';
 import {vibrationPatterns} from '../vibration-patterns.js';
 import {Artwork} from '../art.js?v=counter-entrance';
+import {Sound} from '../audio.js?v=collectible-cues';
+
 const games=[
  ['하모와 아요 · 연속 토스','하모와 아요가 번갈아 공을 받아요. 공이 내려올 때 토스 버튼을 누르세요. 좌우로 움직여 공을 받습니다. 1인용에서는 하모를 조작하고 아요는 자동으로 받아요. 각 스테이지에서 토스 7회 성공이 목표이며, 일곱 번째는 파워 잔상볼입니다. 놓치면 기회 하나를 잃습니다.'],
  ['남강 장애물 조깅','4인 레이스입니다. 좌우로 앞뒤 이동을 하고 네트를 점프로 넘으세요. 점프 중에 다시 누르면 2단 점프. 내려오는 공을 3번 쳐내면 룰렛이 돌고 공격 버튼으로 멈춥니다. 1P는 A/D 이동·W 점프·Space 공격, 2P는 방향키 이동/점프·Enter 공격. 물 한 개는 스태미너를 10% 회복합니다. 다섯 구간을 이어 달리고 마지막에 골인합니다.'],
@@ -74,7 +76,8 @@ const art=new Artwork();
 const combat=new CombatEffects();
 
 const successVibration=['serve','net','dive','power','counter'];
-let counterAudio=null,launchAudio=null,impactAudio=null,shotCore;
+let counterAudio=null,launchAudio=null,impactAudio=null,shotCore,shotGuideCore;
+const pickupSound=new Sound();
 function vibrate(event){navigator.vibrate?.(vibrationPatterns[event][0]);}
 function playMatchSound(sound){
  if(!sound)return;
@@ -122,7 +125,9 @@ async function loadArt(){
  }));
  const game=await fetch(new URL('public/game.wasm?v=counter-return-flight',artBase));
  if(!game.ok)throw Error('공격 연습 코어');
- shotCore=(await WebAssembly.instantiate(await game.arrayBuffer())).instance.exports;
+ const engine=await WebAssembly.compile(await game.arrayBuffer());
+ [shotCore,shotGuideCore]=await Promise.all([engine,engine].map(async module=>
+  (await WebAssembly.instantiate(module)).exports));
  art.ready=true;select(mode);
 }
 const touchControls=byId('touch-controls');
@@ -279,6 +284,7 @@ let raceGround=313;
 const runnerDepth=[12,4,-4,-12];
 function launch(){
  if(!art.ready||!hasMode(mode,selection.difficulty))return;
+ if(mode===3)pickupSound.unlock();
  const now=practiceTime();
  g={tossPair:mode<=1&&selection.players==='two',hard:selection.difficulty!=='basic',
   endless:selection.difficulty==='endless',limit:courseCount,
@@ -321,7 +327,10 @@ function nextRound(now){
   g.counterReturn=false;
   shotCore.counter_practice(73);
  }
- else if(mode===3)shotCore.practice(lesson.x,0,3,lesson.feed,lesson.vx);
+ else if(mode===3){
+  shotCore.practice(lesson.x,0,3,lesson.feed,lesson.vx);
+  g.coins=planShotCoins(lesson);
+ }
  else if(mode===2){
   const variant=g.diveSaves%3;
   const drill=diveLessons[Math.min(round,diveLessons.length-1)];
@@ -514,22 +523,36 @@ function updateRunners(now,dt){
   g.raceStageUntil=now+1.5;
  }
 }
-function previewShotCoins(lesson){
- if(!shotCore.shot_target_probe(lesson.direction,lesson.target,lesson.radius,127))return false;
- if(!g.coins.length){
+function planShotCoins(lesson){
+ // Find a valid shot on a separate copy of the match engine before play begins.
+ for(let delay=0;delay<30;delay++){
+  shotGuideCore.practice(lesson.x,0,3,lesson.feed,lesson.vx);
+  for(let i=0;i<delay;i++)shotGuideCore.step(0,0);
+  shotGuideCore.step(4,0);
+  for(let tick=0;tick<18&&shotGuideCore.get(2,0)===1;tick++){
+   if(shotGuideCore.shot_target_probe(lesson.direction,lesson.target,lesson.radius,127)){
+    const coins=sampleShotCoins(shotGuideCore);
+    if(coins.length)return coins;
+   }
+   shotGuideCore.step(0,0);
+  }
+ }
+ return [];
+}
+function sampleShotCoins(engine){
   const samples=[];
   for(let i=0;;i++){
-   const point=shotCore.shot_path_sample(i);
+   const point=engine.shot_path_sample(i);
    if(point<0)break;
    samples.push({x:point%512,y:Math.floor(point/512)});
   }
+  const coins=[];
   for(const fraction of [.12,.32,.52,.72,.92]){
    const coin=samples[Math.floor((samples.length-1)*fraction)];
-   const previous=g.coins.at(-1);
-   if(coin&&(!previous||Math.hypot(previous.x-coin.x,previous.y-coin.y)>=22))g.coins.push(coin);
+   const previous=coins.at(-1);
+   if(coin&&(!previous||Math.hypot(previous.x-coin.x,previous.y-coin.y)>=22))coins.push(coin);
   }
- }
- return true;
+  return coins;
 }
 
 function update(now){
@@ -587,7 +610,7 @@ function update(now){
  while(g.shotAccumulator>=tickInterval){
   if(mode===3&&!g.hard&&!g.shotStarted&&!g.guideUsed&&shotCore.get(2,0)===1){
    const lesson=g.packet.lesson;
-   if(previewShotCoins(lesson)){
+   if(shotCore.shot_target_probe(lesson.direction,lesson.target,lesson.radius,127)){
     g.guideUsed=true;g.guideUntil=now+.48;
    }
   }
@@ -655,9 +678,12 @@ function update(now){
   }
   if(mode===3&&g.shotStarted&&shotCore.get(6,0)===0){
    const x=shotCore.get(3,0),y=shotCore.get(4,0);
+   const fromX=shotCore.get(33,0),fromY=shotCore.get(34,0);
+   const dx=x-fromX,dy=y-fromY,lengthSquared=dx*dx+dy*dy;
    for(const coin of g.coins){
-    if(!coin.taken&&Math.hypot(x-coin.x,y-coin.y)<=17){
-     coin.taken=true;g.coinsTaken++;tone(840+g.coinsTaken*75);
+    const along=lengthSquared?clamp(((coin.x-fromX)*dx+(coin.y-fromY)*dy)/lengthSquared,0,1):0;
+    if(!coin.taken&&Math.hypot(fromX+dx*along-coin.x,fromY+dy*along-coin.y)<=17){
+     coin.taken=true;g.coinsTaken++;pickupSound.pickup(3);
     }
    }
   }
@@ -948,7 +974,7 @@ function draw(now){
     const lesson=g.packet.lesson;
     const heldMask=practiceMask(0);
     const matches=(heldMask&15)===lesson.direction;
-    const timeIsRight=airborne&&!g.shotStarted&&previewShotCoins(lesson);
+    const timeIsRight=airborne&&!g.shotStarted&&shotCore.shot_target_probe(lesson.direction,lesson.target,lesson.radius,127);
     const targetReady=timeIsRight&&(matches||!g.hard&&heldMask===0);
     text(lesson.name+' · '+lesson.setup,360,90,20,'#ffdf86');
     if(g.shotStarted){
