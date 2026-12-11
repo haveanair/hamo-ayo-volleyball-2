@@ -151,7 +151,7 @@ stageMusic.volume=.135;
 function playStageMusic(){
  const file=new URL('assets/audio/stage-'+(mode+1)+'.mp3',artBase).href;
  if(stageMusic.src!==file)stageMusic.src=file;
- void stageMusic.play().catch(()=>{});
+ if(stageMusic.paused)void stageMusic.play().catch(()=>{});
 }
 const courtFrame=canvas.parentElement;
 function showSetup(visible){
@@ -179,7 +179,6 @@ document.addEventListener('fullscreenchange',syncFullscreen);
 new MutationObserver(syncFullscreen).observe(document.body,{attributes:true,attributeFilter:['class']});
 syncFullscreen();
 function select(index){
- stageMusic.pause();
  mode=index;document.body.style.setProperty('--stage-art','url(../assets/courts/stage-'+(index+1)+'.webp)');g=null;showSetup(true);held.clear();help.textContent=games[index][1];
  selection.difficulty='basic';
  startButton.disabled=!art.ready;
@@ -189,6 +188,7 @@ function select(index){
  document.body.dataset.tossPair=String(index<=1&&selection.players==='two');
  showRanks();
  syncArcade();
+ playStageMusic();
 }
 byId('show-help').onclick=()=>byId('help-dialog').showModal();
 byId('show-ranks').onclick=()=>{showRanks();byId('rank-dialog').showModal();};
@@ -707,7 +707,14 @@ byId('leave-practice').onclick=()=>select(mode);
 byId('retry').onclick=()=>{launch();byId('retry').blur();};
 byId('result-menu').onclick=()=>select(mode);
 byId('result-ranks').onclick=()=>byId('rank-dialog').showModal();
+// A direct visit may require a tap or key press before the browser allows audio.
+function resumeMenuMusic(){
+ if(!setup.hidden)playStageMusic();
+}
+window.addEventListener('pointerdown',resumeMenuMusic);
+window.addEventListener('keydown',resumeMenuMusic);
 window.addEventListener('pagehide',()=>stageMusic.pause());
+window.addEventListener('pageshow',resumeMenuMusic);
 
 byId('start').onclick=()=>{launch();byId('start').blur();};
 const characters=Object.entries({hamo:'하모',ayo:'아요',nongae:'논개',oso:'오소',kimsimin:'김시민'});
