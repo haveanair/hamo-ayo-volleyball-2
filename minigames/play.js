@@ -500,6 +500,7 @@ function updateRunners(now,dt){
   g.water={x:leader+240,at:now};g.nextWater=now+3.5+Math.random()*2;
  }
  if(g.water&&now-g.water.at>3.4)g.water=null;
+ const leadDistance=Math.max(0,...g.runners.filter(r=>r.hearts&&!r.rank).map(r=>r.distance));
  const finishers=[];
  for(const r of g.runners){
   if(!r.hearts||r.rank)continue;
@@ -518,6 +519,11 @@ function updateRunners(now,dt){
   const base=r.human?222+pace:(203+r.i*4+Math.sin(now*1.4+r.i)*13)*speedScale;
   let speed=(direction<0?-95:base+direction*88*speedScale)*(effect==='speed'?1.35:1);
   if(g.hard&&!r.human)speed*=1.12;
+  if(!r.human){
+   const gap=leadDistance-r.distance;
+   const catchUp=clamp((gap-140)/460,0,1);
+   speed*=1+catchUp*.30;
+  }
   if(r.hitUntil>now)speed*=.32;
   if(r.human&&r.stamina<28&&speed>0)speed*=.75+r.stamina/112;
   if(!r.human&&net&&netX-r.distance<speed*(.30+r.i*.021)&&r.jumps===0)raceJump(r,now);
