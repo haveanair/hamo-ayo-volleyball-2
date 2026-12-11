@@ -593,11 +593,14 @@ for(const [i,s] of stages.entries()){const option=document.createElement('option
 function showChallenges(){const list=$('challenge-list');list.replaceChildren();for(const challenge of challenges){const item=document.createElement('li'),done=achieved(saved,challenge);item.className=done?'achieved':'';const title=document.createElement('h3');title.textContent=(done?'✦ 달성 · ':'◇ ')+challenge.title;const desc=document.createElement('p');desc.textContent=challenge.detail;const reward=document.createElement('strong');reward.textContent=challenge.reward;item.append(title,desc,reward);list.append(item)}
  const unlocks=document.createElement('li');
  const heading=document.createElement('h3');heading.textContent='미니게임 해금 기록';
- const detail=document.createElement('p');detail.textContent='제작 예정 · 난이도 4는 기본, 난이도 5는 기본과 어려움을 해금합니다.';
+ const detail=document.createElement('p');detail.textContent='기본은 처음부터 플레이할 수 있습니다. 스토리에서 해당 스테이지를 난이도 4 이상으로 클리어하면 어려움, 난이도 5로 클리어하면 엔들리스가 열립니다.';
  unlocks.append(heading,detail);
+ const minigameNames=['연속 토스','남강 레이스','중앙시장 다이빙','코인 표적','진주성 반격'];
  for(const [i,location] of stages.entries()){
   const row=document.createElement('p'),bit=1<<i;
-  row.textContent=location.court+' · '+(saved.miniHard&bit?'기본·어려움 해금':saved.miniBasic&bit?'기본 해금':'잠김');
+  const hard=saved.miniBasic&bit?'어려움 해금':'어려움 · 난이도 4 이상 클리어';
+  const endless=saved.miniHard&bit?'엔들리스 해금':'엔들리스 · 난이도 5 클리어';
+  row.textContent=(i+1)+'스테이지 '+location.court+' / '+minigameNames[i]+' — '+hard+' / '+endless;
   unlocks.append(row);
  }
  list.append(unlocks);$('achievements-dialog').showModal()}
