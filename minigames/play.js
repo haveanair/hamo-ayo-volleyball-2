@@ -196,6 +196,7 @@ function select(index){
  document.body.dataset.tossPair=String(index<=1&&selection.players==='two');
  showRanks();
  syncArcade();
+ if(!setup.contains(document.activeElement))byId('menu').querySelector('button').focus({preventScroll:true});
  playStageMusic();
 }
 byId('show-help').onclick=()=>byId('help-dialog').showModal();
@@ -978,6 +979,7 @@ for(const [action,label] of [['attack','공격'],['attack2','2P 공격']]){
 }
 window.addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]'))return;
+ if(e.code==='KeyF'&&!e.target.matches('input,textarea,select')){e.preventDefault();if(!e.repeat)fullscreen.click();return;}
  if(!result.hidden){
   if(e.code==='Space'||e.code==='Enter'||e.code==='Escape'){
    e.preventDefault();
@@ -1005,7 +1007,7 @@ window.addEventListener('keyup',e=>{
  resultKeyDown=null;
  if(command?.code!==e.code||!resultInputReady())return;
  if(e.code==='Escape')select(mode);
- else if(command.target instanceof HTMLButtonElement&&result.contains(command.target))command.target.click();
+ else if(command.target instanceof HTMLButtonElement&&(result.contains(command.target)||command.target===fullscreen))command.target.click();
 });
 result.addEventListener('click',e=>{
  if(!resultInputReady()){
@@ -1065,13 +1067,29 @@ function bindArcadeRow(id,label,choices,current,change,visible=()=>true){
  };
 }
 function syncArcade(){for(const refresh of menuRows)refresh();}
-setup.addEventListener('keydown',event=>{
- if(!['ArrowUp','ArrowDown'].includes(event.code))return;
- const items=[...setup.querySelectorAll('button:not(:disabled),a')].filter(item=>item.getClientRects().length);
- if(!items.length)return;
- event.preventDefault();
- const current=items.indexOf(document.activeElement),delta=event.code==='ArrowUp'?-1:1;
- items[(current+delta+items.length)%items.length].focus();
+window.addEventListener('keydown',event=>{
+ const dialog=document.querySelector('dialog[open]');
+ const panel=dialog??(!result.hidden?result:!setup.hidden?setup:null);
+ if(!panel||event.defaultPrevented||event.target.matches('input,textarea,select')||event.altKey||event.ctrlKey||event.metaKey)return;
+ const {code}=event;
+ const vertical=code==='ArrowUp'||code==='ArrowDown';
+ const horizontal=code==='ArrowLeft'||code==='ArrowRight';
+ const current=document.activeElement;
+ if(vertical||horizontal&&panel!==setup){
+  const items=[...panel.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled)')]
+   .filter(item=>item.getClientRects().length&&(panel!==setup||!item.closest('.arcade-row')||item===item.parentElement.firstElementChild));
+  if(!items.length)return;
+  event.preventDefault();
+  const index=items.indexOf(current.closest('.arcade-row')?.firstElementChild??current);
+  const direction=code==='ArrowUp'||code==='ArrowLeft'?-1:1;
+  items[index<0?(direction>0?0:items.length-1):(index+direction+items.length)%items.length].focus();
+ }else if(code==='Escape'&&panel===setup){
+  event.preventDefault();
+  if(!event.repeat)setup.querySelector('.back-link').click();
+ }else if(code==='Space'&&current.matches('a[href]')&&panel.contains(current)){
+  event.preventDefault();
+  if(!event.repeat)current.click();
+ }
 });
 select(0);
 loadArt().catch(error=>{status.textContent='본편 그래픽을 불러오지 못했습니다. '+error.message;});
