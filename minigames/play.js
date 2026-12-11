@@ -252,10 +252,10 @@ const raceCourses=Array.from({length:courseCount},(_,index)=>{
  })};
 });
 const shotLessons=[
- {direction:4, name:'상단 스파이크', command:'점프한 뒤 위 방향을 유지하며 공격', setup:'앞에서 다가오는 공', x:100, feed:124, vx:-2},
- {direction:8, name:'하단 스파이크', command:'점프 → 아래 방향 + 공격', setup:'네트 앞으로 들어오는 공', x:175, feed:164, vx:1},
- {direction:2, name:'앞 공격', command:'점프한 뒤 → + 공격', setup:'빠르고 낮은 공', x:148, feed:167, vx:-1},
- {direction:1, name:'뒤 공격', command:'점프한 뒤 ← + 공격', setup:'높게 떠서 늦게 떨어지는 공', x:175, feed:164, vx:1}
+ {direction:4, name:'상단 스파이크', key:'↑ 또는 W', stick:'위', x:100, feed:124, vx:-2},
+ {direction:8, name:'하단 스파이크', key:'↓ 또는 S', stick:'아래', x:175, feed:164, vx:1},
+ {direction:2, name:'앞 공격', key:'→ 또는 D', stick:'오른쪽', x:148, feed:167, vx:-1},
+ {direction:1, name:'뒤 공격', key:'← 또는 A', stick:'왼쪽', x:175, feed:164, vx:1}
 ];
 const tossesPerStage=7;
 const tossLevels=[
@@ -968,7 +968,7 @@ function draw(now){
     c.beginPath();c.ellipse(x,y,8+Math.abs(Math.cos(now*8))*4,12,0,0,Math.PI*2);
     c.fillStyle='#ffd269';c.fill();c.strokeStyle='#7a4718';c.lineWidth=2;c.stroke();
    }
-   text('패턴 '+(g.drillClears%shotLessons.length+1)+' / '+shotLessons.length+' · 동전 보너스 +'+g.coinsTaken*30+'점',W/2,144,17,'#ffdf86');
+   text('패턴 '+(g.drillClears%shotLessons.length+1)+' / '+shotLessons.length+' · 동전 보너스 +'+g.coinsTaken*30+'점',W/2,154,17,'#ffdf86');
    if(!g.resolved){
     const airborne=shotCore.get(2,0)===1;
     const lesson=g.packet.lesson;
@@ -977,10 +977,13 @@ function draw(now){
     const attackWindow=airborne&&!g.shotStarted?shotCore.receive_probe(lesson.direction,3):-1;
     const timeIsRight=attackWindow===0;
     const targetReady=timeIsRight&&matches;
-    text(lesson.name+' · '+lesson.setup,360,90,20,'#ffdf86');
-    text(targetReady?'지금 공격!':lesson.direction===8&&!g.hard&&attackWindow>0?'공에 닿기 전에 ↓ + 공격':
-     timeIsRight?'먼저 지정 방향을 맞추세요 · '+lesson.command:
-     lesson.command,360,114,16,targetReady?'#a5ffc0':'#fff5de');
+    const touch=getComputedStyle(touchControls).display!=='none';
+    const jump=touch?'스틱을 위로 밀어 점프':'↑ 또는 W로 점프';
+    const attack=touch?'스틱 '+lesson.stick+' + 공격 버튼':lesson.key+'를 누른 채 Space';
+    text(lesson.name,W/2,90,20,'#ffdf86');
+    text('1. '+jump+'   2. 공중에서 '+attack,W/2,113,16);
+    if(!g.shotStarted&&airborne)text(targetReady?'지금 '+(touch?'공격 버튼':'Space')+'!':
+     timeIsRight?'공에 닿기 전에 공격 방향을 맞추세요':'공에 닿기 전에 공격하세요',W/2,132,15,targetReady?'#a5ffc0':'#fff5de');
    }
   }
   if(mode===4&&!g.done&&!g.resolved){
