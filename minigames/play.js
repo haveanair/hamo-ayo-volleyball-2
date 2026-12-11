@@ -147,7 +147,31 @@ function tone(hz){
 }
 const overlayText=[];
 function text(...args){overlayText.push(args);}
-function flushText(){for(const args of overlayText.splice(0))paintText(...args);}
+function flushText(announcement){
+ const labels=overlayText.splice(0);
+ if(announcement){
+  for(const args of announcement)paintText(...args);
+  return;
+ }
+ const occupied=[];
+ for(const [message,x,y,size=23,color] of labels.sort((a,b)=>a[2]-b[2])){
+  if(!message)continue;
+  c.font=size+'px Jua, sans-serif';
+  const metrics=c.measureText(message);
+  const halfWidth=metrics.width/2+4;
+  const center=clamp(x,halfWidth,W-halfWidth);
+  const ascent=Math.max(size*.78,metrics.actualBoundingBoxAscent)+3;
+  const descent=Math.max(size*.18,metrics.actualBoundingBoxDescent)+3;
+  let baseline=clamp(y,ascent,H-descent);
+  let overlap;
+  while((overlap=occupied.find(box=>center+halfWidth>box.left&&center-halfWidth<box.right&&baseline-ascent<box.bottom&&baseline+descent>box.top))){
+   baseline=overlap.bottom+ascent+2;
+  }
+  if(baseline+descent>H)continue;
+  occupied.push({left:center-halfWidth,right:center+halfWidth,top:baseline-ascent,bottom:baseline+descent});
+  paintText(message,center,baseline,size,color);
+ }
+}
 function paintText(message,x,y,size=23,color='#fff4db'){
  c.font=size+'px Jua, sans-serif';c.textAlign='center';c.strokeStyle='#163047';c.lineWidth=Math.max(2,size*.12);c.strokeText(message,x,y);c.fillStyle=color;c.fillText(message,x,y);
 }
@@ -891,7 +915,6 @@ function drawRunners(now){
   }
   c.restore();
  }
- if(now<(g.raceStageUntil??0))text('스테이지 '+g.round+' · 페이스 상승',W/2,166,29,'#ffdf86');
 }
 
 function fitCourt(){
@@ -955,10 +978,9 @@ function draw(now){
   if(mode===2&&!g.resolved&&now>=g.kickoff){
    const ready=now>=g.serveAt;
    const left=ready?shotCore.receive_probe(1,2):-1,right=ready?shotCore.receive_probe(2,2):-1;
-   text('① 방향 유지   ② 공격 · 키보드 Space / 터치 공격',W/2,94,16);
    const cue=left===0||right===0?'지금 '+(left===0?'←':'→')+' 방향 + 공격':
     left>=0||right>=0?'공이 접근 중 · 다이빙 준비':'바닥 가까이 오는 공을 보세요';
-   text(now<g.serveAt?'방향을 누르며 공격하면 다이빙':cue,W/2,112,20,left===0||right===0?'#a5ffc0':'#ffdf86');
+   text(now<g.serveAt?'방향을 누르며 공격하면 다이빙':cue,W/2,114,20,left===0||right===0?'#a5ffc0':'#ffdf86');
   }
   if(mode===3){
    if(!g.shotStarted&&!g.resolved&&shotCore.get(2,0)===1)alignShotCoins(p.lesson.direction);
@@ -982,7 +1004,6 @@ function draw(now){
    }
   }
   if(mode===4&&!g.done&&!g.resolved){
-   text('① ↑ 점프   ② 초록 표시에서 공격',360,85,17);
    const probe=shotCore.counter_probe(practiceMask(0));
    if(p.counterPhase===1){
     c.save();c.translate(-art.camera.x,-art.camera.y);c.strokeStyle='#fbd769';c.fillStyle='#ffd25a4d';c.lineWidth=3;
@@ -992,14 +1013,14 @@ function draw(now){
    rect(489,119,27,16,'#538b5c');
    if(probe>=0)rect(204+312*(1-Math.min(probe,11)/11)-2,115,4,24,probe===0?'#9effba':'#fff3cf');
    const jumpReady=probe<0&&shotCore.counter_probe(practiceMask(0)|4)>=0;
-   text(['이동 없이 점프 반격','표시 위치로 이동','유도탄을 보며 이동'][p.counterPhase],360,110,17);
    text(probe===0?'지금 공격!':probe>0?'공격까지 '+probe+'프레임':jumpReady?'지금 점프!':g.counterPhase<4?'공 발사 준비':'공 접근 중',W/2,168,21,probe===0?'#9effba':'#ffc962');
   }
  }
+ let announcement;
  if(now<g.kickoff+.42){
   const label=now<g.kickoff?String(Math.ceil(g.kickoff-now)):'GO';
   if(label!==g.countLabel){g.countLabel=label;tone(label==='GO'?900:530);}
-  text(label,W/2,H*.49,74,'#ffdb79');
+  announcement=[[label,W/2,H*.49,74,'#ffdb79']];
  }
  for(let i=0;mode!==1&&i<g.maxLives;i++){
   c.save();c.translate(26+i*20,87);
@@ -1018,11 +1039,11 @@ function draw(now){
   text(['네트 앞 낮은 공','뒤 코트 높은 공','빠른 잔상공'][g.packet.diveVariant],W/2,54,16,'#ffdf86');
   const saves=g.diveRebound?(g.diveSaves-1)%3+1:g.diveSaves%3;
   for(let i=0;i<3;i++){
-   c.beginPath();c.arc(W/2+(i-1)*20,53,6,0,Math.PI*2);
+   c.beginPath();c.arc(W/2+(i-1)*20,65,5,0,Math.PI*2);
    c.fillStyle=i<saves?'#6cebb0':'#243c44';c.fill();
    c.strokeStyle='#fff2cf';c.lineWidth=1.5;c.stroke();
   }
-  text('리시브 '+saves+' / 3',W/2,81,19);
+  text('리시브 '+saves+' / 3',W/2,85,16);
  }
  if(mode===0){
   const count=g.tossSaves%tossesPerStage;
@@ -1034,15 +1055,15 @@ function draw(now){
  const stageName=mode===0?tossLevels[(g.round-1)%tossLevels.length].name:
   mode===1?'남강 레이스':mode===2?diveLessons[Math.min(g.round-1,4)].name:
   mode===3?g.packet.lesson.name:['이동 없이 점프 반격','표시 위치로 이동','공 궤적 읽기'][g.packet.counterPhase];
- text(stage+' · '+stageName,W/2,32,21,'#ffdf86');
- if(now>=g.kickoff+.42&&now<g.stageIntroUntil){
+ text(mode===3?stage:stage+' · '+stageName,W/2,32,21,'#ffdf86');
+ if(!announcement&&(now<g.stageIntroUntil||mode===1&&now<(g.raceStageUntil??0))){
   const top=H*.48-55;
   rect(118,top,W-236,110,'#173846ed');
-  text(stage,W/2,top+40,34,'#ffdf86');
-  text(stageName,W/2,top+78,25);
+  announcement=[[stage,W/2,top+40,34,'#ffdf86'],
+   [mode===1&&now<(g.raceStageUntil??0)?'페이스 상승':stageName,W/2,top+78,25]];
  }
  text(g.note,W/2,H-17,20);
- flushText();
+ flushText(announcement);
 
 }
 function down(action){
