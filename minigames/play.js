@@ -67,6 +67,7 @@ function recordScore(){
 }
 const W=720;
 let H=370;
+let renderScale=1;
 
 const defenderLanes=[135,219,270,174,248,156,118,232];
 const art=new Artwork();
@@ -700,26 +701,30 @@ function update(now){
 const raceStrips=new Map();
 function raceStrip(key,image,sx,sy,sw,sh,width,height,feather=false){
  if(raceStrips.has(key))return raceStrips.get(key);
- const tile=document.createElement('canvas');
- tile.width=Math.ceil(width);tile.height=Math.ceil(height);
- const ctx=tile.getContext('2d');
- ctx.drawImage(image,sx,sy,sw,sh,0,0,tile.width,tile.height);
+ const bitmap=document.createElement('canvas');
+ width=Math.ceil(width);height=Math.ceil(height);
+ bitmap.width=Math.ceil(width*renderScale);
+ bitmap.height=Math.ceil(height*renderScale);
+ const ctx=bitmap.getContext('2d');
+ ctx.imageSmoothingQuality='high';
+ ctx.drawImage(image,sx,sy,sw,sh,0,0,bitmap.width,bitmap.height);
  if(feather){
-  const fade=Math.ceil(tile.width*.075);
+  const fade=bitmap.width*.075;
   ctx.globalCompositeOperation='destination-in';
-  const gradient=ctx.createLinearGradient(0,0,tile.width,0);
+  const gradient=ctx.createLinearGradient(0,0,bitmap.width,0);
   gradient.addColorStop(0,'transparent');
-  gradient.addColorStop(fade/tile.width,'#fff');
-  gradient.addColorStop(1-fade/tile.width,'#fff');
+  gradient.addColorStop(fade/bitmap.width,'#fff');
+  gradient.addColorStop(1-fade/bitmap.width,'#fff');
   gradient.addColorStop(1,'transparent');
-  ctx.fillStyle=gradient;ctx.fillRect(0,0,tile.width,tile.height);
+  ctx.fillStyle=gradient;ctx.fillRect(0,0,bitmap.width,bitmap.height);
  }
+ const tile={bitmap,width,height};
  raceStrips.set(key,tile);
  return tile;
 }
 function drawRaceStrip(tile,distance,rate,y,spacing=tile.width){
  const shift=((distance*rate)%spacing+spacing)%spacing;
- for(let x=-shift-spacing;x<W;x+=spacing)c.drawImage(tile,Math.round(x),Math.round(y));
+ for(let x=-shift-spacing;x<W;x+=spacing)c.drawImage(tile.bitmap,x,y,tile.width,tile.height);
 }
 function drawRaceBackdrop(now,distance){
  const layers=art.layers[1];
@@ -763,7 +768,7 @@ function drawRaceForeground(){
    const tile=raceStrip('canopy'+side,canopy,part.x,part.y,part.w,part.h,height*part.w/part.h,height,true);
    const anchor=side?W*.76:-tile.width*.22;
    c.save();c.filter='blur(1.1px)';
-   c.drawImage(tile,Math.round(anchor),Math.round(-height*.17));
+   c.drawImage(tile.bitmap,anchor,-height*.17,tile.width,tile.height);
    c.restore();
   }
  }
@@ -776,7 +781,7 @@ function drawRaceForeground(){
   const height=H*.20,width=height*region.w/region.h;
   const tile=raceStrip('flowers'+side,source,region.x,region.y,region.w,region.h,width,height);
   c.save();c.filter='blur(1.2px)';
-  c.drawImage(tile,side?W-tile.width+6:-6,Math.round(H-height));
+  c.drawImage(tile.bitmap,side?W-tile.width+6:-6,H-height,tile.width,tile.height);
   c.restore();
  }
 }
@@ -856,13 +861,22 @@ function drawRunners(now){
 function fitCourt(){
  const {width,height}=canvas.getBoundingClientRect();
  if(!width||!height)return false;
- const nextHeight=Math.max(1,Math.round(W*height/width));
- if(canvas.height!==nextHeight){
-  canvas.height=H=nextHeight;
+ const nextHeight=W*height/width;
+ const density=Math.min(window.devicePixelRatio||1,2560/Math.max(width,height));
+ const pixelWidth=Math.max(1,Math.round(width*density));
+ const pixelHeight=Math.max(1,Math.round(height*density));
+ if(H!==nextHeight||canvas.width!==pixelWidth||canvas.height!==pixelHeight){
+  const resized=H!==nextHeight;
+  if(canvas.width!==pixelWidth)canvas.width=pixelWidth;
+  if(canvas.height!==pixelHeight)canvas.height=pixelHeight;
+  H=nextHeight;
+  renderScale=pixelWidth/W;
+  c.setTransform(renderScale,0,0,pixelHeight/H,0,0);
+  c.imageSmoothingQuality='high';
   FLOOR=art.worldY(274,W,H);
   raceGround=H*313/370;
   raceStrips.clear();
-  if(g)g.trail.length=0;
+  if(resized&&g)g.trail.length=0;
  }
  return true;
 }
