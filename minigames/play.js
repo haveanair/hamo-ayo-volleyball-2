@@ -315,6 +315,9 @@ const shotLessons=[
  {direction:1, name:'뒤 공격', cue:'뒤로 공격', x:175, feed:164, vx:1}
 ];
 const tossesPerStage=7;
+function endlessTempo(round){
+ return 1+.5*Math.log2(1+Math.max(0,round-5)/5);
+}
 const tossLevels=[
  {name:'제자리 토스', x:73, feed:91, vx:-1, height:86},
  {name:'앞으로 이동', x:73, feed:164, vx:0, height:70},
@@ -373,7 +376,7 @@ function nextRound(now){
   g.cameraDistance=-116;g.finishers=0;return;
  }
  if(mode===0){
-  const toss=tossLevels[round%tossLevels.length];
+  const toss=tossLevels[Math.min(round,tossLevels.length-1)];
   shotCore.practice(toss.x,toss.height,0,toss.feed,toss.vx);
   g.serveAt=Math.max(now+.85,g.stageIntroUntil);
   g.note='';
@@ -551,10 +554,11 @@ function updateRunners(now,dt){
   if(r.hitUntil>now)speed*=.32;
   if(r.human&&r.stamina<28&&speed>0)speed*=.75+r.stamina/112;
   if(!r.human&&net&&netX-r.distance<speed*(.30+r.i*.021)&&r.jumps===0)raceJump(r,now);
-  r.distance=Math.max(0,r.distance+speed*dt);
+  const moveTime=g.endless?dt*endlessTempo(g.round):dt;
+  r.distance=Math.max(0,r.distance+speed*moveTime);
 
   if(r.jumps){
-   r.height=Math.max(0,r.height+r.velocity*dt);r.velocity-=1180*dt;
+   r.height=Math.max(0,r.height+r.velocity*moveTime);r.velocity-=1180*moveTime;
    if(r.height===0&&r.velocity<0)r.jumps=r.velocity=0;
   }
   if(net&&previous<netX&&r.distance>=netX){
@@ -689,7 +693,8 @@ function update(now){
   return;
  }
  const tickInterval=.04;
- const tempo=mode===3?1+Math.min(g.round-1,4)*.20:1;
+ const stageTempo=mode===3?1+Math.min(g.round-1,4)*.20:1;
+ const tempo=stageTempo*(g.endless?endlessTempo(g.round):1);
  g.shotAccumulator+=dt*tempo;
  while(g.shotAccumulator>=tickInterval){
   if(mode===3&&g.shotQueuedUntil){
@@ -1023,7 +1028,7 @@ function draw(now){
     c.beginPath();c.ellipse(markerX,FLOOR-25-art.camera.y,18,5,0,0,Math.PI*2);
     c.strokeStyle='#ffe67a';c.lineWidth=2;c.stroke();
    }
-   if(now>=g.stageIntroUntil)text(now<g.serveAt?'다음 공 준비':active?(side+1)+'P · '+(approaching||early?'지금 토스!':shotCore.get(14,0)===0?'첫 공 · '+tossLevels[(g.round-1)%tossLevels.length].name:'낙하 지점으로 이동'):'아요가 받을 차례',W/2,105,21,(approaching||early)&&active?'#a5ffc0':'#ffdf86');
+   if(now>=g.stageIntroUntil)text(now<g.serveAt?'다음 공 준비':active?(side+1)+'P · '+(approaching||early?'지금 토스!':shotCore.get(14,0)===0?'첫 공 · '+tossLevels[Math.min(g.round-1,tossLevels.length-1)].name:'낙하 지점으로 이동'):'아요가 받을 차례',W/2,105,21,(approaching||early)&&active?'#a5ffc0':'#ffdf86');
   }
   if(mode===2&&!g.resolved&&now>=g.kickoff){
    const ready=now>=g.serveAt;
@@ -1107,7 +1112,7 @@ function draw(now){
  }
  if(mode!==1)text(g.score+'점',658,69,20);
  const stage='스테이지 '+g.round+(g.endless?'':' / '+g.limit);
- const stageName=mode===0?tossLevels[(g.round-1)%tossLevels.length].name:
+ const stageName=mode===0?tossLevels[Math.min(g.round-1,tossLevels.length-1)].name:
   mode===1?games[1][0]:mode===2?diveLessons[Math.min(g.round-1,4)].name:
   mode===3?g.packet.lesson.name:['이동 없이 점프 반격','표시 위치로 이동','공 궤적 읽기'][g.packet.counterPhase];
  text(mode===3?stage:stage+' · '+stageName,W/2,32,21,'#ffdf86');
