@@ -3,7 +3,7 @@ import {vibrationPatterns} from '../vibration-patterns.js';
 import {Artwork} from '../art.js?v=counter-entrance';
 const games=[
  ['하모와 아요 · 연속 토스','하모와 아요가 번갈아 공을 받아요. 공이 내려올 때 토스 버튼을 누르세요. 좌우로 움직여 공을 받습니다. 1인용에서는 하모를 조작하고 아요는 자동으로 받아요. 각 스테이지에서 토스 7회 성공이 목표이며, 일곱 번째는 파워 잔상볼입니다. 놓치면 기회 하나를 잃습니다.'],
- ['남강 장애물 조깅','4인 레이스입니다. 좌우로 앞뒤 이동을 하고 네트를 점프로 넘으세요. 점프 중에 다시 누르면 2단 점프. 내려오는 공을 3번 쳐내면 룰렛이 돌고 공격 버튼으로 멈춥니다. 1P는 A/D 이동·W 점프·Space 공격, 2P는 방향키 이동/점프·Enter 공격. 물은 스태미너를 회복합니다. 다섯 구간을 이어 달리고 마지막에 골인합니다.'],
+ ['남강 장애물 조깅','4인 레이스입니다. 좌우로 앞뒤 이동을 하고 네트를 점프로 넘으세요. 점프 중에 다시 누르면 2단 점프. 내려오는 공을 3번 쳐내면 룰렛이 돌고 공격 버튼으로 멈춥니다. 1P는 A/D 이동·W 점프·Space 공격, 2P는 방향키 이동/점프·Enter 공격. 물 한 개는 스태미너를 10% 회복합니다. 다섯 구간을 이어 달리고 마지막에 골인합니다.'],
  ['오소 · 중앙시장 다이빙','낮게 오는 공을 방향과 공격으로 받아내세요. 단계마다 세 번 받아내면 다음 단계로 넘어가고, 기본은 다섯 단계까지 진행됩니다.'],
  ['파워덕질 · 코인 표적','공중에서 공격하면 공이 날아가고, 공격 순간의 방향에 따라 궤적이 달라집니다. 공을 건너편 표적에 떨어뜨리세요.'],
  ['김시민 · 진주성 반격','상대마다 세 번 반격하면 다음 상대가 등장합니다. 1·2레벨은 이동 없이 점프 후 반격, 3·4레벨은 노란 위치로 이동 후 반격, 5레벨부터는 공 궤적을 보고 이동합니다. 공이 다가올 때 점프한 뒤 초록색 ‘지금 공격!’ 안내를 확인하세요. 키보드는 ↑ 또는 W로 점프, Space로 공격합니다.']
@@ -456,9 +456,9 @@ function updateRunners(now,dt){
   const net=obstacles[r.net],previous=r.distance;
   const netX=net?g.courseStart+net.x:Infinity;
   if(r.human){
-   r.stamina=Math.max(0,r.stamina-dt*2.3);
+   r.stamina=Math.max(0,r.stamina-dt*3);
    if(g.water&&now-g.water.at>.65&&Math.abs(r.distance-g.water.x)<26&&r.height<45){
-    r.stamina=Math.min(100,r.stamina+24);g.water=null;tone(860);vibrate('receive');
+    r.stamina=Math.min(100,r.stamina+10);g.water=null;tone(860);vibrate('receive');
    }
   }
   const effect=r.effect?.until>now?r.effect.key:'';
