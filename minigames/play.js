@@ -6,7 +6,7 @@ const games=[
  ['남강 장애물 조깅','4인 레이스입니다. 좌우로 앞뒤 이동을 하고 네트를 점프로 넘으세요. 점프 중에 다시 누르면 2단 점프. 내려오는 공을 3번 쳐내면 룰렛이 돌고 점프 버튼으로 멈춥니다. 1P는 A/D·Space, 2P는 방향키·Enter. 다섯 코스를 달리며 골인 순위별 보너스가 누적됩니다.'],
  ['오소 · 중앙시장 다이빙','낮게 오는 공을 방향과 공격으로 받아내세요. 단계마다 세 번 받아내면 다음 단계로 넘어가고, 기본은 다섯 단계까지 진행됩니다.'],
  ['파워덕질 · 코인 표적','공중에서 공격하면 공이 날아가고, 공격 순간의 방향에 따라 궤적이 달라집니다. 공을 건너편 표적에 떨어뜨리세요.'],
- ['김시민 · 진주성 반격','1·2레벨은 제자리 반격, 3·4레벨은 노란 위치로 이동 후 반격, 5레벨부터는 공 궤적을 보고 이동합니다. 공이 다가올 때 점프한 뒤 초록색 ‘지금 공격!’ 안내를 확인하세요. 키보드는 ↑ 또는 W로 점프, Space로 공격합니다.']
+ ['김시민 · 진주성 반격','상대마다 세 번 반격하면 다음 상대가 등장합니다. 1·2레벨은 제자리 반격, 3·4레벨은 노란 위치로 이동 후 반격, 5레벨부터는 공 궤적을 보고 이동합니다. 공이 다가올 때 점프한 뒤 초록색 ‘지금 공격!’ 안내를 확인하세요. 키보드는 ↑ 또는 W로 점프, Space로 공격합니다.']
 ];
 const byId=id=>document.getElementById(id);
 const canvas=byId('court'),c=canvas.getContext('2d'),status=byId('status');
@@ -198,7 +198,7 @@ function select(index){
 }
 byId('show-help').onclick=()=>byId('help-dialog').showModal();
 byId('show-ranks').onclick=()=>{showRanks();byId('rank-dialog').showModal();};
-const counterIds=['kimsimin','ayo'];
+const counterOpponents=[['ayo','아요'],['nongae','논개'],['oso','오소'],['powerduk','파워덕질'],['hamo','하모']];
 const obstacles=[390,810,1150,1490,1920,2260,2600,3020,3400,3820,4160]
  .map((x,i)=>({x,height:[27,48,36,63,30,53,70,34,58,43,65][i]}));
 const courseCount=5;
@@ -239,13 +239,13 @@ function launch(){
  const now=performance.now()/1000;
  g={tossPair:mode<=1&&selection.players==='two',hard:selection.difficulty!=='basic',
   endless:selection.difficulty==='endless',limit:courseCount,
-  player,score:0,combo:0,lives:3,round:0,diveSaves:0,tossSaves:0,drillClears:0,last:now,kickoff:now+3,note:''};
+  player,score:0,combo:0,lives:3,round:0,diveSaves:0,tossSaves:0,drillClears:0,counterSaves:0,last:now,kickoff:now+3,note:''};
  showSetup(false);held.clear();status.textContent='';playStageMusic();
  nextRound(g.kickoff);
 }
 function nextRound(now){
  const previousRound=g.round;
- const round=mode===0?Math.floor(g.tossSaves/4):mode===2?Math.floor(g.diveSaves/3):mode>=3?g.drillClears:g.round;
+ const round=mode===0?Math.floor(g.tossSaves/4):mode===2?Math.floor(g.diveSaves/3):mode===4?Math.floor(g.counterSaves/3):mode===3?g.drillClears:g.round;
  g.round=round+1;
  const counterPhase=round<2?0:round<4?1:2;
  const lane=defenderLanes[round%defenderLanes.length];
@@ -269,7 +269,11 @@ function nextRound(now){
   shotCore.practice(toss.x,toss.height,0,toss.feed,toss.vx);
   g.serveAt=Math.max(now+.85,g.stageIntroUntil);
   g.note='';
- }else if(mode===4)shotCore.counter_practice(73);
+ }else if(mode===4){
+  g.counterOpponent=counterOpponents[round%counterOpponents.length];
+  g.counterDefeat=false;
+  shotCore.counter_practice(73);
+ }
  else if(mode===3)shotCore.practice(lesson.x,0,3,lesson.feed,lesson.vx);
  else if(mode===2)shotCore.practice(70,Math.min(round+(g.hard?2:0),6),2,g.diveSaves%3,0);
 
@@ -284,7 +288,7 @@ function resolve(success,now,quality=100){
  if(g.resolved)return;
  g.resolved=true;g.resolvedAt=now;g.next=now+.64;
  if(success){
-  if(mode>=3)g.drillClears++;
+  if(mode===3)g.drillClears++;
   g.combo++;g.score+=quality+Math.min(g.combo-1,10)*10;
   g.note='성공 · '+g.combo+'연속';tone(930);vibrate(successVibration[mode]);
  }else{loseAttempt('놓쳤어요');}
@@ -425,11 +429,19 @@ function update(now){
  if((mode===0||mode===2||mode===3)&&now<g.serveAt)return;
  if(g.resolved){
   if(now<g.next){
-   if((mode===4||mode===2&&g.diveRebound)&&!g.done){
+   if((mode===4&&(!g.counterSaves||g.counterDefeat)||mode===2&&g.diveRebound)&&!g.done){
     g.shotAccumulator+=dt;
     while(g.shotAccumulator>=.04&&(mode!==2||shotCore.get(6,0)===0)){
      shotCore.step(practiceMask(0),0);g.shotAccumulator-=.04;
      const phase=shotCore.get(17,0);
+     if(mode===4&&phase!==g.counterPhase){
+      g.counterPhase=phase;
+      combat.change(phase,shotCore.get(19,0)?g.counterOpponent[0]:'kimsimin',shotCore,now,y=>art.worldY(y,W,H)/H);
+      if(g.counterDefeat&&phase===6){
+       g.note=g.counterOpponent[1]+' 피격!';
+       vibrate('impact');
+      }
+     }
      if(phase===4||mode===2&&shotCore.get(12,0)>0)g.trail.push({x:shotCore.get(3,0)/432,y:art.worldY(shotCore.get(4,0),W,H)/H,super:true,time:now});
     }
     g.trail=g.trail.filter(sample=>now-sample.time<1.35);
@@ -437,7 +449,7 @@ function update(now){
    }
    return;
   }
-  if(!g.endless&&(mode===2?g.diveSaves>=g.limit*3:g.drillClears>=g.limit))finishGame('훈련 완료');else nextRound(now);
+  if(!g.endless&&(mode===2?g.diveSaves>=g.limit*3:mode===4?g.counterSaves>=g.limit*3:g.drillClears>=g.limit))finishGame('훈련 완료');else nextRound(now);
   return;
  }
  const tickInterval=.04;
@@ -473,7 +485,7 @@ function update(now){
   const phase=shotCore.get(17,0);
   if(phase!==g.counterPhase){
    g.counterPhase=phase;
-   if(mode===4)combat.change(phase,counterIds[shotCore.get(19,0)],shotCore,now,y=>art.worldY(y,W,H)/H);
+   if(mode===4)combat.change(phase,shotCore.get(19,0)?g.counterOpponent[0]:'kimsimin',shotCore,now,y=>art.worldY(y,W,H)/H);
    if(phase===4){playMatchSound(launchAudio);vibrate('launch');}
   }
   if(previousState!==shotCore.get(2,0)&&shotCore.get(2,0)===1)tone(460);
@@ -505,7 +517,14 @@ function update(now){
    g.trail.push({x:shotCore.get(3,0)/432,y:art.worldY(shotCore.get(4,0),W,H)/H,super:phase>0,time:now});
   }
   g.trail=g.trail.filter(sample=>now-sample.time<1.35);
-  if(mode===4&&shotCore.get(22,0)>0){resolve(true,now,160);g.next=now+1.1;g.note='반격 성공!';playMatchSound(counterAudio);break;}
+  if(mode===4&&shotCore.get(22,0)>0){
+   g.counterSaves++;
+   g.counterDefeat=g.counterSaves%3===0;
+   resolve(true,now,160);
+   g.next=now+(g.counterDefeat?4.2:.9);
+   g.note='반격 성공! · '+((g.counterSaves-1)%3+1)+'/3';
+   playMatchSound(counterAudio);break;
+  }
   if(mode===4&&shotCore.get(21,0)>0){
    resolve(false,now);
    if(!g.done)g.note=previousState===0?'공이 닿기 전에 점프하세요':'공이 닿기 직전에 공격하세요';
@@ -606,7 +625,7 @@ function draw(now){
  const sceneTime=g.endedAt??(mode===4||mode===2&&g.diveRebound?now:g.resolvedAt??now);
  if(mode===1)drawRunners(sceneTime);
  else{
-  art.match(c,shotCore,mode===4?counterIds:(mode===0?[actors[mode],'ayo']:[actors[mode]]),mode,sceneTime,
+  art.match(c,shotCore,mode===4?['kimsimin',g.counterOpponent[0]]:(mode===0?[actors[mode],'ayo']:[actors[mode]]),mode,sceneTime,
    {w:W,h:H,particles:g.trail,effects:combat,lastHitter:g.lastHitter});
   if(mode===0&&now>=g.kickoff){
    const ballX=shotCore.get(3,0),side=ballX>=216?1:0;
@@ -681,6 +700,10 @@ function draw(now){
   c.strokeStyle='#fff5de';c.lineWidth=1.5;c.stroke();c.restore();
  }
  if(mode!==1)text('남은 기회 '+g.lives+'회',119,91,15,'#fff5de');
+ if(mode===4){
+  const count=g.counterSaves%3|| (g.counterDefeat?3:0);
+  text('상대 '+g.counterOpponent[1]+' · 반격 '+count+' / 3',W/2,60,19);
+ }
  if(mode===2){
   const saves=g.diveRebound?(g.diveSaves-1)%3+1:g.diveSaves%3;
   for(let i=0;i<3;i++){
