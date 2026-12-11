@@ -179,6 +179,7 @@ function select(index){
  for(const button of touchControls.querySelectorAll('button')){const action=index===1?'점프':index===0?'토스':'공격';button.textContent=(button.dataset.action==='attack2'?'2P ':'')+action;button.setAttribute('aria-label',button.textContent);}
  document.body.dataset.tossPair=String(index<=1&&tossPlayers.value==='two');
  showRanks();
+ syncArcade();
 }
 games.forEach(([name],i)=>{
  const option=document.createElement('option');option.textContent=name;option.value=String(i);menu.append(option);
@@ -466,6 +467,49 @@ window.addEventListener('keyup',e=>held.delete(controlFor(e.code)));
 window.addEventListener('blur',()=>held.clear());
 byId('leave-practice').onclick=()=>select(mode);
 byId('start').onclick=()=>{launch();byId('start').blur();};
+const optionMenus=[menu,difficulty,tossPlayers,...runnerPicks];
+const stepButtons=new Map();
+for(const selectBox of optionMenus){
+ const row=document.createElement('div');row.className='arcade-row';
+ const previous=document.createElement('button'),next=document.createElement('button');
+ previous.type=next.type='button';previous.textContent='‹';next.textContent='›';
+ const label=selectBox.getAttribute('aria-label');
+ previous.setAttribute('aria-label',label+' 이전');next.setAttribute('aria-label',label+' 다음');
+ const value=document.createElement('span');value.className='arcade-value';value.setAttribute('aria-live','polite');
+ function step(direction){
+  const options=[...selectBox.options].filter(option=>!option.disabled);
+  const index=options.findIndex(option=>option.selected);
+  if(options.length<2)return;
+  selectBox.value=options[(index+direction+options.length)%options.length].value;
+  selectBox.dispatchEvent(new Event('change'));syncArcade();
+ }
+ previous.onclick=()=>step(-1);next.onclick=()=>step(1);
+ row.append(previous,value,next);
+ row.addEventListener('keydown',event=>{
+  if(event.code==='ArrowLeft'||event.code==='ArrowRight'){
+   event.preventDefault();step(event.code==='ArrowLeft'?-1:1);
+  }
+ });
+ selectBox.before(row);selectBox.classList.add('menu-state');
+ stepButtons.set(selectBox,{row,previous,next,value,label});
+}
+function syncArcade(){
+ for(const [selectBox,{row,previous,next,value,label}] of stepButtons){
+  row.hidden=selectBox.hidden;
+  value.textContent=(selectBox===menu?'':label+' · ')+(selectBox.selectedOptions[0]?.textContent??'');
+  previous.disabled=next.disabled=[...selectBox.options].filter(option=>!option.disabled).length<2;
+ }
+}
+setup.addEventListener('keydown',event=>{
+ if(!['ArrowUp','ArrowDown'].includes(event.code))return;
+ const items=[...setup.querySelectorAll('button:not(:disabled),a')].filter(item=>item.getClientRects().length);
+ if(!items.length)return;
+ event.preventDefault();
+ const current=items.indexOf(document.activeElement),delta=event.code==='ArrowUp'?-1:1;
+ items[(current+delta+items.length)%items.length].focus();
+});
+const setupObserver=new MutationObserver(syncArcade);
+for(const item of optionMenus)setupObserver.observe(item,{attributes:true,attributeFilter:['hidden'],subtree:true});
 select(0);
 loadArt().catch(error=>{status.textContent='본편 그래픽을 불러오지 못했습니다. '+error.message;});
 requestAnimationFrame(function frame(now){draw(now/1000);requestAnimationFrame(frame);});
