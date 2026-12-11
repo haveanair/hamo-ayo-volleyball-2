@@ -115,7 +115,7 @@ async function loadArt(){
   const image=new Image();image.src=new URL(file,artBase).href;
   await image.decode();art.images.set(file,image);
  }));
- const game=await fetch(new URL('public/game.wasm?v=toss-rally-score',artBase));
+ const game=await fetch(new URL('public/game.wasm?v=rally-recovery',artBase));
  if(!game.ok)throw Error('공격 연습 코어');
  shotCore=(await WebAssembly.instantiate(await game.arrayBuffer())).instance.exports;
  art.ready=true;select(mode);
@@ -204,7 +204,7 @@ function nextRound(now){
  const round=g.round++;
  const counterPhase=round<2?0:round<4?1:2;
  const lane=defenderLanes[round%defenderLanes.length];
- Object.assign(g,{at:now,resolved:false,resolvedAt:null,counterPhase:-1,shotAccumulator:0,pressed:[false,false],tossBuffer:[0,0],
+ Object.assign(g,{at:now,serveAt:now,resolved:false,resolvedAt:null,counterPhase:-1,shotAccumulator:0,pressed:[false,false],tossBuffer:[0,0],
   trail:[],lastHitter:0,shotStarted:false,endedAt:null,
   packet:{lane,counterPhase,targetX:[520,610,575][round%3]}});
  combat.reset();art.screenImpact=null;
@@ -327,6 +327,7 @@ function update(now){
  if(g.done||now<g.kickoff)return;
  const dt=clamp(now-Math.max(g.last,g.kickoff),0,.18);g.last=now;
  if(mode===1){updateRunners(now,dt);return;}
+ if(mode===0&&now<g.serveAt)return;
  if(g.resolved){
   if(now<g.next){
    if(mode===4&&!g.done){
@@ -388,7 +389,10 @@ function update(now){
   if(!g.resolved&&shotCore.get(6,0)!==0){
    const landing=shotCore.get(3,0)/432*W;
    const error=Math.abs(landing-g.packet.targetX);
-   if(mode===0){loseAttempt('랠리 종료');if(!g.done){nextRound(now);g.round=1+Math.floor(g.score/400);}}
+   if(mode===0){
+    loseAttempt('랠리 종료');
+    if(!g.done){nextRound(now);g.round=1+Math.floor(g.score/400);g.serveAt=now+.85;}
+   }
    else resolve(mode===3&&g.shotStarted&&landing>W/2&&error<68,now,Math.max(100,180-Math.floor(error)));
    break;
   }
@@ -449,6 +453,19 @@ function draw(now){
  else{
   art.match(c,shotCore,mode===4?counterIds:[actors[mode],mode===0?'ayo':'hamo'],mode,sceneTime,
    {w:W,h:H,particles:g.trail,effects:combat,lastHitter:g.lastHitter});
+  if(mode===0&&now>=g.kickoff){
+   const ballX=shotCore.get(3,0),side=ballX>=216?1:0;
+   const active=!side||g.tossPair;
+   const landing=shotCore.get(47,0);
+   const markerX=landing/432*W-art.camera.x;
+   const ready=shotCore.get(48,0)>0&&Math.abs(ballX-shotCore.get(0,side))<=32&&
+    Math.abs(shotCore.get(4,0)-shotCore.get(1,side))<=32;
+   if(active&&now>=g.serveAt&&(landing>=216)===Boolean(side)){
+    c.beginPath();c.ellipse(markerX,FLOOR-25-art.camera.y,18,5,0,0,Math.PI*2);
+    c.strokeStyle='#ffe67a';c.lineWidth=2;c.stroke();
+   }
+   text(now<g.serveAt?'다음 공 준비':active?(side+1)+'P · '+(ready?'지금 토스!':'낙하 지점으로 이동'):'아요가 받을 차례',W/2,105,21,ready&&active?'#a5ffc0':'#ffdf86');
+  }
   if(mode===3){
    c.save();c.translate(-art.camera.x,-art.camera.y);c.fillStyle='#cc607188';c.strokeStyle='#ffe477';c.lineWidth=3;
    c.beginPath();c.ellipse(p.targetX,art.worldY(252,W,H),65,10,0,0,Math.PI*2);c.fill();c.stroke();c.restore();

@@ -947,7 +947,9 @@ void game_tick(Game* game, PlayerInput player_one_input, PlayerInput player_two_
     }
     for(index = 0; index < 2; ++index) {
         Player* player = &game->players[index];
-        if(game->toss_practice && !inputs[index].toss_direction) {
+        if(game->toss_practice &&
+            (!inputs[index].toss_direction || game->ball.y_velocity <= 0 ||
+             (game->ball.x >= WORLD_HALF_WIDTH) != player->is_right)) {
             player->collision_latched = 0;
             continue;
         }

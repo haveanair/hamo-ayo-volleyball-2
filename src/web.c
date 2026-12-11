@@ -127,6 +127,7 @@ int get(int f, int s) {
     case 45:return g.shield_hits[s];
     case 46:return g.contact_kind[s];
     case 47:return g.ball.expected_landing_x;
+    case 48:return g.ball.y_velocity;
     default:return 0;
     }
 }
