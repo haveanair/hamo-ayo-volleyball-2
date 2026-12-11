@@ -145,6 +145,12 @@ function paintText(message,x,y,size=23,color='#fff4db'){
 function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);}
 const setup=byId('setup');
 const result=byId('result');
+const actionKeys=new Set();
+let resultInputAfter=0;
+let resultKeyDown=null;
+function resultInputReady(){
+ return performance.now()>=resultInputAfter&&!actionKeys.size;
+}
 const stageMusic=new Audio();
 stageMusic.loop=true;
 stageMusic.volume=.135;
@@ -300,6 +306,8 @@ function finishGame(message,outcome='clear'){
  byId('result-message').textContent=message;
  byId('result-score').textContent=g.score.toLocaleString()+'점';
  byId('result-rank').textContent=rank?'TOP 10 · '+rank+'위':'';
+ resultKeyDown=null;
+ resultInputAfter=performance.now()+900;
  result.hidden=false;
  document.body.classList.remove('playing');
  document.body.classList.add('show-result');
@@ -765,7 +773,13 @@ for(const [action,label] of [['attack','공격'],['attack2','2P 공격']]){
 }
 window.addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]'))return;
- if(!result.hidden){if(e.code==='Escape'){e.preventDefault();select(mode);}return;}
+ if(!result.hidden){
+  if(e.code==='Space'||e.code==='Enter'||e.code==='Escape'){
+   e.preventDefault();
+   if(!e.repeat&&resultInputReady())resultKeyDown={code:e.code,target:e.target};
+  }
+  return;
+ }
  if(e.code==='Escape'&&g&&!g.done){e.preventDefault();select(mode);return;}
  if(!controls[e.code])return;
  if(!g||g.done){
@@ -773,10 +787,27 @@ window.addEventListener('keydown',e=>{
   if(!e.repeat&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();launch();}
   return;
  }
- e.preventDefault();if(!e.repeat)down(controlFor(e.code));
+ e.preventDefault();
+ if(e.code==='Space'||e.code==='Enter')actionKeys.add(e.code);
+ if(!e.repeat)down(controlFor(e.code));
 });
-window.addEventListener('keyup',e=>held.delete(controlFor(e.code)));
-window.addEventListener('blur',()=>held.clear());
+window.addEventListener('keyup',e=>{
+ held.delete(controlFor(e.code));
+ actionKeys.delete(e.code);
+ if(result.hidden||document.querySelector('dialog[open]')||!['Space','Enter','Escape'].includes(e.code))return;
+ e.preventDefault();
+ const command=resultKeyDown;
+ resultKeyDown=null;
+ if(command?.code!==e.code||!resultInputReady())return;
+ if(e.code==='Escape')select(mode);
+ else if(command.target instanceof HTMLButtonElement&&result.contains(command.target))command.target.click();
+});
+result.addEventListener('click',e=>{
+ if(!resultInputReady()){
+  e.preventDefault();e.stopImmediatePropagation();
+ }
+},true);
+window.addEventListener('blur',()=>{held.clear();actionKeys.clear();resultKeyDown=null;});
 byId('leave-practice').onclick=()=>select(mode);
 byId('retry').onclick=()=>{launch();byId('retry').blur();};
 byId('result-menu').onclick=()=>select(mode);
