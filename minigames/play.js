@@ -101,7 +101,7 @@ async function loadArt(){
   ...Array.from({length:5},(_,i)=>'assets/courts/stage-'+(i+1)+'.webp'),
   ...art.layers.flatMap(layer=>Object.values(layer).filter(value=>typeof value==='string'&&value.startsWith('assets/')))
  ]);
- for(const id of [...actors,'hamo']){
+ for(const id of new Set([...actors,'ayo'])){
   const meta=art.frames[id];
   for(const frames of [meta,meta.run,meta.left,meta.right,meta.blink,meta.left?.blink,meta.right?.blink]){
    if(frames?.file)files.add('assets/characters/'+frames.file);
