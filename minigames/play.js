@@ -353,9 +353,7 @@ function update(now){
   if(!g.endless&&(mode===2?g.diveSaves>=g.limit*3:g.round>=g.limit))finishGame('훈련 완료');else nextRound(now);
   return;
  }
- // Basic toss uses a slower match clock so the on-screen cue leaves time to react.
- const basicToss=mode===0&&!g.hard;
- const tickInterval=basicToss?.08:.04;
+ const tickInterval=.04;
  g.shotAccumulator+=dt;
  while(g.shotAccumulator>=tickInterval){
   const before=[shotCore.get(14,0),shotCore.get(14,1)];
@@ -478,13 +476,15 @@ function draw(now){
    const landing=shotCore.get(47,0);
    const markerX=landing/432*W-art.camera.x;
    const height=shotCore.get(1,side)-shotCore.get(4,0);
-   const ready=shotCore.get(48,0)>0&&Math.abs(ballX-shotCore.get(0,side))<=32&&
+   const fallSpeed=shotCore.get(48,0);
+   const approaching=fallSpeed>0&&Math.abs(ballX-shotCore.get(0,side))<=32&&
     height>=0&&height<=shotCore.get(49,0);
+   const early=!g.hard&&fallSpeed>0&&height>shotCore.get(49,0)&&height-3*fallSpeed-3<=shotCore.get(49,0)&&Math.abs(ballX-shotCore.get(0,side))<=32;
    if(active&&now>=g.serveAt&&(landing>=216)===Boolean(side)){
     c.beginPath();c.ellipse(markerX,FLOOR-25-art.camera.y,18,5,0,0,Math.PI*2);
     c.strokeStyle='#ffe67a';c.lineWidth=2;c.stroke();
    }
-   text(now<g.serveAt?'다음 공 준비':active?(side+1)+'P · '+(ready?'지금 토스!':shotCore.get(14,0)===0?'첫 공 · 제자리에서 기다리세요':'낙하 지점으로 이동'):'아요가 받을 차례',W/2,105,21,ready&&active?'#a5ffc0':'#ffdf86');
+   text(now<g.serveAt?'다음 공 준비':active?(side+1)+'P · '+(approaching||early?'지금 토스!':shotCore.get(14,0)===0?'첫 공 · 제자리에서 기다리세요':'낙하 지점으로 이동'):'아요가 받을 차례',W/2,105,21,(approaching||early)&&active?'#a5ffc0':'#ffdf86');
   }
   if(mode===3){
    c.save();c.translate(-art.camera.x,-art.camera.y);c.fillStyle='#cc607188';c.strokeStyle='#ffe477';c.lineWidth=3;
