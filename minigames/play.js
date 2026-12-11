@@ -219,6 +219,11 @@ function nextRound(now){
  }
  if(mode===4)shotCore.counter_practice(73);
  else shotCore.practice(mode===2?132:73,mode===2?Math.min(round+(g.hard?2:0),6):g.hard?2:0,mode);
+ if(mode===2){
+  const newLevel=g.diveSaves%3===0;
+  g.serveAt=now+(newLevel?1.2:.65);
+  g.note=newLevel?'레벨 '+g.round+' · 다이빙 준비':'다음 공 준비';
+ }
 }
 function resolve(success,now,quality=100){
  if(g.resolved)return;
@@ -329,7 +334,7 @@ function update(now){
  if(g.done||now<g.kickoff)return;
  const dt=clamp(now-Math.max(g.last,g.kickoff),0,.18);g.last=now;
  if(mode===1){updateRunners(now,dt);return;}
- if(mode===0&&now<g.serveAt)return;
+ if((mode===0||mode===2)&&now<g.serveAt)return;
  if(g.resolved){
   if(now<g.next){
    if((mode===4||mode===2&&g.diveRebound)&&!g.done){
@@ -340,6 +345,7 @@ function update(now){
      if(phase===4)g.trail.push({x:shotCore.get(3,0)/432,y:art.worldY(shotCore.get(4,0),W,H)/H,super:true,time:now});
     }
     g.trail=g.trail.filter(sample=>now-sample.time<1.35);
+    if(mode===2&&shotCore.get(6,0)!==0)g.next=Math.min(g.next,now+.36);
    }
    return;
   }
@@ -374,7 +380,7 @@ function update(now){
    if(mode===3&&side===0&&contact===3){g.shotStarted=true;vibrate('power');}
    if(mode===2&&side===0&&contact===2){
     g.diveSaves++;g.diveRebound=true;
-    resolve(true,now,120);g.next=now+1.7;
+    resolve(true,now,120);g.next=now+2.5;
     g.note='다이빙 성공! · '+((g.diveSaves-1)%3+1)+'/3';
     break;
    }
@@ -509,7 +515,15 @@ function draw(now){
   c.strokeStyle='#fff5de';c.lineWidth=1.5;c.stroke();c.restore();
  }
  if(mode!==1)text('남은 기회 '+g.lives+'회',119,91,15,'#fff5de');
- if(mode===2)text('리시브 '+(g.diveRebound?(g.diveSaves-1)%3+1:g.diveSaves%3)+' / 3',W/2,75,19);
+ if(mode===2){
+  const saves=g.diveRebound?(g.diveSaves-1)%3+1:g.diveSaves%3;
+  for(let i=0;i<3;i++){
+   c.beginPath();c.arc(W/2+(i-1)*20,53,6,0,Math.PI*2);
+   c.fillStyle=i<saves?'#6cebb0':'#243c44';c.fill();
+   c.strokeStyle='#fff2cf';c.lineWidth=1.5;c.stroke();
+  }
+  text('리시브 '+saves+' / 3',W/2,81,19);
+ }
  if(mode!==1){text(g.endless?'Lv. '+g.round:g.round+' / '+g.limit,65,69,17);text(g.score+'점',658,69,20);}
  text(g.note,360,353,20);
  flushText();
