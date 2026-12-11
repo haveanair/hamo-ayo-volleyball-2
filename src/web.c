@@ -27,10 +27,15 @@ void practice(int x, int level, int drill, int feed_x, int feed_velocity) {
         g.ball.x_velocity = feed_x > 0 ? feed_velocity : -1;
         g.ball.y_velocity = 0;
     } else if (drill == 2) {
-        g.ball.x = g.ball.previous_x = x + 136 + level * 3;
-        g.ball.y = g.ball.previous_y = 119 + level % 3 * 7;
-        g.ball.x_velocity = -9 - level / 2;
-        g.ball.y_velocity = 0;
+        static const int positions[] = {376, 390, 404};
+        static const int heights[] = {60, 41, 63};
+        static const int lift[] = {-6, -6, -4};
+        const int variant = feed_x >= 0 && feed_x < 3 ? feed_x : 0;
+        g.ball.x = g.ball.previous_x = positions[variant];
+        g.ball.y = g.ball.previous_y = heights[variant] - level * 2 + (variant == 2 ? level * 9 : 0);
+        g.ball.x_velocity = -8 - level / 2 - (variant == 2 ? 4 : variant);
+        g.ball.y_velocity = lift[variant];
+        if (variant == 2) g.ball.power_effect_ticks = 52;
     }
 }
 static unsigned demo_cycle;
