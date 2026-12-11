@@ -116,7 +116,7 @@ async function loadArt(){
   const image=new Image();image.src=new URL(file,artBase).href;
   await image.decode();art.images.set(file,image);
  }));
- const game=await fetch(new URL('public/game.wasm?v=trajectory-angle-window',artBase));
+ const game=await fetch(new URL('public/game.wasm?v=forward-super',artBase));
  if(!game.ok)throw Error('공격 연습 코어');
  shotCore=(await WebAssembly.instantiate(await game.arrayBuffer())).instance.exports;
  art.ready=true;select(mode);
@@ -205,7 +205,7 @@ const shotLessons=[
  {direction:0, name:'기본 토스', command:'↑ 점프 → 공격', setup:'뒤 코트 · 머리 위 공', x:72, feed:72, vx:0, target:350, radius:48},
  {direction:2, name:'앞으로 토스', command:'↑ 점프 → → 방향 + 공격', setup:'중간 코트 · 앞에서 오는 공', x:100, feed:124, vx:-2, target:390, radius:32},
  {direction:1, name:'뒤로 토스', command:'↑ 점프 → ← 방향 + 공격', setup:'네트 쪽 · 뒤에서 오는 공', x:135, feed:108, vx:2, target:375, radius:35},
- {direction:4, name:'상단 토스', command:'↑ 점프 → ↑ 유지 + 공격', setup:'네트 앞 · 높이 띄워 깊게 착지', x:148, feed:167, vx:-1, target:403, radius:23},
+ {direction:6, superShot:true, name:'앞으로 슈퍼볼', command:'↑ 점프 → ↑와 →를 함께 유지 + 공격', setup:'게이지 최대 · 전방으로 초필살기', x:148, feed:167, vx:-1, target:403, radius:23},
  {direction:8, name:'아래로 토스', command:'↑ 점프 → ↓ 방향 + 공격', setup:'네트 바로 앞 · 아래로 눌러 깊은 표적에 착지', x:175, feed:164, vx:1, target:375, radius:25}
 ];
 const rankBonus=[1500,950,600,300];
@@ -233,19 +233,20 @@ function nextRound(now){
  const lane=defenderLanes[round%defenderLanes.length];
  const lesson=shotLessons[round%shotLessons.length];
  Object.assign(g,{at:now,serveAt:now,resolved:false,resolvedAt:null,counterPhase:-1,shotAccumulator:0,pressed:[false,false],diveRebound:false,tossBuffer:[0,0],
-  trail:[],lastHitter:0,shotStarted:false,shotDirection:null,shotMask:null,guideUsed:false,guideUntil:0,endedAt:null,
+  trail:[],lastHitter:0,shotStarted:false,shotDirection:null,hitMask:null,shotMask:null,guideUsed:false,guideUntil:0,endedAt:null,
   packet:{lane,counterPhase,lesson,targetX:lesson.target/432*W,targetRadius:lesson.radius/432*W}});
  combat.reset();art.screenImpact=null;
  if(mode===1){
   const humans=selection.runners.slice(0,g.tossPair?2:1);
+  const previous=g.runners;
   const rivals=['nongae','oso','ayo','hamo','kimsimin'].filter(id=>!humans.includes(id)).slice(0,4-humans.length);
   g.course=raceCourses[Math.min(round,courseCount-1)];
   g.runners=[...humans,...rivals].map((id,i)=>({id,i,human:i<humans.length,distance:0,height:0,velocity:0,
-   hearts:3,hitUntil:0,jumps:0,balls:0,points:0,rank:0,net:0,nextDrop:now+1.4+i*.37}));
+   hearts:3,hitUntil:0,jumps:0,balls:previous?.[i]?.balls??0,totalBalls:previous?.[i]?.totalBalls??0,points:0,rank:0,net:0,nextDrop:now+1.4+i*.37}));
   g.cameraDistance=-116;g.finishers=0;return;
  }
  if(mode===4)shotCore.counter_practice(73);
- else if(mode===3)shotCore.practice(lesson.x,0,3,lesson.feed,lesson.vx);
+ else if(mode===3)shotCore.practice(lesson.x,lesson.superShot?1:0,3,lesson.feed,lesson.vx);
  else shotCore.practice(mode===2?132:73,mode===2?Math.min(round+(g.hard?2:0),6):g.hard?2:0,mode);
  if(mode===0)g.serveAt=now+.6;
  if(mode===2){
@@ -325,7 +326,7 @@ function updateRaceBonus(runner,now){
  ball.y=height;
  if(height<0||runner.distance>ball.x+65){runner.ball=null;return;}
  if(runner.height>10&&Math.abs(runner.distance-ball.x)<34&&Math.abs(height-runner.height-22)<29){
-  runner.ball=null;runner.points+=100;runner.balls++;
+  runner.ball=null;runner.points+=100;runner.balls++;runner.totalBalls++;
   runner.hitBall={x:ball.x,y:height,at:now};tone(740);vibrate('receive');
   if(runner.balls===3){runner.balls=0;runner.roulette={at:now,stop:null};}
  }
@@ -434,7 +435,7 @@ function update(now){
   const phase=shotCore.get(17,0);
   if(phase!==g.counterPhase){
    g.counterPhase=phase;
-   if(mode===4)combat.change(phase,counterIds[shotCore.get(19,0)],shotCore,now,y=>art.worldY(y,W,H)/H);
+   if(mode===4||mode===3)combat.change(phase,mode===3?actors[mode]:counterIds[shotCore.get(19,0)],shotCore,now,y=>art.worldY(y,W,H)/H);
    if(phase===4){playMatchSound(launchAudio);vibrate('launch');}
   }
   if(previousState!==shotCore.get(2,0)&&shotCore.get(2,0)===1)tone(460);
@@ -442,7 +443,7 @@ function update(now){
    if(shotCore.get(14,side)===before[side])continue;
    g.lastHitter=side;
    const contact=shotCore.get(46,side);
-   if(mode===3&&side===0&&contact===3){g.shotStarted=true;g.shotDirection=shotCore.get(50,0);vibrate('power');}
+   if(mode===3&&side===0&&contact===3){g.shotStarted=true;g.shotDirection=shotCore.get(50,0);g.hitMask=g.shotMask;vibrate('power');}
    if(mode===2&&side===0&&contact===2){
     g.diveSaves++;g.diveRebound=true;
     resolve(true,now,120);g.next=now+2.5;
@@ -462,6 +463,12 @@ function update(now){
    g.trail.push({x:shotCore.get(3,0)/432,y:art.worldY(shotCore.get(4,0),W,H)/H,super:phase>0,time:now});
   }
   g.trail=g.trail.filter(sample=>now-sample.time<1.35);
+  if(mode===3&&g.packet.lesson.superShot&&shotCore.get(21,0)>0){
+   const success=shotCore.get(16,0)>0&&g.hitMask===g.packet.lesson.direction&&
+    Math.abs(shotCore.get(26,0)-g.packet.lesson.target)<=g.packet.lesson.radius;
+   resolve(success,now,160);if(success)g.note='앞으로 슈퍼볼 성공!';
+   break;
+  }
   if(mode===4&&shotCore.get(22,0)>0){resolve(true,now,160);g.next=now+1.1;g.note='반격 성공!';playMatchSound(counterAudio);break;}
   if(mode===4&&shotCore.get(21,0)>0){
    resolve(false,now);
@@ -526,7 +533,7 @@ function drawRunners(now){
   if(r.human){
    const hudX=r.i?560:145;
    text((r.i+1)+'P · '+(ranking.indexOf(r)+1)+'위 · '+r.points+'점',hudX,30,23,'#ffdf86');
-   text('♥'.repeat(r.hearts)+'♡'.repeat(3-r.hearts)+'   공 '+r.balls+'/3',hudX,53,19,'#ffadb9');
+   text('♥'.repeat(r.hearts)+'♡'.repeat(3-r.hearts)+'   공 '+r.balls+'/3 · 누적 '+r.totalBalls,hudX,53,19,'#ffadb9');
    const effect=r.roulette?raceEffects[rouletteIndex(r.roulette,now)]:r.effect?.until>now?r.effect:null;
    if(r.roulette){
     const active=rouletteIndex(r.roulette,now);
@@ -592,6 +599,7 @@ function draw(now){
   if(mode===3){
    c.save();c.translate(-art.camera.x,-art.camera.y);c.fillStyle='#cc607188';c.strokeStyle='#ffe477';c.lineWidth=3;
    c.beginPath();c.ellipse(p.targetX,art.worldY(252,W,H),p.targetRadius,10,0,0,Math.PI*2);c.fill();c.stroke();c.restore();
+   if(g.packet.lesson.superShot)text(shotCore.get(7,0)===10?'필살기 MAX':'슈퍼볼 발동',W/2,139,17);
    if(!g.resolved){
     const airborne=shotCore.get(2,0)===1;
     const lesson=g.packet.lesson;
