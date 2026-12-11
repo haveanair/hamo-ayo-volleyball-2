@@ -555,6 +555,16 @@ function sampleShotCoins(engine){
   return coins;
 }
 
+function alignShotCoins(mask){
+ const {direction}=g.packet.lesson;
+ if((mask&15)!==direction)return;
+ // Use the live ball and player state when predicting the commanded shot.
+ // The engine retains the simulated flight samples even on a short landing.
+ shotCore.shot_target_probe(mask,216,216,127);
+ const coins=sampleShotCoins(shotCore);
+ if(coins.length)g.coins=coins;
+}
+
 function update(now){
  if(g.done||now<g.kickoff)return;
  const dt=clamp(now-Math.max(g.last,g.kickoff),0,.18);g.last=now;
@@ -640,6 +650,7 @@ function update(now){
    const x=shotCore.get(0,1),ball=shotCore.get(3,0),landing=shotCore.get(47,0);
    b=(landing<x-6?1:landing>x+6?2:0)|(ball>216?32:0);
   }
+  if(mode===3&&!g.shotStarted&&(a&16))alignShotCoins(a);
   shotCore.step(a,b);
   if(jumpEdge&&shotCore.get(2,0)!==0)g.jumpQueuedUntil=0;
   g.pressed.fill(false);g.shotAccumulator-=tickInterval;
@@ -957,6 +968,7 @@ function draw(now){
    text(now<g.serveAt?'방향을 누르며 공격하면 다이빙':cue,W/2,112,20,left===0||right===0?'#a5ffc0':'#ffdf86');
   }
   if(mode===3){
+   if(!g.shotStarted&&!g.resolved&&shotCore.get(2,0)===1)alignShotCoins(p.lesson.direction);
    for(const coin of g.coins){
     if(coin.taken)continue;
     const x=coin.x/432*W-art.camera.x,y=art.worldY(coin.y,W,H)-art.camera.y;
