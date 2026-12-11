@@ -27,16 +27,19 @@ void practice(int x, int level, int drill, int feed_x, int feed_velocity) {
         g.ball.x_velocity = feed_x > 0 ? feed_velocity : -1;
         g.ball.y_velocity = 0;
     } else if (drill == 2) {
-        static const int positions[] = {376, 390, 404};
-        static const int heights[] = {60, 41, 63};
-        static const int lift[] = {-6, -6, -4};
-        static const int pace[] = {8, 9, 10, 11, 12, 13, 14};
+        static const int positions[] = {365, 386, 404};
+        static const int heights[][3] = {
+            {43, 100, 12}, {47, 96, 13}, {63, 141, 15}, {67, 137, 19},
+            {82, 98, 28}, {85, 94, 32}, {96, 137, 49}
+        };
+        static const int lift[] = {1, -12, 4};
+        static const int pace[] = {11, 10, 15};
         if (level < 0) level = 0;
         if (level > 6) level = 6;
         const int variant = feed_x >= 0 && feed_x < 3 ? feed_x : 0;
         g.ball.x = g.ball.previous_x = positions[variant];
-        g.ball.y = g.ball.previous_y = heights[variant] + level * (variant == 2 ? 9 : 4);
-        g.ball.x_velocity = -pace[level] - (variant == 2 ? 4 : variant);
+        g.ball.y = g.ball.previous_y = heights[level][variant];
+        g.ball.x_velocity = -pace[variant] - level / 2;
         g.ball.y_velocity = lift[variant];
         if (variant == 2) g.ball.power_effect_ticks = 52;
     }
@@ -97,10 +100,18 @@ int receive_probe(int mask, int kind) {
     return -1;
 }
 
+static int shot_path[90];
+static int shot_path_count;
+
+int shot_path_sample(int index) {
+    return index >= 0 && index < shot_path_count ? shot_path[index] : -1;
+}
+
 int shot_target_probe(int mask, int target, int radius, int vertical) {
     Game trial = g;
     PlayerInput action = input(mask | 16);
     int hit = 0;
+    shot_path_count = 0;
     for (int tick = 0; tick < 90 && trial.rally_state == RALLY_ACTIVE; ++tick) {
         game_tick(&trial, action, (PlayerInput){0});
         action.action_pressed = 0;
@@ -109,6 +120,8 @@ int shot_target_probe(int mask, int target, int radius, int vertical) {
                 (vertical != 127 && trial.ball.y_velocity != vertical)) return 0;
             hit = 1;
         }
+        if (hit && trial.ball.x > WORLD_HALF_WIDTH && trial.rally_state == RALLY_ACTIVE)
+            shot_path[shot_path_count++] = trial.ball.x + trial.ball.y * 512;
     }
     int error = trial.ball.x - target;
     return hit && trial.rally_state != RALLY_ACTIVE && trial.ball.x > WORLD_HALF_WIDTH &&
