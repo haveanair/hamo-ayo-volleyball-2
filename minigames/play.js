@@ -3,7 +3,7 @@ import {vibrationPatterns} from '../vibration-patterns.js';
 import {Artwork} from '../art.js?v=solo-drills';
 const games=[
  ['하모와 아요 · 연속 토스','하모와 아요가 번갈아 공을 받아요. 공이 내려올 때 토스 버튼을 누르세요. 좌우로 움직여 공을 받습니다. 1인용에서는 하모를 조작하고 아요는 자동으로 받아요. 놓치면 기회 하나를 잃습니다.'],
- ['남강 장애물 조깅','4인 레이스입니다. 좌우로 앞뒤 이동을 하고 네트를 점프로 넘으세요. 점프 중에 다시 누르면 2단 점프. 내려오는 공을 3번 쳐내면 룰렛이 돌고 점프 버튼으로 멈춥니다. 1P는 A/D·Space, 2P는 방향키·Enter. 1위는 코스 클리어, 골인 순위별 보너스가 있습니다.'],
+ ['남강 장애물 조깅','4인 레이스입니다. 좌우로 앞뒤 이동을 하고 네트를 점프로 넘으세요. 점프 중에 다시 누르면 2단 점프. 내려오는 공을 3번 쳐내면 룰렛이 돌고 점프 버튼으로 멈춥니다. 1P는 A/D·Space, 2P는 방향키·Enter. 다섯 코스를 달리며 골인 순위별 보너스가 누적됩니다.'],
  ['오소 · 중앙시장 다이빙','낮게 오는 공을 방향과 공격으로 받아내세요. 단계마다 세 번 받아내면 다음 단계로 넘어가고, 기본은 다섯 단계까지 진행됩니다.'],
  ['파워덕질 · 코인 표적','공중에서 공격하면 공이 날아가고, 공격 순간의 방향에 따라 궤적이 달라집니다. 공을 건너편 표적에 떨어뜨리세요.'],
  ['김시민 · 진주성 반격','1·2레벨은 제자리 반격, 3·4레벨은 노란 위치로 이동 후 반격, 5레벨부터는 공 궤적을 보고 이동합니다. 공이 다가올 때 점프한 뒤 초록색 ‘지금 공격!’ 안내를 확인하세요. 키보드는 ↑ 또는 W로 점프, Space로 공격합니다.']
@@ -195,7 +195,12 @@ byId('show-ranks').onclick=()=>{showRanks();byId('rank-dialog').showModal();};
 const counterIds=['kimsimin','ayo'];
 const obstacles=[390,810,1150,1490,1920,2260,2600,3020,3400,3820,4160]
  .map((x,i)=>({x,height:[27,48,36,63,30,53,70,34,58,43,65][i]}));
-const finishLine=4600;
+const courseCount=5;
+const raceCourses=[.47,.60,.73,.86,1].map((length,index)=>{
+ const finish=Math.round(4600*length);
+ return {finish,obstacles:obstacles.filter(net=>net.x<finish-200)
+  .map(net=>({...net,height:Math.round(net.height*(.70+index*.075))}))};
+});
 const shotLessons=[
  {direction:0, name:'기본 토스', command:'↑ 점프 → 공격', setup:'뒤 코트 · 머리 위 공', x:72, feed:72, vx:0, target:350, radius:40},
  {direction:2, name:'앞으로 토스', command:'↑ 점프 → → 방향 + 공격', setup:'중간 코트 · 앞에서 오는 공', x:100, feed:124, vx:-2, target:390, radius:24},
@@ -216,7 +221,7 @@ function launch(){
  if(!art.ready||!hasMode(mode,selection.difficulty))return;
  const now=performance.now()/1000;
  g={tossPair:mode<=1&&selection.players==='two',hard:selection.difficulty!=='basic',
-  endless:selection.difficulty==='endless',limit:selection.difficulty==='basic'?5:12,
+  endless:selection.difficulty==='endless',limit:courseCount,
   player,score:0,combo:0,lives:3,round:0,diveSaves:0,drillClears:0,last:now,kickoff:now+3,note:''};
  showSetup(false);held.clear();status.textContent='';playStageMusic();
  nextRound(g.kickoff);
@@ -234,6 +239,7 @@ function nextRound(now){
  if(mode===1){
   const humans=selection.runners.slice(0,g.tossPair?2:1);
   const rivals=['nongae','oso','ayo','hamo','kimsimin'].filter(id=>!humans.includes(id)).slice(0,4-humans.length);
+  g.course=raceCourses[Math.min(round,courseCount-1)];
   g.runners=[...humans,...rivals].map((id,i)=>({id,i,human:i<humans.length,distance:0,height:0,velocity:0,
    hearts:3,hitUntil:0,jumps:0,balls:0,points:0,rank:0,net:0,nextDrop:now+1.4+i*.37}));
   g.cameraDistance=-116;g.finishers=0;return;
@@ -325,13 +331,20 @@ function updateRaceBonus(runner,now){
  }
 }
 function updateRunners(now,dt){
+ if(g.courseResult){
+  if(now>=g.courseResult.next){
+   g.courseResult=null;g.kickoff=now+3;held.clear();nextRound(g.kickoff);
+  }
+  return;
+ }
+ const {finish:finishLine,obstacles}=g.course;
  const finishers=[];
  for(const r of g.runners){
   if(!r.hearts||r.rank)continue;
   const net=obstacles[r.net],previous=r.distance;
   const effect=r.effect?.until>now?r.effect.key:'';
   const direction=r.human?(held.has(r.i?'right2':'right')?1:0)-(held.has(r.i?'left2':'left')?1:0):0;
-  const base=r.human?222:213+r.i*4+Math.sin(now*1.4+r.i)*13;
+  const base=r.human?222:203+Math.min(g.round-1,4)*4+r.i*4+Math.sin(now*1.4+r.i)*13;
   let speed=(direction<0?-95:base+direction*88)*(effect==='speed'?1.35:effect==='slow'?.68:1);
   if(g.hard&&!r.human)speed*=1.12;
   if(r.hitUntil>now)speed*=.53;
@@ -362,9 +375,14 @@ function updateRunners(now,dt){
  g.cameraDistance+=(Math.max(-116,focus-140)-g.cameraDistance)*Math.min(1,dt*3.8);
  if(humans.every(r=>!r.hearts||r.rank)){
   const order=humans.filter(r=>r.rank).sort((a,b)=>a.rank-b.rank);
-  g.score=Math.max(...humans.map(r=>r.points));
+  g.score+=Math.max(...humans.map(r=>r.points));
   const details=humans.map(r=>(r.i+1)+'P '+(r.rank?r.rank+'위 · 순위 보너스 +'+rankBonus[r.rank-1]+'점':'탈락')).join(' / ');
-  finishGame(details,order[0]?.rank===1?'clear':order.length?'finish':'over');
+  if(!order.length)finishGame(details,'over');
+  else if(!g.endless&&g.round>=g.limit)finishGame(g.round+'코스 완주 · '+details,'clear');
+  else{
+   g.courseResult={details,next:now+3};
+   held.clear();
+  }
  }
 }
 function update(now){
@@ -466,6 +484,7 @@ function update(now){
 function drawRunners(now){
  const camera=g.cameraDistance;
  const ballRadius=art.ballRadius(W,H);
+ const {finish:finishLine,obstacles}=g.course;
  art.backdrop(c,1,W,H,now,{x:camera*.014,y:0});
  const ranking=[...g.runners].sort((a,b)=>(a.rank||5)-(b.rank||5)||b.distance-a.distance);
  c.save();c.strokeStyle='#fff3cdb0';c.setLineDash([24,16]);c.lineDashOffset=-camera%40;
@@ -515,7 +534,12 @@ function drawRunners(now){
  }
  art.foreground(c,1,W,H,now,{x:camera*.018,y:0});
  const leader=Math.max(...g.runners.map(r=>r.distance));
- text('골인까지 '+Math.max(0,100-Math.floor(leader/finishLine*100))+'%',W/2,100,17);
+ text('코스 '+g.round+(g.endless?'':' / '+g.limit)+' · 골인까지 '+Math.max(0,100-Math.floor(leader/finishLine*100))+'%',W/2,100,17);
+ if(g.courseResult){
+  rect(105,128,W-210,105,'#173846e8');
+  text(g.round+'코스 골인! · 누적 '+g.score.toLocaleString()+'점',W/2,164,25,'#ffdf86');
+  text(g.courseResult.details,W/2,194,17);text('다음 코스 준비',W/2,219,16);
+ }
 }
 
 function draw(now){
@@ -622,7 +646,7 @@ function down(action){
  held.add(action);
  const side=action==='attack2'||action==='jump2'?1:0;
  if(mode===1){
-  if(action.startsWith('attack')||action.startsWith('jump'))raceJump(g.runners[side],now);
+  if(!g.courseResult&&(action.startsWith('attack')||action.startsWith('jump')))raceJump(g.runners[side],now);
  }else if(action==='attack'||action==='attack2'&&g.tossPair){
   if(mode===0)g.tossBuffer[side]=shotCore.get(14,0)===0?8:4;
   else g.pressed[side]=true;
