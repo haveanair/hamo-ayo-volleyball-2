@@ -598,12 +598,79 @@ function update(now){
   if(g.resolved||g.done)break;
  }
 }
+// Repeat each layer in world space so scrolling never exposes the canvas edge.
+const raceStrips=new Map();
+function raceStrip(key,image,sx,sy,sw,sh,width,height,feather=false){
+ if(raceStrips.has(key))return raceStrips.get(key);
+ const tile=document.createElement('canvas');
+ tile.width=Math.ceil(width);tile.height=Math.ceil(height);
+ const ctx=tile.getContext('2d');
+ ctx.drawImage(image,sx,sy,sw,sh,0,0,tile.width,tile.height);
+ if(feather){
+  const fade=Math.ceil(tile.width*.075);
+  ctx.globalCompositeOperation='destination-in';
+  const gradient=ctx.createLinearGradient(0,0,tile.width,0);
+  gradient.addColorStop(0,'transparent');
+  gradient.addColorStop(fade/tile.width,'#fff');
+  gradient.addColorStop(1-fade/tile.width,'#fff');
+  gradient.addColorStop(1,'transparent');
+  ctx.fillStyle=gradient;ctx.fillRect(0,0,tile.width,tile.height);
+ }
+ raceStrips.set(key,tile);
+ return tile;
+}
+function drawRaceStrip(tile,distance,rate,y,spacing=tile.width){
+ const shift=((distance*rate)%spacing+spacing)%spacing;
+ for(let x=-shift-spacing;x<W;x+=spacing)c.drawImage(tile,Math.round(x),Math.round(y));
+}
+function drawRaceBackdrop(now,distance){
+ const layers=art.layers[1];
+ if(!layers){art.backdrop(c,1,W,H,now);return;}
+ const frame=art.sceneFrame(W,H);
+ const far=art.images.get(layers.far),middle=art.images.get(layers.middle);
+ const water=art.images.get(layers.water),court=art.images.get(layers.court);
+ const middleH=frame.dh*.5834/layers.middleBaseline;
+ const middleW=middleH*middle.width/middle.height;
+ const scale=middleH/middle.height;
+ const strip=(key,im,y,h,width,height,feather=false)=>raceStrip(key,im,0,y,im.width,h,width,height,feather);
+ drawRaceStrip(strip('far',far,0,far.height,frame.dw,frame.dh),distance,.055,frame.y);
+ const clouds=art.images.get(layers.clouds);
+ if(clouds)drawRaceStrip(strip('clouds',clouds,0,clouds.height,frame.dw,frame.dh,true),distance+now*185,.09,frame.y-15);
+ drawRaceStrip(strip('water',water,water.height*460/941,water.height*140/941,middleW,185*scale),distance,.24,frame.y+365*scale);
+ const bankTop=Math.round(middle.height*.65);
+ const banks=strip('banks',middle,0,bankTop,middleW,middleH*.65);
+ drawRaceStrip(banks,distance,.13,frame.y);
+
+ const nearBank=strip('near-bank',middle,bankTop,middle.height-bankTop,middleW,middleH*.35,true);
+ drawRaceStrip(nearBank,distance,.80,frame.y+middleH*.65,Math.floor(nearBank.width*.86));
+ const floorTop=Math.ceil(court.height*.6429);
+ drawRaceStrip(strip('court',court,floorTop,court.height-floorTop,frame.dw,H-frame.floorTop+2),distance,1,frame.floorTop);
+ const boat=art.images.get(layers.boat);
+ if(boat){
+  const roam=(((distance*.24-now*10)%(W+340))+(W+340))%(W+340);
+  c.drawImage(boat,(W-frame.dw)/2-roam+170,frame.y+Math.sin(now*1.45),frame.dw,frame.dh*.91);
+ }
+}
+function drawRaceForeground(now,distance){
+ const file=art.layers[1]?.foregroundBottom;
+ if(!file)return;
+ const source=art.images.get(file);
+ for(const side of [0,1]){
+  const region=art.foregroundPart(file,side,true);
+  if(!region)continue;
+  const height=H*.20,width=height*region.w/region.h;
+  const tile=raceStrip('flowers'+side,source,region.x,region.y,region.w,region.h,width,height,true);
+  c.save();c.filter='blur(1.2px)';
+  drawRaceStrip(tile,distance,1.23,H-height*.61+Math.sin(now*.8+side)*2,Math.max(W*.57,tile.width*.92));
+  c.restore();
+ }
+}
 function drawRunners(now){
  const camera=g.cameraDistance;
  const ballRadius=art.ballRadius(W,H);
  const {finish,obstacles}=g.course;
  const finishLine=g.courseStart+finish;
- art.backdrop(c,1,W,H,now,{x:camera*.014,y:0});
+ drawRaceBackdrop(now,camera);
  const ranking=[...g.runners].sort((a,b)=>(a.rank||5)-(b.rank||5)||b.distance-a.distance);
  c.save();c.strokeStyle='#fff3cdb0';c.setLineDash([24,16]);c.lineDashOffset=-camera%40;
  for(const edge of [raceGround-27,raceGround+24]){
@@ -653,7 +720,7 @@ function drawRunners(now){
    }
   }
  }
- art.foreground(c,1,W,H,now,{x:camera*.018,y:0});
+ drawRaceForeground(now,camera);
  if(g.water){
   const x=g.water.x-camera,y=raceGround-Math.max(14,150-(now-g.water.at)*165);
   c.save();c.translate(x,y);c.fillStyle='#77dafa';c.strokeStyle='#e6ffff';c.lineWidth=2;
