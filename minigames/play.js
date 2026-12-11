@@ -128,7 +128,7 @@ async function loadArt(){
  const engine=await WebAssembly.compile(await game.arrayBuffer());
  [shotCore,shotGuideCore]=await Promise.all([engine,engine].map(async module=>
   (await WebAssembly.instantiate(module)).exports));
- art.ready=true;select(mode);
+ art.ready=true;startButton.disabled=false;status.textContent='';
 }
 const touchControls=byId('touch-controls');
 const held=new Set();
@@ -263,15 +263,18 @@ new MutationObserver(syncFullscreen).observe(document.body,{attributes:true,attr
 syncFullscreen();
 function select(index){
  mode=index;document.body.style.setProperty('--stage-art','url(../assets/courts/stage-'+(index+1)+'.webp)');g=null;showSetup(true);held.clear();help.textContent=games[index][1];
+ byId('game-list').hidden=true;
+ byId('game-options').hidden=false;
+ byId('setup-title').textContent=games[index][0];
  selection.difficulty='basic';
  startButton.disabled=!art.ready;
- status.textContent='';
+ if(art.ready)status.textContent='';
  document.body.dataset.runner=String(index===1);
  for(const button of touchControls.querySelectorAll('button')){const action=index===0?'토스':'공격';button.textContent=(button.dataset.action==='attack2'?'2P ':'')+action;button.setAttribute('aria-label',button.textContent);}
  document.body.dataset.tossPair=String(index<=1&&selection.players==='two');
  showRanks();
  syncArcade();
- if(!setup.contains(document.activeElement))byId('menu').focus({preventScroll:true});
+ (startButton.disabled?byId('difficulty'):startButton).focus({preventScroll:true});
  playStageMusic();
 }
 byId('show-help').onclick=()=>byId('help-dialog').showModal();
@@ -1187,10 +1190,10 @@ window.addEventListener('keydown',e=>{
   return;
  }
  if(e.code==='Escape'&&g&&!g.done){e.preventDefault();if(!e.repeat)pauseButton.click();return;}
- if(!controls[e.code])return;
+ if(!controlFor(e.code))return;
  if(!g||g.done){
   if(e.target.closest('input,button,a'))return;
-  if(!e.repeat&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();launch();}
+  if(!byId('game-options').hidden&&!e.repeat&&e.code==='Space'){e.preventDefault();launch();}
   return;
  }
  e.preventDefault();
@@ -1231,7 +1234,6 @@ byId('start').onclick=()=>{launch();byId('start').blur();};
 const characters=Object.entries({hamo:'하모',ayo:'아요',nongae:'논개',oso:'오소',kimsimin:'김시민'});
 const difficultyChoices=[['basic','기본'],['hard','어려움'],['endless','엔들리스']];
 const menuRows=[
- bindArcadeRow('menu','게임 선택',()=>games.map(([name],index)=>[index,name]),()=>mode,select),
  bindArcadeRow('difficulty','난이도',()=>difficultyChoices.filter(([level])=>hasMode(mode,level)),
   ()=>selection.difficulty,level=>{selection.difficulty=level;g=null;status.textContent='';showRanks();}),
  bindArcadeRow('toss-players','플레이 인원',()=>[['one','1인용'],['two','2인용']],
@@ -1263,7 +1265,7 @@ function bindArcadeRow(id,label,choices,current,change,visible=()=>true){
  return ()=>{
   const entries=choices();
   row.hidden=!visible();
-  value.textContent=(id==='menu'?'':label+' · ')+(entries.find(([id])=>id===current())?.[1]??'');
+  value.textContent=label+' · '+(entries.find(([id])=>id===current())?.[1]??'');
   row.setAttribute('aria-label',label+': '+(entries.find(([id])=>id===current())?.[1]??''));
   previous.hidden=next.hidden=entries.length<2;
   previous.disabled=next.disabled=entries.length<2;
@@ -1288,12 +1290,28 @@ window.addEventListener('keydown',event=>{
   items[index<0?(direction>0?0:items.length-1):(index+direction+items.length)%items.length].focus();
  }else if(code==='Escape'&&panel===setup){
   event.preventDefault();
-  if(!event.repeat)setup.querySelector('.back-link').click();
+  if(!event.repeat)(byId('game-options').hidden?setup.querySelector('.back-link'):byId('back-to-games')).click();
  }else if(code==='Space'&&current.matches('a[href]')&&panel.contains(current)){
   event.preventDefault();
   if(!event.repeat)current.click();
  }
 });
-select(0);
+const gameList=byId('game-list');
+const gameButtons=games.map(([name],index)=>{
+ const button=document.createElement('button');
+ button.type='button';
+ button.textContent=name;
+ button.onclick=()=>select(index);
+ gameList.insertBefore(button,gameList.querySelector('.back-link'));
+ return button;
+});
+function showGames(){
+ byId('game-options').hidden=true;
+ gameList.hidden=false;
+ byId('setup-title').textContent='미니게임';
+ gameButtons[mode].focus({preventScroll:true});
+}
+byId('back-to-games').onclick=showGames;
+showGames();
 loadArt().catch(error=>{status.textContent='본편 그래픽을 불러오지 못했습니다. '+error.message;});
 requestAnimationFrame(function frame(now){draw(practiceTime(now));requestAnimationFrame(frame);});

@@ -99,6 +99,7 @@ body.expanded-view main {position:fixed;inset:0;}
 #setup::before {content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#fff9e8df,#fff9e89c 50%,#fff9e8df);pointer-events:none;}
 #setup #actions,.setup-buttons {display:flex;flex-direction:column;align-items:stretch;gap:clamp(.15rem,1vh,.55rem);}
 #setup #actions {gap:0;}
+#game-options {display:grid;gap:clamp(.4rem,1.8vmin,.9rem);}
 #setup .setup-buttons {gap:.15rem;}
 .arcade-row {display:grid;grid-template-columns:2.5rem minmax(0,max-content) 2.5rem;align-items:center;gap:.25rem;color:#286c7b;}
 .arcade-value {grid-column:2;grid-row:1;font-size:clamp(1.08rem,4vmin,1.55rem);text-shadow:0 1px 0 #fff9;}
