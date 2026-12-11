@@ -4,26 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>진주 배구 미니게임</title>
-<link rel="stylesheet" href="practice.css?v=match-layout-runner">
+<link rel="stylesheet" href="practice.css?v=setup-screen">
 </head>
 <body>
+<button id="fullscreen" type="button" aria-label="전체 화면" title="전체 화면"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
 <main>
- <header class="menu-bar">
-  <a href="../">타이틀로</a>
-  <label class="game-picker"><select id="menu" aria-label="미니게임 선택"></select></label>
-  <button id="show-help" type="button">조작 안내</button>
- </header>
- <section class="court-frame" aria-label="미니게임 경기장">
+ <section id="setup" aria-labelledby="setup-title">
+  <a class="back-link" href="../">타이틀로</a>
+  <h1 id="setup-title">미니게임</h1>
+  <label class="game-picker">게임 선택 <select id="menu"></select></label>
+  <div id="actions">
+   <label id="difficulty-label">난이도 <select id="difficulty"><option value="basic">기본</option><option value="hard">어려움</option><option value="endless">엔들리스</option></select></label>
+   <select id="toss-players" aria-label="플레이 인원"><option value="one">1인용</option><option value="two">2인용</option></select>
+   <select id="runner-1" aria-label="1P 달리기 캐릭터" hidden></select><select id="runner-2" aria-label="2P 달리기 캐릭터" hidden></select>
+  </div>
+  <div class="setup-buttons">
+   <button id="show-help" type="button">조작 안내</button>
+   <button id="show-ranks" type="button">TOP 10</button>
+   <button id="start" type="button">시작</button>
+  </div>
+  <p id="status" role="status"></p>
+ </section>
+ <section class="court-frame" aria-label="미니게임 경기장" hidden>
   <canvas id="court" width="720" height="370"></canvas>
  </section>
- <button id="leave-practice" type="button">훈련 나가기</button>
+ <button id="leave-practice" type="button" aria-label="준비 메뉴로" title="준비 메뉴로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
  <div id="touch-controls" aria-label="터치 조작"></div>
- <div id="actions">
-  <label id="difficulty-label">난이도 <select id="difficulty"><option value="basic">기본</option><option value="hard">어려움</option><option value="endless">엔들리스</option></select></label>
-  <select id="toss-players" aria-label="토스 플레이 인원"><option value="one">1인용</option><option value="two">2인용</option></select><select id="runner-1" aria-label="1P 달리기 캐릭터" hidden></select><select id="runner-2" aria-label="2P 달리기 캐릭터" hidden></select><button id="start" type="button">시작</button>
-  <button id="show-ranks" type="button">TOP 10</button>
- </div>
- <p id="status" role="status"></p>
 </main>
 <dialog id="help-dialog">
  <form method="dialog"><button class="close">닫기</button></form>
@@ -40,6 +46,6 @@
  <p id="empty-ranks">아직 기록이 없습니다.</p>
  <ol id="top-ten"></ol>
 </dialog>
-<script type="module" src="play.js?v=match-drills-runner"></script>
+<script type="module" src="play.js?v=setup-screen"></script>
 </body>
 </html>

@@ -119,3 +119,38 @@ body[data-runner=true] .practice-stick {display:none;}
 
 body.playing[data-toss-pair=true][data-runner=false] .practice-stick[data-side="1"] {display:grid;order:4;}
 body.playing[data-toss-pair=true][data-runner=false] #touch-controls [data-action="attack2"] {order:3;}
+
+/* The preparation screen and court occupy separate views. */
+[hidden] {display:none!important;}
+body:not(.playing) main {
+ display:block;overflow:auto;
+ background:#f6f2df url("../assets/courts/stage-1.webp") center / cover no-repeat;
+}
+#setup {
+ width:min(100%,38rem);min-height:100%;margin:auto;
+ display:flex;flex-direction:column;justify-content:center;gap:.9rem;
+ padding:max(3.2rem,env(safe-area-inset-top)) 1.25rem max(1rem,env(safe-area-inset-bottom));
+ background:#fff9e7ef;color:#204753;
+}
+#setup h1 {margin:0;font-size:clamp(1.8rem,6vmin,2.8rem);}
+#setup .game-picker {flex:initial;display:grid;gap:.35rem;}
+#setup #actions,#setup #status {position:static;}
+#setup #status {color:#204753;text-shadow:none;}
+#setup .back-link {color:inherit;align-self:flex-start;}
+.setup-buttons {display:flex;flex-wrap:wrap;gap:.5rem;}
+#fullscreen,.playing #leave-practice {
+ position:fixed;top:max(7px,env(safe-area-inset-top));z-index:5;
+ display:grid;place-items:center;width:36px;height:36px;padding:6px;
+ border:0;background:transparent;color:#204753;
+ filter:drop-shadow(0 0 2px #fff9e7) drop-shadow(0 0 3px #fff9e7);
+}
+#fullscreen {right:max(8px,env(safe-area-inset-right));}
+.playing #leave-practice {right:calc(max(8px,env(safe-area-inset-right)) + 38px);}
+#fullscreen svg,#leave-practice svg {width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+body.expanded-view main {position:fixed;inset:0;}
+#fullscreen,.playing #leave-practice {
+ top:max(4px,env(safe-area-inset-top));width:clamp(23px,4vw,32px);height:clamp(23px,4vw,32px);padding:0;color:#173f4c;
+}
+#fullscreen {left:63%;right:auto;}
+.playing #leave-practice {left:calc(63% + clamp(23px,4vw,32px) + 3px);right:auto;}
+#fullscreen svg,#leave-practice svg {width:20px;height:20px;stroke-width:2;}

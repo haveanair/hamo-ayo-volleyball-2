@@ -2,7 +2,7 @@ import {CombatEffects} from '../effects.js';
 import {vibrationPatterns} from '../vibration-patterns.js';
 import {Artwork} from '../art.js?v=fireworks-behind-fortress';
 const games=[
- ['아요 · 하모와 연속 토스','하모와 아요가 번갈아 공을 받아요. 공이 내려올 때 토스 버튼을 누르세요. 좌우로 움직여 공을 받습니다. 1인용에서는 아요만 조작하고 하모는 자동으로 받아요. 놓치면 기회 하나를 잃습니다.'],
+ ['하모와 아요 · 연속 토스','하모와 아요가 번갈아 공을 받아요. 공이 내려올 때 토스 버튼을 누르세요. 좌우로 움직여 공을 받습니다. 1인용에서는 하모를 조작하고 아요는 자동으로 받아요. 놓치면 기회 하나를 잃습니다.'],
  ['남강 장애물 조깅','자동으로 달립니다. 장애물 앞에서 점프해 골인하세요. 떨어지는 공은 달리기에 영향을 주지 않습니다. 2인용은 Space와 Enter로 각각 점프합니다.'],
  ['오소 · 중앙시장 다이빙','낮게 오는 공 쪽으로 이동하다가, 방향과 공격을 함께 눌러 다이빙 리시브를 하세요.'],
  ['파워덕질 · 코인 표적','공중에서 공격하면 공이 날아가고, 공격 순간의 방향에 따라 궤적이 달라집니다. 공을 건너편 표적에 떨어뜨리세요.'],
@@ -23,7 +23,7 @@ const rankKey=()=>{
  const game=mode===2?'market-dive':mode===3?'arcade-trajectory':mode;
  return difficulty.value==='basic'?game:game+'-'+difficulty.value;
 };
-difficulty.onchange=()=>{g=null;document.body.classList.remove('playing');held.clear();showRanks();};
+difficulty.onchange=()=>{g=null;showSetup(true);held.clear();showRanks();};
 const ownKey='hamo-ayo.minigames.player.v1';
 let player='나',rankings={};
 try{player=localStorage.getItem(ownKey)||player;rankings=JSON.parse(localStorage.getItem(rankingsKey)||'{}')||{};}catch{}
@@ -61,7 +61,7 @@ function recordScore(){
  showRanks(entry);
 }
 const W=720,H=370;
-const LEFT_START=W*.17,RIGHT_START=W-LEFT_START;
+
 const defenderLanes=[135,219,270,174,248,156,118,232];
 const art=new Artwork();
 const combat=new CombatEffects();
@@ -75,7 +75,7 @@ function playMatchSound(sound){
  void sound.play().catch(()=>{});
 }
 const FLOOR=art.worldY(274,W,H);
-const actors=['ayo','nongae','oso','powerduk','kimsimin'];
+const actors=['hamo','nongae','oso','powerduk','kimsimin'];
 const artBase=new URL('../',import.meta.url);
 const startButton=byId('start');
 startButton.disabled=true;
@@ -116,7 +116,6 @@ async function loadArt(){
  shotCore=(await WebAssembly.instantiate(await game.arrayBuffer())).instance.exports;
  art.ready=true;select(mode);
 }
-const colors=['#df9c55','#53b7bf','#e481a0','#ad9cf4','#ef7663'];
 const touchControls=byId('touch-controls');
 const tossPlayers=byId('toss-players');
 const runnerPicks=[byId('runner-1'),byId('runner-2')];
@@ -143,8 +142,32 @@ function paintText(message,x,y,size=23,color='#fff4db'){
  c.font=size+'px Jua, sans-serif';c.textAlign='center';c.strokeStyle='#163047';c.lineWidth=Math.max(2,size*.12);c.strokeText(message,x,y);c.fillStyle=color;c.fillText(message,x,y);
 }
 function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);}
+const setup=byId('setup');
+const courtFrame=canvas.parentElement;
+function showSetup(visible){
+ setup.hidden=!visible;
+ courtFrame.hidden=visible;
+ document.body.classList.toggle('playing',!visible);
+}
+const fullscreen=byId('fullscreen');
+fullscreen.onclick=async()=>{
+ try{
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
+  else document.body.classList.toggle('expanded-view');
+ }catch{document.body.classList.toggle('expanded-view');}
+};
+function syncFullscreen(){
+ const active=Boolean(document.fullscreenElement)||document.body.classList.contains('expanded-view');
+ const label=active?'전체 화면 해제':'전체 화면';
+ fullscreen.setAttribute('aria-label',label);fullscreen.title=label;
+ fullscreen.setAttribute('aria-pressed',String(active));
+}
+document.addEventListener('fullscreenchange',syncFullscreen);
+new MutationObserver(syncFullscreen).observe(document.body,{attributes:true,attributeFilter:['class']});
+syncFullscreen();
 function select(index){
- mode=index;g=null;document.body.classList.remove('playing');held.clear();help.textContent=games[index][1];
+ mode=index;g=null;showSetup(true);held.clear();help.textContent=games[index][1];
  difficulty.value='basic';
  for(const option of difficulty.options)option.disabled=!hasMode(index,option.value);
  startButton.disabled=!art.ready;
@@ -161,7 +184,7 @@ games.forEach(([name],i)=>{
  const option=document.createElement('option');option.textContent=name;option.value=String(i);menu.append(option);
 });
 menu.onchange=()=>select(Number(menu.value));
-tossPlayers.onchange=()=>{g=null;document.body.classList.remove('playing');held.clear();runnerPicks[1].hidden=mode!==1||tossPlayers.value!=='two';document.body.dataset.tossPair=String(tossPlayers.value==='two');};
+tossPlayers.onchange=()=>{g=null;showSetup(true);held.clear();runnerPicks[1].hidden=mode!==1||tossPlayers.value!=='two';document.body.dataset.tossPair=String(tossPlayers.value==='two');};
 byId('show-help').onclick=()=>byId('help-dialog').showModal();
 byId('show-ranks').onclick=()=>{showRanks();byId('rank-dialog').showModal();};
 const counterIds=['kimsimin','ayo'];
@@ -173,7 +196,7 @@ function launch(){
  g={tossPair:mode<=1&&tossPlayers.value==='two',hard:difficulty.value!=='basic',
   endless:difficulty.value==='endless',limit:difficulty.value==='basic'?5:12,
   player,score:0,combo:0,lives:3,round:0,last:now,kickoff:now+3,note:''};
- document.body.classList.add('playing');held.clear();status.textContent='';
+ showSetup(false);held.clear();status.textContent='';
  nextRound(g.kickoff);
 }
 function nextRound(now){
@@ -208,7 +231,7 @@ function loseAttempt(message){
 function finishGame(message){
  if(g.done)return;
  g.endedAt=g.last;g.done=true;
- g.note=message;document.body.classList.remove('playing');status.textContent=message+' · 이번 점수 '+g.score;recordScore();
+ g.note=message;showSetup(true);status.textContent=message+' · 이번 점수 '+g.score;recordScore();
 }
 function practiceMask(side){
  const prefix=side?'2':'';
@@ -329,16 +352,17 @@ function drawRunners(now){
  art.foreground(c,1,W,H,now);
 }
 function draw(now){
+ if(setup.hidden===false)return;
  rect(0,0,W,H,'#102337');
  if(art.ready){art.backdrop(c,mode,W,H,now);art.court(c,W,H);}
- text(games[mode][0],W/2,38,26,colors[mode]);
- if(!g){if(art.ready){art.actor(c,actors[mode],LEFT_START,FLOOR,116,0,{facing:1});if(mode===0)art.actor(c,'hamo',RIGHT_START,FLOOR,120,0,{facing:-1});art.net(c,W,H);art.foreground(c,mode,W,H,now);text('시작을 눌러 도전하세요',W/2,116);}flushText();return}
+
+ if(!g)return;
  update(now);
  const p=g.packet;
  const sceneTime=g.endedAt??(mode===4?now:g.resolvedAt??now);
  if(mode===1)drawRunners(sceneTime);
  else{
-  art.match(c,shotCore,mode===4?counterIds:[actors[mode],'hamo'],mode,sceneTime,
+  art.match(c,shotCore,mode===4?counterIds:[actors[mode],mode===0?'ayo':'hamo'],mode,sceneTime,
    {w:W,h:H,particles:g.trail,effects:combat,lastHitter:g.lastHitter});
   if(mode===3){
    c.save();c.translate(-art.camera.x,-art.camera.y);c.fillStyle='#cc607188';c.strokeStyle='#ffe477';c.lineWidth=3;
