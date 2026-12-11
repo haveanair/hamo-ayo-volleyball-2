@@ -8,7 +8,7 @@ const games=[
  ['남강 레이스','4인 레이스입니다. 좌우로 앞뒤 이동을 하고 네트를 점프로 넘으세요. 점프 중에 다시 누르면 2단 점프. 내려오는 공을 3번 쳐내면 룰렛이 돌고 공격 버튼으로 멈춥니다. 1P는 A/D 이동·W 점프·Space 공격, 2P는 방향키 이동/점프·Enter 공격. 물 한 개는 스태미너를 10% 회복합니다. 다섯 구간을 이어 달리고 마지막에 골인합니다.'],
  ['오소 · 중앙시장 다이빙','낮게 오는 공을 방향과 공격으로 받아내세요. 단계마다 세 번 받아내면 다음 단계로 넘어가고, 기본은 다섯 단계까지 진행됩니다.'],
  ['파워덕질 · 코인 표적','점프한 뒤 안내된 방향 커맨드로 공을 쳐내면 성공입니다. 공이 지나가며 모은 동전은 보너스 점수가 됩니다.'],
- ['김시민 · 진주성 반격','상대마다 세 번 반격하면 다음 상대가 등장합니다. 1·2레벨은 이동 없이 점프 후 반격, 3·4레벨은 노란 위치로 이동 후 반격, 5레벨부터는 공 궤적을 보고 이동합니다. 공이 다가올 때 점프한 뒤 초록색 ‘지금 공격!’ 안내를 확인하세요. 키보드는 ↑ 또는 W로 점프, Space로 공격합니다.']
+ ['김시민 · 진주성 반격','상대마다 세 번 반격하면 다음 상대가 등장합니다. 1·2레벨은 이동 없이 점프 후 반격, 3·4레벨은 노란 위치로 이동 후 반격, 5레벨부터는 공 궤적을 보고 이동합니다. 공이 다가올 때 점프한 뒤 초록색 ‘지금 공격!’ 안내를 확인하세요. 키보드는 W로 점프, Space로 공격합니다.']
 ];
 const byId=id=>document.getElementById(id);
 const canvas=byId('court'),c=canvas.getContext('2d'),status=byId('status');
@@ -132,6 +132,7 @@ async function loadArt(){
 }
 const touchControls=byId('touch-controls');
 const held=new Set();
+let recentStickDirection=null;
 let mode=0,g=null,audio=null;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 
@@ -326,7 +327,7 @@ function launch(){
  g={tossPair:mode<=1&&selection.players==='two',hard:selection.difficulty!=='basic',
   endless:selection.difficulty==='endless',limit:courseCount,
   player,score:0,combo:0,maxLives:lives,lives,round:0,diveSaves:0,tossSaves:0,drillClears:0,counterSaves:0,last:now,kickoff:now+3,note:''};
- showSetup(false);held.clear();status.textContent='';playStageMusic();
+ showSetup(false);held.clear();recentStickDirection=null;status.textContent='';playStageMusic();
  nextRound(g.kickoff);
 }
 function nextRound(now){
@@ -1009,7 +1010,7 @@ function draw(now){
    if(!g.resolved){
     const airborne=shotCore.get(2,0)===1;
     const lesson=g.packet.lesson;
-    const heldMask=practiceMask(0);
+   const heldMask=practiceMask(0)||(recentStickDirection?.until>=practiceTime()?recentStickDirection.mask:0);
     const matches=attackDirection(lesson.direction===8&&(heldMask&8)?heldMask&~4:heldMask)===lesson.direction;
     const attackWindow=airborne&&!g.shotStarted?shotCore.receive_probe(lesson.direction,3):-1;
     const timeIsRight=attackWindow===0;
@@ -1111,7 +1112,8 @@ function down(action){
     g.queuedDive=null;
    }
    if(mode===3){
-    const heldMask=practiceMask(0);
+    const heldMask=practiceMask(0)||(recentStickDirection?.until>=now?recentStickDirection.mask:0);
+    recentStickDirection=null;
     const downAttack=g.packet.lesson.direction===8&&(heldMask&8)!==0;
     const mask=downAttack?heldMask&~4:heldMask;
     const state=shotCore.get(2,0);
@@ -1134,9 +1136,9 @@ function down(action){
   }
  }
 }
-const controls={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',ArrowDown:'down',KeyS:'down',Space:'attack',Enter:'attack2'};
+const controls={KeyA:'left',KeyD:'right',KeyW:'jump',KeyS:'down',Space:'attack'};
 function controlFor(code){
- if(mode<=1&&g?.tossPair)return {ArrowLeft:'left2',ArrowRight:'right2',ArrowUp:'jump2',ArrowDown:'down2'}[code]||controls[code];
+ if(mode<=1&&g?.tossPair)return {ArrowLeft:'left2',ArrowRight:'right2',ArrowUp:'jump2',ArrowDown:'down2',Enter:'attack2'}[code]||controls[code];
  return controls[code];
 }
 function createStick(side){
@@ -1151,10 +1153,13 @@ function updateStick(event){
  const y=(event.clientY-box.top-box.height/2)/(box.height/2);
  const length=Math.max(1,Math.hypot(x,y));
  knob.style.transform='translate('+x/length*box.width*.28+'px,'+y/length*box.height*.28+'px)';
- const next=[x<-.28,x>.28,y<-.55,y>.42];
+ const next=[x<-.28,x>.28,y<-.55,y>.28];
  for(const [index,action] of stickDirections.entries()){
   if(next[index]){if(!held.has(action))down(action);}
   else held.delete(action);
+ }
+ if(side===0&&mode===3&&g&&next.some(Boolean)){
+  recentStickDirection={mask:practiceMask(0),until:practiceTime()+.45};
  }
 }
 stick.onpointerdown=event=>{if(stickPointer!==null)return;event.preventDefault();stickPointer=event.pointerId;stick.setPointerCapture(event.pointerId);updateStick(event);};
