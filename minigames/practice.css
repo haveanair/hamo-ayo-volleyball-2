@@ -128,4 +128,3 @@ body.show-result main {display:grid;background:#102337;overflow:auto;}
 
 #result[data-outcome="over"] #result-title {color:#ff92a2;}
 #result[data-outcome="clear"] #result-title {color:#a7ffd4;}
-#result-ranks {order:-1;}

@@ -233,7 +233,7 @@ function nextRound(now){
  const lane=defenderLanes[round%defenderLanes.length];
  const lesson=shotLessons[round%shotLessons.length];
  Object.assign(g,{at:now,serveAt:now,resolved:false,resolvedAt:null,counterPhase:-1,shotAccumulator:0,pressed:[false,false],diveRebound:false,tossBuffer:[0,0],
-  trail:[],lastHitter:0,shotStarted:false,shotDirection:null,guideUsed:false,guideUntil:0,endedAt:null,
+  trail:[],lastHitter:0,shotStarted:false,shotDirection:null,shotMask:null,guideUsed:false,guideUntil:0,endedAt:null,
   packet:{lane,counterPhase,lesson,targetX:lesson.target/432*W,targetRadius:lesson.radius/432*W}});
  combat.reset();art.screenImpact=null;
  if(mode===1){
@@ -284,7 +284,7 @@ function finishGame(message,outcome='clear'){
  result.hidden=false;
  document.body.classList.remove('playing');
  document.body.classList.add('show-result');
- held.clear();byId('result-ranks').focus({preventScroll:true});
+ held.clear();byId('retry').focus({preventScroll:true});
 
 }
 function practiceMask(side){
@@ -421,7 +421,7 @@ function update(now){
   }
   const before=[shotCore.get(14,0),shotCore.get(14,1)];
   const previousState=shotCore.get(2,0);
-  const a=practiceMask(0)|(mode===0?(g.tossBuffer[0]>0?64:0):(g.pressed[0]?16:0));
+  const a=(mode===3&&g.shotMask!==null?g.shotMask:practiceMask(0))|(mode===0?(g.tossBuffer[0]>0?64:0):(g.pressed[0]?16:0));
   let b=practiceMask(1)|(mode===0?(g.tossBuffer[1]>0?32:0):(g.pressed[1]?16:0));
   if(mode===0&&!g.tossPair){
    const x=shotCore.get(0,1),ball=shotCore.get(3,0),landing=shotCore.get(47,0);
@@ -429,6 +429,7 @@ function update(now){
   }
   shotCore.step(a,b);
   g.pressed.fill(false);g.shotAccumulator-=tickInterval;
+  if(mode===3&&shotCore.get(2,0)!==2&&shotCore.get(14,0)===before[0])g.shotMask=null;
   for(let side=0;side<2;side++)g.tossBuffer[side]=Math.max(0,g.tossBuffer[side]-1);
   const phase=shotCore.get(17,0);
   if(phase!==g.counterPhase){
@@ -594,14 +595,17 @@ function draw(now){
    if(!g.resolved){
     const airborne=shotCore.get(2,0)===1;
     const lesson=g.packet.lesson;
-    const targetReady=airborne&&shotCore.shot_target_probe(lesson.direction,lesson.target,lesson.radius,127);
+    const heldMask=practiceMask(0);
+    const matches=(heldMask&15)===lesson.direction;
+    const timeIsRight=airborne&&shotCore.shot_target_probe(lesson.direction,lesson.target,lesson.radius,127);
+    const targetReady=timeIsRight&&matches;
     text(lesson.name+' · '+lesson.setup,360,90,20,'#ffdf86');
     if(g.shotStarted){
      const landingX=shotCore.get(47,0)/432*W-art.camera.x;
      c.beginPath();c.ellipse(landingX,FLOOR-25-art.camera.y,18,5,0,0,Math.PI*2);
      c.strokeStyle='#ffe67a';c.lineWidth=2;c.stroke();
     }
-    text(targetReady?'지금 공격! · 지정 방향 유지':
+    text(targetReady?'지금 공격!':timeIsRight?'먼저 지정 방향을 맞추세요 · '+lesson.command:
      lesson.command,360,114,16,targetReady?'#a5ffc0':'#fff5de');
    }
   }
@@ -658,7 +662,10 @@ function down(action){
   if(!g.courseResult&&(action.startsWith('attack')||action.startsWith('jump')))raceJump(g.runners[side],now);
  }else if(action==='attack'||action==='attack2'&&g.tossPair){
   if(mode===0)g.tossBuffer[side]=shotCore.get(14,0)===0?8:4;
-  else g.pressed[side]=true;
+  else{
+   if(mode===3&&shotCore.get(2,0)===1)g.shotMask=practiceMask(0);
+   g.pressed[side]=true;
+  }
  }
 }
 const controls={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',ArrowDown:'down',KeyS:'down',Space:'attack',Enter:'attack2'};
