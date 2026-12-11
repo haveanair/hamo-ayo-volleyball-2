@@ -115,7 +115,7 @@ async function loadArt(){
   const image=new Image();image.src=new URL(file,artBase).href;
   await image.decode();art.images.set(file,image);
  }));
- const game=await fetch(new URL('public/game.wasm?v=dive-five-levels',artBase));
+ const game=await fetch(new URL('public/game.wasm?v=toss-contact-window',artBase));
  if(!game.ok)throw Error('공격 연습 코어');
  shotCore=(await WebAssembly.instantiate(await game.arrayBuffer())).instance.exports;
  art.ready=true;select(mode);
@@ -219,6 +219,7 @@ function nextRound(now){
  }
  if(mode===4)shotCore.counter_practice(73);
  else shotCore.practice(mode===2?132:73,mode===2?Math.min(round+(g.hard?2:0),6):g.hard?2:0,mode);
+ if(mode===0)g.serveAt=now+.6;
  if(mode===2){
   const newLevel=g.diveSaves%3===0;
   g.serveAt=now+(newLevel?1.2:.65);
@@ -474,8 +475,9 @@ function draw(now){
    const active=!side||g.tossPair;
    const landing=shotCore.get(47,0);
    const markerX=landing/432*W-art.camera.x;
+   const height=shotCore.get(1,side)-shotCore.get(4,0);
    const ready=shotCore.get(48,0)>0&&Math.abs(ballX-shotCore.get(0,side))<=32&&
-    Math.abs(shotCore.get(4,0)-shotCore.get(1,side))<=32;
+    height>=0&&height<=shotCore.get(49,0);
    if(active&&now>=g.serveAt&&(landing>=216)===Boolean(side)){
     c.beginPath();c.ellipse(markerX,FLOOR-25-art.camera.y,18,5,0,0,Math.PI*2);
     c.strokeStyle='#ffe67a';c.lineWidth=2;c.stroke();

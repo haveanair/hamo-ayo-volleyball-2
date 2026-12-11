@@ -129,6 +129,7 @@ int get(int f, int s) {
     case 46:return g.contact_kind[s];
     case 47:return g.ball.expected_landing_x;
     case 48:return g.ball.y_velocity;
+    case 49:return TOSS_PRACTICE_REACH_ABOVE;
     default:return 0;
     }
 }
