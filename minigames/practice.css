@@ -54,19 +54,19 @@ body[data-toss-pair=true] #touch-controls [data-action="attack2"] {display:block
  }
  .playing .practice-stick,.playing #touch-controls button {pointer-events:auto;opacity:.83;}
 }
-body[data-runner=true] .practice-stick {display:none;}
+
 @media(pointer:coarse){
  .playing #touch-controls {display:flex;justify-content:space-between;}
- .playing[data-runner=true][data-toss-pair=false] #touch-controls {justify-content:flex-end;}
+
 }
 
-body.playing[data-toss-pair=true][data-runner=false] .practice-stick[data-side="1"] {display:grid;order:4;}
-body.playing[data-toss-pair=true][data-runner=false] #touch-controls [data-action="attack2"] {order:3;}
+body.playing[data-toss-pair=true] .practice-stick[data-side="1"] {display:grid;order:4;}
+body.playing[data-toss-pair=true] #touch-controls [data-action="attack2"] {order:3;}
 
 /* The preparation screen and court occupy separate views. */
 body:not(.playing) main {
  display:block;overflow:auto;
- background:#f6f2df url("../assets/courts/stage-1.webp") center / cover no-repeat;
+ background:#f6f2df var(--stage-art,url("../assets/courts/stage-1.webp")) center / cover no-repeat;
 }
 #setup {
  width:min(100%,38rem);min-height:100%;margin:auto;
@@ -105,3 +105,11 @@ body.expanded-view main {position:fixed;inset:0;}
 #setup .setup-buttons :is(button,a):is(:focus-visible,:hover)::before {content:'▶';position:absolute;left:.6rem;color:#d88b1d;}
 .arcade-row button {padding:.05rem .35rem;min-height:2rem;}
 .arcade-row button:disabled {opacity:.25;}
+
+#rank-dialog {background:#173846;color:#fff0c6;border-color:#d4a14e;}
+#top-ten {list-style:none;padding:0;margin:.65rem 0 0;font-variant-numeric:tabular-nums;}
+#top-ten li {display:grid;grid-template-columns:2.4em minmax(0,1fr) 5.5em;gap:.65em;padding:.25em .45em;border-bottom:1px solid #fff2;}
+#top-ten li span:nth-child(2) {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#top-ten li span:last-child {text-align:right;}
+#top-ten li:first-child,#top-ten .own {color:#ffcf73;}
+#top-ten .latest {background:#ffffff1c;}

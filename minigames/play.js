@@ -3,7 +3,7 @@ import {vibrationPatterns} from '../vibration-patterns.js';
 import {Artwork} from '../art.js?v=fireworks-behind-fortress';
 const games=[
  ['하모와 아요 · 연속 토스','하모와 아요가 번갈아 공을 받아요. 공이 내려올 때 토스 버튼을 누르세요. 좌우로 움직여 공을 받습니다. 1인용에서는 하모를 조작하고 아요는 자동으로 받아요. 놓치면 기회 하나를 잃습니다.'],
- ['남강 장애물 조깅','자동으로 달립니다. 장애물 앞에서 점프해 골인하세요. 떨어지는 공은 달리기에 영향을 주지 않습니다. 2인용은 Space와 Enter로 각각 점프합니다.'],
+ ['남강 장애물 조깅','4인 레이스입니다. 좌우로 앞뒤 이동을 하고 네트를 점프로 넘으세요. 점프 중에 다시 누르면 2단 점프. 내려오는 공을 3번 쳐내면 룰렛이 돌고 점프 버튼으로 멈춥니다. 1P는 A/D·Space, 2P는 방향키·Enter. 1위는 코스 클리어, 골인 순위별 보너스가 있습니다.'],
  ['오소 · 중앙시장 다이빙','낮게 오는 공 쪽으로 이동하다가, 방향과 공격을 함께 눌러 다이빙 리시브를 하세요.'],
  ['파워덕질 · 코인 표적','공중에서 공격하면 공이 날아가고, 공격 순간의 방향에 따라 궤적이 달라집니다. 공을 건너편 표적에 떨어뜨리세요.'],
  ['김시민 · 진주성 반격','1·2레벨은 제자리 반격, 3·4레벨은 노란 위치로 이동 후 반격, 5레벨부터는 공 궤적을 보고 이동합니다. 공이 다가올 때 점프한 뒤 초록색 ‘지금 공격!’ 안내를 확인하세요. 키보드는 ↑ 또는 W로 점프, Space로 공격합니다.']
@@ -32,20 +32,25 @@ playerInput.onchange=()=>{
  try{localStorage.setItem(ownKey,player)}catch{}
  showRanks();
 };
+const arcadeNames=['하모','아요','논개','오소','김시민','진주별','남강바람','시장친구','성벽지기','강변산책'];
+const arcadeScores=[1900,1600,1350,1100,900,750,600,450,300,150];
 function showRanks(latest=null){
  const list=byId('top-ten');
  const entries=rankings[rankKey()]||[];
+ const targets=arcadeNames.map((name,index)=>({player:name,score:arcadeScores[index],preset:true}));
+ const board=[...entries,...targets].sort((a,b)=>b.score-a.score||Number(Boolean(a.preset))-Number(Boolean(b.preset))).slice(0,10);
  list.replaceChildren();
- for(const entry of entries.slice(0,10)){
+ for(const [index,entry] of board.entries()){
   const li=document.createElement('li');
-  li.textContent=entry.player+' · '+entry.score.toLocaleString()+'점';
-  if(entry.player===player)li.classList.add('own');
+  for(const value of [String(index+1).padStart(2,'0'),entry.player,entry.score.toLocaleString()]){
+   const column=document.createElement('span');column.textContent=value;li.append(column);
+  }
+  if(!entry.preset&&entry.player===player)li.classList.add('own');
   if(entry===latest)li.classList.add('latest');
   list.append(li);
  }
  const best=entries.find(entry=>entry.player===player);
  byId('best').textContent=best?'내 최고 '+best.score.toLocaleString()+'점':'내 최고 기록 없음';
- byId('empty-ranks').hidden=entries.length>0;
 }
 function recordScore(){
  const entry={player:g.player,score:g.score};
@@ -162,7 +167,7 @@ document.addEventListener('fullscreenchange',syncFullscreen);
 new MutationObserver(syncFullscreen).observe(document.body,{attributes:true,attributeFilter:['class']});
 syncFullscreen();
 function select(index){
- mode=index;g=null;showSetup(true);held.clear();help.textContent=games[index][1];
+ mode=index;document.body.style.setProperty('--stage-art','url(../assets/courts/stage-'+(index+1)+'.webp)');g=null;showSetup(true);held.clear();help.textContent=games[index][1];
  selection.difficulty='basic';
  startButton.disabled=!art.ready;
  status.textContent='';
@@ -175,8 +180,17 @@ function select(index){
 byId('show-help').onclick=()=>byId('help-dialog').showModal();
 byId('show-ranks').onclick=()=>{showRanks();byId('rank-dialog').showModal();};
 const counterIds=['kimsimin','ayo'];
-const obstacles=[540,990,1460,1820,2350,2720,3180,3610,4040];
-const finishLine=4480;
+const obstacles=[390,810,1150,1490,1920,2260,2600,3020,3400,3820,4160]
+ .map((x,i)=>({x,height:[27,48,36,63,30,53,70,34,58,43,65][i]}));
+const finishLine=4600;
+const rankBonus=[1500,950,600,300];
+const raceEffects=[
+ {name:'높은 점프',key:'jump'},
+ {name:'이동 가속',key:'speed'},
+ {name:'이동 감속',key:'slow'},
+ {name:'하트 회복',key:'heal'}
+];
+const raceLanes=[196,240,284,328];
 function launch(){
  if(!art.ready||!hasMode(mode,selection.difficulty))return;
  const now=performance.now()/1000;
@@ -195,8 +209,11 @@ function nextRound(now){
   packet:{lane,counterPhase,targetX:[520,610,575][round%3]}});
  combat.reset();art.screenImpact=null;
  if(mode===1){
-  g.runners=selection.runners.slice(0,g.tossPair?2:1).map(id=>({id,distance:0,height:0,velocity:0,alive:true}));
-  g.decorativeBall=null;g.nextDrop=now+2+Math.random()*2;return;
+  const humans=selection.runners.slice(0,g.tossPair?2:1);
+  const rivals=['nongae','oso','ayo','hamo','kimsimin'].filter(id=>!humans.includes(id)).slice(0,4-humans.length);
+  g.runners=[...humans,...rivals].map((id,i)=>({id,i,human:i<humans.length,distance:0,height:0,velocity:0,
+   hearts:3,hitUntil:0,jumps:0,balls:0,points:0,rank:0,net:0,nextDrop:now+1.4+i*.37}));
+  g.cameraDistance=0;g.finishers=0;return;
  }
  if(mode===4)shotCore.counter_practice(73);
  else shotCore.practice(mode===2?132:73,g.hard?2:0,mode);
@@ -226,25 +243,84 @@ function practiceMask(side){
  return (allowMove&&held.has('left'+prefix)?1:0)|(allowMove&&held.has('right'+prefix)?2:0)|
   (held.has('jump'+prefix)?4:0)|(held.has('down'+prefix)?8:0);
 }
+function raceJump(runner,now){
+ if(!runner||!runner.hearts||runner.rank)return;
+ if(runner.roulette?.stop===null){runner.roulette.stop=now;return;}
+ if(runner.jumps>=2)return;
+ const power=runner.effect?.key==='jump'&&runner.effect.until>now?1.27:1;
+ runner.velocity=(runner.jumps===0?420:350)*power;runner.jumps++;
+ if(runner.human){tone(460);vibrate('jump');}
+}
+function rouletteIndex(roulette,now){
+ const spinning=Math.min(now,roulette.stop??now)-roulette.at;
+ const elapsed=roulette.stop===null?0:clamp(now-roulette.stop,0,1.2);
+ return Math.floor(spinning*13+13*(elapsed-elapsed*elapsed/2.4))%raceEffects.length;
+}
+function updateRaceBonus(runner,now){
+ if(!runner.human)return;
+ if(runner.roulette?.stop!=null&&now-runner.roulette.stop>=1.2){
+  const effect=raceEffects[rouletteIndex(runner.roulette,now)];
+  runner.roulette=null;
+  if(effect.key==='heal')runner.hearts=Math.min(3,runner.hearts+1);
+  runner.effect={...effect,until:now+(effect.key==='heal'?2:6)};
+  tone(880);vibrate('roll');
+ }
+ if(now>=runner.nextDrop&&!runner.ball&&!runner.roulette){
+  runner.ball={x:runner.distance+150+Math.random()*165,height:45+Math.random()*58,at:now};
+  runner.nextDrop=now+1.4+Math.random()*1.8;
+ }
+ if(!runner.ball)return;
+ const ball=runner.ball,age=now-ball.at;
+ const height=118+(ball.height-118)*age*.9-age*age*27;
+ ball.y=height;
+ if(height<0||runner.distance>ball.x+65){runner.ball=null;return;}
+ if(runner.height>10&&Math.abs(runner.distance-ball.x)<34&&Math.abs(height-runner.height-22)<29){
+  runner.ball=null;runner.points+=100;runner.balls++;
+  runner.hitBall={x:ball.x,y:height,at:now};tone(740);vibrate('receive');
+  if(runner.balls===3){runner.balls=0;runner.roulette={at:now,stop:null};}
+ }
+}
 function updateRunners(now,dt){
- if(now>=g.nextDrop){
-  g.decorativeBall={x:120+Math.random()*480,at:now};g.nextDrop=now+2+Math.random()*3;
- }
- const speed=g.hard?305:238;
- for(const runner of g.runners){
-  if(!runner.alive||runner.distance>=finishLine)continue;
-  const previous=runner.distance;runner.distance+=speed*dt;
-  runner.height=Math.max(0,runner.height+runner.velocity*dt);
-  runner.velocity=runner.height>0?runner.velocity-1000*dt:0;
-  if(runner.velocity===0&&runner.height===0)runner.jumping=false;
-  if(obstacles.some((x,i)=>previous<x&&runner.distance>=x&&runner.height<(i%2?40:32))){
-   runner.alive=false;vibrate('impact');
+ const finishers=[];
+ for(const r of g.runners){
+  if(!r.hearts||r.rank)continue;
+  const net=obstacles[r.net],previous=r.distance;
+  const effect=r.effect?.until>now?r.effect.key:'';
+  const direction=r.human?(held.has(r.i?'right2':'right')?1:0)-(held.has(r.i?'left2':'left')?1:0):0;
+  const base=r.human?222:213+r.i*4+Math.sin(now*1.4+r.i)*13;
+  let speed=(direction<0?-95:base+direction*88)*(effect==='speed'?1.35:effect==='slow'?.68:1);
+  if(g.hard&&!r.human)speed*=1.12;
+  if(r.hitUntil>now)speed*=.53;
+  if(!r.human&&net&&net.x-r.distance<speed*(.21+r.i*.021)&&r.jumps===0)raceJump(r,now);
+  r.distance=Math.max(0,r.distance+speed*dt);
+
+  if(r.jumps){
+   r.height=Math.max(0,r.height+r.velocity*dt);r.velocity-=1180*dt;
+   if(r.height===0&&r.velocity<0)r.jumps=r.velocity=0;
   }
+  if(net&&previous<net.x&&r.distance>=net.x){
+   r.net++;
+   if(r.height<net.height){
+    if(r.human){r.hearts--;tone(180);vibrate('impact');}
+    r.hitUntil=now+.85;
+   }
+  }
+  updateRaceBonus(r,now);
+  if(r.distance>=finishLine)finishers.push({r,fraction:(finishLine-previous)/Math.max(1,r.distance-previous)});
  }
- const winners=g.runners.map((r,i)=>r.distance>=finishLine?i+1:0).filter(Boolean);
- if(winners.length){g.score=Math.round(60000/Math.max(1,now-g.kickoff));vibrate('serve');finishGame(winners.length>1?'동시 골인!':winners[0]+'P 골인!');}
- else if(g.runners.every(r=>!r.alive)){
-  g.lives=0;finishGame('장애물에 걸렸어요');
+ for(const {r} of finishers.sort((a,b)=>a.fraction-b.fraction)){
+  r.rank=++g.finishers;r.points+=rankBonus[r.rank-1];
+  if(r.human){tone(930);vibrate('serve');}
+ }
+ const humans=g.runners.filter(r=>r.human);
+ const visible=humans.filter(r=>r.hearts&&!r.rank);
+ const focus=visible.length?(Math.min(...visible.map(r=>r.distance))+Math.max(...visible.map(r=>r.distance)))/2:g.cameraDistance+140;
+ g.cameraDistance+=(Math.max(0,focus-140)-g.cameraDistance)*Math.min(1,dt*3.8);
+ if(humans.every(r=>!r.hearts||r.rank)){
+  const order=humans.filter(r=>r.rank).sort((a,b)=>a.rank-b.rank);
+  g.score=Math.max(...humans.map(r=>r.points));
+  const details=humans.map(r=>(r.i+1)+'P '+(r.rank?r.rank+'위 · 순위 보너스 +'+rankBonus[r.rank-1]+'점':'탈락')).join(' / ');
+  finishGame((order[0]?.rank===1?'코스 클리어! · ':'')+details);
  }
 }
 function update(now){
@@ -320,28 +396,46 @@ function update(now){
  }
 }
 function drawRunners(now){
- art.backdrop(c,1,W,H,now);
- const height=g.tossPair?90:112;
- for(const [i,runner] of g.runners.entries()){
-  const lane=FLOOR-14-i*85;
-  const offset=runner.distance-132;
-  c.save();c.strokeStyle='#fff3cd';c.setLineDash([12,10]);c.beginPath();c.moveTo(0,lane+3);c.lineTo(W,lane+3);c.stroke();c.restore();
-  for(const [j,obstacle] of obstacles.entries()){
-   const x=obstacle-offset;if(x< -40||x>W+40)continue;
-   const tall=j%2?40:32;
-   rect(x-15,lane-tall,30,tall,'#984a36');rect(x-16,lane-tall,32,8,'#ffd078');
+ const camera=g.cameraDistance;
+ art.backdrop(c,1,W,H,now,{x:camera*.014,y:0});
+ const ranking=[...g.runners].sort((a,b)=>(a.rank||5)-(b.rank||5)||b.distance-a.distance);
+ for(const r of g.runners){
+  const lane=raceLanes[r.i],x=r.distance-camera;
+  c.save();c.strokeStyle='#fff3cdb0';c.setLineDash([24,16]);c.lineDashOffset=-camera%40;
+  c.beginPath();c.moveTo(0,lane+7);c.lineTo(W,lane+7);c.stroke();c.restore();
+  for(const net of obstacles){
+   const netX=net.x-camera;if(netX< -45||netX>W+45)continue;
+   const base=art.netGeometry(W,H).frontBottom;
+   const top=art.netGeometry(W,H).frontTop;
+   c.save();c.translate(netX,lane);
+   c.scale(.36,net.height/(base.y-top.y));c.translate(-base.x,-base.y);
+   art.net(c,W,H);c.restore();
   }
-  const goal=finishLine-offset;
-  if(goal<W)for(let row=0;row<8;row++)for(let col=0;col<2;col++)rect(goal+col*7,lane-56+row*7,7,7,(row+col)%2?'#fff6dc':'#2d4147');
-  art.actor(c,runner.id,132,lane-runner.height,height,!runner.alive?4:runner.height?2:Math.floor(now*12)%2,{facing:1});
-  text((i+1)+'P · '+Math.min(100,Math.floor(runner.distance/finishLine*100))+'%',132,lane-height-8,17);
+  const goal=finishLine-camera;
+  if(goal> -20&&goal<W)for(let j=0;j<14;j++)rect(goal+j%2*7,lane-46+Math.floor(j/2)*7,7,7,j%3?'#fff6dc':'#2d4147');
+  if(x>-55&&x<W+55){
+   art.actor(c,r.id,x,lane-r.height,r.human?69:63,!r.hearts?4:r.jumps?2:0,
+    {facing:1,run:r.hearts&&!r.rank&&!r.jumps?Math.floor(now*15):-1,alpha:r.hearts?1:.45});
+   if(r.human)text((r.i+1)+'P',x,lane-r.height-57,14);
+  }
+  if(r.ball&&r.ball.y!==undefined)art.ball(c,r.ball.x-camera,lane-r.ball.y,11,now*4);
+  if(r.hitBall&&now-r.hitBall.at<.44){
+   const age=now-r.hitBall.at;art.ball(c,r.hitBall.x-camera+age*160,lane-r.hitBall.y-age*150+age*age*260,11,now*8);
+  }
+  if(r.human){
+   const hudX=r.i?560:145;
+   text((r.i+1)+'P · '+(ranking.indexOf(r)+1)+'위 · '+r.points+'점',hudX,30,23,'#ffdf86');
+   text('♥'.repeat(r.hearts)+'♡'.repeat(3-r.hearts)+'   공 '+r.balls+'/3',hudX,53,19,'#ffadb9');
+   const effect=r.roulette?(r.roulette.stop===null?'룰렛 · 점프로 정지':'룰렛')+' · '+raceEffects[rouletteIndex(r.roulette,now)].name:
+    r.effect?.until>now?r.effect.name+' · '+Math.ceil(r.effect.until-now)+'초':'';
+   if(effect)text(effect,hudX,77,17,'#fff3ac');
+  }
  }
- if(g.decorativeBall){
-  const t=now-g.decorativeBall.at;
-  if(t<1.4)art.ball(c,g.decorativeBall.x+t*50,-25+t*t*245,art.ballRadius(W,H),t*3);
- }
- art.foreground(c,1,W,H,now);
+ art.foreground(c,1,W,H,now,{x:camera*.018,y:0});
+ const leader=Math.max(...g.runners.map(r=>r.distance));
+ text('골인까지 '+Math.max(0,100-Math.floor(leader/finishLine*100))+'%',W/2,100,17);
 }
+
 function draw(now){
  if(setup.hidden===false)return;
  rect(0,0,W,H,'#102337');
@@ -388,7 +482,7 @@ function draw(now){
   c.strokeStyle='#fff5de';c.lineWidth=1.5;c.stroke();c.restore();
  }
  if(mode!==1)text('남은 기회 '+g.lives+'회',119,91,15,'#fff5de');
- if(mode!==1)text(g.endless?'Lv. '+g.round:g.round+' / '+g.limit,65,69,17);text(g.score+'점',658,69,20);
+ if(mode!==1){text(g.endless?'Lv. '+g.round:g.round+' / '+g.limit,65,69,17);text(g.score+'점',658,69,20);}
  text(g.note,360,353,20);
  flushText();
 
@@ -400,10 +494,7 @@ function down(action){
  held.add(action);
  const side=action==='attack2'||action==='jump2'?1:0;
  if(mode===1){
-  const runner=g.runners[side];
-  if(runner?.alive&&!runner.jumping&&(action.startsWith('attack')||action.startsWith('jump'))){
-   runner.jumping=true;runner.velocity=430;runner.height=1;tone(460);
-  }
+  if(action.startsWith('attack')||action.startsWith('jump'))raceJump(g.runners[side],now);
  }else if(action==='attack'||action==='attack2'&&g.tossPair){
   if(mode===0)g.tossBuffer[side]=3;
   else g.pressed[side]=true;
@@ -411,7 +502,7 @@ function down(action){
 }
 const controls={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',ArrowDown:'down',KeyS:'down',Space:'attack',Enter:'attack2'};
 function controlFor(code){
- if(mode===0&&g?.tossPair)return {ArrowLeft:'left2',ArrowRight:'right2',ArrowUp:'jump2',ArrowDown:'down2'}[code]||controls[code];
+ if(mode<=1&&g?.tossPair)return {ArrowLeft:'left2',ArrowRight:'right2',ArrowUp:'jump2',ArrowDown:'down2'}[code]||controls[code];
  return controls[code];
 }
 function createStick(side){
