@@ -253,7 +253,7 @@ const raceCourses=Array.from({length:courseCount},(_,index)=>{
 });
 const shotLessons=[
  {direction:4, name:'상단 스파이크', command:'점프한 뒤 위 방향을 유지하며 공격', setup:'앞에서 다가오는 공', x:100, feed:124, vx:-2},
- {direction:8, name:'하단 스파이크', command:'점프한 뒤 아래 방향을 유지하며 공격', setup:'네트 앞으로 들어오는 공', x:175, feed:164, vx:1},
+ {direction:8, name:'하단 스파이크', command:'점프 → 아래 방향 + 공격', setup:'네트 앞으로 들어오는 공', x:175, feed:164, vx:1},
  {direction:2, name:'앞 공격', command:'점프한 뒤 → + 공격', setup:'빠르고 낮은 공', x:148, feed:167, vx:-1},
  {direction:1, name:'뒤 공격', command:'점프한 뒤 ← + 공격', setup:'높게 떠서 늦게 떨어지는 공', x:175, feed:164, vx:1}
 ];
@@ -285,9 +285,10 @@ function launch(){
  if(!art.ready||!hasMode(mode,selection.difficulty))return;
  if(mode===3)pickupSound.unlock();
  const now=practiceTime();
+ const lives=mode>=3?5:3;
  g={tossPair:mode<=1&&selection.players==='two',hard:selection.difficulty!=='basic',
   endless:selection.difficulty==='endless',limit:courseCount,
-  player,score:0,combo:0,maxLives:mode===4?5:3,lives:mode===4?5:3,round:0,diveSaves:0,tossSaves:0,drillClears:0,counterSaves:0,last:now,kickoff:now+3,note:''};
+  player,score:0,combo:0,maxLives:lives,lives,round:0,diveSaves:0,tossSaves:0,drillClears:0,counterSaves:0,last:now,kickoff:now+3,note:''};
  showSetup(false);held.clear();status.textContent='';playStageMusic();
  nextRound(g.kickoff);
 }
@@ -972,11 +973,13 @@ function draw(now){
     const airborne=shotCore.get(2,0)===1;
     const lesson=g.packet.lesson;
     const heldMask=practiceMask(0);
-    const matches=attackDirection(heldMask)===lesson.direction;
-    const timeIsRight=airborne&&!g.shotStarted&&shotCore.receive_probe(lesson.direction,3)===0;
+    const matches=attackDirection(lesson.direction===8&&(heldMask&8)?heldMask&~4:heldMask)===lesson.direction;
+    const attackWindow=airborne&&!g.shotStarted?shotCore.receive_probe(lesson.direction,3):-1;
+    const timeIsRight=attackWindow===0;
     const targetReady=timeIsRight&&matches;
     text(lesson.name+' · '+lesson.setup,360,90,20,'#ffdf86');
-    text(targetReady?'지금 공격!':timeIsRight?'먼저 지정 방향을 맞추세요 · '+lesson.command:
+    text(targetReady?'지금 공격!':lesson.direction===8&&!g.hard&&attackWindow>0?'공에 닿기 전에 ↓ + 공격':
+     timeIsRight?'먼저 지정 방향을 맞추세요 · '+lesson.command:
      lesson.command,360,114,16,targetReady?'#a5ffc0':'#fff5de');
    }
   }
@@ -1069,11 +1072,13 @@ function down(action){
     g.queuedDive=null;
    }
    if(mode===3){
-    const mask=practiceMask(0);
+    const heldMask=practiceMask(0);
+    const downAttack=g.packet.lesson.direction===8&&(heldMask&8)!==0;
+    const mask=downAttack?heldMask&~4:heldMask;
     const state=shotCore.get(2,0);
-    const buffer=g.hard?0:([.32,.20,.12][g.round-1]??0);
+    const buffer=g.hard?0:((downAttack?[.48,.36,.24,.16,.12]:[.32,.20,.12])[g.round-1]??0);
     if(state!==1){
-     if(buffer&&state===0&&((mask&4)||g.jumpQueuedUntil>now)){
+     if(buffer&&state===0&&((heldMask&4)||g.jumpQueuedUntil>now)){
       g.queuedShotMask=mask;g.shotQueuedUntil=Math.max(now,g.serveAt)+buffer;
       g.note='점프와 공격 입력 받음';
      }else g.note='먼저 점프한 뒤 공중에서 공격하세요';
