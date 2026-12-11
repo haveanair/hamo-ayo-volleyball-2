@@ -22,9 +22,9 @@ void practice(int x, int level, int drill, int feed_x, int feed_velocity) {
     if (drill == 0) {
         g.toss_practice = 1;
         g.players[1].x = WORLD_WIDTH - x;
-        g.ball.x = g.ball.previous_x = x + 18;
-        g.ball.y = g.ball.previous_y = 86;
-        g.ball.x_velocity = -1;
+        g.ball.x = g.ball.previous_x = feed_x > 0 ? feed_x : x + 18;
+        g.ball.y = g.ball.previous_y = feed_x > 0 ? level : 86;
+        g.ball.x_velocity = feed_x > 0 ? feed_velocity : -1;
         g.ball.y_velocity = 0;
     } else if (drill == 2) {
         g.ball.x = g.ball.previous_x = x + 136 + level * 3;

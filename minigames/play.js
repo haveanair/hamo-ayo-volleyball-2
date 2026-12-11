@@ -116,7 +116,7 @@ async function loadArt(){
   const image=new Image();image.src=new URL(file,artBase).href;
   await image.decode();art.images.set(file,image);
  }));
- const game=await fetch(new URL('public/game.wasm?v=normal-power-drills',artBase));
+ const game=await fetch(new URL('public/game.wasm?v=toss-levels',artBase));
  if(!game.ok)throw Error('공격 연습 코어');
  shotCore=(await WebAssembly.instantiate(await game.arrayBuffer())).instance.exports;
  art.ready=true;select(mode);
@@ -196,10 +196,14 @@ const counterIds=['kimsimin','ayo'];
 const obstacles=[390,810,1150,1490,1920,2260,2600,3020,3400,3820,4160]
  .map((x,i)=>({x,height:[27,48,36,63,30,53,70,34,58,43,65][i]}));
 const courseCount=5;
-const raceCourses=[.47,.60,.73,.86,1].map((length,index)=>{
- const finish=Math.round(4600*length);
- return {finish,obstacles:obstacles.filter(net=>net.x<finish-200)
-  .map(net=>({...net,height:56+Math.round(net.height*(.18+index*.055))}))};
+const raceCourses=Array.from({length:courseCount},(_,index)=>{
+ const pace=index*24;
+ const finish=Math.round(2600*(222+pace)/222);
+ const count=6+index;
+ return {finish,pace,obstacles:Array.from({length:count},(_,i)=>{
+  const net=obstacles[i%obstacles.length];
+  return {x:Math.round((i+1)*finish/(count+1)),height:56+Math.round(net.height*(.18+index*.055))};
+ })};
 });
 const shotLessons=[
  {direction:0, name:'기본 토스', command:'↑ 점프 → 공격', setup:'뒤 코트 · 머리 위 공', x:72, feed:72, vx:0, target:350, radius:48},
@@ -208,11 +212,18 @@ const shotLessons=[
  {direction:6, name:'전방 상단 파워슛', command:'↑ 점프 → ↑와 →를 함께 유지 + 공격', setup:'네트 앞 · 앞으로 높게 띄워 짧게 착지', x:148, feed:167, vx:-1, target:270, radius:24},
  {direction:8, name:'아래로 토스', command:'↑ 점프 → ↓ 방향 + 공격', setup:'네트 바로 앞 · 아래로 눌러 깊은 표적에 착지', x:175, feed:164, vx:1, target:375, radius:25}
 ];
+const tossLevels=[
+ {name:'제자리 토스', x:73, feed:91, vx:-1, height:86},
+ {name:'앞으로 이동', x:73, feed:164, vx:0, height:70},
+ {name:'뒤로 이동', x:135, feed:51, vx:0, height:70},
+ {name:'움직이는 공', x:92, feed:170, vx:-6, height:74},
+ {name:'빠른 낙하', x:115, feed:58, vx:6, height:117}
+];
 const rankBonus=[1500,950,600,300];
 const raceEffects=[
  {name:'높은 점프',key:'jump',color:'#65dcff'},
  {name:'이동 가속',key:'speed',color:'#ffe46a'},
- {name:'이동 감속',key:'slow',color:'#d8a1ff'},
+ {name:'실드 · 충돌 1회 보호',key:'shield',color:'#d8a1ff'},
  {name:'하트 회복',key:'heal',color:'#ff91a6'}
 ];
 const raceGround=313;
@@ -222,12 +233,12 @@ function launch(){
  const now=performance.now()/1000;
  g={tossPair:mode<=1&&selection.players==='two',hard:selection.difficulty!=='basic',
   endless:selection.difficulty==='endless',limit:courseCount,
-  player,score:0,combo:0,lives:3,round:0,diveSaves:0,drillClears:0,last:now,kickoff:now+3,note:''};
+  player,score:0,combo:0,lives:3,round:0,diveSaves:0,tossSaves:0,drillClears:0,last:now,kickoff:now+3,note:''};
  showSetup(false);held.clear();status.textContent='';playStageMusic();
  nextRound(g.kickoff);
 }
 function nextRound(now){
- const round=mode===2?Math.floor(g.diveSaves/3):mode>=3?g.drillClears:g.round;
+ const round=mode===0?Math.floor(g.tossSaves/4):mode===2?Math.floor(g.diveSaves/3):mode>=3?g.drillClears:g.round;
  g.round=round+1;
  const counterPhase=round<2?0:round<4?1:2;
  const lane=defenderLanes[round%defenderLanes.length];
@@ -245,10 +256,15 @@ function nextRound(now){
    hearts:3,hitUntil:0,jumps:0,balls:previous?.[i]?.balls??0,totalBalls:previous?.[i]?.totalBalls??0,points:0,rank:0,net:0,nextDrop:now+1.4+i*.37}));
   g.cameraDistance=-116;g.finishers=0;return;
  }
- if(mode===4)shotCore.counter_practice(73);
+ if(mode===0){
+  const toss=tossLevels[round%tossLevels.length];
+  shotCore.practice(toss.x,toss.height,0,toss.feed,toss.vx);
+  g.serveAt=now+.85;
+  g.note='레벨 '+g.round+' · '+toss.name;
+ }else if(mode===4)shotCore.counter_practice(73);
  else if(mode===3)shotCore.practice(lesson.x,0,3,lesson.feed,lesson.vx);
  else shotCore.practice(mode===2?132:73,mode===2?Math.min(round+(g.hard?2:0),6):g.hard?2:0,mode);
- if(mode===0)g.serveAt=now+.6;
+
  if(mode===2){
   const newLevel=g.diveSaves%3===0;
   g.serveAt=now+(newLevel?1.2:.65);
@@ -345,8 +361,10 @@ function updateRunners(now,dt){
   const net=obstacles[r.net],previous=r.distance;
   const effect=r.effect?.until>now?r.effect.key:'';
   const direction=r.human?(held.has(r.i?'right2':'right')?1:0)-(held.has(r.i?'left2':'left')?1:0):0;
-  const base=r.human?222:203+Math.min(g.round-1,4)*4+r.i*4+Math.sin(now*1.4+r.i)*13;
-  let speed=(direction<0?-95:base+direction*88)*(effect==='speed'?1.35:effect==='slow'?.68:1);
+  const {pace}=g.course;
+  const speedScale=(222+pace)/222;
+  const base=r.human?222+pace:(203+r.i*4+Math.sin(now*1.4+r.i)*13)*speedScale;
+  let speed=(direction<0?-95:base+direction*88*speedScale)*(effect==='speed'?1.35:1);
   if(g.hard&&!r.human)speed*=1.12;
   if(r.hitUntil>now)speed*=.53;
   if(!r.human&&net&&net.x-r.distance<speed*(.30+r.i*.021)&&r.jumps===0)raceJump(r,now);
@@ -359,6 +377,9 @@ function updateRunners(now,dt){
   if(net&&previous<net.x&&r.distance>=net.x){
    r.net++;
    if(r.height<net.height){
+    if(effect==='shield'){
+     r.effect=null;vibrate('receive');continue;
+    }
     if(r.human){r.hearts--;tone(180);vibrate('impact');}
     r.hitUntil=now+.85;
    }
@@ -455,8 +476,12 @@ function update(now){
     g.combo++;
     const points=100+Math.min(g.combo-1,10)*10;
     g.score+=points;
-    g.round=1+Math.floor(g.score/400);g.note='토스 성공! +'+points+'점 · '+g.combo+'연속';tone(930);vibrate('serve');
-    if(!g.endless&&g.round>g.limit){g.round=g.limit;finishGame('훈련 완료');break;}
+    g.tossSaves++;
+    g.note='토스 성공! +'+points+'점 · '+g.combo+'연속';tone(930);vibrate('serve');
+    if(g.tossSaves%4===0){
+     if(!g.endless&&g.round>=g.limit){finishGame('토스 랠리 5단계 완료');break;}
+     nextRound(now);break;
+    }
    }
   }
   if(shotCore.get(12,0)>0){
@@ -474,7 +499,7 @@ function update(now){
    const error=Math.abs(landing-g.packet.targetX);
    if(mode===0){
     loseAttempt('랠리 종료');
-    if(!g.done){nextRound(now);g.round=1+Math.floor(g.score/400);g.serveAt=now+.85;}
+    if(!g.done){const note=g.note;nextRound(now);g.note=note;}
    }
    else {
     const practiceHit=mode===3&&g.shotStarted&&landing>W/2;
@@ -580,7 +605,7 @@ function draw(now){
     c.beginPath();c.ellipse(markerX,FLOOR-25-art.camera.y,18,5,0,0,Math.PI*2);
     c.strokeStyle='#ffe67a';c.lineWidth=2;c.stroke();
    }
-   text(now<g.serveAt?'다음 공 준비':active?(side+1)+'P · '+(approaching||early?'지금 토스!':shotCore.get(14,0)===0?'첫 공 · 제자리에서 기다리세요':'낙하 지점으로 이동'):'아요가 받을 차례',W/2,105,21,(approaching||early)&&active?'#a5ffc0':'#ffdf86');
+   text(now<g.serveAt?'다음 공 준비':active?(side+1)+'P · '+(approaching||early?'지금 토스!':shotCore.get(14,0)===0?'첫 공 · '+tossLevels[(g.round-1)%tossLevels.length].name:'낙하 지점으로 이동'):'아요가 받을 차례',W/2,105,21,(approaching||early)&&active?'#a5ffc0':'#ffdf86');
   }
   if(mode===2&&!g.resolved&&now>=g.kickoff){
    const ready=now>=g.serveAt;
@@ -648,6 +673,7 @@ function draw(now){
   }
   text('리시브 '+saves+' / 3',W/2,81,19);
  }
+ if(mode===0)text('토스 '+(g.tossSaves%4)+' / 4',W/2,77,18);
  if(mode!==1){text(g.endless?'Lv. '+g.round:g.round+' / '+g.limit,65,69,17);text(g.score+'점',658,69,20);}
  text(g.note,360,353,20);
  flushText();
