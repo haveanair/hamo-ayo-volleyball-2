@@ -614,23 +614,39 @@ window.addEventListener('keyup',e=>{keys.delete(e.code);edges.delete(e.code)});w
 $('court-shell').addEventListener('pointerdown',e=>{if(screen==='demo'){sound.unlock();home()}});
 for(const [i,s] of stages.entries()){const option=document.createElement('option');option.value=i;option.textContent=`${i+1} · ${s.court}`;$('court-select').append(option)}
 
-function showChallenges(){const list=$('challenge-list');list.replaceChildren();for(const challenge of challenges){const item=document.createElement('li'),done=achieved(saved,challenge);item.className=done?'achieved':'';const title=document.createElement('h3');title.textContent=(done?'✦ 달성 · ':'◇ ')+challenge.title;const desc=document.createElement('p');desc.textContent=challenge.detail;const reward=document.createElement('strong');reward.textContent=challenge.reward;item.append(title,desc,reward);list.append(item)}
+function showChallenges(){
+ const list=$('challenge-list');
+ list.replaceChildren();
+ const summary=document.createElement('li');
+ const title=document.createElement('h3');
+ title.textContent='도전과제 · '+challenges.filter(challenge=>achieved(saved,challenge)).length+'/'+challenges.length+' 달성';
+ summary.append(title);
+ const tasks=document.createElement('ul');
+ for(const challenge of challenges){
+  const item=document.createElement('li'),done=achieved(saved,challenge);
+  item.className=done?'achieved':'';
+  const title=document.createElement('h4');title.textContent=challenge.title+' · '+(done?'달성':'진행 중');
+  const desc=document.createElement('p');desc.textContent=challenge.detail;
+  const reward=document.createElement('strong');reward.textContent=challenge.reward;
+  item.append(title,desc,reward);tasks.append(item);
+ }
+ summary.append(tasks);list.append(summary);
  const unlocks=document.createElement('li');
  const heading=document.createElement('h3');heading.textContent='미니게임 해금 기록';
  const detail=document.createElement('p');detail.textContent='기본은 처음부터 플레이할 수 있습니다. 스토리에서 해당 스테이지를 난이도 3 이상으로 클리어하면 어려움, 난이도 4 이상으로 클리어하면 엔들리스가 열립니다.';
  unlocks.append(heading,detail);
  const minigameNames=['연속 토스','논개 · 남강 레이스','중앙시장 다이빙','코인 표적','진주성 반격'];
  for(const [i,location] of stages.entries()){
-  const row=document.createElement('p'),bit=1<<i;
+  const entry=document.createElement('div'),row=document.createElement('h4'),bit=1<<i;
   const hard=saved.miniBasic&bit?'어려움 해금':'어려움 · 난이도 3 이상 클리어';
   const endless=saved.miniHard&bit?'엔들리스 해금':'엔들리스 · 난이도 4 이상 클리어';
-  row.textContent=(i+1)+'스테이지 '+location.court+' / '+minigameNames[i]+' — '+hard+' / '+endless;
-  unlocks.append(row);
+  row.textContent=(i+1)+'스테이지 '+location.court+' · '+minigameNames[i];
+  const modes=document.createElement('p');modes.textContent=hard+' / '+endless;
   const character=document.createElement('p');
   const host=characters[minigameHosts[i]].name;
   character.textContent=minigameCharacterSelectUnlocked(saved,i)?'캐릭터 선택 해금':
    '캐릭터 선택 · '+host+'로 스토리 5스테이지 모두 난이도 4 이상 클리어';
-  unlocks.append(character);
+  entry.append(row,modes,character);unlocks.append(entry);
  }
  list.append(unlocks);appendStoryRewards(list);$('achievements-dialog').showModal()}
 function appendStoryRewards(list){
@@ -640,13 +656,14 @@ function appendStoryRewards(list){
  detail.textContent='스테이지 승리로 참가 배지, 난이도 3 이상으로 숙련 배지, 난이도 4 이상으로 은빛 리본, 난이도 5로 황금 배지를 얻습니다. 난이도 5 전 스테이지 완주는 후일담과 우승 리본, 황금 필살기 연출을 엽니다.';
  panel.append(detail);
  for(const id of heroes){
-  const row=document.createElement('p');
+  const row=document.createElement('p'),heading=document.createElement('h4');
   const marks=stages.map((_,i)=>{
    const bit=1<<i;
    return saved.masterRoutes[id]&bit?'황금':saved.hardRoutes[id]&bit?'은빛':
     saved.deathmatchRoutes[id]&bit?'숙련':saved.routes[id]>i?'참가':'미획득';
   });
-  row.textContent=characters[id].name+' · '+marks.map((mark,i)=>(i+1)+' '+mark).join(' / ');panel.append(row);
+  heading.textContent=characters[id].name;
+  row.textContent=marks.map((mark,i)=>(i+1)+' '+mark).join(' / ');panel.append(heading,row);
   if(saved.hardRoutes[id]){
    rewardToggle(panel,characters[id].name+' · 리본',rewardOptions.outfits,id,()=>syncStoryRewards());
   }

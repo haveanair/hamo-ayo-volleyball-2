@@ -505,3 +505,8 @@ body[data-mode=deathmatch] #selection select {border-color:#eab6d2}
 body[data-mode=deathmatch] #selection option {background:#4a284a;color:#fff1e8}
 body[data-mode=deathmatch] #selection :is(.versus-sign,#start) {color:#ffd47e}
 body[data-mode=deathmatch] #selection #selection-home {background:#5c2c51;color:#fff1e8}
+#challenge-list > li > ul {margin:.4rem 0 0;}
+#challenge-list > li > ul > li {padding:.65rem 0;}
+#challenge-list h4 {margin:.85rem 0 .25rem;font-size:1.05em;}
+#challenge-list .achieved h4 {color:#397852;}
+#challenge-list h4 + p {margin-top:0;}
