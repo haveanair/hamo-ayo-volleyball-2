@@ -671,3 +671,42 @@ body[data-screen=selection] #selection.selection-view #selection-home {
 .stage-trophy-settings {display:grid;gap:.55rem;margin-top:.55rem;}
 .stage-trophy-settings label {display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:.2rem;min-width:0;}
 .stage-trophy-settings select {width:100%;max-width:100%;min-width:0;}
+
+
+body[data-screen=selection] .selection-navigation {
+ position:absolute;top:8%;left:4%;right:4%;z-index:4;display:grid;justify-items:center;row-gap:4px;
+}
+body[data-screen=selection] .selection-navigation #modes {
+ position:static;inset:auto;transform:none;width:100%;
+}
+.selection-navigation #story-route {width:100%;margin:0;}
+.selection-navigation :is(#story-route,#free-options)[hidden] {display:none!important;}
+.selection-navigation #stage-map {display:flex;flex-wrap:nowrap;justify-content:center;gap:clamp(4px,1.6vw,20px);}
+.selection-navigation #stage-map .stage-stop {font-size:clamp(11px,1.6vw,18px);white-space:nowrap;padding-inline:0;}
+body[data-screen=selection] .selection-navigation #free-options {
+ position:static!important;inset:auto!important;transform:none!important;width:100%!important;
+ display:flex;justify-content:center;align-items:center;gap:clamp(4px,2vw,20px);min-width:0;
+}
+.selection-navigation #free-options label {display:flex;align-items:center;gap:5px;min-width:0;}
+.selection-navigation #court-select {width:auto;max-width:min(42vw,15rem);}
+@media (orientation:landscape), (min-width:651px) {
+ body[data-screen=selection] .selection-view .versus-preview {top:calc(16% + 31px);}
+}
+@media (orientation:landscape) and (max-height:590px) {
+ body[data-screen=selection] .selection-navigation {
+  top:calc(max(2px,env(safe-area-inset-top)) + clamp(18px,5dvh,24px));row-gap:2px;
+ }
+ body[data-screen=selection] .selection-view .versus-preview {
+  top:calc(max(2px,env(safe-area-inset-top)) + clamp(56px,14dvh,72px) + 25px);
+ }
+ .selection-navigation #stage-map .stage-stop,.selection-navigation #free-options :is(label,select,button) {font-size:clamp(11px,3.6dvh,15px);}
+}
+@media (orientation:portrait) and (max-width:650px) {
+ body[data-screen=selection] .selection-navigation {grid-area:modes;position:static;align-content:center;row-gap:2px;min-width:0;}
+ body[data-screen=selection] #selection.selection-view {
+  grid-template-rows:36px 72px minmax(0,1fr) 20px 96px 86px 25px!important;
+  grid-template-areas:'heading heading' 'modes modes' 'preview preview' 'caption caption' 'roster roster' 'score start' 'keys keys'!important;
+ }
+ body[data-screen=selection] .selection-navigation #stage-map {width:100%;gap:clamp(2px,1vw,8px);}
+ .selection-navigation #free-options :is(label,select,button) {font-size:clamp(11px,3.5vw,15px);}
+}
