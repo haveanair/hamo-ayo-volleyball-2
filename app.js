@@ -667,7 +667,18 @@ function appendStoryRewards(list){
     saved.deathmatchRoutes[id]&bit?'숙련':saved.routes[id]>i?'참가':'미획득';
   });
   heading.textContent=characters[id].name;
-  for(const [i,mark] of marks.entries())row.append(rewardStatus((i+1)+'스테이지'+(mark==='미획득'?'':' '+mark+' 배지'),mark!=='미획득'));
+  row.className='stage-medals';
+  for(const [i,mark] of marks.entries()){
+   if(mark!=='황금'){
+    row.append(rewardStatus((i+1)+'스테이지'+(mark==='미획득'?'':' '+mark+' 배지'),mark!=='미획득'));
+    continue;
+   }
+   const badge=document.createElement('span'),medal=document.createElement('span');
+   badge.className='gold-stage-badge';
+   medal.className='gold-stage-medal';medal.textContent=String(i+1);medal.setAttribute('aria-hidden','true');
+   badge.append(medal,(i+1)+'스테이지 황금 배지');
+   row.append(badge);
+  }
   panel.append(heading,row);
   if(saved.hardRoutes[id]){
    rewardToggle(panel,(masterRewardsUnlocked(saved,id)?'황금 리본':'은빛 리본'),rewardOptions.outfits,id,()=>syncStoryRewards());
