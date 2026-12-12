@@ -364,6 +364,9 @@ function nextRound(now){
  const previousRound=g.round;
  const round=mode===0?Math.floor(g.tossSaves/tossesPerStage):mode===2?Math.floor(g.diveSaves/3):mode===4?Math.floor(g.counterSaves/3):mode===3?Math.floor(g.drillClears/shotLessons.length):g.round;
  g.round=round+1;
+ g.milestoneHeart=g.endless&&[0,2,3].includes(mode)&&previousRound>0&&
+  previousRound%5===0&&g.round===previousRound+1&&g.lives<g.maxLives;
+ if(g.milestoneHeart)g.lives++;
  const counterPhase=round<2?0:round<4?1:2;
  const lane=defenderLanes[round%defenderLanes.length];
  const lesson=shotLessons[g.drillClears%shotLessons.length];
@@ -1145,7 +1148,7 @@ function draw(now){
   const top=H*.48-55;
   rect(118,top,W-236,110,'#173846ed');
   announcement=[[stage,W/2,top+40,34,'#ffdf86'],
-   [mode===1&&now<(g.raceStageUntil??0)?'페이스 상승':stageName,W/2,top+78,25]];
+   [g.milestoneHeart?'하트 1칸 회복':mode===1&&now<(g.raceStageUntil??0)?'페이스 상승':stageName,W/2,top+78,25]];
  }
  text(g.note,W/2,H-17,20);
  if(practiceDemo)text('미니게임 데모 · '+games[mode][0],W/2,H-45,20,'#ffdf86');
