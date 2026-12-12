@@ -723,7 +723,7 @@ function appendStoryRewards(list){
    rewardToggle(panel,'황금 필살기',rewardOptions.gold,id,()=>syncStoryRewards());
    const epilogue=document.createElement('button');
    epilogue.type='button';epilogue.append(rewardStatus('우승 후일담',true),' 보기');
-   epilogue.onclick=()=>{$('achievements-dialog').close();showMasterEpilogue(id,heroes.indexOf(id));};
+   epilogue.onclick=()=>showMasterEpilogue(id,heroes.indexOf(id));
    panel.append(epilogue);
   }
  }
@@ -773,7 +773,7 @@ function showEndingGallery(){
   if(!masterRewardsUnlocked(saved,id))continue;
   const b=document.createElement('button');
   b.textContent=characters[id].name+' · 우승 후일담';
-  b.onclick=()=>{$('ending-gallery').close();sound.unlock();showMasterEpilogue(id,index);};
+  b.onclick=()=>{sound.unlock();showMasterEpilogue(id,index);};
   list.append(b);
  }
  $('ending-gallery').showModal()
