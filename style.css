@@ -608,3 +608,8 @@ body[data-mode=deathmatch] #selection #selection-home {background:#5c2c51;color:
   top:6px;left:auto;right:8px;
  }
 }
+body[data-screen=selection] #selection.selection-view #selection-home {
+ top:auto;right:auto;
+ left:max(12px,env(safe-area-inset-left));
+ bottom:max(8px,env(safe-area-inset-bottom));
+}
