@@ -178,14 +178,6 @@ export class Artwork {
     const reference=direction?original.left.frames[0]:original.frames[0];
     ctx.translate((anchorX-.5)*r.w*scale+offsetX*(direction==='right'?-1:1)*reference.w*baseScale,
      -(1-anchorY)*r.h*scale+offsetY*reference.h*baseScale+(direction||position?.center&&!savedPosition?.offset?0:size*.70));
-    const gold=rank===4;
-    ctx.fillStyle=gold?'#e4ad37':'#afc4d6';
-    ctx.strokeStyle=gold?'#8c5415':'#597087';ctx.lineWidth=size*.055;
-    if(!direction){
-     ctx.beginPath();ctx.moveTo(-size*.41,-size*.72);ctx.lineTo(-size*.19,-size*.78);
-     ctx.lineTo(0,-size*.49);ctx.lineTo(size*.19,-size*.78);ctx.lineTo(size*.41,-size*.72);
-     ctx.lineTo(size*.09,-size*.29);ctx.lineTo(-size*.09,-size*.29);ctx.closePath();ctx.fill();ctx.stroke();
-    }
     ctx.drawImage(medal,-size/2,-size/2,size,size);ctx.restore();
    }
   }
