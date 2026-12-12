@@ -667,3 +667,7 @@ body[data-screen=selection] #selection.selection-view #selection-home {
 .reward-zoom-button {display:grid;place-items:center;padding:0;border:0;background:transparent;box-shadow:none;cursor:zoom-in;min-width:0;}
 #reward-zoom {width:min(52rem,94vw);max-height:92dvh;overflow:auto;text-align:center;}
 #reward-zoom-image {display:block;width:100%;height:min(65dvh,34rem);object-fit:contain;margin:.5rem auto;}
+
+.stage-trophy-settings {display:grid;gap:.55rem;margin-top:.55rem;}
+.stage-trophy-settings label {display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:.2rem;min-width:0;}
+.stage-trophy-settings select {width:100%;max-width:100%;min-width:0;}

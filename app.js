@@ -951,7 +951,7 @@ function appendStoryRewards(list){
  const display=document.createElement('fieldset'),legend=document.createElement('legend');
  legend.textContent='스테이지별 트로피 전시';
  display.append(legend);
- const settings=document.createElement('div');
+ const settings=document.createElement('div');settings.className='stage-trophy-settings';
  let courtIndex=0;
  function renderTrophySettings(){
   const current=stageTrophyDisplay(courtIndex);
