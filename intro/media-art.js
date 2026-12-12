@@ -52,7 +52,7 @@ raceButton.onclick=()=>{
  }
  const iframe=document.createElement('iframe');
  iframe.title='남강 레이스 다중 스크롤 실시간 데모';
- iframe.src='../minigames/?demo=1';
+ iframe.src='../minigames/?demo=1&rev=race-canopy-anchor';
  raceDemo.append(iframe);racePoster.hidden=true;raceButton.textContent='남강 레이스 데모 멈추기';
 };
 
