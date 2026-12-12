@@ -17,7 +17,7 @@ a{color:#195b61}a:focus-visible{outline:3px solid #bd6b1d;outline-offset:4px}h1,
 .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.65rem;font-size:1.2rem}.actions a{display:inline-block;border-radius:999px;border:1px solid #287278;padding:.65em 1.15em;text-decoration:none;background:#fff9ed}.actions .play{background:#195b61;color:white}
 main{max-width:1040px;margin:auto;padding:0 clamp(1rem,4vw,3rem)}section{padding:clamp(1.8rem,5vw,3rem) 0;border-bottom:1px solid #ded7c3}
 figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:.8rem}figcaption{padding:.5rem 0;color:#435e62} .courts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.courts figure:first-child{grid-column:1/-1}
-.intro-copy{overflow-wrap:anywhere}.intro-copy>span{display:block}.intro-copy>span+span{margin-top:.35em}.features,.games{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.4rem}.features article,.games div{border-top:2px solid #d9c89d;padding-top:.75rem}.games dt{font-weight:750}.games dd{margin:.15rem 0 .4rem}
+.intro-copy{word-break:keep-all;overflow-wrap:anywhere}.intro-copy>span{display:block}.intro-copy>span+span{margin-top:.45em}.features,.games{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.4rem}.features article,.games div{border-top:2px solid #d9c89d;padding-top:.75rem}.games dt{font-weight:750}.games dd{margin:.15rem 0 .4rem}
 .share{display:flex;align-items:center;flex-wrap:wrap;gap:1rem}.share img{width:136px;height:136px;image-rendering:pixelated}.share .actions{justify-content:flex-start}footer{text-align:center;padding:1.5rem}
 @media(max-width:550px){.features,.games{grid-template-columns:1fr}.courts{gap:.7rem}.share{justify-content:center}}
 
@@ -38,7 +38,7 @@ figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:.8
 <header class="hero">
 <img class="logo" src="../assets/brand/title-logo-2.png" alt="하모VS아요 배구배틀 2">
 <h1>진주 한 바퀴, 배구 한 판</h1>
-<p class="intro-copy"><span>하모와 아요의 첫 승부부터 진주성의 마지막 랠리까지.</span><span>공을 받아 넘기고, 방향을 바꿔 스파이크를 꽂고, 상대의 초필살기까지 받아쳐 보세요.</span></p>
+<p class="intro-copy"><span>하모와 아요의 첫 승부부터</span><span>진주성의 마지막 랠리까지!</span><span>공을 받아 넘기고, 방향을 바꿔 스파이크를 꽂고, 상대의 초필살기까지 받아쳐 보세요.</span></p>
 <nav class="actions" aria-label="게임 실행"><a class="play" href="../">웹에서 바로 플레이</a></nav>
 </header>
 <main>
@@ -62,15 +62,15 @@ figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:.8
 <article><h3>아이템 룰렛과 데스매치</h3><p class="intro-copy"><span>코트 아이템을 모아 룰렛을 돌리고, 공격 버튼으로 멈춰 가속이나 결빙 같은 효과를 노리세요. 일반 배구에서는 룰렛을 켜고 끌 수 있습니다.</span><span>데스매치는 체력으로 승부하는 해금 모드입니다.</span></p></article>
 <article><h3>클리어하고 모으는 보상</h3><p>스테이지를 클리어해 배지와 트로피를 모으고, 획득한 트로피를 코트마다 골라 전시하세요.</p><p class="intro-copy"><span>여섯 캐릭터 모두로 스토리를 완주하면 난이도에 따라 옥·에메랄드·다이아몬드 단체 트로피가 열립니다.</span><span>캐릭터별 후일담 일러스트는 난이도 3 이상 완주 후 PNG로 저장할 수 있습니다.</span><span>여섯 캐릭터로 난이도 5를 완주하면 특별 타이틀 테마도 열립니다.</span></p></article>
 </div></section>
-<section aria-labelledby="super-reel"><h2 id="super-reel">일반 초필살기와 황금 초필살기</h2><p>같은 공북문 코트에서 하모의 초필살기를 비교해 보세요. 랠리 후 발동하며, 황금 연출에서는 금빛 아우라와 유리 파쇄를 볼 수 있습니다.</p><figure class="media-art-preview"><div id="super-demo"></div><button id="super-play" type="button">초필살기 비교 데모 재생</button></figure></section><section aria-labelledby="reward-gallery"><h2 id="reward-gallery">코트에 빛나는 완주 보상</h2>
-<p class="intro-copy"><span>여섯 캐릭터로 진주의 다섯 코트를 모두 클리어하면 난이도에 따라 단체 트로피와 메달을 얻습니다.</span><span>메달은 캐릭터에게 착용하고, 트로피는 코트에 골라 전시할 수 있습니다. 에메랄드·다이아몬드 단체 트로피와 황금 트로피에는 코트에서 빛이 지나가는 효과가 들어갑니다.</span></p>
+<section aria-labelledby="super-reel"><h2 id="super-reel">일반 초필살기와 황금 초필살기</h2><p class="intro-copy"><span>같은 공북문 코트에서 하모의 초필살기를 비교해 보세요.</span><span>두 버전 모두 랠리 후 발동합니다.</span><span>황금 초필살기는 금빛 아우라와 유리 파쇄 연출이 이어집니다.</span></p><figure class="media-art-preview"><div id="super-demo"></div><button id="super-play" type="button">초필살기 비교 데모 재생</button></figure></section><section aria-labelledby="reward-gallery"><h2 id="reward-gallery">코트에 빛나는 완주 보상</h2>
+<p class="intro-copy"><span>여섯 캐릭터로 진주의 다섯 코트를 모두 클리어하면 난이도에 따라 단체 트로피와 메달을 얻습니다.</span><span>메달은 캐릭터에게 착용하고, 트로피는 코트에 골라 전시할 수 있습니다.</span><span>에메랄드·다이아몬드 단체 트로피와 황금 트로피에는 코트에서 빛이 지나갑니다.</span></p>
 <div class="reward-gallery"><figure><img class="reward-trophy" loading="lazy" src="../assets/brand/collection-trophy-5.webp" alt="옥 단체 트로피"><img class="reward-medal" loading="lazy" src="../assets/brand/collection-medal-5.webp" alt="옥 메달"><figcaption>옥<br>난이도 3 이상 완주</figcaption></figure>
 <figure><img class="reward-trophy" loading="lazy" src="../assets/brand/collection-trophy-6.webp" alt="에메랄드 단체 트로피"><img class="reward-medal" loading="lazy" src="../assets/brand/collection-medal-6.webp" alt="에메랄드 메달"><figcaption>에메랄드<br>난이도 4 이상 완주</figcaption></figure>
 <figure><img class="reward-trophy" loading="lazy" src="../assets/brand/collection-trophy-7.webp" alt="다이아몬드 단체 트로피"><img class="reward-medal" loading="lazy" src="../assets/brand/collection-medal-7.webp" alt="다이아몬드 메달"><figcaption>다이아몬드<br>난이도 5 이상 완주</figcaption></figure></div></section>
 <section aria-labelledby="practice"><h2 id="practice">짧게 도전하는 미니게임 5종</h2>
 <dl class="games"><div><dt>하모와 아요 · 연속 토스</dt><dd>번갈아 공을 받아 단계당 다섯 번 이어 가기.</dd></div><div><dt>논개 · 남강 레이스</dt><dd>다섯 주자가 함께 달리며 장애물을 넘고 순위 경쟁하기.</dd></div><div><dt>오소 · 중앙시장 다이빙</dt><dd>낮고 빠른 공을 읽고 다이빙으로 받아내기.</dd></div><div><dt>파워덕질 · 코인 표적</dt><dd>네 방향의 공중 공격을 성공시키고 공의 궤적에 놓인 동전으로 보너스 얻기.</dd></div><div><dt>김시민 · 진주성 반격</dt><dd>점프와 공격 타이밍을 맞춰 초필살기를 받아치기.</dd></div></dl>
 <p class="intro-copy"><span>기본 미니게임은 처음부터 열려 있습니다.</span><span>해당 스토리 스테이지를 난이도 3 이상에서 이기면 어려움, 난이도 4 이상에서 이기면 엔들리스가 열립니다.</span><span>TOP 10에 진입하면 경기 후 이름을 남길 수 있습니다.</span></p></section>
-<section aria-labelledby="race-reel"><h2 id="race-reel">남강 레이스의 다중 스크롤</h2><p>코트 바닥과 장애물은 함께 빠르게 움직이고, 강물과 먼 산은 더 천천히 지나갑니다. 레이스 데모에서 레이어마다 움직이는 속도를 비교해 보세요.</p><figure class="media-art-preview"><img id="race-poster" loading="lazy" src="../assets/courts/stage-2.webp" alt="남강 레이스 배경"><div id="race-demo"></div><button id="race-play" type="button">남강 레이스 데모 재생</button></figure></section><section aria-labelledby="start"><h2 id="start">실행과 조작</h2>
+<section aria-labelledby="race-reel"><h2 id="race-reel">남강 레이스의 다중 스크롤</h2><p class="intro-copy"><span>코트 바닥과 장애물은 함께 빠르게 움직이고, 강물과 먼 산은 더 천천히 지나갑니다.</span><span>레이스 데모에서 레이어마다 움직이는 속도를 비교해 보세요.</span></p><figure class="media-art-preview"><img id="race-poster" loading="lazy" src="../assets/courts/stage-2.webp" alt="남강 레이스 배경"><div id="race-demo"></div><button id="race-play" type="button">남강 레이스 데모 재생</button></figure></section><section aria-labelledby="start"><h2 id="start">실행과 조작</h2>
 <p><strong>PC 1P</strong> A·D 이동, W 점프, Space 공격<br><strong>PC 2P</strong> 방향키 이동·점프, Enter 공격<br><strong>휴대폰</strong> 화면 스틱과 공격 버튼. 남강 레이스는 별도 점프 버튼을 사용합니다.</p>
 <div class="share"><img loading="lazy" src="../qr/game-intro-qr.png" width="136" height="136" alt="이 게임 소개 페이지로 연결되는 QR 코드"><div><p>휴대폰에서 QR을 스캔하거나 주소를 공유하세요.</p><nav class="actions" aria-label="실행 및 공유"><a class="play" href="../">게임 시작</a><a href="../qr/">공유용 QR</a></nav></div></div></section>
 </main>
