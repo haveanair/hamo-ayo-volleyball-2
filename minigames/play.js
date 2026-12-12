@@ -2,10 +2,11 @@ import {CombatEffects} from '../effects.js';
 import {vibrationPatterns} from '../vibration-patterns.js';
 import {Artwork} from '../art.js?v=counter-entrance';
 import {Sound} from '../audio.js?v=collectible-cues';
+import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../progression.js?v=minigame-characters';
 
 const games=[
  ['하모와 아요 · 연속 토스','하모와 아요가 번갈아 공을 받아요. 공이 내려올 때 토스 버튼을 누르세요. 좌우로 움직여 공을 받습니다. 1인용에서는 하모를 조작하고 아요는 자동으로 받아요. 각 스테이지에서 토스 7회 성공이 목표이며, 일곱 번째는 파워 잔상볼입니다. 놓치면 기회 하나를 잃습니다.'],
- ['남강 레이스','4인 레이스입니다. 좌우로 앞뒤 이동을 하고 네트를 점프로 넘으세요. 점프 중에 다시 누르면 2단 점프. 내려오는 공을 3번 쳐내면 룰렛이 돌고 공격 버튼으로 멈춥니다. 1P는 A/D 이동·W 점프·Space 공격, 2P는 방향키 이동/점프·Enter 공격. 물 한 개는 스태미너를 10% 회복합니다. 다섯 구간을 이어 달리고 마지막에 골인합니다.'],
+ ['논개 · 남강 레이스','4인 레이스입니다. 좌우로 앞뒤 이동을 하고 네트를 점프로 넘으세요. 점프 중에 다시 누르면 2단 점프. 내려오는 공을 3번 쳐내면 룰렛이 돌고 공격 버튼으로 멈춥니다. 1P는 A/D 이동·W 점프·Space 공격, 2P는 방향키 이동/점프·Enter 공격. 물 한 개는 스태미너를 10% 회복합니다. 다섯 구간을 이어 달리고 마지막에 골인합니다.'],
  ['오소 · 중앙시장 다이빙','낮게 오는 공을 방향과 공격으로 받아내세요. 단계마다 세 번 받아내면 다음 단계로 넘어가고, 기본은 다섯 단계까지 진행됩니다.'],
  ['파워덕질 · 코인 표적','점프한 뒤 안내된 방향 커맨드로 공을 쳐내면 성공입니다. 공이 지나가며 모은 동전은 보너스 점수가 됩니다.'],
  ['김시민 · 진주성 반격','상대마다 세 번 반격하면 다음 상대가 등장합니다. 1·2레벨은 이동 없이 점프 후 반격, 3·4레벨은 노란 위치로 이동 후 반격, 5레벨부터는 공 궤적을 보고 이동합니다. 공이 다가올 때 점프한 뒤 초록색 ‘지금 공격!’ 안내를 확인하세요. 키보드는 W로 점프, Space로 공격합니다.']
@@ -13,10 +14,10 @@ const games=[
 const byId=id=>document.getElementById(id);
 const canvas=byId('court'),c=canvas.getContext('2d'),status=byId('status');
 const help=byId('help');
-const selection={difficulty:'basic',players:'one',runners:['hamo','ayo']};
+const selection={difficulty:'basic',players:'one',runners:['nongae','ayo']};
 const rankingsKey='hamo-ayo.minigames.volleyball.top10.v3';
-let unlocks={miniBasic:0,miniHard:0};
-try{unlocks=JSON.parse(localStorage.getItem('hamo-ayo-web.v1')||'{}')||unlocks;}catch{}
+let unlocks=normalizeSave();
+try{unlocks=normalizeSave(JSON.parse(localStorage.getItem('hamo-ayo-web.v1')||'{}')||{});}catch{}
 const hasMode=(stage,level)=>{
  if(level==='basic')return true;
  return Boolean((unlocks[level==='endless'?'miniHard':'miniBasic']|0)&(1<<stage));
@@ -101,7 +102,7 @@ function playMatchSound(sound){
  void sound.play().catch(()=>{});
 }
 let FLOOR=art.worldY(274,W,H);
-const actors=['hamo','nongae','oso','powerduk','kimsimin'];
+const actors=minigameHosts;
 const artBase=new URL('../',import.meta.url);
 const startButton=byId('start');
 startButton.disabled=true;
@@ -284,6 +285,10 @@ function select(index){
  byId('game-list').hidden=true;
  byId('game-options').hidden=false;
  byId('setup-title').textContent=games[index][0];
+ selection.runners=[actors[index],'ayo'];
+ const unlock=byId('character-unlock');
+ unlock.hidden=minigameCharacterSelectUnlocked(unlocks,index);
+ unlock.textContent=characterNames[actors[index]]+'로 스토리 5스테이지를 모두 난이도 4 이상으로 클리어하면 캐릭터 선택이 열립니다.';
  selection.difficulty='basic';
  startButton.disabled=!art.ready;
  if(art.ready)status.textContent='';
@@ -349,6 +354,7 @@ function launch(){
  const now=practiceTime();
  const lives=mode>=3?5:3;
  g={tossPair:mode<=1&&selection.players==='two',hard:selection.difficulty!=='basic',
+  fighters:practiceDemo?[actors[mode],'ayo']:selection.runners.slice(),
   endless:selection.difficulty==='endless',limit:courseCount,
   score:0,combo:0,maxLives:lives,lives,round:0,diveSaves:0,tossSaves:0,drillClears:0,counterSaves:0,last:now,kickoff:now+3,note:''};
  showSetup(false);held.clear();recentStickDirection=null;status.textContent='';playStageMusic();
@@ -368,9 +374,9 @@ function nextRound(now){
   packet:{lane,counterPhase,lesson,diveVariant:g.diveSaves%3}});
  combat.reset();art.screenImpact=null;
  if(mode===1){
-  const humans=selection.runners.slice(0,g.tossPair?2:1);
+  const humans=g.fighters.slice(0,g.tossPair?2:1);
   const previous=g.runners;
-  const rivals=['nongae','oso','ayo','hamo','kimsimin'].filter(id=>!humans.includes(id)).slice(0,4-humans.length);
+   const rivals=['nongae','oso','ayo','hamo','kimsimin'].filter(id=>!humans.includes(id)).slice(0,4-humans.length);
   g.course=raceCourses[Math.min(round,courseCount-1)];
   g.courseStart=0;g.nextWater=now+3;g.water=null;
   g.runners=[...humans,...rivals].map((id,i)=>({id,i,human:i<humans.length,distance:0,height:0,velocity:0,
@@ -1029,7 +1035,7 @@ function draw(now){
     return shotCore.get(field,side);
    }
   }:shotCore;
-  art.match(c,visualCore,mode===4?['kimsimin',g.counterOpponent[0]]:(mode===0?[actors[mode],'ayo']:[actors[mode]]),mode,sceneTime,
+  art.match(c,visualCore,mode===4?[g.fighters[0],g.counterOpponent[0]]:(mode===0?g.fighters:[g.fighters[0]]),mode,sceneTime,
    {w:W,h:H,particles:g.trail,effects:combat,lastHitter:g.lastHitter,opponentOffset:W*.52*(1-entrance)**2,
     onScreenImpact:mode===4&&g.counterDefeat?()=>{playMatchSound(impactAudio);vibrate('screen');}:null});
   if(mode===0&&now>=g.kickoff){
@@ -1289,15 +1295,17 @@ window.addEventListener('pagehide',()=>stageMusic.pause());
 window.addEventListener('pageshow',resumeMenuMusic);
 
 byId('start').onclick=()=>{launch();byId('start').blur();};
-const characters=Object.entries({hamo:'하모',ayo:'아요',nongae:'논개',oso:'오소',kimsimin:'김시민'});
+const characterNames={hamo:'하모',ayo:'아요',nongae:'논개',oso:'오소',powerduk:'파워덕질',kimsimin:'김시민 장군'};
+const characters=Object.entries(characterNames);
 const difficultyChoices=[['basic','기본'],['hard','어려움'],['endless','엔들리스']];
 const menuRows=[
  bindArcadeRow('difficulty','난이도',()=>difficultyChoices.filter(([level])=>hasMode(mode,level)),
   ()=>selection.difficulty,level=>{selection.difficulty=level;g=null;status.textContent='';showRanks();}),
  bindArcadeRow('toss-players','플레이 인원',()=>[['one','1인용'],['two','2인용']],
   ()=>selection.players,players=>{selection.players=players;g=null;status.textContent='';document.body.dataset.tossPair=String(players==='two');},()=>mode<=1),
- ...selection.runners.map((_,side)=>bindArcadeRow('runner-'+(side+1),(side+1)+'P 달리기 캐릭터',
-  ()=>characters,()=>selection.runners[side],id=>{selection.runners[side]=id;},()=>mode===1&&(!side||selection.players==='two')))
+ ...selection.runners.map((_,side)=>bindArcadeRow('runner-'+(side+1),(side+1)+'P 캐릭터',
+  ()=>characters.filter(([id])=>mode>1||id!==selection.runners[1-side]),()=>selection.runners[side],id=>{selection.runners[side]=id;},
+  ()=>minigameCharacterSelectUnlocked(unlocks,mode)&&(!side||mode<=1&&selection.players==='two')))
 ];
 function bindArcadeRow(id,label,choices,current,change,visible=()=>true){
  const row=byId(id);

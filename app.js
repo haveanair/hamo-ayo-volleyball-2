@@ -1,7 +1,7 @@
 import {vibrationPatterns} from './vibration-patterns.js';
 const finalPreview=location.hostname==='127.0.0.1'&&location.port==='8777'&&new URLSearchParams(location.search).get('preview')==='final';
 const endingPreview = new URLSearchParams(location.search).get('preview') === 'endings';
-import {heroes,challenges,normalizeSave,available,opponentFor,achieved,recordStoryWin,endingUnlocked,finalEndingUnlocked,endingStageCount,storySpeed,storyResumeStage} from './progression.js?v=deathmatch-unlock';
+import {heroes,challenges,normalizeSave,available,opponentFor,achieved,recordStoryWin,endingUnlocked,finalEndingUnlocked,endingStageCount,storySpeed,storyResumeStage,minigameHosts,minigameCharacterSelectUnlocked} from './progression.js?v=minigame-characters';
 import {VictoryEnding} from './ending.js?v=deathmatch-ending';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
@@ -619,13 +619,18 @@ function showChallenges(){const list=$('challenge-list');list.replaceChildren();
  const heading=document.createElement('h3');heading.textContent='미니게임 해금 기록';
  const detail=document.createElement('p');detail.textContent='기본은 처음부터 플레이할 수 있습니다. 스토리에서 해당 스테이지를 난이도 4 이상으로 클리어하면 어려움, 난이도 5로 클리어하면 엔들리스가 열립니다.';
  unlocks.append(heading,detail);
- const minigameNames=['연속 토스','남강 레이스','중앙시장 다이빙','코인 표적','진주성 반격'];
+ const minigameNames=['연속 토스','논개 · 남강 레이스','중앙시장 다이빙','코인 표적','진주성 반격'];
  for(const [i,location] of stages.entries()){
   const row=document.createElement('p'),bit=1<<i;
   const hard=saved.miniBasic&bit?'어려움 해금':'어려움 · 난이도 4 이상 클리어';
   const endless=saved.miniHard&bit?'엔들리스 해금':'엔들리스 · 난이도 5 클리어';
   row.textContent=(i+1)+'스테이지 '+location.court+' / '+minigameNames[i]+' — '+hard+' / '+endless;
   unlocks.append(row);
+  const character=document.createElement('p');
+  const host=characters[minigameHosts[i]].name;
+  character.textContent=minigameCharacterSelectUnlocked(saved,i)?'캐릭터 선택 해금':
+   '캐릭터 선택 · '+host+'로 스토리 5스테이지 모두 난이도 4 이상 클리어';
+  unlocks.append(character);
  }
  list.append(unlocks);$('achievements-dialog').showModal()}
 function showEndingGallery(){

@@ -10,15 +10,18 @@ export const challenges=[
 ];
 const FULL_STORY=31;
 export function normalizeSave(raw={}){
- const cleared=Math.max(0,Math.min(5,raw.cleared|0)),routes={},endingStages={};
+ const cleared=Math.max(0,Math.min(5,raw.cleared|0)),routes={},endingStages={},hardRoutes={};
  for(const id of heroes){
   routes[id]=Math.max(0,Math.min(5,raw.routes?.[id]|0));
+  hardRoutes[id]=(raw.hardRoutes?.[id]|0)&FULL_STORY;
   endingStages[id]=raw.endingStages?(raw.endingStages[id]|0)&FULL_STORY:routes[id]===5?FULL_STORY:0;
  }
  if(!raw.routes){routes.hamo=cleared;if(!raw.endingStages&&cleared===5)endingStages.hamo=FULL_STORY;}
  const miniBasic=(raw.miniBasic|0)&FULL_STORY,miniHard=(raw.miniHard|0)&FULL_STORY;
- return {basicEndingSeen:raw.basicEndingSeen===true,cleared:Math.max(cleared,...Object.values(routes)),wins:Math.max(0,raw.wins|0),routes,endingStages,miniBasic:miniBasic|miniHard,miniHard};
+ return {basicEndingSeen:raw.basicEndingSeen===true,cleared:Math.max(cleared,...Object.values(routes)),wins:Math.max(0,raw.wins|0),routes,endingStages,hardRoutes,miniBasic:miniBasic|miniHard,miniHard};
 }
+export const minigameHosts=['hamo','nongae','oso','powerduk','kimsimin'];
+export const minigameCharacterSelectUnlocked=(save,index)=>save.hardRoutes[minigameHosts[index]]===FULL_STORY;
 export const storySpeed=difficulty=>difficulty===5?2:difficulty===4?1.5:1;
 export const endingUnlocked=(save,id)=>save.endingStages[id]===FULL_STORY;
 export function storyResumeStage(save,id){
@@ -35,7 +38,7 @@ export function recordStoryWin(save,id,stage,difficulty,target){
  save.routes[id]=Math.max(save.routes[id],stage+1);
  save.cleared=Math.max(save.cleared,stage+1);
  if(difficulty>=3&&target>=10)save.endingStages[id]|=bit;
- if(difficulty>=4)save.miniBasic|=bit;
+ if(difficulty>=4){save.miniBasic|=bit;save.hardRoutes[id]|=bit;}
  if(difficulty>=5)save.miniHard|=bit;
 }
 export function available(save,id,story=false){if(id==='hamo')return true;if(id==='ayo')return !story||save.cleared>=1;return save.cleared>=heroes.indexOf(id)}
