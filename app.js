@@ -709,14 +709,20 @@ function appendStoryRewards(list){
  const detail=document.createElement('p');
  detail.textContent='스테이지 난이도 3·4·5를 클리어하면 동색·은색·황금 메달과 트로피를 얻습니다. 난이도 5 전 스테이지 완주는 후일담과 우승 리본, 황금 필살기 연출을 엽니다.';
  panel.append(detail);
+ const completed=heroes.filter(id=>masterRewardsUnlocked(saved,id)).length;
+ const progress=document.createElement('p');progress.className='reward-overview';
+ progress.textContent='난이도 5 완주 '+completed+' / '+heroes.length+'명 · 전원 완주 보상은 특별 타이틀 테마';
+ panel.append(progress);
  for(const id of heroes){
-  const row=document.createElement('p'),heading=document.createElement('h4');
+  const group=document.createElement('details'),row=document.createElement('p'),heading=document.createElement('summary');
+  group.className='character-reward-group';
   const marks=stages.map((_,i)=>{
    const bit=1<<i;
    return saved.masterRoutes[id]&bit?'황금':saved.hardRoutes[id]&bit?'은색':
     saved.deathmatchRoutes[id]&bit?'동색':saved.routes[id]>i?'참가':'미획득';
   });
-  heading.textContent=characters[id].name;
+  const goldCount=marks.filter(mark=>mark==='황금').length;
+  heading.textContent=characters[id].name+' · 황금 '+goldCount+' / 5';
   row.className='stage-medals';
   for(const [i,mark] of marks.entries()){
    if(mark==='미획득'||mark==='참가'){
@@ -728,20 +734,27 @@ function appendStoryRewards(list){
    badge.append(stageMedal(i,stageBadgeRank(id,i)),(i+1)+'스테이지 '+mark+' 메달');
    row.append(badge);
   }
-  panel.append(heading,row);
+  group.append(heading,row);
+  const next=document.createElement('p');
+  const nextGold=marks.findIndex(mark=>mark!=='황금');
+  next.textContent=nextGold<0?'난이도 5 완주 · 우승 보상 획득':
+   saved.routes[id]<5?'다음 목표 · 스토리 완주로 '+characters[id].name+' 얼굴 공 획득':
+   '다음 목표 · '+(nextGold+1)+'스테이지 난이도 5 승리로 황금 메달 획득';
+  group.append(next);
   if(saved.hardRoutes[id]){
-   rewardToggle(panel,(masterRewardsUnlocked(saved,id)?'황금 리본':'은빛 리본'),rewardOptions.outfits,id,()=>syncStoryRewards());
+   rewardToggle(group,(masterRewardsUnlocked(saved,id)?'황금 리본':'은빛 리본'),rewardOptions.outfits,id,()=>syncStoryRewards());
    const position=document.createElement('button');
    position.type='button';position.textContent='메달 위치 조정';
-   position.onclick=()=>editMedalPosition(id);panel.append(position);
+   position.onclick=()=>editMedalPosition(id);group.append(position);
   }
   if(masterRewardsUnlocked(saved,id)){
-   rewardToggle(panel,'황금 필살기',rewardOptions.gold,id,()=>syncStoryRewards());
+   rewardToggle(group,'황금 필살기',rewardOptions.gold,id,()=>syncStoryRewards());
    const epilogue=document.createElement('button');
    epilogue.type='button';epilogue.append(rewardStatus('우승 후일담',true),' 보기');
    epilogue.onclick=()=>showMasterEpilogue(id,heroes.indexOf(id));
-   panel.append(epilogue);
+   group.append(epilogue);
   }
+  panel.append(group);
  }
  list.append(panel);
  const shared=document.createElement('li'),sharedTitle=document.createElement('h3');

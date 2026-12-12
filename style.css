@@ -631,3 +631,7 @@ body[data-screen=selection] #selection.selection-view #selection-home {
  font-family:inherit;font-size:.95em;line-height:1.3;
 }
 #challenge-list .reward-status {font-size:.85em;}
+#challenge-list .reward-overview {padding:.6em .75em;background:#e8f0e5;border-left:3px solid #3e7862;}
+#challenge-list .character-reward-group {border-top:1px solid #ccd9cc;padding:.6em 0;}
+#challenge-list .character-reward-group summary {cursor:pointer;color:#214e54;font-size:1.12em;}
+#challenge-list .character-reward-group>button {margin:.15em .3em .15em 0;}
