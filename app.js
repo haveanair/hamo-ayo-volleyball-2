@@ -6,7 +6,7 @@ import {VictoryEnding} from './ending.js?v=deathmatch-ending';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork,trophyFinish,defaultMedalPositions,drawVolleyballCoin,volleyballCoin} from './art.js?v=ayo-medal-default';
+import {Artwork,trophyFinish,defaultMedalPositions,drawVolleyballCoin,volleyballCoin,collectionMedalPath,collectionTrophyPath} from './art.js?v=collection-display';
 import {Sound} from './audio.js?v=master-rewards';
 import {CombatEffects} from './effects.js?v=mastery-seal';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
@@ -617,12 +617,54 @@ for(const [i,s] of stages.entries()){const option=document.createElement('option
 function stageTrophyRewards(index){
  if(!rewardOptions.trophy)return [];
  const candidates=index===0?['hamo','ayo']:[stages[index].opponent];
- return candidates.map(id=>({id,rank:stageBadgeRank(id,index)})).filter(({rank})=>rank>=2);
+ const trophies=candidates.flatMap(id=>{
+  const highest=stageBadgeRank(id,index);
+  if(highest<2)return [];
+  const choice=rewardOptions.trophyDisplay;
+  if(choice==='all')return Array.from({length:highest-1},(_,i)=>({id,rank:i+2}));
+  const rank=choice==='highest'?highest:Number(choice);
+  return rank>=2&&rank<=highest?[{id,rank}]:[];
+ });
+ const special=[5,6,7].filter(rank=>collectionMedalUnlocked(rank)&&(rewardOptions.trophyDisplay==='all'||Number(rewardOptions.trophyDisplay)===rank));
+ return [...trophies,...special.map(rank=>({id:null,rank}))];
 }
 function stageBadgeRank(id,index){
  const bit=1<<index;
  return saved.masterRoutes[id]&bit?4:saved.hardRoutes[id]&bit?3:
   saved.deathmatchRoutes[id]&bit?2:saved.routes[id]>index?1:0;
+}
+const collectionTrophyName=rank=>collectionMedals[rank].replace(/ ?메달$/,' 트로피');
+const collectionMedals={2:'동색 메달',3:'은색 메달',4:'황금 메달',5:'옥메달',6:'에메랄드 메달',7:'다이아몬드 메달'};
+function collectionMedalUnlocked(rank){
+ return heroes.every(id=>stages.every((_,index)=>stageBadgeRank(id,index)>=rank-3));
+}
+function collectionMedalImage(rank){
+ const image=document.createElement('img');
+ image.src=collectionMedalPath(rank);image.alt=collectionMedals[rank];image.className='collection-medal-icon';
+ return image;
+}
+function rewardSelect(label,options,selected,onChange){
+ const wrapper=document.createElement('label'),select=document.createElement('select');
+ for(const [value,name,locked] of options){
+  const option=new Option(name,value);option.disabled=Boolean(locked);select.add(option);
+ }
+ select.value=String(selected);
+ select.onchange=()=>{onChange(select.value);syncStoryRewards();saveRewardOptions()};
+ wrapper.append(label+' ',select);return wrapper;
+}
+function selectedMedal(id){
+ const value=rewardOptions.outfits[id];
+ const rank=value===true?(masterRewardsUnlocked(saved,id)?4:3):Number(value)||0;
+ return rank>=2&&rank<=7&&wearableMedalUnlocked(id,rank)?rank:0;
+}
+function medalSelection(id){
+ return rewardSelect('착용 메달',[[0,'착용 안 함'],...Object.entries(collectionMedals).map(([rank,name])=>{
+  const locked=!wearableMedalUnlocked(id,Number(rank));
+  return [rank,name+(locked?' · 미획득':''),locked];
+ })],selectedMedal(id),value=>{rewardOptions.outfits[id]=Number(value)});
+}
+function wearableMedalUnlocked(id,rank){
+ return rank>=5?collectionMedalUnlocked(rank):stages.some((_,index)=>stageBadgeRank(id,index)>=rank);
 }
 function storyRewardSnapshot(id,index){
  const bit=1<<index;
@@ -632,6 +674,7 @@ function storyRewardSnapshot(id,index){
   face:saved.routes[id]>=5,epilogue:epilogueUnlocked(id),ending:endingUnlocked(saved,id),
   ribbon:Boolean(saved.hardRoutes[id]),master:masterRewardsUnlocked(saved,id),
   title:masterTitleUnlocked(saved),deathmatch:deathmatchUnlocked(saved),final:finalEndingUnlocked(saved),
+  collection:[5,6,7].filter(collectionMedalUnlocked),
   characterPick:host>=0&&minigameCharacterSelectUnlocked(saved,host),
   friends:heroes.filter(hero=>available(saved,hero,true))
  };
@@ -649,6 +692,8 @@ function celebrateStoryRewards(before,id,index){
  for(const [key,label] of Object.entries(names)){
   if(after[key]&&!before[key]&&(key!=='ribbon'||!after.master))rewards.push(label);
  }
+ const newMedals=after.collection.filter(rank=>!before.collection.includes(rank));
+ for(const rank of newMedals)rewards.push(collectionMedals[rank]+'과 '+collectionTrophyName(rank));
  for(const friend of after.friends)if(!before.friends.includes(friend))rewards.push(characters[friend].name+' · 스토리에서 선택 가능');
  if(!rewards.length)return;
  items.replaceChildren(...rewards.map(label=>{
@@ -656,6 +701,10 @@ function celebrateStoryRewards(before,id,index){
  }));
  const artwork=$('reward-popup-art');artwork.replaceChildren();
  if(after.rank>before.rank)artwork.append(stageMedal(index,after.rank));
+ for(const rank of newMedals){
+  const trophy=document.createElement('img');trophy.src=collectionTrophyPath(rank);trophy.alt=collectionTrophyName(rank);trophy.className='collection-medal-icon';
+  artwork.append(collectionMedalImage(rank),trophy);
+ }
  const dialog=$('reward-popup');
  dialog.showModal();
  dialog.addEventListener('close',()=>$('result-next').focus({preventScroll:true}),{once:true});
@@ -829,8 +878,8 @@ function appendStoryRewards(list){
    saved.routes[id]<5?'다음 목표 · 스토리 완주로 '+characters[id].name+' 얼굴 공 획득':
    '다음 목표 · '+(nextGold+1)+'스테이지 난이도 5 승리로 황금 메달 획득';
   group.append(next);
-  if(saved.hardRoutes[id]){
-   rewardToggle(group,(masterRewardsUnlocked(saved,id)?'황금 리본':'은빛 리본'),rewardOptions.outfits,id,()=>syncStoryRewards());
+  if(Object.keys(collectionMedals).some(rank=>wearableMedalUnlocked(id,Number(rank)))){
+   group.append(medalSelection(id));
    const position=document.createElement('button');
    position.type='button';position.textContent='메달 위치 조정';
    position.onclick=()=>editMedalPosition(id);group.append(position);
@@ -853,9 +902,26 @@ function appendStoryRewards(list){
  list.append(panel);
  const shared=document.createElement('li'),sharedTitle=document.createElement('h3');
  sharedTitle.textContent='공통 연출 설정';shared.append(sharedTitle);
- const help=document.createElement('p');help.textContent='동색 이상 메달을 획득한 코트에서는 진입과 경기 중에 같은 캐릭터 트로피가 표시됩니다. 경기 중에는 꽃가루가 계속 떨어집니다.';shared.append(help);
+ const medals=document.createElement('div');medals.className='collection-medals';
+ for(const rank of [5,6,7]){
+  const item=document.createElement('div'),name=document.createElement('strong');
+  name.textContent=collectionMedals[rank]+' · 트로피';
+  const trophy=document.createElement('img');trophy.src=collectionTrophyPath(rank);trophy.alt=collectionTrophyName(rank);
+  const pair=document.createElement('div');pair.className='collection-reward-pair';pair.append(collectionMedalImage(rank),trophy);
+  const count=heroes.filter(id=>stages.every((_,i)=>stageBadgeRank(id,i)>=rank-3)).length;
+  item.append(pair,name,document.createTextNode('난이도 '+(rank-2)+' 이상 완주 · '+count+' / '+heroes.length),rewardStatus('',count===heroes.length));
+  medals.append(item);
+ }
+ shared.append(medals);
+ const help=document.createElement('p');help.textContent='캐릭터 보상에서 착용 메달을 고르세요. 트로피는 코트 진입과 경기 중에 전시되며, 전시 중에는 꽃가루가 떨어집니다.';shared.append(help);
  if(heroes.some(id=>saved.deathmatchRoutes[id])){
-  rewardToggle(shared,'캐릭터 트로피 · 꽃가루',rewardOptions,'trophy',()=>{});
+  shared.append(rewardSelect('트로피 전시',[
+   ['off','전시 안 함'],['highest','스테이지 최고 등급'],['2','동색 트로피'],['3','은색 트로피'],['4','황금 트로피'],
+   ...[5,6,7].map(rank=>[rank,collectionTrophyName(rank),!collectionMedalUnlocked(rank)]),['all','수집한 트로피 모두']
+  ],rewardOptions.trophy?rewardOptions.trophyDisplay:'off',value=>{
+   rewardOptions.trophy=value!=='off';
+   if(rewardOptions.trophy)rewardOptions.trophyDisplay=value;
+  }));
  }else{
   const p=document.createElement('p');p.append(rewardStatus('트로피 연출',false),' 스토리 스테이지를 난이도 3 이상으로 클리어');shared.append(p);
  }
@@ -879,10 +945,11 @@ function appendStoryRewards(list){
  ballLabel.append(ballSelect);panel.insertBefore(ballLabel,panel.querySelector('.character-reward-group'));
  list.append(shared);
 }
-const rewardOptions={outfits:{},gold:{},medalPositions:{},title:false,trophy:false,ball:'default'};
+const rewardOptions={outfits:{},gold:{},medalPositions:{},title:false,trophy:false,trophyDisplay:'highest',ball:'default'};
 try{
  const raw=JSON.parse(localStorage.getItem('hamo-ayo.reward-options')||'{}');
  Object.assign(rewardOptions.outfits,raw.outfits);Object.assign(rewardOptions.gold,raw.gold);rewardOptions.title=raw.title===true;rewardOptions.trophy=raw.trophy===true;
+ if(['highest','all','2','3','4','5','6','7'].includes(raw.trophyDisplay))rewardOptions.trophyDisplay=raw.trophyDisplay;
  if(heroes.includes(raw.ball))rewardOptions.ball=raw.ball;
  if(raw.medalPositions&&typeof raw.medalPositions==='object')rewardOptions.medalPositions=raw.medalPositions;
 }catch{}
@@ -902,7 +969,7 @@ function syncStoryRewards(){
  art.medalPositions=rewardOptions.medalPositions;
  const ball=unlockedBall();
  art.ballCharacter=ball==='default'?null:ball;
- art.masterOutfits=Object.fromEntries(heroes.map(id=>[id,rewardOptions.outfits[id]&&saved.hardRoutes[id]?(masterRewardsUnlocked(saved,id)?'gold':'silver'):null]));
+ art.masterOutfits=Object.fromEntries(heroes.map(id=>[id,selectedMedal(id)]));
  combat.masterGold=Object.fromEntries(heroes.map(id=>[id,rewardOptions.gold[id]&&masterRewardsUnlocked(saved,id)]));
 }
 function unlockedBall(){
@@ -927,11 +994,14 @@ function editMedalPosition(id){
   {
    const referenceHeight=id==='hamo'?255/.61:id==='ayo'?275/.61:frame.h;
    const size=Math.max(7,height*referenceHeight/frame.h*(id==='powerduk'?.105:.12));
-   const medal=art.images.get('assets/brand/medal-'+id+'.webp');
+   const rank=selectedMedal(id);
+   const medal=art.images.get(rank>=5?collectionMedalPath(rank):'assets/brand/medal-'+id+'.webp');
+   ctx.filter=trophyFinish[rank]??'none';
    const [ax,ay]=settings?.offset?art.medalAnchor(id,key):position?.center??position??art.medalAnchor(id,key);
    const [dx,dy]=settings?.offset??[0,0];
    const cx=x+(ax+dx)*width,cy=y+(ay+dy)*height+(position?.center&&!settings?.offset||id==='powerduk'?0:size*.70);
    ctx.drawImage(medal,cx-size/2,cy-size/2,size,size);
+   ctx.filter='none';
   }
  }
  canvas.onclick=event=>{

@@ -5,6 +5,8 @@ export function drawVolleyballCoin(ctx,image,x,y,diameter,rotation){
  const width=diameter*(.32+.68*Math.abs(Math.cos(rotation)));
  ctx.drawImage(image,x-width/2,y-diameter/2,width,diameter);
 }
+export const collectionMedalPath=rank=>'assets/brand/collection-medal-'+rank+'.svg';
+export const collectionTrophyPath=rank=>'assets/brand/collection-trophy-'+rank+'.svg';
 export const trophyFinish={2:'sepia(1) saturate(1.65) hue-rotate(350deg) brightness(.76)',3:'grayscale(1) brightness(1.12)',4:'none'};
 export const defaultMedalPositions={
  hamo:{offset:[0.147216,-0.001635]},
@@ -31,7 +33,7 @@ export class Artwork {
  constructor(){this.images=new Map();this.frames={};this.ready=false;this.dronePoints=new Map();this.layers=[];this.camera={x:0,y:0,time:0,stage:-1};}
  async load(progress=()=>{}){
   const manifest=await fetch('assets/characters/frames.json?v=20261207-web-r29').then(r=>{if(!r.ok)throw Error('캐릭터 자료 준비 중');return r.json()});this.frames=manifest;this.dronePaths=await fetch('assets/characters/drone-paths.json?v=20261207-web-r29').then(r=>r.json());const depth=await fetch('assets/parallax/layers.json?v=20261208-raised-ridges').then(r=>r.json());this.layers=depth.enabled?depth.stages:[];
-  const files=[...new Set([...this.layers.flatMap(e=>Object.values(e).filter(v=>typeof v==='string'&&v.startsWith('assets/'))),'assets/brand/title-background.png','assets/brand/stage-medal.webp',...Object.keys(badgeAnchors).flatMap(id=>['assets/brand/orb-'+id+'.webp','assets/brand/medal-'+id+'.webp','assets/brand/trophy-'+id+'.webp']),'assets/brand/logo-horizontal.png','assets/brand/title-background-mobile.webp',...['hamo','ayo','nongae','oso','powerduk','powerduk-left','kimsimin'].map(id=>'assets/cutins/'+id+'.webp'),...Object.values(manifest).flatMap(e=>[e,e.run,e.left,e.right,e.blink,e.left?.blink,e.right?.blink].filter(Boolean).map(a=>'assets/characters/'+a.file)),...Array.from({length:5},(_,i)=>`assets/courts/stage-${i+1}.webp`)])];let done=0;
+  const files=[...new Set([...this.layers.flatMap(e=>Object.values(e).filter(v=>typeof v==='string'&&v.startsWith('assets/'))),'assets/brand/title-background.png','assets/brand/stage-medal.webp',...[5,6,7].flatMap(rank=>[collectionMedalPath(rank),collectionTrophyPath(rank)]),...Object.keys(badgeAnchors).flatMap(id=>['assets/brand/orb-'+id+'.webp','assets/brand/medal-'+id+'.webp','assets/brand/trophy-'+id+'.webp']),'assets/brand/logo-horizontal.png','assets/brand/title-background-mobile.webp',...['hamo','ayo','nongae','oso','powerduk','powerduk-left','kimsimin'].map(id=>'assets/cutins/'+id+'.webp'),...Object.values(manifest).flatMap(e=>[e,e.run,e.left,e.right,e.blink,e.left?.blink,e.right?.blink].filter(Boolean).map(a=>'assets/characters/'+a.file)),...Array.from({length:5},(_,i)=>`assets/courts/stage-${i+1}.webp`)])];let done=0;
   await Promise.all(files.map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{this.images.set(src,im);progress(++done/files.length);resolve()};im.onerror=()=>reject(Error('그림을 불러오지 못했어요: '+src));im.src=src+'?v=20261207-web-r29'})));this.ready=true;
  }
  droneShape(id){return this.dronePaths?.[id]||[]}
@@ -167,13 +169,14 @@ export class Artwork {
    const [anchorX,anchorY]=savedPosition?.offset?this.medalAnchor(id,anchorKey):position?.center??position??this.medalAnchor(id,anchorKey);
    const [offsetX,offsetY]=savedPosition?.offset??[0,0];
    const size=Math.max(7,height*(direction?.105:.12));
-   const medal=this.images.get('assets/brand/medal-'+id+'.webp');
+   const rank=medalRank||this.masterOutfits[id];
+   const medal=this.images.get(rank>=5?collectionMedalPath(rank):'assets/brand/medal-'+id+'.webp');
    if(medal){
-    ctx.save();ctx.filter=trophyFinish[medalRank||(this.masterOutfits[id]==='gold'?4:3)];
+    ctx.save();ctx.filter=trophyFinish[rank]??'none';
     const reference=direction?original.left.frames[0]:original.frames[0];
     ctx.translate((anchorX-.5)*r.w*scale+offsetX*(direction==='right'?-1:1)*reference.w*baseScale,
      -(1-anchorY)*r.h*scale+offsetY*reference.h*baseScale+(direction||position?.center&&!savedPosition?.offset?0:size*.70));
-    const gold=(medalRank|| (this.masterOutfits[id]==='gold'?4:3))===4;
+    const gold=rank===4;
     ctx.fillStyle=gold?'#e4ad37':'#afc4d6';
     ctx.strokeStyle=gold?'#8c5415':'#597087';ctx.lineWidth=size*.055;
     if(!direction){
@@ -190,21 +193,22 @@ export class Artwork {
  stageTrophies(ctx,items,w,h,camera,age,visibleFloor=Infinity){
   const floor=this.sceneFrame(w,h).floorTop;
   const baseY=Math.min(visibleFloor,floor+h*.08)-(camera?.y??0)*.55;
-  const spacing=Math.min(w*.15,h*.21);
+  const spacing=Math.min(w*.15,h*.21,w*.74/Math.max(1,items.length));
+  const size=Math.min(w*.15,h*.24,spacing);
   for(const [i,{id,rank}] of items.entries()){
    const x=w/2+(i-(items.length-1)/2)*spacing;
-   this.trophy(ctx,id,w,h,camera,i===items.length-1?age:-1,Infinity,rank,baseY,x);
+   this.trophy(ctx,id,w,h,camera,i===items.length-1?age:-1,Infinity,rank,baseY,x,size);
   }
  }
- trophy(ctx,id,w,h,camera={x:0,y:0},age=-1,visibleFloor=Infinity,rank=4,baseY=this.sceneFrame(w,h).floorTop-camera.y*.55,baseX=w/2){
-  const image=this.images.get('assets/brand/trophy-'+id+'.webp');
+ trophy(ctx,id,w,h,camera={x:0,y:0},age=-1,visibleFloor=Infinity,rank=4,baseY=this.sceneFrame(w,h).floorTop-camera.y*.55,baseX=w/2,size=Math.min(w*.15,h*.24)){
+  const image=this.images.get(rank>=5?collectionTrophyPath(rank):'assets/brand/trophy-'+id+'.webp');
   if(!image)return;
   const x=baseX-camera.x*.55,y=Math.min(visibleFloor,baseY);
-  const size=Math.min(w*.15,h*.24),width=size*image.width/image.height,top=y-size;
+  const width=size*image.width/image.height,top=y-size;
   ctx.save();
   ctx.beginPath();ctx.ellipse(x,y,width*.34,size*.038,0,0,Math.PI*2);
   ctx.fillStyle='#30251748';ctx.fill();
-  ctx.save();ctx.filter=trophyFinish[rank];ctx.drawImage(image,x-width/2,top,width,size);ctx.restore();
+  ctx.save();ctx.filter=trophyFinish[rank]??'none';ctx.drawImage(image,x-width/2,top,width,size);ctx.restore();
   if(age>=0){
    const colors=['#ff2424','#ffdb00','#0068ff','#00bc39','#f400bc'];
    const unit=Math.min(w,h)*.013;
