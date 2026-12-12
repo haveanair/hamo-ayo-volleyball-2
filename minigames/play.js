@@ -14,7 +14,7 @@ const games=[
 const byId=id=>document.getElementById(id);
 const canvas=byId('court'),c=canvas.getContext('2d'),status=byId('status');
 const help=byId('help');
-const selection={difficulty:'basic',players:'one',runners:['nongae','ayo']};
+const selection={difficulty:'basic',players:'one',runners:['nongae','hamo']};
 const rankingsKey='hamo-ayo.minigames.volleyball.top10.v3';
 let unlocks=normalizeSave();
 try{unlocks=normalizeSave(JSON.parse(localStorage.getItem('hamo-ayo-web.v1')||'{}')||{});}catch{}
@@ -285,7 +285,7 @@ function select(index){
  byId('game-list').hidden=true;
  byId('game-options').hidden=false;
  byId('setup-title').textContent=games[index][0];
- selection.runners=[actors[index],'ayo'];
+ selection.runners=[actors[index],index===1?'hamo':'ayo'];
  const unlock=byId('character-unlock');
  unlock.hidden=minigameCharacterSelectUnlocked(unlocks,index);
  unlock.textContent=characterNames[actors[index]]+'로 스토리 5스테이지를 모두 난이도 4 이상으로 클리어하면 캐릭터 선택이 열립니다.';
