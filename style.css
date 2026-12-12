@@ -587,3 +587,24 @@ body[data-mode=deathmatch] #selection #selection-home {background:#5c2c51;color:
 #title[data-master-theme="true"] .title-actions button :is(.menu-label,small) {
  color:inherit;-webkit-text-stroke:inherit;paint-order:inherit;text-shadow:inherit;
 }
+@media (orientation:landscape), (min-width:651px) {
+ body[data-screen=selection][data-mode=story] .selection-view #roster {
+  bottom:max(17%,66px);
+ }
+ body[data-screen=selection][data-mode=story] .selection-view #selection-home {
+  top:auto;bottom:3%;left:4%;
+ }
+ body[data-screen=selection][data-mode=story] .selection-view #story-route {
+  bottom:calc(max(17%,66px) + clamp(60px,18dvh,130px) + 6px);
+  left:4%;width:61%;
+ }
+}
+@media (orientation:portrait) and (max-width:650px) {
+ body[data-screen=selection][data-mode=story] .selection-view {
+  grid-template-rows:36px 40px minmax(0,1fr) 20px 58px 116px 86px 25px!important;
+  grid-template-areas:'heading heading' 'modes modes' 'preview preview' 'caption caption' 'options options' 'roster roster' 'score start' 'keys keys'!important;
+ }
+ body[data-screen=selection][data-mode=story] .selection-view #selection-home {
+  top:6px;left:auto;right:8px;
+ }
+}
