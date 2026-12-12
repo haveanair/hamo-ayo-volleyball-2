@@ -129,8 +129,8 @@ async function loadArt(){
  art.dronePaths=dronePaths;
  const files=new Set([
   volleyballCoin,
-  'assets/parallax/stage-2-race-ridge-defined.webp',
-  'assets/parallax/stage-2-race-sky.webp',
+  'assets/parallax/stage-2-race-original-ridge.webp',
+  'assets/parallax/stage-2-race-original-sky.webp',
   ...Array.from({length:5},(_,i)=>'assets/courts/stage-'+(i+1)+'.webp'),
   ...art.layers.flatMap(layer=>Object.values(layer).filter(value=>typeof value==='string'&&value.startsWith('assets/')))
  ]);
@@ -888,7 +888,7 @@ function drawRaceBackdrop(now,distance){
  const layers=art.layers[1];
  if(!layers){art.backdrop(c,1,W,H,now);return;}
  const frame=art.sceneFrame(W,H);
- const far=art.images.get('assets/parallax/stage-2-race-ridge-defined.webp'),middle=art.images.get(layers.middle);
+ const far=art.images.get('assets/parallax/stage-2-race-original-ridge.webp'),middle=art.images.get(layers.middle);
  const water=art.images.get(layers.water),court=art.images.get(layers.court);
  const middleH=frame.dh*.5834/layers.middleBaseline;
  const middleW=middleH*middle.width/middle.height;
@@ -900,7 +900,7 @@ function drawRaceBackdrop(now,distance){
  sky.addColorStop(1,'#a6daf0');
  c.fillStyle=sky;
  c.fillRect(0,0,W,H);
- const skyClouds=art.images.get('assets/parallax/stage-2-race-sky.webp');
+ const skyClouds=art.images.get('assets/parallax/stage-2-race-original-sky.webp');
  drawRaceStrip(strip('sky-clouds',skyClouds,0,skyClouds.height,frame.dw,frame.dh*skyClouds.height/far.height),0,0,frame.y);
  const clouds=art.images.get(layers.clouds);
  const cloudParallax=.02;
