@@ -322,8 +322,10 @@ const shotLessons=[
  {direction:1, name:'뒤 공격', cue:'뒤로 공격', x:175, feed:164, vx:1}
 ];
 const tossesPerStage=5;
-function endlessTempo(round){
- return 1+.5*Math.log2(1+Math.max(0,round-5)/5);
+function practiceTempo(mode,round,hard,endless){
+ if(endless)return 1+.5*Math.log2(1+(round-1)/5);
+ const basicTempo=mode===3?1+Math.min(round-1,4)*.20:1;
+ return basicTempo*(hard?1.5:1);
 }
 const tossLevels=[
  {name:'제자리 토스', x:73, feed:91, vx:-1, height:86},
@@ -532,6 +534,7 @@ function raceAttack(r,now){
  raceImpactSound();vibrate('power');
 }
 function updateRunners(now,dt){
+ const moveTime=dt*practiceTempo(1,g.round,g.hard,g.endless);
  const {finish,obstacles,pace}=g.course;
  const finishLine=g.courseStart+finish;
  const finalCourse=!g.endless&&g.round>=g.limit;
@@ -558,7 +561,6 @@ function updateRunners(now,dt){
   const speedScale=(222+pace)/222;
   const base=r.human?222+pace:(203+r.i*4+Math.sin(now*1.4+r.i)*13)*speedScale;
   let speed=(direction<0?-95:base+direction*88*speedScale)*(effect==='speed'?1.35:1);
-  if(g.hard&&!r.human)speed*=1.12;
   if(!r.human){
    const gap=leadDistance-r.distance;
    const catchUp=clamp((gap-140)/460,0,1);
@@ -567,7 +569,6 @@ function updateRunners(now,dt){
   if(r.hitUntil>now)speed*=.32;
   if(r.human&&r.stamina<28&&speed>0)speed*=.75+r.stamina/112;
   if(!r.human&&net&&netX-r.distance<speed*(.30+r.i*.021)&&r.jumps===0)raceJump(r,now);
-  const moveTime=g.endless?dt*endlessTempo(g.round):dt;
   r.distance=Math.max(0,r.distance+speed*moveTime);
 
   if(r.jumps){
@@ -709,8 +710,7 @@ function update(now){
   return;
  }
  const tickInterval=.04;
- const stageTempo=mode===3?1+Math.min(g.round-1,4)*.20:1;
- const tempo=stageTempo*(g.endless?endlessTempo(g.round):1);
+ const tempo=practiceTempo(mode,g.round,g.hard,g.endless);
  g.shotAccumulator+=dt*tempo;
  while(g.shotAccumulator>=tickInterval){
   if(mode===3&&g.shotQueuedUntil){
