@@ -146,12 +146,13 @@ export class Artwork {
   if(!statue&&this.masterOutfits?.[id]){
    const anchors=badgeAnchors[id];
    const anchorKey=direction??(run>=0?'run'+selected:String(Math.min(frame,anchors.length-1)));
-   const [anchorX,anchorY]=this.medalPositions?.[id]?.[anchorKey]??(direction?anchors[direction]:anchors[run>=0?1:Math.min(frame,anchors.length-1)]);
+   const position=this.medalPositions?.[id]?.[anchorKey];
+   const [anchorX,anchorY]=position?.center??position??(direction?anchors[direction]:anchors[run>=0?1:Math.min(frame,anchors.length-1)]);
    const size=Math.max(7,height*(direction?.105:.12));
    const medal=this.images.get('assets/brand/medal-'+id+'.webp');
    if(medal){
     ctx.save();ctx.filter=this.masterOutfits[id]==='gold'?'none':'grayscale(1) brightness(1.12)';
-    ctx.translate((anchorX-.5)*r.w*scale,-(1-anchorY)*r.h*scale+(direction?0:size*.70));
+    ctx.translate((anchorX-.5)*r.w*scale,-(1-anchorY)*r.h*scale+(direction||position?.center?0:size*.70));
     const gold=this.masterOutfits[id]==='gold';
     ctx.fillStyle=gold?'#e4ad37':'#afc4d6';
     ctx.strokeStyle=gold?'#8c5415':'#597087';ctx.lineWidth=size*.055;

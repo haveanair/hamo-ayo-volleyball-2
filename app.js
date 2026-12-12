@@ -6,7 +6,7 @@ import {VictoryEnding} from './ending.js?v=deathmatch-ending';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork,trophyFinish} from './art.js?v=bright-confetti';
+import {Artwork,trophyFinish} from './art.js?v=medal-center';
 import {Sound} from './audio.js?v=master-rewards';
 import {CombatEffects} from './effects.js?v=mastery-seal';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
@@ -876,11 +876,17 @@ function editMedalPosition(id){
   const {key,frame,meta,width,height,x,y}=layout();
   ctx.clearRect(0,0,canvas.width,canvas.height);
   ctx.drawImage(art.images.get('assets/characters/'+meta.file),frame.x,frame.y,frame.w,frame.h,x,y,width,height);
-  const anchor=rewardOptions.medalPositions[id]?.[key];
-  if(anchor){
+  const position=rewardOptions.medalPositions[id]?.[key];
+  if(position){
    const size=Math.min(width,height)*.15;
    const medal=art.images.get('assets/brand/medal-'+id+'.webp');
-   ctx.drawImage(medal,x+anchor[0]*width-size/2,y+anchor[1]*height-(id==='powerduk'?size/2:-size*.2),size,size);
+   const [ax,ay]=position.center??position;
+   const cx=x+ax*width,cy=y+ay*height+(position.center||id==='powerduk'?0:size*.70);
+   ctx.drawImage(medal,cx-size/2,cy-size/2,size,size);
+   ctx.beginPath();ctx.moveTo(cx-8,cy);ctx.lineTo(cx+8,cy);
+   ctx.moveTo(cx,cy-8);ctx.lineTo(cx,cy+8);
+   ctx.strokeStyle='#173745';ctx.lineWidth=3;ctx.stroke();
+   ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();
   }
  }
  canvas.onclick=event=>{
@@ -888,7 +894,7 @@ function editMedalPosition(id){
   const px=((event.clientX-box.left)*canvas.width/box.width-x)/width;
   const py=((event.clientY-box.top)*canvas.height/box.height-y)/height;
   if(px<0||px>1||py<0||py>1)return;
-  (rewardOptions.medalPositions[id]??={})[key]=[px,py];
+  (rewardOptions.medalPositions[id]??={})[key]={center:[px,py]};
   syncStoryRewards();saveRewardOptions();render();
  };
  pose.onchange=render;
