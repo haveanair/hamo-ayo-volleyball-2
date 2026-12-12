@@ -484,7 +484,7 @@ export class Artwork {
    if(elapsed<flight+hold+fade){
     const age=elapsed<flight?elapsed/flight*13:13+(elapsed-flight)*impactFramesPerSecond;
     if(elapsed>=flight&&!impact.sounded){impact.sounded=true;onScreenImpact?.();}
-    if(impact.breakthrough&&elapsed>=flight+hold&&!impact.shattered){impact.shattered=true;onScreenImpact?.();}
+    if(impact.breakthrough&&elapsed>=flight+hold&&!impact.shattered){impact.shattered=true;onScreenImpact?.('glass');}
     ctx.save();
     ctx.globalAlpha=Math.min(1,(flight+hold+fade-elapsed)/fade);
     this.superScreenImpact(ctx,w,h,impact.from/432*w-camera.x,this.worldY(impact.fromY,w,h)-camera.y,r,age,impact.tint,impact.x,impact.y,impact.breakthrough);
