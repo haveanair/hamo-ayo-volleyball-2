@@ -101,7 +101,18 @@ export class CombatEffects{
   ctx.restore();
  }
  masteryTrail(ctx,points,w,h,r,time,id){
-  const style={...superStyles.gold,type:superStyles[id]?.type};
+  const own=superStyles[id]||superStyles.hamo;
+  const style={...superStyles.gold,type:own.type};
+  const live=points.filter(p=>p.super&&time-p.time<.62);
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.globalCompositeOperation='lighter';
+  for(let i=1;i<live.length;i++){
+   const a=live[i-1],b=live[i],life=clamp(1-(time-b.time)/.62);
+   if(Math.hypot((b.x-a.x)*w,(b.y-a.y)*h)>r*9)continue;
+   ctx.beginPath();ctx.moveTo(a.x*w,a.y*h);ctx.lineTo(b.x*w,b.y*h);
+   ctx.globalAlpha=life*.45;ctx.strokeStyle=own.main;ctx.lineWidth=r*(.55+life*1.25);ctx.stroke();
+   ctx.globalAlpha=life*.85;ctx.strokeStyle='#ffcf52';ctx.lineWidth=r*(.12+life*.48);ctx.stroke();
+  }
+  ctx.restore();
   for(let i=0;i<points.length;i+=4){
    const p=points[i],life=clamp(1-(time-p.time)/.52);
    if(!p.super||!life)continue;
@@ -122,12 +133,16 @@ export class CombatEffects{
   const im=images.get('assets/cutins/'+file+'.webp');
   ctx.save();
   ctx.globalAlpha=visibility*.22;ctx.fillStyle='#101b31';ctx.fillRect(0,0,w,h);
-  if(golden)this.masterySeal(ctx,w,h,age,visibility);
+  if(golden){
+   this.masterySeal(ctx,w,h,age,visibility);
+   const launch=Math.max(0,1-age/.28);
+   if(launch){ctx.save();ctx.globalAlpha=launch*.48;ctx.fillStyle='#fff0a8';ctx.fillRect(0,0,w,h);ctx.restore();}
+  }
   if(im){
    const scale=Math.min(w/im.width,h/im.height),iw=im.width*scale,ih=im.height*scale;
    const travel=(w+iw)/2;
    const x=(w-iw)/2+direction*travel*(1-enter-exit*exit);
-   ctx.save();ctx.globalAlpha=visibility*.65;ctx.translate(x+iw/2,(h-ih)/2);
+   ctx.save();ctx.globalAlpha=visibility*(golden?.89:.65);ctx.translate(x+iw/2,(h-ih)/2);
    if(rightSide&&this.id!=='powerduk')ctx.scale(-1,1);
    const illustration=this.fadedCutin(im);
    if(golden){
@@ -137,18 +152,18 @@ export class CombatEffects{
     const overlay=layer.getContext('2d');
     overlay.clearRect(0,0,width,height);
     overlay.drawImage(illustration,0,0,width,height);
-    const sweep=(age*1.9%1)*1.6-.3;
+    const sweep=(age*1.55%1)*1.8-.4;
     const shimmer=overlay.createLinearGradient(width*(sweep-.55),0,width*(sweep+.55),height);
     const character=superStyles[this.id]||superStyles.hamo;
     shimmer.addColorStop(0,character.main+'00');
     shimmer.addColorStop(.23,character.main+'8c');
-    shimmer.addColorStop(.43,'#ffd14bc4');
+    shimmer.addColorStop(.34,'#ffb819e0');
     shimmer.addColorStop(.51,'#fff6c5f5');
-    shimmer.addColorStop(.59,'#ffb529a8');
+    shimmer.addColorStop(.66,'#ffbe29db');
     shimmer.addColorStop(.8,character.edge+'91');
     shimmer.addColorStop(1,character.main+'00');
     overlay.globalCompositeOperation='source-atop';
-    overlay.globalAlpha=.45+.19*Math.sin(age*19)**2;
+    overlay.globalAlpha=.68+.28*Math.sin(age*15)**2;
     overlay.fillStyle=shimmer;overlay.fillRect(0,0,width,height);
     overlay.globalAlpha=1;
     overlay.globalCompositeOperation='source-over';
