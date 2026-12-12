@@ -144,6 +144,12 @@ export class Artwork {
    if(medal){
     ctx.save();ctx.filter=this.masterOutfits[id]==='gold'?'none':'grayscale(1) brightness(1.12)';
     ctx.translate((anchorX-.5)*r.w*scale,-(1-anchorY)*r.h*scale);
+    const gold=this.masterOutfits[id]==='gold';
+    ctx.fillStyle=gold?'#e4ad37':'#afc4d6';
+    ctx.strokeStyle=gold?'#8c5415':'#597087';ctx.lineWidth=size*.055;
+    ctx.beginPath();ctx.moveTo(-size*.41,-size*.87);ctx.lineTo(-size*.19,-size*.94);
+    ctx.lineTo(0,-size*.56);ctx.lineTo(size*.19,-size*.94);ctx.lineTo(size*.41,-size*.87);
+    ctx.lineTo(size*.09,-size*.30);ctx.lineTo(-size*.09,-size*.30);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.drawImage(medal,-size/2,-size/2,size,size);ctx.restore();
    }
   }

@@ -6,7 +6,7 @@ import {VictoryEnding} from './ending.js?v=deathmatch-ending';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork} from './art.js?v=gold-relief';
+import {Artwork} from './art.js?v=reward-ribbon';
 import {Sound} from './audio.js?v=master-rewards';
 import {CombatEffects} from './effects.js?v=mastery-seal';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
@@ -727,16 +727,20 @@ function appendStoryRewards(list){
    panel.append(epilogue);
   }
  }
+ list.append(panel);
+ const shared=document.createElement('li'),sharedTitle=document.createElement('h3');
+ sharedTitle.textContent='공통 연출 설정';shared.append(sharedTitle);
+ const help=document.createElement('p');help.textContent='트로피는 스테이지 진입 화면에, 황금동상과 꽃가루는 황금 배지를 획득한 코트의 경기 중에 표시됩니다.';shared.append(help);
  if(heroes.some(id=>saved.masterRoutes[id])){
-  rewardToggle(panel,'트로피 · 황금동상 · 꽃가루',rewardOptions,'trophy',()=>{});
+  rewardToggle(shared,'트로피 · 황금동상 · 꽃가루',rewardOptions,'trophy',()=>{});
  }else{
-  const p=document.createElement('p');p.append(rewardStatus('트로피 연출',false),' 스토리 스테이지에서 황금 배지 획득');panel.append(p);
+  const p=document.createElement('p');p.append(rewardStatus('트로피 연출',false),' 스토리 스테이지에서 황금 배지 획득');shared.append(p);
  }
- if(masterTitleUnlocked(saved))rewardToggle(panel,'여섯 친구의 타이틀 테마',rewardOptions,'title',()=>{
+ if(masterTitleUnlocked(saved))rewardToggle(shared,'여섯 친구의 타이틀 테마',rewardOptions,'title',()=>{
   if(screen==='title')sound.playTitle(rewardOptions.title);
  });
  else{
-  const p=document.createElement('p');p.append(rewardStatus('타이틀 테마',false),' 여섯 캐릭터 모두 난이도 5 완주');panel.append(p);
+  const p=document.createElement('p');p.append(rewardStatus('타이틀 테마',false),' 여섯 캐릭터 모두 난이도 5 완주');shared.append(p);
  }
  const ballLabel=document.createElement('label');ballLabel.textContent='배구공 디자인 ';
  const ballSelect=document.createElement('select');
@@ -747,8 +751,8 @@ function appendStoryRewards(list){
  }
  ballSelect.value=rewardOptions.ball;
  ballSelect.onchange=()=>{rewardOptions.ball=ballSelect.value;syncStoryRewards();saveRewardOptions();};
- ballLabel.append(ballSelect);panel.append(ballLabel);
- list.append(panel);
+ ballLabel.append(ballSelect);shared.append(ballLabel);
+ list.append(shared);
 }
 const rewardOptions={outfits:{},gold:{},title:false,trophy:false,ball:'default'};
 try{
