@@ -32,7 +32,10 @@ figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:.8
 .media-art-preview{position:relative;margin:1rem 0}
 .media-art-preview canvas[hidden]{display:none}.media-art-preview canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:.8rem}
 .media-art-preview button{display:block;margin:0 0 .65rem;border:1px solid #287278;border-radius:1rem;padding:.45rem .85rem;background:#fff9ed;color:#195b61;font:1.1rem Jua,sans-serif;cursor:pointer}
-#race-demo iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:.8rem}.media-art-preview [hidden]{display:none}#super-demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}#super-demo iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:.8rem}#super-demo figcaption{font-family:Jua,sans-serif}</style>
+#race-demo iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:.8rem}.media-art-preview [hidden]{display:none}#super-demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}#super-demo iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:.8rem}#super-demo figcaption{font-family:Jua,sans-serif} .reward-collection-heading{margin-top:1.6rem}
+.reward-metal-2 img{filter:sepia(1) saturate(1.65) hue-rotate(350deg) brightness(.76)}
+.reward-metal-3 img{filter:grayscale(1) brightness(1.12)}
+</style>
 </head>
 <body>
 <header class="hero">
@@ -60,9 +63,15 @@ figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:.8
 <article><h3>진주 한 바퀴</h3><p class="intro-copy"><span>캐릭터끼리 주고받는 경기 전 대화를 보고 다섯 코트에 도전하세요. 컴퓨터와 한 판을 겨루거나,<br>PC나 휴대폰 한 대로 친구와 함께 플레이할 수도 있습니다.</span></p></article>
 <article><h3>스파이크와 초필살기 반격</h3><p class="intro-copy"><span>공중에서 어느 방향으로 공격하느냐에 따라 궤적이 달라집니다.</span><span>게이지를 채우면 캐릭터별 초필살기를 쓸 수 있고,<br>상대가 쏜 초필살기는 타이밍을 맞춰 반격할 수 있습니다.</span></p></article>
 <article><h3>아이템 룰렛과 데스매치</h3><p class="intro-copy"><span>코트 아이템을 모아 룰렛을 돌리고,<br>공격 버튼으로 멈춰 가속이나 결빙 같은 효과를 노리세요. 일반 배구에서는 룰렛을 켜고 끌 수 있습니다.</span><span>데스매치는 체력으로 승부하는 해금 모드입니다.</span></p></article>
-<article><h3>클리어하고 모으는 보상</h3><p>스테이지를 클리어해 배지와 트로피를 모으고,<br>획득한 트로피를 코트마다 골라 전시하세요.</p><p class="intro-copy"><span>여섯 캐릭터 모두로 스토리를 완주하면 난이도에 따라 옥·에메랄드·다이아몬드 단체 트로피가 열립니다.</span><span>캐릭터별 후일담 일러스트는 난이도 3 이상 완주 후 PNG로 저장할 수 있습니다.</span><span>여섯 캐릭터로 난이도 5를 완주하면 특별 타이틀 테마도 열립니다.</span></p></article>
+<article><h3>클리어하고 모으는 보상</h3><p>스테이지를 클리어해 배지와 트로피를 모으고,<br>획득한 트로피를 코트마다 골라 전시하세요.</p><p class="intro-copy"><span>난이도 3·4·5에서 스테이지를 이기면 각각 동·은·금 메달과 트로피를 얻습니다.</span><span>여섯 캐릭터 모두로 스토리를 완주하면 난이도에 따라 옥·에메랄드·다이아몬드 단체 트로피와 메달도 열립니다.</span><span>캐릭터별 후일담 일러스트는 난이도 3 이상 완주 후 PNG로 저장할 수 있습니다.</span><span>여섯 캐릭터로 난이도 5를 완주하면 특별 타이틀 테마도 열립니다.</span></p></article>
 </div></section>
 <section aria-labelledby="super-reel"><h2 id="super-reel">일반 초필살기와 황금 초필살기</h2><p class="intro-copy"><span>같은 공북문 코트에서 하모의 초필살기를 비교해 보세요.</span><span>두 버전 모두 랠리 후 발동합니다.</span><span>황금 초필살기는 금빛 아우라와 유리 파쇄 연출이 이어집니다.</span></p><figure class="media-art-preview"><button id="super-play" type="button">초필살기 비교 데모 재생</button><div id="super-demo"></div></figure></section><section aria-labelledby="reward-gallery"><h2 id="reward-gallery">코트에 빛나는 완주 보상</h2>
+<h3>스테이지를 이겨 모으는 동·은·금</h3>
+<p class="intro-copy"><span>스토리에서 스테이지를 이기면 선택한 캐릭터와 코트의 클리어 기록이 쌓입니다.</span><span>난이도 3은 동,<br>난이도 4는 은,<br>난이도 5는 금 메달과 트로피를 획득합니다.</span><span>아래는 아요 보상 예시입니다. 획득한 트로피는 코트마다 선택해 전시할 수 있습니다.</span></p>
+<div class="reward-gallery"><figure class="reward-metal-2"><img class="reward-trophy" loading="lazy" src="../assets/brand/trophy-ayo.webp" alt="동 트로피 예시"><img class="reward-medal" loading="lazy" src="../assets/brand/medal-ayo.webp" alt="동 메달 예시"><figcaption>동 메달 · 트로피<br>난이도 3 이상 승리</figcaption></figure>
+<figure class="reward-metal-3"><img class="reward-trophy" loading="lazy" src="../assets/brand/trophy-ayo.webp" alt="은 트로피 예시"><img class="reward-medal" loading="lazy" src="../assets/brand/medal-ayo.webp" alt="은 메달 예시"><figcaption>은 메달 · 트로피<br>난이도 4 이상 승리</figcaption></figure>
+<figure class="reward-metal-4"><img class="reward-trophy" loading="lazy" src="../assets/brand/trophy-ayo.webp" alt="금 트로피 예시"><img class="reward-medal" loading="lazy" src="../assets/brand/medal-ayo.webp" alt="금 메달 예시"><figcaption>금 메달 · 트로피<br>난이도 5 이상 승리</figcaption></figure></div>
+<h3 class="reward-collection-heading">여섯 캐릭터 전원 완주 보상</h3>
 <p class="intro-copy"><span>여섯 캐릭터로 진주의 다섯 코트를 모두 클리어하면 난이도에 따라 단체 트로피와 메달을 얻습니다.</span><span>메달은 캐릭터에게 착용하고,<br>트로피는 코트에 골라 전시할 수 있습니다.</span><span>에메랄드·다이아몬드 단체 트로피와 황금 트로피에는 코트에서 빛이 지나갑니다.</span></p>
 <div class="reward-gallery"><figure><img class="reward-trophy" loading="lazy" src="../assets/brand/collection-trophy-5.webp" alt="옥 단체 트로피"><img class="reward-medal" loading="lazy" src="../assets/brand/collection-medal-5.webp" alt="옥 메달"><figcaption>옥<br>난이도 3 이상 완주</figcaption></figure>
 <figure><img class="reward-trophy" loading="lazy" src="../assets/brand/collection-trophy-6.webp" alt="에메랄드 단체 트로피"><img class="reward-medal" loading="lazy" src="../assets/brand/collection-medal-6.webp" alt="에메랄드 메달"><figcaption>에메랄드<br>난이도 4 이상 완주</figcaption></figure>
