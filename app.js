@@ -6,7 +6,7 @@ import {VictoryEnding} from './ending.js?v=deathmatch-ending';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork} from './art.js?v=reward-ribbon';
+import {Artwork} from './art.js?v=medal-neck';
 import {Sound} from './audio.js?v=master-rewards';
 import {CombatEffects} from './effects.js?v=mastery-seal';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);

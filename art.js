@@ -1,7 +1,11 @@
 import {superStyles} from './effects.js?v=mastery-seal';
 const badgeAnchors={
- hamo:[.32,.45],ayo:[.65,.46],nongae:[.46,.55],
- oso:[.64,.48],powerduk:[.43,.79],kimsimin:[.61,.55]
+ hamo:[[.59,.59],[.60,.59],[.60,.54],[.57,.57],[.66,.72],[.56,.55]],
+ ayo:[[.46,.66],[.44,.66],[.49,.62],[.40,.59],[.39,.72],[.46,.63]],
+ nongae:[[.48,.49],[.45,.48],[.55,.49],[.48,.48],[.42,.63],[.53,.49]],
+ oso:[[.57,.63],[.57,.63],[.57,.62],[.51,.59],[.54,.71],[.53,.58]],
+ kimsimin:[[.47,.56],[.43,.56],[.49,.56],[.46,.51],[.46,.72],[.49,.57]],
+ powerduk:{left:[.32,.75],right:[.69,.75]}
 };
 import {characters} from './story.js?v=20261207-web-r29';
 export class Artwork {
@@ -139,17 +143,21 @@ export class Artwork {
    64:'sepia(.74) saturate(2.5) hue-rotate(55deg)'
   })[effectTint]||(dim?'saturate(.75) brightness(.9)':'none');ctx.translate(x,y+bob);if(rotation){ctx.translate(0,-height*.5);ctx.rotate(rotation);ctx.translate(0,height*.5)}ctx.rotate(tilt);ctx.scale(flip*squash,1/squash);ctx.drawImage(im,r.x,r.y,r.w,r.h,-r.w*scale/2,-r.h*scale,r.w*scale,r.h*scale);
   if(!statue&&this.masterOutfits?.[id]){
-   const [anchorX,anchorY]=badgeAnchors[id],size=Math.max(8,height*.14);
+   const anchors=badgeAnchors[id];
+   const [anchorX,anchorY]=direction?anchors[direction]:anchors[run>=0?1:Math.min(frame,anchors.length-1)];
+   const size=Math.max(7,height*(direction?.105:.12));
    const medal=this.images.get('assets/brand/medal-'+id+'.webp');
    if(medal){
     ctx.save();ctx.filter=this.masterOutfits[id]==='gold'?'none':'grayscale(1) brightness(1.12)';
-    ctx.translate((anchorX-.5)*r.w*scale,-(1-anchorY)*r.h*scale);
+    ctx.translate((anchorX-.5)*r.w*scale,-(1-anchorY)*r.h*scale+(direction?0:size*.70));
     const gold=this.masterOutfits[id]==='gold';
     ctx.fillStyle=gold?'#e4ad37':'#afc4d6';
     ctx.strokeStyle=gold?'#8c5415':'#597087';ctx.lineWidth=size*.055;
-    ctx.beginPath();ctx.moveTo(-size*.41,-size*.87);ctx.lineTo(-size*.19,-size*.94);
-    ctx.lineTo(0,-size*.56);ctx.lineTo(size*.19,-size*.94);ctx.lineTo(size*.41,-size*.87);
-    ctx.lineTo(size*.09,-size*.30);ctx.lineTo(-size*.09,-size*.30);ctx.closePath();ctx.fill();ctx.stroke();
+    if(!direction){
+     ctx.beginPath();ctx.moveTo(-size*.41,-size*.72);ctx.lineTo(-size*.19,-size*.78);
+     ctx.lineTo(0,-size*.49);ctx.lineTo(size*.19,-size*.78);ctx.lineTo(size*.41,-size*.72);
+     ctx.lineTo(size*.09,-size*.29);ctx.lineTo(-size*.09,-size*.29);ctx.closePath();ctx.fill();ctx.stroke();
+    }
     ctx.drawImage(medal,-size/2,-size/2,size,size);ctx.restore();
    }
   }
