@@ -48,9 +48,44 @@ export class Sound {
  setEffects(on){this.effectsEnabled=on;this.syncSurf();if(!on)this.stopVoices()}
  syncSurf(){if(!this.paused&&this.effectsEnabled&&this.effectsLevel>0&&this.track==='title')this.surf.play().catch(()=>{});else this.surf.pause()}
  tone(freq=440,duration=.08,volume=.025){if(!this.effectsEnabled||!this.ctx||this.ctx.state!=='running')return;const o=this.ctx.createOscillator(),g=this.ctx.createGain(),t=this.ctx.currentTime;o.type='sine';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*.72,t+duration);g.gain.setValueAtTime(volume*1.26*this.effectsLevel,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g);g.connect(this.ctx.destination);o.start(t);o.stop(t+duration);o.onended=()=>{o.disconnect();g.disconnect()}}
- async clip(file,volume=.6){if(!this.effectsEnabled||!this.ctx||this.ctx.state!=='running')return;const ctx=this.ctx;try{if(!this.buffers.has(file))this.buffers.set(file,fetch('assets/audio/'+file+'.wav').then(r=>{if(!r.ok)throw Error(file);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).catch(()=>null));const buffer=await this.buffers.get(file);if(!buffer||!this.effectsEnabled)return;const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=volume*1.26*this.effectsLevel;source.connect(gain);gain.connect(ctx.destination);source.start();this.active.add(source);source.onended=()=>{this.active.delete(source);source.disconnect();gain.disconnect()}}catch{}}
+ async clip(file,volume=.6,harmony=false){
+  if(!this.effectsEnabled||!this.ctx||this.ctx.state!=='running')return;
+  const ctx=this.ctx;
+  try{
+   if(!this.buffers.has(file))this.buffers.set(file,fetch('assets/audio/'+file+'.wav').then(r=>{if(!r.ok)throw Error(file);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).catch(()=>null));
+   const buffer=await this.buffers.get(file);
+   if(!buffer||!this.effectsEnabled)return;
+   const output=ctx.createGain();
+   output.gain.value=volume*1.26*this.effectsLevel;
+   output.connect(ctx.destination);
+   let remaining=harmony?2:1;
+   const voices=harmony?[[0,-14,-.24,.79],[.026,-315,.28,.54]]:[[0,0,0,1]];
+   const now=ctx.currentTime;
+   for(const [offset,cents,pan,level] of voices){
+    const source=ctx.createBufferSource(),gain=ctx.createGain();
+    const stereo=harmony?ctx.createStereoPanner():null;
+    source.buffer=buffer;source.detune.value=cents;gain.gain.value=level;
+    source.connect(gain);
+    if(stereo){stereo.pan.value=pan;gain.connect(stereo);stereo.connect(output)}else gain.connect(output);
+    const echoes=[];
+    if(harmony)for(const [time,volume,side] of [[.077,.24,-.6],[.139,.14,.6],[.235,.07,-.35]]){
+     const delay=ctx.createDelay(.3),wet=ctx.createGain(),space=ctx.createStereoPanner();
+     delay.delayTime.value=time;wet.gain.value=volume;space.pan.value=side;
+     gain.connect(delay);delay.connect(wet);wet.connect(space);space.connect(output);
+     echoes.push(delay,wet,space);
+    }
+    this.active.add(source);
+    source.onended=()=>{
+     this.active.delete(source);source.disconnect();
+     const release=()=>{gain.disconnect();stereo?.disconnect();for(const node of echoes)node.disconnect();if(--remaining===0)output.disconnect()};
+     if(harmony)setTimeout(release,250);else release();
+    };
+    source.start(now+offset);
+   }
+  }catch{}
+ }
  stopVoices(){for(const s of this.active)try{s.stop()}catch{}this.active.clear()}
- phase(phase,id){if(!phase)return;const files={1:'se_freeze_thunder_screen_shake',2:'se_cutin_slam_whoosh',3:'se_fire_ignite',4:'se_fire_shot_launch',5:'se_counter_clash',6:'se_big_explosion',7:'se_knockback_bounce',8:'se_knockdown'};if(files[phase])this.clip(files[phase],phase===6?.55:.45);if(phase===2&&['hamo','ayo','nongae','oso','powerduk','kimsimin'].includes(id))this.clip(id==='powerduk'?'vc_powerduk_coin_rush':'vc_'+id+'_super_call',.75)}
+ phase(phase,id,golden=false){if(!phase)return;const files={1:'se_freeze_thunder_screen_shake',2:'se_cutin_slam_whoosh',3:'se_fire_ignite',4:'se_fire_shot_launch',5:'se_counter_clash',6:'se_big_explosion',7:'se_knockback_bounce',8:'se_knockdown'};if(files[phase])this.clip(files[phase],phase===6?.55:.45);if(phase===2&&['hamo','ayo','nongae','oso','powerduk','kimsimin'].includes(id))this.clip(id==='powerduk'?'vc_powerduk_coin_rush':'vc_'+id+'_super_call',.75,golden)}
  praise(){for(const [delay,freq]of [[0,784],[90,988],[190,1319]])setTimeout(()=>this.tone(freq,.20,.065),delay)}
  playCue(notes){
   if(!this.effectsEnabled||this.ctx?.state!=='running')return;
