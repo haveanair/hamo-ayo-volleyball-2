@@ -6,7 +6,7 @@ import {VictoryEnding} from './ending.js?v=deathmatch-ending';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork,trophyFinish,defaultMedalPositions} from './art.js?v=qa-medal-defaults';
+import {Artwork,trophyFinish,defaultMedalPositions} from './art.js?v=reward-preview';
 import {Sound} from './audio.js?v=master-rewards';
 import {CombatEffects} from './effects.js?v=mastery-seal';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
@@ -667,6 +667,49 @@ function stageMedal(index,rank){
  }
  return medal;
 }
+function showRewardPreview(id,index,rank){
+ const dialog=$('medal-detail'),court=$('reward-preview-stage'),canvas=$('reward-preview-scene');
+ const ctx=canvas.getContext('2d'),image=$('reward-preview-image');
+ const modeButtons=[...dialog.querySelectorAll('[data-preview-kind]')];
+ const rankButtons=[...dialog.querySelectorAll('[data-preview-rank]')];
+ const labels={2:'동',3:'은',4:'금'};
+ let kind='medal';
+ court.replaceChildren(...stages.map((stage,i)=>new Option((i+1)+' · '+stage.court,i)));
+ court.value=index;
+ function render(){
+  const stage=Number(court.value),earned=stageBadgeRank(id,stage);
+  const subject=kind==='medal'?id:stages[stage].opponent;
+  const w=canvas.width,h=canvas.height;
+  $('medal-detail-title').textContent=characters[id].name+' · 보상 미리보기';
+  for(const button of modeButtons)button.setAttribute('aria-pressed',button.dataset.previewKind===kind);
+  for(const button of rankButtons){
+   const value=Number(button.dataset.previewRank);
+   button.setAttribute('aria-pressed',value===rank);
+   button.replaceChildren(labels[value]+' · 난이도 '+(value+1),rewardStatus('',earned>=value));
+  }
+  ctx.clearRect(0,0,w,h);
+  if(kind==='medal'){
+   art.actor(ctx,id,w/2,h*.94,Math.min(h*.83/art.actorScale(id),w*.78/art.actorAspect(id)),0,
+    {facing:id==='powerduk'?-1:characters[id].base||1,medalRank:rank});
+  }else{
+   const background=art.images.get('assets/courts/stage-'+(stage+1)+'.webp');
+   const scale=Math.max(w/background.width,h/background.height);
+   const width=background.width*scale,height=background.height*scale;
+   ctx.drawImage(background,(w-width)/2,(h-height)/2,width,height);
+   art.trophy(ctx,subject,w,h,undefined,-1,Infinity,rank);
+  }
+  const label=labels[rank]+(kind==='medal'?'메달':' 트로피');
+  image.src='assets/brand/'+kind+'-'+subject+'.webp';
+  image.alt=characters[subject].name+' '+label;
+  image.style.filter=trophyFinish[rank];
+  canvas.setAttribute('aria-label',image.alt+' 적용 모습');
+ }
+ court.onchange=render;
+ for(const button of modeButtons)button.onclick=()=>{kind=button.dataset.previewKind;render()};
+ for(const button of rankButtons)button.onclick=()=>{rank=Number(button.dataset.previewRank);render()};
+ render();
+ dialog.showModal();
+}
 function attachStageMedals(card,id){
  const medals=document.createElement('span');medals.className='character-stage-medals';
  for(let index=0;index<5;index++){
@@ -769,15 +812,13 @@ function appendStoryRewards(list){
    badge.type='button';
    badge.className='gold-stage-badge';
    badge.append(stageMedal(i,stageBadgeRank(id,i)),(i+1)+'스테이지 '+mark+' 메달');
-   badge.onclick=()=>{
-    $('medal-detail-title').textContent=(i+1)+'스테이지 '+mark+' 메달';
-    $('medal-detail-name').textContent=characters[stages[i].opponent].name+' · '+stages[i].court;
-    $('medal-detail-art').replaceChildren(stageMedal(i,stageBadgeRank(id,i)));
-    $('medal-detail').showModal();
-   };
+   badge.onclick=()=>showRewardPreview(id,i,stageBadgeRank(id,i));
    row.append(badge);
   }
-  group.append(heading,row);
+  const preview=document.createElement('button');
+  preview.type='button';preview.textContent='메달·트로피 미리보기';
+  preview.onclick=()=>showRewardPreview(id,0,2);
+  group.append(heading,row,preview);
   const next=document.createElement('p');
   const nextGold=marks.findIndex(mark=>mark!=='황금');
   next.textContent=nextGold<0?'난이도 5 완주 · 우승 보상 획득':

@@ -644,7 +644,12 @@ body[data-screen=selection] #selection.selection-view #selection-home {
 #reward-popup-list {margin:.55rem 0 1rem;text-align:left;}
 #reward-popup-list li {padding:.45rem .3rem;}
 #reward-popup form button {min-width:7rem;}
-#medal-detail {width:min(26rem,92vw);text-align:center;}
-#medal-detail-art {display:grid;place-items:center;margin:1rem auto;}
-#medal-detail-art .gold-stage-medal {width:min(52vw,34dvh,240px);}
+#medal-detail {width:min(40rem,94vw);max-height:90dvh;overflow:auto;text-align:center;}
+.reward-preview-controls {display:flex;justify-content:center;gap:.4rem;margin-block:.65rem;}
+.reward-preview-controls button[aria-pressed="true"] {outline:2px solid #90571c;background:#f5dda8;}
+.reward-preview-grades button {flex:1;min-width:0;padding-inline:.15rem;font-size:clamp(.72rem,3vw,1rem);}
+.reward-preview-grades button span {display:block;}
+.reward-preview-art {display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);align-items:center;gap:.6rem;margin-block:.75rem;}
+.reward-preview-art canvas {width:100%;height:auto;background:#efe9da;border-radius:.6rem;}
+.reward-preview-art img {width:100%;height:auto;max-height:28dvh;object-fit:contain;}
 #challenge-list button.gold-stage-badge {padding:.25em .45em;background:#fff9e9;border:1px solid #d6b67b;}

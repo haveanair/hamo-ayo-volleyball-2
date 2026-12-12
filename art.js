@@ -139,7 +139,7 @@ export class Artwork {
 
  actorAspect(id){const meta=id==='powerduk'?this.frames[id].left:this.frames[id],r=meta.frames[0];return this.actorScale(id)*(id==='hamo'?r.w*.61/255:id==='ayo'?r.w*.61/275:r.w/r.h)}
  actorScale(id){return id==='kimsimin'?1.42:id==='nongae'?1.15:1}
- actor(ctx,id,x,y,height,frame=0,{facing=1,alpha=1,bob=0,tilt=0,squash=1,dim=false,run=-1,rotation=0,flash=0,effectTint=0,statue=false}={}){
+ actor(ctx,id,x,y,height,frame=0,{facing=1,alpha=1,bob=0,tilt=0,squash=1,dim=false,run=-1,rotation=0,flash=0,effectTint=0,statue=false,medalRank=0}={}){
   const original=this.frames[id];if(!original)return;height*=this.actorScale(id);const now=performance.now()/1000,seed=[...id].reduce((n,c)=>n+c.charCodeAt(0),0),resting=frame===0&&run<0,direction=id==='powerduk'?(facing>0?'right':'left'):null,base=direction?original[direction]||original.left:original;
   let meta=run>=0&&original.run?original.run:base;let selected=run>=0&&original.run?run%meta.frames.length:Math.min(frame,meta.frames.length-1);
   const blinkPeriod=3.7+(seed%13)*.13,blink=!statue&&(now+seed*.017)%blinkPeriod>blinkPeriod-.13;
@@ -155,7 +155,7 @@ export class Artwork {
    32:'sepia(.60) saturate(2.4) hue-rotate(323deg)',
    64:'sepia(.74) saturate(2.5) hue-rotate(55deg)'
   })[effectTint]||(dim?'saturate(.75) brightness(.9)':'none');ctx.translate(x,y+bob);if(rotation){ctx.translate(0,-height*.5);ctx.rotate(rotation);ctx.translate(0,height*.5)}ctx.rotate(tilt);ctx.scale(flip*squash,1/squash);ctx.drawImage(im,r.x,r.y,r.w,r.h,-r.w*scale/2,-r.h*scale,r.w*scale,r.h*scale);
-  if(!statue&&this.masterOutfits?.[id]){
+  if(!statue&&(medalRank||this.masterOutfits?.[id])){
    const anchorKey=direction??(run>=0?'run'+selected:String(frame));
    const savedPosition=this.medalPositions?.[id]??defaultMedalPositions[id],position=savedPosition?.[anchorKey];
    const [anchorX,anchorY]=savedPosition?.offset?this.medalAnchor(id,anchorKey):position?.center??position??this.medalAnchor(id,anchorKey);
@@ -163,11 +163,11 @@ export class Artwork {
    const size=Math.max(7,height*(direction?.105:.12));
    const medal=this.images.get('assets/brand/medal-'+id+'.webp');
    if(medal){
-    ctx.save();ctx.filter=this.masterOutfits[id]==='gold'?'none':'grayscale(1) brightness(1.12)';
+    ctx.save();ctx.filter=trophyFinish[medalRank||(this.masterOutfits[id]==='gold'?4:3)];
     const reference=direction?original.left.frames[0]:original.frames[0];
     ctx.translate((anchorX-.5)*r.w*scale+offsetX*(direction==='right'?-1:1)*reference.w*baseScale,
      -(1-anchorY)*r.h*scale+offsetY*reference.h*baseScale+(direction||position?.center&&!savedPosition?.offset?0:size*.70));
-    const gold=this.masterOutfits[id]==='gold';
+    const gold=(medalRank|| (this.masterOutfits[id]==='gold'?4:3))===4;
     ctx.fillStyle=gold?'#e4ad37':'#afc4d6';
     ctx.strokeStyle=gold?'#8c5415':'#597087';ctx.lineWidth=size*.055;
     if(!direction){
