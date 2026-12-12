@@ -1,8 +1,9 @@
 import {CombatEffects} from '../effects.js';
 import {vibrationPatterns} from '../vibration-patterns.js';
-import {Artwork} from '../art.js?v=counter-entrance';
+import {Artwork} from '../art.js?v=master-rewards';
+import {masterRewardsUnlocked} from '../progression.js?v=master-rewards';
 import {Sound} from '../audio.js?v=collectible-cues';
-import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../progression.js?v=unlock-rules';
+import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../progression.js?v=master-rewards';
 
 const games=[
  ['하모와 아요 · 연속 토스','하모와 아요가 번갈아 공을 받아요. 공이 내려올 때 토스 버튼을 누르세요. 좌우로 움직여 공을 받습니다. 1인용에서는 하모를 조작하고 아요는 자동으로 받아요. 각 스테이지에서 토스 5회 성공이 목표이며, 다섯 번째는 파워 잔상볼입니다. 놓치면 기회 하나를 잃습니다.'],
@@ -353,6 +354,11 @@ const runnerDepth=[16,8,0,-8,-16];
 function launch(){
  if(!art.ready||!hasMode(mode,selection.difficulty))return;
  if(mode===3)pickupSound.unlock();
+ try{
+  const options=JSON.parse(localStorage.getItem('hamo-ayo.reward-options')||'{}');
+  art.masterOutfits=Object.fromEntries(actors.concat('ayo').map(id=>[id,
+   options.outfits?.[id]&&unlocks.hardRoutes[id]?(masterRewardsUnlocked(unlocks,id)?'gold':'silver'):null]));
+ }catch{}
  const now=practiceTime();
  const lives=mode>=3?5:3;
  g={tossPair:mode<=1&&selection.players==='two',hard:selection.difficulty!=='basic',
@@ -403,7 +409,8 @@ function nextRound(now){
  }
  else if(mode===3){
   shotCore.practice(lesson.x,0,3,lesson.feed,lesson.vx);
-  g.coins=planShotCoins(lesson);
+  const plan=planShotCoins(lesson);
+  g.coins=plan.coins;g.demoShot=plan;g.demoShotTick=0;
  }
  else if(mode===2){
   const variant=g.diveSaves%3;
@@ -621,11 +628,11 @@ function planShotCoins(lesson){
   for(let tick=0;tick<18&&shotGuideCore.get(2,0)===1;tick++){
    shotGuideCore.shot_target_probe(lesson.direction,216,216,127);
    const coins=sampleShotCoins(shotGuideCore);
-   if(coins.length)return coins;
+   if(coins.length)return {coins,jumpAt:delay,attackAt:delay+tick+1};
    shotGuideCore.step(0,0);
   }
  }
- return [];
+ return {coins:[],jumpAt:0,attackAt:1};
 }
 function sampleShotCoins(engine){
   const samples=[];
@@ -730,10 +737,14 @@ function update(now){
    if(mode===2)a=[1,2].find(direction=>shotCore.receive_probe(direction,2)===0)??move;
    if(mode===2&&shotCore.receive_probe(a,2)===0)a|=16;
    if(mode===3){
-    const direction=g.packet.lesson.direction;
-    a=previousState===0?4:direction|(shotCore.receive_probe(direction,3)===0?16:0);
+    const tick=g.demoShotTick++,direction=g.packet.lesson.direction;
+    a=tick===g.demoShot.jumpAt?4:tick<g.demoShot.attackAt?0:
+     direction|(tick===g.demoShot.attackAt?16:0);
    }
-   if(mode===4)a=shotCore.counter_probe(0)===0?16:shotCore.counter_probe(4)>=0?4:move;
+   if(mode===4){
+    const strike=shotCore.counter_probe(0),jump=shotCore.counter_probe(4);
+    a=strike===0?16:jump>=0?4:move;
+   }
   }
   if(mode===2&&g.queuedDive){
    const {direction,expires}=g.queuedDive;

@@ -1,4 +1,4 @@
-import {superStyles} from './effects.js?v=20261208-cutin-fade';
+import {superStyles} from './effects.js?v=master-rewards';
 import {characters} from './story.js?v=20261207-web-r29';
 export class Artwork {
  constructor(){this.images=new Map();this.frames={};this.ready=false;this.dronePoints=new Map();this.layers=[];this.camera={x:0,y:0,time:0,stage:-1};}
@@ -133,7 +133,15 @@ export class Artwork {
    16:'sepia(.75) saturate(2.1) hue-rotate(132deg) brightness(1.15)',
    32:'sepia(.60) saturate(2.4) hue-rotate(323deg)',
    64:'sepia(.74) saturate(2.5) hue-rotate(55deg)'
-  })[effectTint]||(dim?'saturate(.75) brightness(.9)':'none');ctx.translate(x,y+bob);if(rotation){ctx.translate(0,-height*.5);ctx.rotate(rotation);ctx.translate(0,height*.5)}ctx.rotate(tilt);ctx.scale(flip*squash,1/squash);ctx.drawImage(im,r.x,r.y,r.w,r.h,-r.w*scale/2,-r.h*scale,r.w*scale,r.h*scale);ctx.restore();
+  })[effectTint]||(dim?'saturate(.75) brightness(.9)':'none');ctx.translate(x,y+bob);if(rotation){ctx.translate(0,-height*.5);ctx.rotate(rotation);ctx.translate(0,height*.5)}ctx.rotate(tilt);ctx.scale(flip*squash,1/squash);ctx.drawImage(im,r.x,r.y,r.w,r.h,-r.w*scale/2,-r.h*scale,r.w*scale,r.h*scale);
+  if(this.masterOutfits?.[id]){
+   const size=Math.max(6,height*.105);
+   ctx.save();ctx.filter='none';ctx.translate(r.w*scale*.20,-r.h*scale*.45);
+   ctx.fillStyle='#963746';ctx.fillRect(-size*.46,0,size*.92,size);
+   ctx.beginPath();ctx.arc(0,0,size*.58,0,Math.PI*2);ctx.fillStyle=this.masterOutfits[id]==='gold'?'#ffd474':'#dce7ef';ctx.fill();
+   ctx.strokeStyle='#75461c';ctx.lineWidth=Math.max(1,size*.09);ctx.stroke();ctx.restore();
+  }
+  ctx.restore();
  }
  icon(canvas,id){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,original=this.frames[id],meta=id==='powerduk'?original.left:original,im=this.images.get('assets/characters/'+meta.file),r=meta.frames[0];c.clearRect(0,0,w,h);if(!im)return;const fraction={hamo:.61,ayo:.66,oso:.68,nongae:.48,kimsimin:.56,powerduk:1}[id],rh=r.h*fraction,rw=r.w;const sx=r.x+(r.w-rw)/2,sy=r.y;const scale=Math.min(w*.94/rw,h*.94/rh);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(im,sx,sy,rw,rh,(w-rw*scale)/2,(h-rh*scale)/2,rw*scale,rh*scale)}
  portrait(canvas,id,time=0,frame=0,facing=1){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;c.clearRect(0,0,w,h);canvas.dataset.character=id;this.actor(c,id,w/2,h*.94,Math.min(h*.84,h*.90/this.actorScale(id)),frame,{facing,bob:Math.sin(time*2)*2})}
@@ -308,9 +316,9 @@ export class Artwork {
    for(let i=8;i>=1;i--)if(beat-i*.85>=0)reboundTrail.push([...this.superRicochet(core,beat-i*.85),i]);
 
   }
-  const bx=ballX/432*w,by=this.worldY(ballY,w,h),r=this.ballRadius(w,h),power=core.get(12,0)>0||phase>=3&&phase<=5,tint=superStyles[ids[phase>=3&&phase<=5?owner:lastHitter]]?.main||'#e8b05f';
+  const bx=ballX/432*w,by=this.worldY(ballY,w,h),r=this.ballRadius(w,h),power=core.get(12,0)>0||phase>=3&&phase<=5,tint=superStyles[phase>=3&&phase<=5&&effects?.masterGold?.[ids[owner]]?"gold":ids[phase>=3&&phase<=5?owner:lastHitter]]?.main||'#e8b05f';
   effects?.battlefield(ctx,w,h,time,core,v=>this.worldY(v,w,h)/h);
-  const effectId=ids[phase>=3&&phase<=5?owner:lastHitter];if(effects){let lastGhost=null;for(const p of particles){const life=Math.max(0,1-(time-p.time)/(p.super?1.35:1.2));if(!life)continue;const gx=p.x*w,gy=p.y*h;if(lastGhost&&Math.hypot(gx-lastGhost.x,gy-lastGhost.y)<r*.85)continue;ctx.save();ctx.globalAlpha=.65*Math.pow(life,.75);this.ball(ctx,gx,gy,r*(.88+.12*life),p.time*.8,p.super,tint);ctx.restore();lastGhost={x:gx,y:gy}}if(power&&phase>=3&&phase<=5){effects.projectile(ctx,bx,by,r,time,effectId,(core.get(3,0)-core.get(33,0))/432*w,this.worldY(core.get(4,0),w,h)-this.worldY(core.get(34,0),w,h));effects.aura(ctx,bx,by,r,time,effectId,true)}}
+  const effectId=phase>=3&&phase<=5&&effects?.masterGold?.[ids[owner]]?"gold":ids[phase>=3&&phase<=5?owner:lastHitter];if(effects){let lastGhost=null;for(const p of particles){const life=Math.max(0,1-(time-p.time)/(p.super?1.35:1.2));if(!life)continue;const gx=p.x*w,gy=p.y*h;if(lastGhost&&Math.hypot(gx-lastGhost.x,gy-lastGhost.y)<r*.85)continue;ctx.save();ctx.globalAlpha=.65*Math.pow(life,.75);this.ball(ctx,gx,gy,r*(.88+.12*life),p.time*.8,p.super,tint);ctx.restore();lastGhost={x:gx,y:gy}}if(power&&phase>=3&&phase<=5){effects.projectile(ctx,bx,by,r,time,effectId,(core.get(3,0)-core.get(33,0))/432*w,this.worldY(core.get(4,0),w,h)-this.worldY(core.get(34,0),w,h));effects.aura(ctx,bx,by,r,time,effectId,true)}}
   for(const [x,y,i] of reboundTrail){
    ctx.save();ctx.globalAlpha=.62*(1-i/9);ctx.filter='blur('+i*.42+'px)';
    this.ball(ctx,x/432*w,this.worldY(y,w,h),r*(1-i*.044),time*.8-i*.13,true,tint);ctx.restore();

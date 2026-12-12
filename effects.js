@@ -1,5 +1,6 @@
 import {characters} from './story.js?v=20261207-web-r15';
 export const superStyles={
+ gold:{main:'#ffc34d',edge:'#fff5c5',deep:'#a86416'},
  hamo:{main:'#55d9ff',edge:'#82efff',deep:'#2479db',type:'wave'},
  ayo:{main:'#ff832f',edge:'#ffba50',deep:'#f33545',type:'flame'},
  nongae:{main:'#58e5bc',edge:'#a3ffce',deep:'#779cfa',type:'jade'},
@@ -86,7 +87,7 @@ export class CombatEffects{
   return canvas;
  }
  screen(ctx,w,h,time,core,images){
-  const flashAge=time-this.flashAt,s=superStyles[this.id]||superStyles.hamo;
+  const golden=this.masterGold?.[this.id],flashAge=time-this.flashAt,s=superStyles[golden?'gold':this.id]||superStyles.hamo;
   if(flashAge>=0&&flashAge<.11){ctx.save();ctx.globalAlpha=(1-flashAge/.11)*.32;ctx.fillStyle=s.edge;ctx.fillRect(0,0,w,h);ctx.restore()}
   const counterAge=time-this.counterAt;if(counterAge>=0&&counterAge<1.7){const pop=counterAge<.18?1.45-counterAge/.18*.45:1,alpha=Math.min(1,(1.7-counterAge)/.35),cx=w/2,cy=Math.max(h*.30,145),font=Math.min(w*.095,h*.15,110);ctx.save();ctx.translate(cx,cy);ctx.scale(pop,pop);ctx.globalAlpha=alpha;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`400 ${font}px Jua,sans-serif`;ctx.lineWidth=Math.max(5,font*.095);ctx.strokeStyle='#3d2955';ctx.shadowColor='#ffe178';ctx.shadowBlur=18;ctx.strokeText('반격 성공!',0,0);ctx.fillStyle='#ffdc68';ctx.fillText('반격 성공!',0,0);ctx.shadowBlur=0;ctx.font=`400 ${Math.max(17,font*.30)}px Jua,sans-serif`;ctx.lineWidth=5;ctx.strokeText('완벽한 타이밍! 멋진 반격이에요!',0,font*.78);ctx.fillStyle='#fff9df';ctx.fillText('완벽한 타이밍! 멋진 반격이에요!',0,font*.78);for(let i=0;i<16;i++){const a=i*Math.PI/8+counterAge*.6,rr=font*(1.4+counterAge*.3);this.motif(ctx,s,Math.cos(a)*rr,Math.sin(a)*font*.7,font*.075,a,.8)}ctx.restore()}
   if(core.get(17,0)!==2)return;
@@ -105,6 +106,7 @@ export class CombatEffects{
    const x=(w-iw)/2+direction*travel*(1-enter-exit*exit);
    ctx.save();ctx.globalAlpha=visibility*.65;ctx.translate(x+iw/2,(h-ih)/2);
    if(rightSide&&this.id!=='powerduk')ctx.scale(-1,1);
+   if(golden)ctx.filter='sepia(.85) saturate(1.65) brightness(1.12)';
    ctx.drawImage(this.fadedCutin(im),-iw/2,0,iw,ih);ctx.restore();
   }
   ctx.save();ctx.globalAlpha=visibility*.55;ctx.strokeStyle=s.main;ctx.lineWidth=Math.max(2,w*.005);

@@ -18,14 +18,17 @@ export function normalizeSave(raw={}){
   endingStages[id]=raw.endingStages?(raw.endingStages[id]|0)&FULL_STORY:routes[id]===5?FULL_STORY:0;
  }
  if(!raw.routes){routes.hamo=cleared;if(!raw.endingStages&&cleared===5)endingStages.hamo=FULL_STORY;}
+ const masterRoutes=Object.fromEntries(heroes.map(id=>[id,(raw.masterRoutes?.[id]|0)&FULL_STORY]));
  const previousHard=(raw.miniBasic|0)&FULL_STORY;
  const miniHard=((raw.miniHard|0)|(raw.minigameUnlockVersion===2?0:previousHard))&FULL_STORY;
  const miniBasic=previousHard|miniHard|Object.values(deathmatchRoutes).reduce((total,mask)=>total|mask,0);
- return {basicEndingSeen:raw.basicEndingSeen===true,cleared:Math.max(cleared,...Object.values(routes)),wins:Math.max(0,raw.wins|0),routes,endingStages,hardRoutes,deathmatchRoutes,miniBasic,miniHard,minigameUnlockVersion:2};
+ return {basicEndingSeen:raw.basicEndingSeen===true,cleared:Math.max(cleared,...Object.values(routes)),wins:Math.max(0,raw.wins|0),routes,endingStages,hardRoutes,deathmatchRoutes,masterRoutes,miniBasic,miniHard,minigameUnlockVersion:2};
 }
 export const minigameHosts=['hamo','nongae','oso','powerduk','kimsimin'];
 export const minigameCharacterSelectUnlocked=(save,index)=>save.hardRoutes[minigameHosts[index]]===FULL_STORY;
 export const deathmatchUnlocked=save=>heroes.filter(id=>save.deathmatchRoutes[id]===FULL_STORY).length>=2;
+export const masterRewardsUnlocked=(save,id)=>save.masterRoutes[id]===FULL_STORY;
+export const masterTitleUnlocked=save=>heroes.every(id=>masterRewardsUnlocked(save,id));
 export const storySpeed=difficulty=>difficulty===5?2:difficulty===4?1.5:1;
 export const endingUnlocked=(save,id)=>save.endingStages[id]===FULL_STORY;
 export function storyResumeStage(save,id){
@@ -44,6 +47,7 @@ export function recordStoryWin(save,id,stage,difficulty,target){
  if(difficulty>=3&&target>=10)save.endingStages[id]|=bit;
  if(difficulty>=3){save.miniBasic|=bit;save.deathmatchRoutes[id]|=bit;}
  if(difficulty>=4){save.miniHard|=bit;save.hardRoutes[id]|=bit;}
+ if(difficulty>=5)save.masterRoutes[id]|=bit;
 }
 export function available(save,id,story=false){if(id==='hamo')return true;if(id==='ayo')return !story||save.cleared>=1;return save.cleared>=heroes.indexOf(id)}
 export function opponentFor(hero,opponent){return hero===opponent?'hamo':opponent}
