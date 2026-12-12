@@ -226,6 +226,23 @@ export class Artwork {
   ctx.beginPath();ctx.ellipse(x,y,width*.34,size*.038,0,0,Math.PI*2);
   ctx.fillStyle='#30251748';ctx.fill();
   ctx.save();ctx.filter=trophyFinish[rank]??'none';ctx.drawImage(image,x-width/2,top,width,height);ctx.restore();
+  if(rank===4||rank===6||rank===7){
+   const time=performance.now()/1000;
+   const colors=rank===4?['#fff4b1','#ffd754']:rank===6?['#d1c0ff','#71ddff']:['#fff','#ffc6ee','#bbfaff','#fff4ae'];
+   for(let i=0;i<colors.length;i++){
+    const beat=(time*.68+i*.31+x*.001)%1;
+    const glow=Math.max(0,1-Math.abs(beat-.26)*5)**2;
+    if(!glow)continue;
+    const px=x+width*(i%2?-.19:.20),py=top+height*(.31+i*.11);
+    const radius=height*(.04+.045*glow);
+    ctx.save();ctx.translate(px,py);ctx.globalAlpha*=glow*.9;ctx.fillStyle=colors[i];
+    ctx.shadowColor=colors[i];ctx.shadowBlur=radius*.85;
+    ctx.beginPath();ctx.moveTo(0,-radius);ctx.lineTo(radius*.18,-radius*.18);ctx.lineTo(radius*.7,0);
+    ctx.lineTo(radius*.18,radius*.18);ctx.lineTo(0,radius);ctx.lineTo(-radius*.18,radius*.18);
+    ctx.lineTo(-radius*.7,0);ctx.lineTo(-radius*.18,-radius*.18);ctx.closePath();ctx.fill();
+    ctx.restore();
+   }
+  }
   if(age>=0){
    const colors=['#ff2424','#ffdb00','#0068ff','#00bc39','#f400bc'];
    const unit=Math.min(w,h)*.013;
