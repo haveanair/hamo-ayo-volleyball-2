@@ -728,18 +728,25 @@ function showEndingGallery(){
 }
 const masterEpilogues=[
  ['오늘은 성문 앞에서 공 대신 기념사진을 찍자!','좋아. 이번엔 셔터 소리에 점프하지 마!'],
- ['남강에 비친 메달이 하나 더 있는 것 같아.','그건 네 몫이야. 물속 메달까지 들고 갈 수는 없잖아!'],
+ ['공북문 앞에 처음 섰을 때보다 메달이 묵직하네.','한 바퀴 다 돌고 왔으니 그만큼 묵직하지!'],
  ['강바람이 시원하네요. 오늘은 공 없이 한 바퀴 걸을까요?','좋아요. 이번엔 누가 먼저 도착하는지 세지 말아요.'],
  ['시장 친구들이 축하 간식을 챙겨 줬어.','간식은 나눠 먹고, 빈 바구니에는 배구공을 담자!'],
  ['최고 기록 저장 완료! 이름 뒤에 진주 한 바퀴도 새겨야지.','그럼 오락기 한 칸은 우리 모두의 기록으로 남겨요.'],
  ['진주성의 불빛을 보니 마지막 랠리가 생각나는군.','오늘 제일 오래 떠 있는 건 공이 아니라 저 불꽃이에요!']
 ];
 function showMasterEpilogue(id,index){
- const dialog=$('master-epilogue'),partner=id==='hamo'?'ayo':'hamo',court=Math.min(index,4);
+ const dialog=$('master-epilogue'),partner=id==='hamo'?'ayo':'hamo';
+ const court=Math.max(0,index-1);
  const canvas=$('master-epilogue-art'),ctx=canvas.getContext('2d');
  art.backdrop(ctx,court,canvas.width,canvas.height,0);
  for(const [side,actor] of [id,partner].entries())art.actor(ctx,actor,canvas.width*(side?.72:.28),315,185,0,{facing:side?-1:1});
  $('master-epilogue-title').textContent=characters[id].name+' · 우승 후일담';
+ $('master-epilogue-save').onclick=()=>canvas.toBlob(blob=>{
+  if(!blob)return;
+  const url=URL.createObjectURL(blob),download=document.createElement('a');
+  download.href=url;download.download=characters[id].name+'_우승_후일담.png';
+  download.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ },'image/png');
  const lines=$('master-epilogue-lines');lines.replaceChildren();
  for(const [side,line] of masterEpilogues[index].entries()){
   const p=document.createElement('p');
