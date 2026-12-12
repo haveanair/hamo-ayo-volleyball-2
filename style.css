@@ -637,3 +637,10 @@ body[data-screen=selection] #selection.selection-view #selection-home {
 #challenge-list .character-reward-group>button {margin:.15em .3em .15em 0;}
 #challenge-list label.reward-overview {display:flex;flex-wrap:wrap;align-items:center;gap:.45em;margin:.5em 0;}
 #challenge-list label.reward-overview select {max-width:100%;min-width:0;}
+#reward-popup {width:min(32rem,92vw);text-align:center;}
+#reward-popup h2 {font-size:clamp(1.35rem,4.7vmin,2rem);color:#78501d;}
+#reward-popup-art:not(:empty) {display:grid;place-items:center;margin:.8rem 0;}
+#reward-popup-art .gold-stage-medal {width:clamp(3.5rem,15vmin,6rem);}
+#reward-popup-list {margin:.55rem 0 1rem;text-align:left;}
+#reward-popup-list li {padding:.45rem .3rem;}
+#reward-popup form button {min-width:7rem;}
