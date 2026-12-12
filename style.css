@@ -558,3 +558,14 @@ body[data-mode=deathmatch] #selection #selection-home {background:#5c2c51;color:
 .gold-stage-medal::before {
  content:'';position:absolute;inset:5px;border:1px solid #9c641f;border-radius:inherit;z-index:-1;
 }
+.stage-badge-award {display:flex;align-items:center;justify-content:center;gap:.6em;margin:.5em 0;color:#ffe7a5;}
+.stage-badge-award .gold-stage-medal {width:clamp(1.9rem,7vmin,3.1rem);}
+.gold-stage-medal[data-rank="1"] {background:linear-gradient(145deg,#ffdbb5,#b97646);border-color:#814425;box-shadow:inset 0 0 0 2px #fbd5b1;}
+.gold-stage-medal[data-rank="2"] {background:linear-gradient(145deg,#d6f0dc,#7eae89);border-color:#3a6847;box-shadow:inset 0 0 0 2px #d8eedb;color:#284a36;}
+.gold-stage-medal[data-rank="3"] {background:linear-gradient(145deg,#fff,#a9bacb);border-color:#506579;box-shadow:inset 0 0 0 2px #eef5ff;color:#324756;}
+.stage-badge-award:not([hidden]) .gold-stage-medal {animation:stage-medal-arrive .38s ease-out both;}
+@keyframes stage-medal-arrive {from{transform:scale(.65) rotate(-14deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.stage-badge-award .gold-stage-medal{animation:none}}
+.character-stage-medals {display:flex;justify-content:center;gap:2px;min-width:0;line-height:1;}
+.character-stage-medals .gold-stage-medal {width:clamp(10px,1.45vw,18px);border-width:1px;font-size:clamp(7px,.9vw,11px);box-shadow:none;}
+.character-stage-medals .gold-stage-medal::before {inset:1px;opacity:.45;}
