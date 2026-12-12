@@ -576,13 +576,13 @@ body[data-mode=deathmatch] #selection #selection-home {background:#5c2c51;color:
 .gold-stage-medal>canvas {width:64%;height:64%;max-width:none;display:block;object-fit:contain;}
 .character-stage-medals .gold-stage-medal>canvas {width:72%!important;height:72%!important;flex:none!important;}
 #title[data-master-theme="true"] .title-actions button {
- color:#fff7da;
- -webkit-text-stroke:clamp(2px,.34vw,4px) #201936;
+ color:#163b4b;
+ -webkit-text-stroke:clamp(2px,.34vw,4px) #fff;
  paint-order:stroke fill;
- text-shadow:0 2px 4px #130c25;
+ text-shadow:0 2px 4px #ffffff80;
 }
 #title[data-master-theme="true"] .title-actions button:is(:hover,:focus-visible,.menu-lit) {
- color:#ffda78;
+ color:#86430c;
 }
 #title[data-master-theme="true"] .title-actions button :is(.menu-label,small) {
  color:inherit;-webkit-text-stroke:inherit;paint-order:inherit;text-shadow:inherit;
