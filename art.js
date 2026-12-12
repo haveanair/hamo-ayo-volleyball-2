@@ -1,4 +1,5 @@
 import {superStyles} from './effects.js?v=mastery-seal';
+export const trophyFinish={2:'sepia(1) saturate(1.65) hue-rotate(350deg) brightness(.76)',3:'grayscale(1) brightness(1.12)',4:'none'};
 const badgeAnchors={
  hamo:[[.59,.59],[.60,.59],[.60,.54],[.57,.57],[.66,.72],[.56,.55]],
  ayo:[[.46,.66],[.44,.66],[.49,.62],[.40,.59],[.39,.72],[.46,.63]],
@@ -165,7 +166,7 @@ export class Artwork {
   ctx.restore();
  }
  icon(canvas,id){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,original=this.frames[id],meta=id==='powerduk'?original.left:original,im=this.images.get('assets/characters/'+meta.file),r=meta.frames[0];c.clearRect(0,0,w,h);if(!im)return;const fraction={hamo:.61,ayo:.66,oso:.68,nongae:.48,kimsimin:.56,powerduk:1}[id],rh=r.h*fraction,rw=r.w;const sx=r.x+(r.w-rw)/2,sy=r.y;const scale=Math.min(w*.94/rw,h*.94/rh);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(im,sx,sy,rw,rh,(w-rw*scale)/2,(h-rh*scale)/2,rw*scale,rh*scale)}
- trophy(ctx,id,w,h,camera={x:0,y:0},age=-1,visibleFloor=Infinity){
+ trophy(ctx,id,w,h,camera={x:0,y:0},age=-1,visibleFloor=Infinity,rank=4){
   const image=this.images.get('assets/brand/trophy-'+id+'.webp');
   if(!image)return;
   const x=w/2-camera.x*.55,y=Math.min(visibleFloor,this.sceneFrame(w,h).floorTop-camera.y*.55);
@@ -173,7 +174,7 @@ export class Artwork {
   ctx.save();
   ctx.beginPath();ctx.ellipse(x,y,width*.34,size*.038,0,0,Math.PI*2);
   ctx.fillStyle='#30251748';ctx.fill();
-  ctx.drawImage(image,x-width/2,top,width,size);
+  ctx.save();ctx.filter=trophyFinish[rank];ctx.drawImage(image,x-width/2,top,width,size);ctx.restore();
   if(age>=0){
    const colors=['#f7c259','#ff8d9e','#71bdcf','#efd97d'];
    for(let i=0;i<28;i++){
@@ -337,7 +338,7 @@ export class Artwork {
   this.ball(ctx,atX,atY,size,Math.min(age,13)*.26,true,tint);
   ctx.restore();
  }
- match(ctx,core,ids,stage,time,{w,h,particles=[],effects=null,lastHitter=0,rouletteEffects=[],iceBrokenAt=[],onScreenImpact=null,opponentOffset=0,trophy=null}={}){const camera=this.camera,dt=Math.min(.06,Math.max(0,time-camera.time));if(camera.stage!==stage){camera.x=0;camera.y=0;camera.stage=stage}camera.time=time;const follow=1-Math.exp(-dt*3);camera.x+=((core.get(3,0)/432-.5)*Math.min(32,w*.035)-camera.x)*follow;camera.y+=(Math.max(-5,Math.min(5,(core.get(4,0)/304-.42)*12))-camera.y)*follow;ctx.save();const shake=effects?.shake(time)||{x:0,y:0};ctx.translate(shake.x,shake.y);this.backdrop(ctx,stage,w,h,time,camera);if(trophy)this.trophy(ctx,trophy.id,w,h,camera,trophy.age);ctx.save();ctx.translate(-camera.x,-camera.y);for(let side=0;side<2;side++)if(rouletteEffects[side]?.flag===8)this.iceCourt(ctx,w,h,side);this.court(ctx,w,h);for(let side=0;side<2;side++)this.iceShatter(ctx,w,h,side,time-iceBrokenAt[side]/1000);effects?.ground(ctx,w,h,time);const phase=core.get(17,0),owner=core.get(19,0),pulse=core.get(29,0);ctx.save();if(pulse||phase===6){const a=Math.min(8,2+core.get(18,0)/7);ctx.translate(Math.sin(time*83)*a,Math.cos(time*91)*a*.65)}
+ match(ctx,core,ids,stage,time,{w,h,particles=[],effects=null,lastHitter=0,rouletteEffects=[],iceBrokenAt=[],onScreenImpact=null,opponentOffset=0,trophy=null}={}){const camera=this.camera,dt=Math.min(.06,Math.max(0,time-camera.time));if(camera.stage!==stage){camera.x=0;camera.y=0;camera.stage=stage}camera.time=time;const follow=1-Math.exp(-dt*3);camera.x+=((core.get(3,0)/432-.5)*Math.min(32,w*.035)-camera.x)*follow;camera.y+=(Math.max(-5,Math.min(5,(core.get(4,0)/304-.42)*12))-camera.y)*follow;ctx.save();const shake=effects?.shake(time)||{x:0,y:0};ctx.translate(shake.x,shake.y);this.backdrop(ctx,stage,w,h,time,camera);if(trophy)this.trophy(ctx,trophy.id,w,h,camera,trophy.age,Infinity,trophy.rank);ctx.save();ctx.translate(-camera.x,-camera.y);for(let side=0;side<2;side++)if(rouletteEffects[side]?.flag===8)this.iceCourt(ctx,w,h,side);this.court(ctx,w,h);for(let side=0;side<2;side++)this.iceShatter(ctx,w,h,side,time-iceBrokenAt[side]/1000);effects?.ground(ctx,w,h,time);const phase=core.get(17,0),owner=core.get(19,0),pulse=core.get(29,0);ctx.save();if(pulse||phase===6){const a=Math.min(8,2+core.get(18,0)/7);ctx.translate(Math.sin(time*83)*a,Math.cos(time*91)*a*.65)}
   for(let side=0;side<ids.length;side++){const entranceOffset=side===1?opponentOffset:0,x=core.get(0,side)/432*w,py=core.get(1,side),state=core.get(2,side),height=Math.min(h*.32,w*.25),vy=core.get(31,side),vx=core.get(30,side);let frame=state===1?2:state===2?3:state===3||state===4?4:state===5?5:Math.abs(vx)>0?1:0;
    ctx.save();ctx.fillStyle='#485c632d';ctx.beginPath();const shadowScale=Math.max(.3,1-(244-py)/220);ctx.ellipse(x+entranceOffset,this.worldY(274,w,h),height*.33*shadowScale,height*.035*shadowScale,0,0,Math.PI*2);ctx.fill();ctx.restore();
    const visualHeight=height*this.actorScale(ids[side]),target=core.get(20,0),knocked=side===target&&phase>=6&&phase<=8,elapsed=(phase===6?34:phase===7?66:45)-core.get(18,0),direction=side?1:-1,rotation=knocked?(phase===7?direction*(.7+elapsed*.23):phase===6?direction*(.4+Math.sin(elapsed*.8)*.22):Math.sin(time*5)*.06):0;

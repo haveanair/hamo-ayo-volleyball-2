@@ -613,7 +613,8 @@ body[data-screen=selection] #selection.selection-view #selection-home {
  left:max(12px,env(safe-area-inset-left));
  bottom:max(8px,env(safe-area-inset-bottom));
 }
-.gold-stage-medal.relief-medal {background:none;}
+.gold-stage-medal.relief-medal {background:none;border:0;box-shadow:none;}
+.gold-stage-medal.relief-medal::before {display:none;}
 .gold-stage-medal.relief-medal>img {display:block;width:100%;height:100%;object-fit:contain;}
 #challenge-list .reward-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem;padding:.5rem 0;}
 #challenge-list .reward-tabs button {font-size:clamp(.75rem,2.8vw,1rem);padding:.45em .2em;line-height:1.15;}
