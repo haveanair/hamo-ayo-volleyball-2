@@ -6,7 +6,7 @@ import {VictoryEnding} from './ending.js?v=deathmatch-ending';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork} from './art.js?v=medal-neck';
+import {Artwork} from './art.js?v=medal-position';
 import {Sound} from './audio.js?v=master-rewards';
 import {CombatEffects} from './effects.js?v=mastery-seal';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
@@ -718,6 +718,9 @@ function appendStoryRewards(list){
   panel.append(heading,row);
   if(saved.hardRoutes[id]){
    rewardToggle(panel,(masterRewardsUnlocked(saved,id)?'황금 리본':'은빛 리본'),rewardOptions.outfits,id,()=>syncStoryRewards());
+   const position=document.createElement('button');
+   position.type='button';position.textContent='메달 위치 조정';
+   position.onclick=()=>editMedalPosition(id);panel.append(position);
   }
   if(masterRewardsUnlocked(saved,id)){
    rewardToggle(panel,'황금 필살기',rewardOptions.gold,id,()=>syncStoryRewards());
@@ -754,11 +757,12 @@ function appendStoryRewards(list){
  ballLabel.append(ballSelect);shared.append(ballLabel);
  list.append(shared);
 }
-const rewardOptions={outfits:{},gold:{},title:false,trophy:false,ball:'default'};
+const rewardOptions={outfits:{},gold:{},medalPositions:{},title:false,trophy:false,ball:'default'};
 try{
  const raw=JSON.parse(localStorage.getItem('hamo-ayo.reward-options')||'{}');
  Object.assign(rewardOptions.outfits,raw.outfits);Object.assign(rewardOptions.gold,raw.gold);rewardOptions.title=raw.title===true;rewardOptions.trophy=raw.trophy===true;
  if(heroes.includes(raw.ball))rewardOptions.ball=raw.ball;
+ if(raw.medalPositions&&typeof raw.medalPositions==='object')rewardOptions.medalPositions=raw.medalPositions;
 }catch{}
 function saveRewardOptions(){
  try{localStorage.setItem('hamo-ayo.reward-options',JSON.stringify(rewardOptions));}catch{}
@@ -773,9 +777,52 @@ function rewardToggle(panel,label,settings,key,apply){
  refresh();panel.append(button);
 }
 function syncStoryRewards(){
+ art.medalPositions=rewardOptions.medalPositions;
  art.ballCharacter=rewardOptions.ball==='default'?null:rewardOptions.ball;
  art.masterOutfits=Object.fromEntries(heroes.map(id=>[id,rewardOptions.outfits[id]&&saved.hardRoutes[id]?(masterRewardsUnlocked(saved,id)?'gold':'silver'):null]));
  combat.masterGold=Object.fromEntries(heroes.map(id=>[id,rewardOptions.gold[id]&&masterRewardsUnlocked(saved,id)]));
+}
+function editMedalPosition(id){
+ const dialog=$('medal-position'),canvas=$('medal-position-art'),ctx=canvas.getContext('2d'),pose=$('medal-pose');
+ const frameNames=['대기','이동','점프','공격','다이빙·피격','기뻐하기'];
+ const poses=id==='powerduk'?[['left','왼쪽을 볼 때'],['right','오른쪽을 볼 때']]:
+  [...frameNames.map((name,index)=>[String(index),name]),
+   ...(art.frames[id].run?.frames??[]).map((_,index)=>['run'+index,'달리기 '+(index+1)])];
+ pose.replaceChildren(...poses.map(([value,label])=>new Option(label,value)));
+ $('medal-position-title').textContent=characters[id].name+' · 메달 위치 조정';
+ function layout(){
+  const key=pose.value,run=key.startsWith('run'),direction=id==='powerduk';
+  const data=art.frames[id],meta=direction?data[key]:run?data.run:data;
+  const frame=meta.frames[direction?0:run?Number(key.slice(3)):Number(key)];
+  const scale=Math.min((canvas.width-24)/frame.w,(canvas.height-24)/frame.h);
+  const width=frame.w*scale,height=frame.h*scale;
+  return {key,frame,meta,width,height,x:(canvas.width-width)/2,y:(canvas.height-height)/2};
+ }
+ function render(){
+  const {key,frame,meta,width,height,x,y}=layout();
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(art.images.get('assets/characters/'+meta.file),frame.x,frame.y,frame.w,frame.h,x,y,width,height);
+  const anchor=rewardOptions.medalPositions[id]?.[key];
+  if(anchor){
+   const size=Math.min(width,height)*.15;
+   const medal=art.images.get('assets/brand/medal-'+id+'.webp');
+   ctx.drawImage(medal,x+anchor[0]*width-size/2,y+anchor[1]*height-(id==='powerduk'?size/2:-size*.2),size,size);
+  }
+ }
+ canvas.onclick=event=>{
+  const box=canvas.getBoundingClientRect(),{key,width,height,x,y}=layout();
+  const px=((event.clientX-box.left)*canvas.width/box.width-x)/width;
+  const py=((event.clientY-box.top)*canvas.height/box.height-y)/height;
+  if(px<0||px>1||py<0||py>1)return;
+  (rewardOptions.medalPositions[id]??={})[key]=[px,py];
+  syncStoryRewards();saveRewardOptions();render();
+ };
+ pose.onchange=render;
+ $('medal-position-reset').onclick=()=>{
+  if(rewardOptions.medalPositions[id])delete rewardOptions.medalPositions[id][pose.value];
+  syncStoryRewards();saveRewardOptions();render();
+ };
+ render();dialog.showModal();
 }
 function showEndingGallery(){
  const list=$('ending-choices');list.replaceChildren();

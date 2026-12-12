@@ -144,7 +144,8 @@ export class Artwork {
   })[effectTint]||(dim?'saturate(.75) brightness(.9)':'none');ctx.translate(x,y+bob);if(rotation){ctx.translate(0,-height*.5);ctx.rotate(rotation);ctx.translate(0,height*.5)}ctx.rotate(tilt);ctx.scale(flip*squash,1/squash);ctx.drawImage(im,r.x,r.y,r.w,r.h,-r.w*scale/2,-r.h*scale,r.w*scale,r.h*scale);
   if(!statue&&this.masterOutfits?.[id]){
    const anchors=badgeAnchors[id];
-   const [anchorX,anchorY]=direction?anchors[direction]:anchors[run>=0?1:Math.min(frame,anchors.length-1)];
+   const anchorKey=direction??(run>=0?'run'+selected:String(Math.min(frame,anchors.length-1)));
+   const [anchorX,anchorY]=this.medalPositions?.[id]?.[anchorKey]??(direction?anchors[direction]:anchors[run>=0?1:Math.min(frame,anchors.length-1)]);
    const size=Math.max(7,height*(direction?.105:.12));
    const medal=this.images.get('assets/brand/medal-'+id+'.webp');
    if(medal){
