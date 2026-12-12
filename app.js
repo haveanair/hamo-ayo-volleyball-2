@@ -663,6 +663,9 @@ function medalSelection(id){
   return [rank,name+(locked?' · 미획득':''),locked];
  })],selectedMedal(id),value=>{rewardOptions.outfits[id]=Number(value)});
 }
+function collectionCondition(rank){
+ return '스토리 모드에서 6명 모두 각각 1~5스테이지를 난이도 '+(rank-2)+' 이상으로 클리어';
+}
 function wearableMedalUnlocked(id,rank){
  return rank>=5?collectionMedalUnlocked(rank):stages.some((_,index)=>stageBadgeRank(id,index)>=rank);
 }
@@ -723,7 +726,7 @@ function showRewardPreview(id,index,rank){
  const ctx=canvas.getContext('2d'),image=$('reward-preview-image');
  const modeButtons=[...dialog.querySelectorAll('[data-preview-kind]')];
  const rankButtons=[...dialog.querySelectorAll('[data-preview-rank]')];
- const labels={2:'동',3:'은',4:'금'};
+ const labels={2:'동',3:'은',4:'금',5:'옥',6:'에메랄드',7:'다이아몬드'};
  const previewArt=new Artwork();
  previewArt.images=art.images;
  previewArt.layers=art.layers;
@@ -734,13 +737,15 @@ function showRewardPreview(id,index,rank){
  function render(){
   const stage=Number(court.value),earned=stageBadgeRank(id,stage);
   const subject=id;
+  const gem=rank>=5;
+  $('reward-preview-condition').textContent=gem?collectionCondition(rank):'선택한 스테이지를 난이도 '+(rank+1)+' 이상으로 클리어';
   const w=canvas.width,h=canvas.height;
   $('medal-detail-title').textContent=characters[id].name+' · 보상 미리보기';
   for(const button of modeButtons)button.setAttribute('aria-pressed',button.dataset.previewKind===kind);
   for(const button of rankButtons){
    const value=Number(button.dataset.previewRank);
    button.setAttribute('aria-pressed',value===rank);
-   button.replaceChildren(labels[value]+' · 난이도 '+(value+1),rewardStatus('',earned>=value));
+   button.replaceChildren(labels[value],rewardStatus('',value>=5?collectionMedalUnlocked(value):earned>=value));
   }
   ctx.clearRect(0,0,w,h);
   if(kind==='medal'){
@@ -752,9 +757,9 @@ function showRewardPreview(id,index,rank){
    previewArt.trophy(ctx,subject,w,h,undefined,-1,Infinity,rank,baseY);
   }
   const label=labels[rank]+(kind==='medal'?'메달':' 트로피');
-  image.src='assets/brand/'+kind+'-'+subject+'.webp';
+  image.src=gem?(kind==='medal'?collectionMedalPath(rank):collectionTrophyPath(rank)):'assets/brand/'+kind+'-'+subject+'.webp';
   image.alt=characters[subject].name+' '+label;
-  image.style.filter=trophyFinish[rank];
+  image.style.filter=trophyFinish[rank]??'none';
   canvas.setAttribute('aria-label',image.alt+' 적용 모습');
  }
  court.onchange=render;
@@ -902,6 +907,8 @@ function appendStoryRewards(list){
  list.append(panel);
  const shared=document.createElement('li'),sharedTitle=document.createElement('h3');
  sharedTitle.textContent='공통 연출 설정';shared.append(sharedTitle);
+ const collectionTitle=document.createElement('h4');collectionTitle.textContent='전 캐릭터 완주 보상';
+ shared.append(collectionTitle);
  const medals=document.createElement('div');medals.className='collection-medals';
  for(const rank of [5,6,7]){
   const item=document.createElement('div'),name=document.createElement('strong');
@@ -909,7 +916,9 @@ function appendStoryRewards(list){
   const trophy=document.createElement('img');trophy.src=collectionTrophyPath(rank);trophy.alt=collectionTrophyName(rank);
   const pair=document.createElement('div');pair.className='collection-reward-pair';pair.append(collectionMedalImage(rank),trophy);
   const count=heroes.filter(id=>stages.every((_,i)=>stageBadgeRank(id,i)>=rank-3)).length;
-  item.append(pair,name,document.createTextNode('난이도 '+(rank-2)+' 이상 완주 · '+count+' / '+heroes.length),rewardStatus('',count===heroes.length));
+  const preview=document.createElement('button');preview.type='button';preview.textContent='미리보기';
+  preview.onclick=()=>showRewardPreview('hamo',0,rank);
+  item.append(pair,name,document.createTextNode(collectionCondition(rank)),document.createTextNode('완주 '+count+' / '+heroes.length+'명'),rewardStatus('',count===heroes.length),preview);
   medals.append(item);
  }
  shared.append(medals);

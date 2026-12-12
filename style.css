@@ -660,3 +660,6 @@ body[data-screen=selection] #selection.selection-view #selection-home {
 
 .collection-reward-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:.25rem;}
 .collection-reward-pair img {width:100%;max-height:88px;object-fit:contain;}
+
+.reward-preview-grades {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
+#reward-preview-condition {margin:.5rem 0;font-size:.92em;}
