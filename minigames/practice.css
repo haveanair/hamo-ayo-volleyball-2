@@ -102,6 +102,13 @@ body:not(.playing) main {
  color:#204753;isolation:isolate;position:relative;
 }
 #setup h1 {margin:0 0 0 2.75rem;font-size:clamp(1.8rem,6vmin,2.8rem);line-height:1.15;}
+#setup:has(#game-list:not([hidden])) h1,
+#setup #game-list button {
+ color:#963e24;-webkit-text-stroke:clamp(2px,.38vmin,4px) #fff7dc;
+ paint-order:stroke fill;text-shadow:0 2px 3px #492a2366;
+}
+#setup #game-list button {font-size:clamp(1.15rem,4.3vmin,1.65rem);}
+#setup #game-list button:is(:hover,:focus-visible) {color:#6c341b;}
 #setup #status {margin:0 0 0 2.75rem;color:#204753;text-shadow:none;}
 #setup #status:empty {display:none;}
 #setup .back-link {color:inherit;align-self:flex-start;}
