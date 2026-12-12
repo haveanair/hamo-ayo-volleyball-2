@@ -1,4 +1,4 @@
-import {superStyles} from './effects.js?v=master-rewards';
+import {superStyles} from './effects.js?v=mastery-seal';
 const badgeAnchors={
  hamo:[.32,.45],ayo:[.65,.46],nongae:[.46,.55],
  oso:[.64,.48],powerduk:[.43,.79],kimsimin:[.61,.55]
@@ -360,7 +360,7 @@ export class Artwork {
   }
   const bx=ballX/432*w,by=this.worldY(ballY,w,h),r=this.ballRadius(w,h),power=core.get(12,0)>0||phase>=3&&phase<=5,tint=superStyles[phase>=3&&phase<=5&&effects?.masterGold?.[ids[owner]]?"gold":ids[phase>=3&&phase<=5?owner:lastHitter]]?.main||'#e8b05f';
   effects?.battlefield(ctx,w,h,time,core,v=>this.worldY(v,w,h)/h);
-  const effectId=phase>=3&&phase<=5&&effects?.masterGold?.[ids[owner]]?"gold":ids[phase>=3&&phase<=5?owner:lastHitter];if(effects){let lastGhost=null;for(const p of particles){const life=Math.max(0,1-(time-p.time)/(p.super?1.35:1.2));if(!life)continue;const gx=p.x*w,gy=p.y*h;if(lastGhost&&Math.hypot(gx-lastGhost.x,gy-lastGhost.y)<r*.85)continue;ctx.save();ctx.globalAlpha=.65*Math.pow(life,.75);this.ball(ctx,gx,gy,r*(.88+.12*life),p.time*.8,p.super,tint);ctx.restore();lastGhost={x:gx,y:gy}}if(power&&phase>=3&&phase<=5){effects.projectile(ctx,bx,by,r,time,effectId,(core.get(3,0)-core.get(33,0))/432*w,this.worldY(core.get(4,0),w,h)-this.worldY(core.get(34,0),w,h));effects.aura(ctx,bx,by,r,time,effectId,true)}}
+  const effectId=phase>=3&&phase<=5&&effects?.masterGold?.[ids[owner]]?"gold":ids[phase>=3&&phase<=5?owner:lastHitter];if(effects){let lastGhost=null;for(const p of particles){const life=Math.max(0,1-(time-p.time)/(p.super?1.35:1.2));if(!life)continue;const gx=p.x*w,gy=p.y*h;if(lastGhost&&Math.hypot(gx-lastGhost.x,gy-lastGhost.y)<r*.85)continue;ctx.save();ctx.globalAlpha=.65*Math.pow(life,.75);this.ball(ctx,gx,gy,r*(.88+.12*life),p.time*.8,p.super,tint);ctx.restore();lastGhost={x:gx,y:gy}}if(power&&phase>=3&&phase<=5){if(effectId==="gold")effects.masteryTrail(ctx,particles,w,h,r,time,ids[owner]);effects.projectile(ctx,bx,by,r,time,effectId,(core.get(3,0)-core.get(33,0))/432*w,this.worldY(core.get(4,0),w,h)-this.worldY(core.get(34,0),w,h));effects.aura(ctx,bx,by,r,time,effectId,true)}}
   for(const [x,y,i] of reboundTrail){
    ctx.save();ctx.globalAlpha=.62*(1-i/9);ctx.filter='blur('+i*.42+'px)';
    this.ball(ctx,x/432*w,this.worldY(y,w,h),r*(1-i*.044),time*.8-i*.13,true,tint);ctx.restore();

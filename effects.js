@@ -86,6 +86,28 @@ export class CombatEffects{
   this.cutinCache.set(image,canvas);
   return canvas;
  }
+ masterySeal(ctx,w,h,age,visibility){
+  const radius=Math.min(w,h)*.29,x=w*(this.side?.64:.36),y=h*.47;
+  const style={...superStyles.gold,type:superStyles[this.id]?.type};
+  ctx.save();ctx.translate(x,y);ctx.rotate(age*.9);ctx.globalAlpha=visibility*.85;
+  ctx.strokeStyle=style.main;ctx.lineWidth=Math.max(2,radius*.035);
+  for(const scale of [.83,1]){
+   ctx.beginPath();ctx.arc(0,0,radius*scale,0,Math.PI*2);ctx.stroke();
+  }
+  for(let i=0;i<12;i++){
+   const angle=i*Math.PI/6;
+   this.motif(ctx,style,Math.cos(angle)*radius,Math.sin(angle)*radius,radius*.115,angle);
+  }
+  ctx.restore();
+ }
+ masteryTrail(ctx,points,w,h,r,time,id){
+  const style={...superStyles.gold,type:superStyles[id]?.type};
+  for(let i=0;i<points.length;i+=4){
+   const p=points[i],life=clamp(1-(time-p.time)/.52);
+   if(!p.super||!life)continue;
+   this.motif(ctx,style,p.x*w,p.y*h,r*(.32+.28*life),p.time*4+i,life*.85);
+  }
+ }
  screen(ctx,w,h,time,core,images){
   const golden=this.masterGold?.[this.id],flashAge=time-this.flashAt,s=superStyles[golden?'gold':this.id]||superStyles.hamo;
   if(flashAge>=0&&flashAge<.11){ctx.save();ctx.globalAlpha=(1-flashAge/.11)*.32;ctx.fillStyle=s.edge;ctx.fillRect(0,0,w,h);ctx.restore()}
@@ -100,13 +122,13 @@ export class CombatEffects{
   const im=images.get('assets/cutins/'+file+'.webp');
   ctx.save();
   ctx.globalAlpha=visibility*.22;ctx.fillStyle='#101b31';ctx.fillRect(0,0,w,h);
+  if(golden)this.masterySeal(ctx,w,h,age,visibility);
   if(im){
    const scale=Math.min(w/im.width,h/im.height),iw=im.width*scale,ih=im.height*scale;
    const travel=(w+iw)/2;
    const x=(w-iw)/2+direction*travel*(1-enter-exit*exit);
    ctx.save();ctx.globalAlpha=visibility*.65;ctx.translate(x+iw/2,(h-ih)/2);
    if(rightSide&&this.id!=='powerduk')ctx.scale(-1,1);
-   if(golden)ctx.filter='sepia(.85) saturate(1.65) brightness(1.12)';
    ctx.drawImage(this.fadedCutin(im),-iw/2,0,iw,ih);ctx.restore();
   }
   ctx.save();ctx.globalAlpha=visibility*.55;ctx.strokeStyle=s.main;ctx.lineWidth=Math.max(2,w*.005);
