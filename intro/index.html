@@ -28,7 +28,11 @@ figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:.8
 .reward-gallery .reward-medal{width:42%;margin:.35rem auto}
 .reward-gallery figcaption{font-family:Jua,sans-serif;font-size:clamp(1rem,2.8vw,1.35rem)}
 @media(max-width:550px){.reward-gallery{grid-template-columns:1fr}.reward-gallery .reward-medal{width:28%}}
-</style>
+
+.media-art-preview{position:relative;margin:1rem 0}
+.media-art-preview canvas[hidden]{display:none}.media-art-preview canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:.8rem}
+.media-art-preview button{margin-top:.65rem;border:1px solid #287278;border-radius:1rem;padding:.45rem .85rem;background:#fff9ed;color:#195b61;font:1.1rem Jua,sans-serif;cursor:pointer}
+#race-demo iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:.8rem}.media-art-preview [hidden]{display:none}#super-demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}#super-demo iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:.8rem}#super-demo figcaption{font-family:Jua,sans-serif}</style>
 </head>
 <body>
 <header class="hero">
@@ -47,6 +51,10 @@ figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:.8
 <figure><img loading="lazy" src="../assets/courts/stage-4.webp" alt="게임기와 굿즈가 있는 파워덕질 매장"><figcaption>4 · 파워덕질 매장 — 파워덕질</figcaption></figure>
 <figure><img loading="lazy" src="../assets/courts/stage-5.webp" alt="빛으로 물든 진주성 미디어아트 코트"><figcaption>5 · 진주성 미디어아트 — 김시민 장군</figcaption></figure>
 </div></section>
+<section aria-labelledby="jinju-media-art"><h2 id="jinju-media-art">진주성의 불꽃과 드론쇼</h2>
+<p class="intro-copy"><span>성문 양옆으로 불꽃이 올라가고, 하늘에는 하모와 아요 모양의 드론 불빛이 나타납니다.</span><span>미리보기를 누르면 게임과 같은 배경 연출이 재생됩니다.</span></p>
+<figure class="media-art-preview"><img id="media-art-poster" loading="lazy" src="../assets/courts/stage-5.webp" alt="진주성 미디어아트 코트"><canvas id="media-art-canvas" width="960" height="540" hidden aria-label="진주성 불꽃놀이와 하모 아요 드론쇼"></canvas><button id="media-art-play" type="button" aria-controls="media-art-canvas">불꽃놀이와 드론쇼 재생</button></figure>
+</section>
 <section aria-labelledby="features"><h2 id="features">한 판마다 다른 승부</h2>
 <div class="features">
 <article><h3>진주 한 바퀴</h3><p class="intro-copy"><span>캐릭터끼리 주고받는 경기 전 대화를 보고 다섯 코트에 도전하세요. 컴퓨터와 한 판을 겨루거나, PC나 휴대폰 한 대로 친구와 함께 플레이할 수도 있습니다.</span></p></article>
@@ -54,7 +62,7 @@ figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:.8
 <article><h3>아이템 룰렛과 데스매치</h3><p class="intro-copy"><span>코트 아이템을 모아 룰렛을 돌리고, 공격 버튼으로 멈춰 가속이나 결빙 같은 효과를 노리세요. 일반 배구에서는 룰렛을 켜고 끌 수 있습니다.</span><span>데스매치는 체력으로 승부하는 해금 모드입니다.</span></p></article>
 <article><h3>클리어하고 모으는 보상</h3><p>스테이지를 클리어해 배지와 트로피를 모으고, 획득한 트로피를 코트마다 골라 전시하세요.</p><p class="intro-copy"><span>여섯 캐릭터 모두로 스토리를 완주하면 난이도에 따라 옥·에메랄드·다이아몬드 단체 트로피가 열립니다.</span><span>캐릭터별 후일담 일러스트는 난이도 3 이상 완주 후 PNG로 저장할 수 있습니다.</span><span>여섯 캐릭터로 난이도 5를 완주하면 특별 타이틀 테마도 열립니다.</span></p></article>
 </div></section>
-<section aria-labelledby="reward-gallery"><h2 id="reward-gallery">코트에 빛나는 완주 보상</h2>
+<section aria-labelledby="super-reel"><h2 id="super-reel">일반 초필살기와 황금 초필살기</h2><p>같은 공북문 코트에서 하모의 초필살기를 비교해 보세요. 랠리 후 발동하며, 황금 연출에서는 금빛 아우라와 유리 파쇄를 볼 수 있습니다.</p><figure class="media-art-preview"><div id="super-demo"></div><button id="super-play" type="button">초필살기 비교 데모 재생</button></figure></section><section aria-labelledby="reward-gallery"><h2 id="reward-gallery">코트에 빛나는 완주 보상</h2>
 <p class="intro-copy"><span>여섯 캐릭터로 진주의 다섯 코트를 모두 클리어하면 난이도에 따라 단체 트로피와 메달을 얻습니다.</span><span>메달은 캐릭터에게 착용하고, 트로피는 코트에 골라 전시할 수 있습니다. 에메랄드·다이아몬드 단체 트로피와 황금 트로피에는 코트에서 빛이 지나가는 효과가 들어갑니다.</span></p>
 <div class="reward-gallery"><figure><img class="reward-trophy" loading="lazy" src="../assets/brand/collection-trophy-5.webp" alt="옥 단체 트로피"><img class="reward-medal" loading="lazy" src="../assets/brand/collection-medal-5.webp" alt="옥 메달"><figcaption>옥<br>난이도 3 이상 완주</figcaption></figure>
 <figure><img class="reward-trophy" loading="lazy" src="../assets/brand/collection-trophy-6.webp" alt="에메랄드 단체 트로피"><img class="reward-medal" loading="lazy" src="../assets/brand/collection-medal-6.webp" alt="에메랄드 메달"><figcaption>에메랄드<br>난이도 4 이상 완주</figcaption></figure>
@@ -62,9 +70,9 @@ figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:.8
 <section aria-labelledby="practice"><h2 id="practice">짧게 도전하는 미니게임 5종</h2>
 <dl class="games"><div><dt>하모와 아요 · 연속 토스</dt><dd>번갈아 공을 받아 단계당 다섯 번 이어 가기.</dd></div><div><dt>논개 · 남강 레이스</dt><dd>다섯 주자가 함께 달리며 장애물을 넘고 순위 경쟁하기.</dd></div><div><dt>오소 · 중앙시장 다이빙</dt><dd>낮고 빠른 공을 읽고 다이빙으로 받아내기.</dd></div><div><dt>파워덕질 · 코인 표적</dt><dd>네 방향의 공중 공격을 성공시키고 공의 궤적에 놓인 동전으로 보너스 얻기.</dd></div><div><dt>김시민 · 진주성 반격</dt><dd>점프와 공격 타이밍을 맞춰 초필살기를 받아치기.</dd></div></dl>
 <p class="intro-copy"><span>기본 미니게임은 처음부터 열려 있습니다.</span><span>해당 스토리 스테이지를 난이도 3 이상에서 이기면 어려움, 난이도 4 이상에서 이기면 엔들리스가 열립니다.</span><span>TOP 10에 진입하면 경기 후 이름을 남길 수 있습니다.</span></p></section>
-<section aria-labelledby="start"><h2 id="start">실행과 조작</h2>
+<section aria-labelledby="race-reel"><h2 id="race-reel">남강 레이스의 다중 스크롤</h2><p>코트 바닥과 장애물은 함께 빠르게 움직이고, 강물과 먼 산은 더 천천히 지나갑니다. 레이스 데모에서 레이어마다 움직이는 속도를 비교해 보세요.</p><figure class="media-art-preview"><img id="race-poster" loading="lazy" src="../assets/courts/stage-2.webp" alt="남강 레이스 배경"><div id="race-demo"></div><button id="race-play" type="button">남강 레이스 데모 재생</button></figure></section><section aria-labelledby="start"><h2 id="start">실행과 조작</h2>
 <p><strong>PC 1P</strong> A·D 이동, W 점프, Space 공격<br><strong>PC 2P</strong> 방향키 이동·점프, Enter 공격<br><strong>휴대폰</strong> 화면 스틱과 공격 버튼. 남강 레이스는 별도 점프 버튼을 사용합니다.</p>
 <div class="share"><img loading="lazy" src="../qr/game-intro-qr.png" width="136" height="136" alt="이 게임 소개 페이지로 연결되는 QR 코드"><div><p>휴대폰에서 QR을 스캔하거나 주소를 공유하세요.</p><nav class="actions" aria-label="실행 및 공유"><a class="play" href="../">게임 시작</a><a href="../qr/">공유용 QR</a></nav></div></div></section>
 </main>
 <footer>2026 파워덕질 · <a href="https://github.com/haveanair/hamo-ayo-volleyball-2">GitHub</a></footer>
-</body></html>
+<script type="module" src="./media-art.js"></script></body></html>

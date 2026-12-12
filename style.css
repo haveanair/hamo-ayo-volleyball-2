@@ -715,3 +715,5 @@ body[data-mode=deathmatch] .selection-navigation #court-select {border-bottom-co
  body[data-screen=selection] .selection-navigation #stage-map {width:100%;gap:clamp(2px,1vw,8px);}
  .selection-navigation #free-options :is(label,select,button) {font-size:clamp(11px,3.5vw,15px);}
 }
+
+body.intro-demo #screen-controls,body.intro-demo .demo-banner,body.intro-demo #stage-label{display:none!important;}
