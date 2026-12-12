@@ -1,6 +1,6 @@
 import {CombatEffects} from '../effects.js';
 import {vibrationPatterns} from '../vibration-patterns.js';
-import {Artwork,drawVolleyballCoin,volleyballCoin} from '../art.js?v=volleyball-coin';
+import {Artwork,drawVolleyballCoin,volleyballCoin} from '../art.js?v=gemstone-team-art';
 import {masterRewardsUnlocked} from '../progression.js?v=master-rewards';
 import {Sound} from '../audio.js?v=collectible-cues';
 import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../progression.js?v=master-rewards';
