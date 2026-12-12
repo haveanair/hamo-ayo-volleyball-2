@@ -8,7 +8,7 @@ export function drawVolleyballCoin(ctx,image,x,y,diameter,rotation){
 export const trophyFinish={2:'sepia(1) saturate(1.65) hue-rotate(350deg) brightness(.76)',3:'grayscale(1) brightness(1.12)',4:'none'};
 export const defaultMedalPositions={
  hamo:{offset:[0.147216,-0.001635]},
- ayo:{offset:[-0.043550,-0.035922]},
+ ayo:{offset:[-0.093281,-0.015652]},
  nongae:{offset:[-0.107135,-0.077378]},
  oso:{offset:[-0.123797,-0.028189]},
  powerduk:{offset:[0.062375,0.010135]},
