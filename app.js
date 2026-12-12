@@ -6,7 +6,7 @@ import {VictoryEnding} from './ending.js?v=deathmatch-ending';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork,trophyFinish,defaultMedalPositions} from './art.js?v=reward-preview';
+import {Artwork,trophyFinish,defaultMedalPositions} from './art.js?v=trophy-grounded';
 import {Sound} from './audio.js?v=master-rewards';
 import {CombatEffects} from './effects.js?v=mastery-seal';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
@@ -673,6 +673,10 @@ function showRewardPreview(id,index,rank){
  const modeButtons=[...dialog.querySelectorAll('[data-preview-kind]')];
  const rankButtons=[...dialog.querySelectorAll('[data-preview-rank]')];
  const labels={2:'동',3:'은',4:'금'};
+ const previewArt=new Artwork();
+ previewArt.images=art.images;
+ previewArt.layers=art.layers;
+ previewArt.dronePaths=art.dronePaths;
  let kind='medal';
  court.replaceChildren(...stages.map((stage,i)=>new Option((i+1)+' · '+stage.court,i)));
  court.value=index;
@@ -692,11 +696,9 @@ function showRewardPreview(id,index,rank){
    art.actor(ctx,id,w/2,h*.94,Math.min(h*.83/art.actorScale(id),w*.78/art.actorAspect(id)),0,
     {facing:id==='powerduk'?-1:characters[id].base||1,medalRank:rank});
   }else{
-   const background=art.images.get('assets/courts/stage-'+(stage+1)+'.webp');
-   const scale=Math.max(w/background.width,h/background.height);
-   const width=background.width*scale,height=background.height*scale;
-   ctx.drawImage(background,(w-width)/2,(h-height)/2,width,height);
-   art.trophy(ctx,subject,w,h,undefined,-1,Infinity,rank);
+   previewArt.backdrop(ctx,stage,w,h);
+   const baseY=previewArt.sceneFrame(w,h).floorTop+h*.12;
+   previewArt.trophy(ctx,subject,w,h,undefined,-1,Infinity,rank,baseY);
   }
   const label=labels[rank]+(kind==='medal'?'메달':' 트로피');
   image.src='assets/brand/'+kind+'-'+subject+'.webp';

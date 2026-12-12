@@ -181,10 +181,10 @@ export class Artwork {
   ctx.restore();
  }
  icon(canvas,id){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,original=this.frames[id],meta=id==='powerduk'?original.left:original,im=this.images.get('assets/characters/'+meta.file),r=meta.frames[0];c.clearRect(0,0,w,h);if(!im)return;const fraction={hamo:.61,ayo:.66,oso:.68,nongae:.48,kimsimin:.56,powerduk:1}[id],rh=r.h*fraction,rw=r.w;const sx=r.x+(r.w-rw)/2,sy=r.y;const scale=Math.min(w*.94/rw,h*.94/rh);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(im,sx,sy,rw,rh,(w-rw*scale)/2,(h-rh*scale)/2,rw*scale,rh*scale)}
- trophy(ctx,id,w,h,camera={x:0,y:0},age=-1,visibleFloor=Infinity,rank=4){
+ trophy(ctx,id,w,h,camera={x:0,y:0},age=-1,visibleFloor=Infinity,rank=4,baseY=this.sceneFrame(w,h).floorTop-camera.y*.55){
   const image=this.images.get('assets/brand/trophy-'+id+'.webp');
   if(!image)return;
-  const x=w/2-camera.x*.55,y=Math.min(visibleFloor,this.sceneFrame(w,h).floorTop-camera.y*.55);
+  const x=w/2-camera.x*.55,y=Math.min(visibleFloor,baseY);
   const size=Math.min(w*.15,h*.24),width=size*image.width/image.height,top=y-size;
   ctx.save();
   ctx.beginPath();ctx.ellipse(x,y,width*.34,size*.038,0,0,Math.PI*2);
