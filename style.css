@@ -514,3 +514,21 @@ body[data-mode=deathmatch] #selection #selection-home {background:#5c2c51;color:
 #challenge-list .reward-status[data-unlocked=true] {background:#dceee0;color:#245d43;}
 #challenge-list .reward-entry {padding:.3rem 0;border-top:1px solid #ccd9cc;}
 #challenge-list .reward-entry p {margin:.2rem 0 .55rem;}
+@media (pointer:fine) and (min-width:751px) {
+ body[data-screen=selection] .selection-view {
+  --match-options-width:calc(7 * clamp(12px,1.65vw,18px) + 85px + 10px);
+ }
+ body[data-screen=selection] .selection-view #selection-home {
+  top:auto;left:4%;bottom:3%;
+ }
+ body[data-screen=selection][data-mode=story] .selection-view #story-route {
+  left:calc(4% + 7rem);width:calc(53% - 7rem);
+ }
+ body[data-screen=selection] .selection-view #roster {
+  left:4%;right:calc(5% + var(--match-options-width) + 24px);
+  width:auto;transform:none;
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:clamp(3px,.65vw,10px);
+ }
+ body[data-screen=selection] #roster .character-card {width:100%;min-width:0;}
+}
