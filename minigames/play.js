@@ -129,7 +129,7 @@ async function loadArt(){
  art.dronePaths=dronePaths;
  const files=new Set([
   volleyballCoin,
-  'assets/parallax/stage-2-race-teal-ridge.webp',
+  'assets/parallax/stage-2-race-contrasting-ridge.webp',
   'assets/parallax/stage-2-race-first-distant-clouds.webp',
   ...Array.from({length:5},(_,i)=>'assets/courts/stage-'+(i+1)+'.webp'),
   ...art.layers.flatMap(layer=>Object.values(layer).filter(value=>typeof value==='string'&&value.startsWith('assets/')))
@@ -888,7 +888,7 @@ function drawRaceBackdrop(now,distance){
  const layers=art.layers[1];
  if(!layers){art.backdrop(c,1,W,H,now);return;}
  const frame=art.sceneFrame(W,H);
- const far=art.images.get('assets/parallax/stage-2-race-teal-ridge.webp'),middle=art.images.get(layers.middle);
+ const far=art.images.get('assets/parallax/stage-2-race-contrasting-ridge.webp'),middle=art.images.get(layers.middle);
  const water=art.images.get(layers.water),court=art.images.get(layers.court);
  const middleH=frame.dh*.5834/layers.middleBaseline;
  const middleW=middleH*middle.width/middle.height;
