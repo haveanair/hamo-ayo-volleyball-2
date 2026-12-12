@@ -7,6 +7,8 @@ export function drawVolleyballCoin(ctx,image,x,y,diameter,rotation){
 }
 export const collectionMedalPath=rank=>'assets/brand/collection-medal-'+rank+'.webp';
 export const collectionTrophyPath=rank=>'assets/brand/collection-trophy-'+rank+'.webp';
+const goldenGlassHoldSeconds=1.2;
+const impactFramesPerSecond=25;
 export const trophyFinish={2:'sepia(1) saturate(1.65) hue-rotate(350deg) brightness(.76)',3:'grayscale(1) brightness(1.12)',4:'none'};
 export const defaultMedalPositions={
  hamo:{offset:[0.147216,-0.001635]},
@@ -345,8 +347,9 @@ export class Artwork {
  superScreenImpact(ctx,w,h,x,y,radius,age,tint,impactX,impactY,breakthrough=false){
   const progress=Math.min(1,age/13);
   const impact=age-13;
-  const rupture=breakthrough?impact-18:impact;
-  const stress=Math.max(0,Math.min(1,impact/18));
+  const fractureFrames=goldenGlassHoldSeconds*impactFramesPerSecond;
+  const rupture=breakthrough?impact-fractureFrames:impact;
+  const stress=Math.max(0,Math.min(1,impact/fractureFrames));
   const foregroundBlur=h*.003;
   const impactBlur=Math.max(foregroundBlur*4,Math.min(14,Math.min(w,h)*.018));
   const approach=progress**2;
@@ -475,11 +478,11 @@ export class Artwork {
    impact.y=Math.max(.25,Math.min(.65,.42+Math.sign(ballY-beforeY)*.10+impact.variation*.26));
   }else if(phase===0&&this.screenImpact?.stage===stage&&core.get(6,0)!==0){
    const impact=this.screenImpact;
-   const flight=.18,hold=impact.breakthrough?.72:2,fade=impact.breakthrough?1.2:.65;
+   const flight=.18,hold=impact.breakthrough?goldenGlassHoldSeconds:2,fade=impact.breakthrough?1.2:.65;
    if(impact.started===null){impact.started=time;impact.until=time+flight+hold+fade;}
    const elapsed=time-impact.started;
    if(elapsed<flight+hold+fade){
-    const age=elapsed<flight?elapsed/flight*13:13+(elapsed-flight)*25;
+    const age=elapsed<flight?elapsed/flight*13:13+(elapsed-flight)*impactFramesPerSecond;
     if(elapsed>=flight&&!impact.sounded){impact.sounded=true;onScreenImpact?.();}
     if(impact.breakthrough&&elapsed>=flight+hold&&!impact.shattered){impact.shattered=true;onScreenImpact?.();}
     ctx.save();
