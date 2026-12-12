@@ -344,6 +344,9 @@ export class Artwork {
  }
  superScreenImpact(ctx,w,h,x,y,radius,age,tint,impactX,impactY,breakthrough=false){
   const progress=Math.min(1,age/13);
+  const impact=age-13;
+  const rupture=breakthrough?impact-18:impact;
+  const stress=Math.max(0,Math.min(1,impact/18));
   const foregroundBlur=h*.003;
   const impactBlur=Math.max(foregroundBlur*4,Math.min(14,Math.min(w,h)*.018));
   const approach=progress**2;
@@ -353,19 +356,19 @@ export class Artwork {
   const size=(radius+(maxRadius-radius)*progress**3)*recoil;
   ctx.save();
   if(progress===1){
-   const impact=age-13;
-   const spread=Math.min(1,.64+impact*.18);
+   const spread=breakthrough?.16+.84*stress**1.4:Math.min(1,.64+impact*.18);
    const unit=Math.min(w,h);
    const flash=Math.max(0,1-impact/4);
    ctx.translate(atX,atY);
-   if(flash){ctx.fillStyle='rgba(230,249,255,'+flash*.48+')';ctx.fillRect(-w,-h,w*2,h*2);}
+   const shatterFlash=breakthrough&&rupture>=0?Math.max(0,1-rupture/4)*.7:0;
+   if(flash||shatterFlash){ctx.fillStyle='rgba(230,249,255,'+Math.max(flash*.48,shatterFlash)+')';ctx.fillRect(-w,-h,w*2,h*2);}
    const rays=breakthrough?23:17;
    const angleOf=ray=>ray*Math.PI*2/rays+Math.sin(ray*17)*.15;
    ctx.save();
    ctx.filter='blur('+impactBlur*.85+'px)';
    const crack=()=>{
     ctx.strokeStyle='#11223edf';ctx.lineWidth=unit*.019;ctx.stroke();
-    ctx.strokeStyle='#e3f8ff';ctx.lineWidth=unit*.008;ctx.stroke();
+    ctx.strokeStyle='#e3f8ff';ctx.lineWidth=unit*(breakthrough?.004+.011*stress:.008);ctx.stroke();
    };
    for(let ray=0;ray<rays;ray++){
     ctx.save();ctx.rotate(angleOf(ray));
@@ -388,8 +391,8 @@ export class Artwork {
     crack();
    }
    ctx.restore();
-   if(impact<(breakthrough?29:22)){
-    const travel=impact/(breakthrough?29:22),opacity=1-travel;
+   if(rupture>=0&&rupture<(breakthrough?29:22)){
+    const travel=rupture/(breakthrough?29:22),opacity=1-travel;
     for(let i=0;i<(breakthrough?56:28);i++){
      const angle=angleOf(i%rays)+Math.sin(i*8)*.22;
      const distance=unit*(.13+travel*((breakthrough?1.08:.55)+(i%6)*.10));
@@ -413,14 +416,17 @@ export class Artwork {
    ctx.restore();
   }
   if(progress>0)ctx.filter='blur('+impactBlur*progress+'px)';
-  if(breakthrough&&age>=13){
-   const pass=(age-13)/7;
+  if(breakthrough&&rupture>=0){
+   const pass=rupture/7;
    if(pass<1){
     const exitX=impactX<.5?-w*.45:w*1.45;
     ctx.globalAlpha*=1-pass;
     this.ball(ctx,atX+(exitX-atX)*pass,atY-h*.48*pass,size*(1+pass*1.6),age*.26,true,tint,true);
    }
-  }else this.ball(ctx,atX,atY,size,Math.min(age,13)*.26,true,tint,breakthrough);
+  }else{
+   const pressure=breakthrough&&impact>=0?1+.11*stress+.025*stress*Math.sin(age*2.8):1;
+   this.ball(ctx,atX,atY,size*pressure,(breakthrough?age:Math.min(age,13))*.26,true,tint,breakthrough);
+  }
   ctx.restore();
  }
  match(ctx,core,ids,stage,time,{w,h,particles=[],effects=null,lastHitter=0,rouletteEffects=[],iceBrokenAt=[],onScreenImpact=null,opponentOffset=0,trophy=null}={}){const camera=this.camera,dt=Math.min(.06,Math.max(0,time-camera.time));if(camera.stage!==stage){camera.x=0;camera.y=0;camera.stage=stage}camera.time=time;const follow=1-Math.exp(-dt*3);camera.x+=((core.get(3,0)/432-.5)*Math.min(32,w*.035)-camera.x)*follow;camera.y+=(Math.max(-5,Math.min(5,(core.get(4,0)/304-.42)*12))-camera.y)*follow;ctx.save();const shake=effects?.shake(time)||{x:0,y:0};ctx.translate(shake.x,shake.y);this.backdrop(ctx,stage,w,h,time,camera);if(trophy)this.stageTrophies(ctx,trophy.items,w,h,camera,trophy.age);ctx.save();ctx.translate(-camera.x,-camera.y);for(let side=0;side<2;side++)if(rouletteEffects[side]?.flag===8)this.iceCourt(ctx,w,h,side);this.court(ctx,w,h);for(let side=0;side<2;side++)this.iceShatter(ctx,w,h,side,time-iceBrokenAt[side]/1000);effects?.ground(ctx,w,h,time);const phase=core.get(17,0),owner=core.get(19,0),pulse=core.get(29,0);ctx.save();if(pulse||phase===6){const a=Math.min(8,2+core.get(18,0)/7);ctx.translate(Math.sin(time*83)*a,Math.cos(time*91)*a*.65)}
@@ -469,12 +475,13 @@ export class Artwork {
    impact.y=Math.max(.25,Math.min(.65,.42+Math.sign(ballY-beforeY)*.10+impact.variation*.26));
   }else if(phase===0&&this.screenImpact?.stage===stage&&core.get(6,0)!==0){
    const impact=this.screenImpact;
-   const flight=.18,hold=impact.breakthrough?0:2,fade=impact.breakthrough?1.2:.65;
+   const flight=.18,hold=impact.breakthrough?.72:2,fade=impact.breakthrough?1.2:.65;
    if(impact.started===null){impact.started=time;impact.until=time+flight+hold+fade;}
    const elapsed=time-impact.started;
    if(elapsed<flight+hold+fade){
     const age=elapsed<flight?elapsed/flight*13:13+(elapsed-flight)*25;
     if(elapsed>=flight&&!impact.sounded){impact.sounded=true;onScreenImpact?.();}
+    if(impact.breakthrough&&elapsed>=flight+hold&&!impact.shattered){impact.shattered=true;onScreenImpact?.();}
     ctx.save();
     ctx.globalAlpha=Math.min(1,(flight+hold+fade-elapsed)/fade);
     this.superScreenImpact(ctx,w,h,impact.from/432*w-camera.x,this.worldY(impact.fromY,w,h)-camera.y,r,age,impact.tint,impact.x,impact.y,impact.breakthrough);
