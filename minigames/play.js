@@ -294,7 +294,7 @@ function select(index){
  startButton.disabled=!art.ready;
  if(art.ready)status.textContent='';
  document.body.dataset.runner=String(index===1);
- for(const button of touchControls.querySelectorAll('button')){const action=index===0?'토스':'공격';button.textContent=(button.dataset.action==='attack2'?'2P ':'')+action;button.setAttribute('aria-label',button.textContent);}
+ for(const button of touchControls.querySelectorAll('[data-action^="attack"]')){const action=index===0?'토스':'공격';button.textContent=(button.dataset.action==='attack2'?'2P ':'')+action;button.setAttribute('aria-label',button.textContent);}
  document.body.dataset.tossPair=String(index<=1&&selection.players==='two');
  showRanks();
  syncArcade();
@@ -1235,7 +1235,7 @@ function updateStick(event){
  const y=(event.clientY-box.top-box.height/2)/(box.height/2);
  const length=Math.max(1,Math.hypot(x,y));
  knob.style.transform='translate('+x/length*box.width*.28+'px,'+y/length*box.height*.28+'px)';
- const next=[x<-.28,x>.28,y<-.55,y>.28];
+ const next=[x<-.28,x>.28,mode!==1&&y<-.55,y>.28];
  for(const [index,action] of stickDirections.entries()){
   if(next[index]){if(!held.has(action))down(action);}
   else held.delete(action);
@@ -1252,7 +1252,7 @@ stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=event=>{
 };
 }
 createStick(0);createStick(1);
-for(const [action,label] of [['attack','공격'],['attack2','2P 공격']]){
+for(const [action,label] of [['jump','점프'],['attack','공격'],['jump2','2P 점프'],['attack2','2P 공격']]){
  const b=document.createElement('button');b.textContent=label;b.dataset.action=action;b.setAttribute('aria-label',label);
  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);down(action);};
  b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>held.delete(action);

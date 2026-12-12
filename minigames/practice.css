@@ -62,6 +62,16 @@ body[data-toss-pair=true] #touch-controls [data-action="attack2"] {display:block
 
 body.playing[data-toss-pair=true] .practice-stick[data-side="1"] {display:grid;order:4;}
 body.playing[data-toss-pair=true] #touch-controls [data-action="attack2"] {order:3;}
+#touch-controls [data-action^="jump"] {display:none;}
+body[data-runner=true] #touch-controls [data-action="jump"],
+body[data-runner=true][data-toss-pair=true] #touch-controls [data-action="jump2"] {display:block;background:#d6efeb;color:#204753;}
+body[data-runner=true] #touch-controls [data-action="jump"] {order:1;}
+body[data-runner=true] #touch-controls [data-action="attack"] {order:2;}
+body[data-runner=true] #touch-controls [data-action="attack2"] {order:3;}
+body[data-runner=true] #touch-controls [data-action="jump2"] {order:4;}
+body.playing[data-runner=true] .practice-stick[data-side="1"] {order:5;}
+body[data-runner=true][data-toss-pair=true] #touch-controls button {width:clamp(38px,10vmin,72px);padding:0;}
+body[data-runner=true][data-toss-pair=true] .practice-stick {width:clamp(54px,20vmin,115px);}
 
 /* The preparation screen and court occupy separate views. */
 body:not(.playing) main {
