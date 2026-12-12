@@ -380,7 +380,23 @@ export class Artwork {
    const rays=breakthrough?23:17;
    const angleOf=ray=>ray*Math.PI*2/rays+Math.sin(ray*17)*.15;
    ctx.save();
-   ctx.filter=focus>0?'blur('+impactBlur*.85*focus+'px)':'none';
+   const hole=breakthrough&&rupture>=0;
+   const holeX=unit*(.235+Math.min(1,Math.max(0,rupture)/5)*.085);
+   const holeY=holeX*.84;
+   const opening=()=>{
+    for(let i=0;i<20;i++){
+     const angle=i*Math.PI/10;
+     const jagged=.87+((i*13)%9)*.027;
+     const px=Math.cos(angle)*holeX*jagged,py=Math.sin(angle)*holeY*jagged;
+     if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+    }
+    ctx.closePath();
+   };
+   if(hole){
+    ctx.beginPath();ctx.rect(-w*2,-h*2,w*4,h*4);opening();ctx.clip('evenodd');
+   }
+   const crackBlur=breakthrough?Math.max(1.25,impactBlur*.55*focus):impactBlur*.85;
+   ctx.filter='blur('+crackBlur+'px)';
    const crack=()=>{
     ctx.strokeStyle='#11223edf';ctx.lineWidth=unit*.019;ctx.stroke();
     ctx.strokeStyle='#e3f8ff';ctx.lineWidth=unit*(breakthrough?.004+.011*stress:.008);ctx.stroke();
@@ -406,6 +422,14 @@ export class Artwork {
     crack();
    }
    ctx.restore();
+   if(hole){
+    ctx.save();ctx.beginPath();opening();
+    ctx.globalAlpha*=Math.max(0,1-rupture/33);
+    ctx.filter='blur(1.25px)';
+    ctx.strokeStyle='#234765';ctx.lineWidth=unit*.012;ctx.stroke();
+    ctx.strokeStyle='#dff7ff';ctx.lineWidth=unit*.005;ctx.stroke();
+    ctx.restore();
+   }
    if(rupture>=0&&rupture<(breakthrough?29:22)){
     const travel=rupture/(breakthrough?29:22),opacity=1-travel;
     for(let i=0;i<(breakthrough?56:28);i++){
