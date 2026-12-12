@@ -1,5 +1,13 @@
 import {superStyles} from './effects.js?v=mastery-seal';
 export const trophyFinish={2:'sepia(1) saturate(1.65) hue-rotate(350deg) brightness(.76)',3:'grayscale(1) brightness(1.12)',4:'none'};
+export const defaultMedalPositions={
+ hamo:{offset:[0.147216,-0.001635]},
+ ayo:{offset:[-0.043550,-0.035922]},
+ nongae:{offset:[-0.107135,-0.077378]},
+ oso:{offset:[-0.123797,-0.028189]},
+ powerduk:{offset:[0.062375,0.010135]},
+ kimsimin:{offset:[-0.006045,-0.083189]}
+};
 const badgeAnchors={
  hamo:[[.59,.59],[.60,.59],[.60,.54],[.57,.57],[.66,.72],[.56,.55]],
  ayo:[[.46,.66],[.44,.66],[.49,.62],[.40,.59],[.39,.72],[.46,.63]],
@@ -149,7 +157,7 @@ export class Artwork {
   })[effectTint]||(dim?'saturate(.75) brightness(.9)':'none');ctx.translate(x,y+bob);if(rotation){ctx.translate(0,-height*.5);ctx.rotate(rotation);ctx.translate(0,height*.5)}ctx.rotate(tilt);ctx.scale(flip*squash,1/squash);ctx.drawImage(im,r.x,r.y,r.w,r.h,-r.w*scale/2,-r.h*scale,r.w*scale,r.h*scale);
   if(!statue&&this.masterOutfits?.[id]){
    const anchorKey=direction??(run>=0?'run'+selected:String(frame));
-   const savedPosition=this.medalPositions?.[id],position=savedPosition?.[anchorKey];
+   const savedPosition=this.medalPositions?.[id]??defaultMedalPositions[id],position=savedPosition?.[anchorKey];
    const [anchorX,anchorY]=savedPosition?.offset?this.medalAnchor(id,anchorKey):position?.center??position??this.medalAnchor(id,anchorKey);
    const [offsetX,offsetY]=savedPosition?.offset??[0,0];
    const size=Math.max(7,height*(direction?.105:.12));

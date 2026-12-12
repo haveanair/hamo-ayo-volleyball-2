@@ -6,7 +6,7 @@ import {VictoryEnding} from './ending.js?v=deathmatch-ending';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork,trophyFinish} from './art.js?v=medal-face-anchor';
+import {Artwork,trophyFinish,defaultMedalPositions} from './art.js?v=qa-medal-defaults';
 import {Sound} from './audio.js?v=master-rewards';
 import {CombatEffects} from './effects.js?v=mastery-seal';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
@@ -878,7 +878,7 @@ function editMedalPosition(id){
   const {key,frame,meta,width,height,x,y}=layout();
   ctx.clearRect(0,0,canvas.width,canvas.height);
   ctx.drawImage(art.images.get('assets/characters/'+meta.file),frame.x,frame.y,frame.w,frame.h,x,y,width,height);
-  const settings=rewardOptions.medalPositions[id],position=settings?.[key];
+  const settings=rewardOptions.medalPositions[id]??defaultMedalPositions[id],position=settings?.[key];
   {
    const referenceHeight=id==='hamo'?255/.61:id==='ayo'?275/.61:frame.h;
    const size=Math.max(7,height*referenceHeight/frame.h*(id==='powerduk'?.105:.12));
