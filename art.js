@@ -229,6 +229,25 @@ export class Artwork {
   ctx.fillStyle='#30251748';ctx.fill();
   ctx.save();ctx.filter=trophyFinish[rank]??'none';ctx.drawImage(image,x-width/2,top,width,height);ctx.restore();
   if(rank===4||rank===6||rank===7){
+   const phase=(performance.now()/1000+x*.003+rank*.37)%4;
+   if(phase<1.12){
+    const layer=this.trophySweepLayer??=document.createElement('canvas');
+    const sw=Math.ceil(width),sh=Math.ceil(height);
+    if(layer.width!==sw||layer.height!==sh){layer.width=sw;layer.height=sh;}
+    const sweep=layer.getContext('2d');
+    sweep.clearRect(0,0,sw,sh);
+    sweep.drawImage(image,0,0,sw,sh);
+    const pos=sw*(-.44+1.88*phase/1.12);
+    const glow=sweep.createLinearGradient(pos-sw*.19,sh*.68,pos+sw*.19,sh*.25);
+    const color=rank===4?'#ffe08b':rank===6?'#bba0ff':'#b9f4ff';
+    for(const [at,shade] of [[0,'#fff0'],[.31,color+'24'],[.48,'#fffbe3bc'],[.56,'#ffffff74'],[.72,color+'24'],[1,'#fff0']])glow.addColorStop(at,shade);
+    sweep.globalCompositeOperation='source-in';
+    sweep.fillStyle=glow;sweep.fillRect(0,0,sw,sh);
+    sweep.globalCompositeOperation='source-over';
+    ctx.save();ctx.globalCompositeOperation='screen';ctx.drawImage(layer,x-width/2,top,width,height);ctx.restore();
+   }
+  }
+  if(rank===4||rank===6||rank===7){
    const time=performance.now()/1000;
    const colors=rank===4?['#fff4b1','#ffd754']:rank===6?['#d1c0ff','#71ddff']:['#fff','#ffc6ee','#bbfaff','#fff4ae'];
    for(let i=0;i<colors.length;i++){
