@@ -689,7 +689,20 @@ function showChallenges(){
   if(!pick)character.append(' '+host+'로 스토리 5스테이지 모두 난이도 4 이상 클리어');
   entry.className='reward-entry';entry.append(row,modes,character);unlocks.append(entry);
  }
- list.append(unlocks);appendStoryRewards(list);$('achievements-dialog').showModal()}
+ list.append(unlocks);appendStoryRewards(list);
+ const sections=[...list.children];
+ const tabs=document.createElement('li');tabs.className='reward-tabs';
+ const buttons=['도전과제','미니게임','캐릭터 보상','공통 설정'].map((name,index)=>{
+  const button=document.createElement('button');button.type='button';button.textContent=name;
+  button.onclick=()=>sections.forEach((section,i)=>{
+   section.hidden=i!==index;
+   buttons[i].setAttribute('aria-pressed',String(i===index));
+  });
+  return button;
+ });
+ tabs.append(...buttons);list.prepend(tabs);
+ buttons[0].click();$('achievements-dialog').showModal();
+}
 function appendStoryRewards(list){
  const panel=document.createElement('li');
  const title=document.createElement('h3');title.textContent='스토리 도전 보상';panel.append(title);
@@ -749,10 +762,11 @@ function appendStoryRewards(list){
  const ballSelect=document.createElement('select');
  for(const id of ['default',...heroes]){
   const option=document.createElement('option');option.value=id;
-  option.textContent=id==='default'?'기본 배구공':characters[id].name+' 얼굴 공';
+  option.disabled=id!=='default'&&saved.routes[id]<5;
+  option.textContent=id==='default'?'기본 배구공':characters[id].name+' 얼굴 공'+(option.disabled?' · 스토리 완주로 해금':'');
   ballSelect.append(option);
  }
- ballSelect.value=rewardOptions.ball;
+ ballSelect.value=unlockedBall();
  ballSelect.onchange=()=>{rewardOptions.ball=ballSelect.value;syncStoryRewards();saveRewardOptions();};
  ballLabel.append(ballSelect);shared.append(ballLabel);
  list.append(shared);
@@ -778,9 +792,13 @@ function rewardToggle(panel,label,settings,key,apply){
 }
 function syncStoryRewards(){
  art.medalPositions=rewardOptions.medalPositions;
- art.ballCharacter=rewardOptions.ball==='default'?null:rewardOptions.ball;
+ const ball=unlockedBall();
+ art.ballCharacter=ball==='default'?null:ball;
  art.masterOutfits=Object.fromEntries(heroes.map(id=>[id,rewardOptions.outfits[id]&&saved.hardRoutes[id]?(masterRewardsUnlocked(saved,id)?'gold':'silver'):null]));
  combat.masterGold=Object.fromEntries(heroes.map(id=>[id,rewardOptions.gold[id]&&masterRewardsUnlocked(saved,id)]));
+}
+function unlockedBall(){
+ return saved.routes[rewardOptions.ball]>=5?rewardOptions.ball:'default';
 }
 function editMedalPosition(id){
  const dialog=$('medal-position'),canvas=$('medal-position-art'),ctx=canvas.getContext('2d'),pose=$('medal-pose');

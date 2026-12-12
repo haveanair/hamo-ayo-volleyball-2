@@ -615,3 +615,6 @@ body[data-screen=selection] #selection.selection-view #selection-home {
 }
 .gold-stage-medal.relief-medal {background:none;}
 .gold-stage-medal.relief-medal>img {display:block;width:100%;height:100%;object-fit:contain;}
+#challenge-list .reward-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem;padding:.5rem 0;}
+#challenge-list .reward-tabs button {font-size:clamp(.75rem,2.8vw,1rem);padding:.45em .2em;line-height:1.15;}
+#challenge-list .reward-tabs button[aria-pressed=true] {background:#285c62;color:#fff;}
