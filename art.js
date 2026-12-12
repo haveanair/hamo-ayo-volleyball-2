@@ -345,6 +345,15 @@ export class Artwork {
   }
   ctx.restore();
  }
+ goldenKnockback(core,elapsed){
+  const side=core.get(20,0);
+  const points=[[core.get(26,0),core.get(28,0)],[side?400:32,135],[side?305:127,32],[side?248:184,150],[side?324:108,244]];
+  const progress=Math.max(0,Math.min(8,elapsed*8/66));
+  const segment=Math.min(7,Math.floor(progress));
+  const part=progress-segment;
+  const from=segment===0?points[0]:points[1+(segment-1)%4],to=points[1+segment%4];
+  return [from[0]+(to[0]-from[0])*part,from[1]+(to[1]-from[1])*part];
+ }
  superRicochet(core,tick){
   const owner=core.get(19,0);
   const reflect=(position,min,max)=>{
@@ -477,7 +486,7 @@ export class Artwork {
   ctx.restore();
  }
  match(ctx,core,ids,stage,time,{w,h,particles=[],effects=null,lastHitter=0,rouletteEffects=[],iceBrokenAt=[],onScreenImpact=null,opponentOffset=0,trophy=null}={}){const camera=this.camera,dt=Math.min(.06,Math.max(0,time-camera.time));if(camera.stage!==stage){camera.x=0;camera.y=0;camera.stage=stage}camera.time=time;const follow=1-Math.exp(-dt*3);camera.x+=((core.get(3,0)/432-.5)*Math.min(32,w*.035)-camera.x)*follow;camera.y+=(Math.max(-5,Math.min(5,(core.get(4,0)/304-.42)*12))-camera.y)*follow;ctx.save();const shake=effects?.shake(time)||{x:0,y:0};ctx.translate(shake.x,shake.y);this.backdrop(ctx,stage,w,h,time,camera);if(trophy)this.stageTrophies(ctx,trophy.items,w,h,camera,trophy.age);ctx.save();ctx.translate(-camera.x,-camera.y);for(let side=0;side<2;side++)if(rouletteEffects[side]?.flag===8)this.iceCourt(ctx,w,h,side);this.court(ctx,w,h);for(let side=0;side<2;side++)this.iceShatter(ctx,w,h,side,time-iceBrokenAt[side]/1000);effects?.ground(ctx,w,h,time);const phase=core.get(17,0),owner=core.get(19,0),pulse=core.get(29,0);ctx.save();if(pulse||phase===6){const a=Math.min(8,2+core.get(18,0)/7);ctx.translate(Math.sin(time*83)*a,Math.cos(time*91)*a*.65)}
-  for(let side=0;side<ids.length;side++){const entranceOffset=side===1?opponentOffset:0,x=core.get(0,side)/432*w,py=core.get(1,side),state=core.get(2,side),height=Math.min(h*.32,w*.25),vy=core.get(31,side),vx=core.get(30,side);let frame=state===1?2:state===2?3:state===3||state===4?4:state===5?5:Math.abs(vx)>0?1:0;
+  for(let side=0;side<ids.length;side++){const entranceOffset=side===1?opponentOffset:0,rapid=phase===7&&side===core.get(20,0)&&effects?.masterGold?.[ids[owner]],position=rapid?this.goldenKnockback(core,66-core.get(18,0)+(core.interpolation?.()??0)):null,x=(position?.[0]??core.get(0,side))/432*w,py=position?.[1]??core.get(1,side),state=core.get(2,side),height=Math.min(h*.32,w*.25),vy=core.get(31,side),vx=core.get(30,side);let frame=state===1?2:state===2?3:state===3||state===4?4:state===5?5:Math.abs(vx)>0?1:0;
    ctx.save();ctx.fillStyle='#485c632d';ctx.beginPath();const shadowScale=Math.max(.3,1-(244-py)/220);ctx.ellipse(x+entranceOffset,this.worldY(274,w,h),height*.33*shadowScale,height*.035*shadowScale,0,0,Math.PI*2);ctx.fill();ctx.restore();
    const visualHeight=height*this.actorScale(ids[side]),target=core.get(20,0),knocked=side===target&&phase>=6&&phase<=8,elapsed=(phase===6?34:phase===7?66:45)-core.get(18,0),direction=side?1:-1,rotation=knocked?(phase===7?direction*(.7+elapsed*.23):phase===6?direction*(.4+Math.sin(elapsed*.8)*.22):Math.sin(time*5)*.06):0;
    const rect=(ids[side]==='powerduk'?this.frames.powerduk[side?'left':'right']:this.frames[ids[side]]).frames[0],scale=(ids[side]==='hamo'||ids[side]==='ayo'?visualHeight*.61/(ids[side]==='hamo'?255:275):visualHeight/rect.h),half=knocked?visualHeight*.60:rect.w*scale/2,visualX=Math.max(half+7+camera.x,Math.min(w-half-7+camera.x,x))+entranceOffset,rawFeet=this.worldY(py+30,w,h),feet=knocked?Math.max(visualHeight*1.08+camera.y,Math.min(h-visualHeight*.08+camera.y,rawFeet)):rawFeet,walk=state===0&&Math.abs(vx)>0?Math.sin(time*19)*height*.018:0;
@@ -504,6 +513,21 @@ export class Artwork {
   if(effects){let lastGhost=null;for(const p of particles){const life=Math.max(0,1-(time-p.time)/(p.super?1.35:1.2));if(!life)continue;const gx=p.x*w,gy=p.y*h;if(lastGhost&&Math.hypot(gx-lastGhost.x,gy-lastGhost.y)<r*.85)continue;ctx.save();ctx.globalAlpha=.65*Math.pow(life,.75);this.ball(ctx,gx,gy,r*(.88+.12*life),p.time*.8,p.super,tint,golden&&p.super);ctx.restore();lastGhost={x:gx,y:gy}}if(power&&phase>=3&&phase<=5){effects.projectile(ctx,bx,by,r,time,effectId,(core.get(3,0)-core.get(33,0))/432*w,this.worldY(core.get(4,0),w,h)-this.worldY(core.get(34,0),w,h));effects.aura(ctx,bx,by,r,time,effectId,true)}}
   if(golden&&effects){
    effects.masteryTrail(ctx,particles,w,h,r,time,effectId);
+   ctx.save();ctx.translate(bx,by);ctx.globalCompositeOperation='lighter';
+   for(let layer=0;layer<3;layer++){
+    const wave=(time*(1.7-layer*.24)+layer*.33)%1;
+    const radius=r*(2.15+layer*.62+wave*.62);
+    ctx.save();ctx.rotate(time*(layer%2?-4:4)+layer*.9);
+    ctx.globalAlpha=(1-wave)*(.76-layer*.13);
+    ctx.lineWidth=Math.max(2,r*(.14-layer*.025));
+    ctx.strokeStyle=layer===1?'#ffcd53':tint;
+    for(let arc=0;arc<3;arc++){
+     const start=arc*Math.PI*2/3;
+     ctx.beginPath();ctx.ellipse(0,0,radius,radius*(.76+layer*.07),0,start,start+1.48);ctx.stroke();
+    }
+    ctx.restore();
+   }
+   ctx.restore();
    if(phase>=6)effects.aura(ctx,bx,by,r,time,effectId,true);
   }
   for(const [x,y,i] of reboundTrail){
