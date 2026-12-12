@@ -2,7 +2,7 @@ import {CombatEffects} from '../effects.js';
 import {vibrationPatterns} from '../vibration-patterns.js';
 import {Artwork} from '../art.js?v=counter-entrance';
 import {Sound} from '../audio.js?v=collectible-cues';
-import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../progression.js?v=minigame-characters';
+import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../progression.js?v=unlock-rules';
 
 const games=[
  ['하모와 아요 · 연속 토스','하모와 아요가 번갈아 공을 받아요. 공이 내려올 때 토스 버튼을 누르세요. 좌우로 움직여 공을 받습니다. 1인용에서는 하모를 조작하고 아요는 자동으로 받아요. 각 스테이지에서 토스 5회 성공이 목표이며, 다섯 번째는 파워 잔상볼입니다. 놓치면 기회 하나를 잃습니다.'],

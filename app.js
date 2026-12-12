@@ -1,7 +1,7 @@
 import {vibrationPatterns} from './vibration-patterns.js';
 const finalPreview=location.hostname==='127.0.0.1'&&location.port==='8777'&&new URLSearchParams(location.search).get('preview')==='final';
 const endingPreview = new URLSearchParams(location.search).get('preview') === 'endings';
-import {heroes,challenges,normalizeSave,available,opponentFor,achieved,recordStoryWin,endingUnlocked,finalEndingUnlocked,endingStageCount,storySpeed,storyResumeStage,minigameHosts,minigameCharacterSelectUnlocked} from './progression.js?v=minigame-characters';
+import {heroes,challenges,normalizeSave,available,opponentFor,achieved,recordStoryWin,endingUnlocked,finalEndingUnlocked,endingStageCount,storySpeed,storyResumeStage,minigameHosts,minigameCharacterSelectUnlocked,deathmatchUnlocked} from './progression.js?v=unlock-rules';
 import {VictoryEnding} from './ending.js?v=deathmatch-ending';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
@@ -329,7 +329,7 @@ function armTitle(button){armedTitle=button;for(const b of document.querySelecto
 let sponsorAt=0,sponsorIndex=0;
 function sponsors(index=0){sponsorIndex=index;sponsorAt=performance.now();show('sponsor');$('sponsor').classList.toggle('powerduk-sponsor',index===1);$('sponsor-logo').src=index?'assets/brand/logo-horizontal.png':'assets/brand/powerotaking-transparent.png';$('sponsor-caption').textContent=index?'파워덕질':'경남서브컬처협회 파워오타킹';sound.track=0;sound.music.pause();sound.surf.pause()}
 function advanceSponsor(){if(sponsorIndex===0)sponsors(1);else home()}
-function home(){armTitle(null);sound.stopVoices();show('title');$('title-deathmatch').hidden=!saved.basicEndingSeen;$('title-ending').hidden=!heroes.some(id=>endingUnlocked(saved,id));titleAt=performance.now();if(endingPreview)showEndingGallery();const logo=$('title-logo-wrap');logo.classList.remove('hero-impact');void logo.offsetWidth;logo.classList.add('hero-impact');for(const delay of [510,690])setTimeout(()=>{if(screen==='title'){sound.tone(75,.22,.075);buzz(10)}},delay);sound.playTitle();$('title-start').focus({preventScroll:true})}
+function home(){armTitle(null);sound.stopVoices();show('title');$('title-deathmatch').hidden=!deathmatchUnlocked(saved);$('title-ending').hidden=!heroes.some(id=>endingUnlocked(saved,id));titleAt=performance.now();if(endingPreview)showEndingGallery();const logo=$('title-logo-wrap');logo.classList.remove('hero-impact');void logo.offsetWidth;logo.classList.add('hero-impact');for(const delay of [510,690])setTimeout(()=>{if(screen==='title'){sound.tone(75,.22,.075);buzz(10)}},delay);sound.playTitle();$('title-start').focus({preventScroll:true})}
 function openSelection(){if(mode==='story')stage=storyResumeStage(saved,storyHero);sound.stopVoices();show('selection');side=0;updateSelection()}
 function setMode(next){mode=next;if(mode==='story')stage=storyResumeStage(saved,storyHero);side=0;document.body.dataset.mode=mode;updateSelection();fit()}
 function updateSelection(){if(mode!=='story')for(let i=0;i<2;i++)if(!available(saved,chosen[i]))chosen[i]=i?'ayo':'hamo';sound.playMusic(mode==='story'?stage:Number($('court-select').value));document.body.dataset.mode=mode;const death=mode==='deathmatch';$('win-score').parentElement.hidden=death;rouletteSetting.parentElement.hidden=death;document.querySelectorAll('#modes button').forEach(b=>{const active=b.dataset.mode===mode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});$('story-route').hidden=mode!=='story';$('free-options').hidden=mode==='story';$('level-label').hidden=mode==='local';$('select-side').hidden=mode==='story';$('select-side').textContent=side?'← 1P 캐릭터 선택':mode==='cpu'?'상대 캐릭터 선택 →':'2P 캐릭터 선택 →';$('opponent-chip').textContent=mode==='local'?'2P':'컴퓨터';$('start').textContent=mode==='story'?'이야기 시작 →':mode==='local'?'둘이서 경기 시작 →':death?'데스매치 시작 →':'컴퓨터 대전 시작 →';$('roster-caption').textContent=mode==='story'?characters[storyHero].name+'와 진주를 한 바퀴!':side?'상대 캐릭터를 골라 주세요':'1P 캐릭터를 골라 주세요';$('selection-status').textContent=mode==='story'?'다섯 번의 만남이 기다려요':characters[chosen[side]].name+' 선택됨';$('mode-note').textContent=mode==='story'?'기본 엔딩은 난이도 3 이상 · 승리 점수 10점 이상으로 다섯 코트에서 승리하면 열려요.':mode==='local'?'PC는 키보드 하나로, 휴대폰은 가로 화면 양쪽 패드로 함께 즐겨요.':'원하는 캐릭터·코트·난이도를 골라 한 판!';
@@ -473,7 +473,7 @@ window.addEventListener('message',event=>{
  minigameFrame.remove();minigameFrame=null;
  sound.setPaused(false);home();$('title-minigames').focus();
 });
-for(const [id,action] of Object.entries({'title-start':()=>{mode='story';openSelection()},'title-minigames':openMinigames,'title-help':()=>$('help').click(),'title-deathmatch':()=>{if(saved.basicEndingSeen){mode='deathmatch';openSelection()}},'title-ending':()=>showEndingGallery(),'title-achievements':()=>showChallenges(),'demo-start':showNextDemo}))$(id).onclick=()=>{sound.unlock();if(armedTitle===$(id)){sound.tone(790,.08);action()}else{armTitle($(id));$(id).focus({preventScroll:true});sound.tone(590,.05);buzz(5)}};
+for(const [id,action] of Object.entries({'title-start':()=>{mode='story';openSelection()},'title-minigames':openMinigames,'title-help':()=>$('help').click(),'title-deathmatch':()=>{if(deathmatchUnlocked(saved)){mode='deathmatch';openSelection()}},'title-ending':()=>showEndingGallery(),'title-achievements':()=>showChallenges(),'demo-start':showNextDemo}))$(id).onclick=()=>{sound.unlock();if(armedTitle===$(id)){sound.tone(790,.08);action()}else{armTitle($(id));$(id).focus({preventScroll:true});sound.tone(590,.05);buzz(5)}};
 $('sponsor-skip').onclick=()=>{sound.unlock();advanceSponsor()};$('sponsor-logo').addEventListener('pointerdown',()=>sound.unlock());$('selection-home').onclick=home;$('home').onclick=e=>{e.preventDefault();if(core)home()};$('modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(b){sound.unlock();setMode(b.dataset.mode)}};$('select-side').onclick=()=>{side=1-side;updateSelection()};$('start').onclick=start;$('story-dialog').onclick=nextLine;$('story-skip').onclick=()=>{if(autoStory){home();return}const fn=storyDone;story=null;fn?.()};$('game-select').onclick=openSelection;$('result-select').onclick=openSelection;$('pause-select').onclick=openSelection;$('pause').onclick=()=>pause();$('resume').onclick=()=>pause(false);$('ending-home').onclick=()=>{stage=0;home()};
 const volumeKey='hamo-ayo-web.sound-levels';
 const [musicSlider,effectsSlider]=[$('music-volume'),$('effects-volume')];
@@ -617,13 +617,13 @@ for(const [i,s] of stages.entries()){const option=document.createElement('option
 function showChallenges(){const list=$('challenge-list');list.replaceChildren();for(const challenge of challenges){const item=document.createElement('li'),done=achieved(saved,challenge);item.className=done?'achieved':'';const title=document.createElement('h3');title.textContent=(done?'✦ 달성 · ':'◇ ')+challenge.title;const desc=document.createElement('p');desc.textContent=challenge.detail;const reward=document.createElement('strong');reward.textContent=challenge.reward;item.append(title,desc,reward);list.append(item)}
  const unlocks=document.createElement('li');
  const heading=document.createElement('h3');heading.textContent='미니게임 해금 기록';
- const detail=document.createElement('p');detail.textContent='기본은 처음부터 플레이할 수 있습니다. 스토리에서 해당 스테이지를 난이도 4 이상으로 클리어하면 어려움, 난이도 5로 클리어하면 엔들리스가 열립니다.';
+ const detail=document.createElement('p');detail.textContent='기본은 처음부터 플레이할 수 있습니다. 스토리에서 해당 스테이지를 난이도 3 이상으로 클리어하면 어려움, 난이도 4 이상으로 클리어하면 엔들리스가 열립니다.';
  unlocks.append(heading,detail);
  const minigameNames=['연속 토스','논개 · 남강 레이스','중앙시장 다이빙','코인 표적','진주성 반격'];
  for(const [i,location] of stages.entries()){
   const row=document.createElement('p'),bit=1<<i;
-  const hard=saved.miniBasic&bit?'어려움 해금':'어려움 · 난이도 4 이상 클리어';
-  const endless=saved.miniHard&bit?'엔들리스 해금':'엔들리스 · 난이도 5 클리어';
+  const hard=saved.miniBasic&bit?'어려움 해금':'어려움 · 난이도 3 이상 클리어';
+  const endless=saved.miniHard&bit?'엔들리스 해금':'엔들리스 · 난이도 4 이상 클리어';
   row.textContent=(i+1)+'스테이지 '+location.court+' / '+minigameNames[i]+' — '+hard+' / '+endless;
   unlocks.append(row);
   const character=document.createElement('p');
