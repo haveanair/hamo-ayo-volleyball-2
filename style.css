@@ -635,3 +635,5 @@ body[data-screen=selection] #selection.selection-view #selection-home {
 #challenge-list .character-reward-group {border-top:1px solid #ccd9cc;padding:.6em 0;}
 #challenge-list .character-reward-group summary {cursor:pointer;color:#214e54;font-size:1.12em;}
 #challenge-list .character-reward-group>button {margin:.15em .3em .15em 0;}
+#challenge-list label.reward-overview {display:flex;flex-wrap:wrap;align-items:center;gap:.45em;margin:.5em 0;}
+#challenge-list label.reward-overview select {max-width:100%;min-width:0;}

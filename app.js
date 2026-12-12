@@ -787,7 +787,8 @@ function appendStoryRewards(list){
  }
  ballSelect.value=unlockedBall();
  ballSelect.onchange=()=>{rewardOptions.ball=ballSelect.value;syncStoryRewards();saveRewardOptions();};
- ballLabel.append(ballSelect);shared.append(ballLabel);
+ ballLabel.className='reward-overview';
+ ballLabel.append(ballSelect);panel.insertBefore(ballLabel,panel.querySelector('.character-reward-group'));
  list.append(shared);
 }
 const rewardOptions={outfits:{},gold:{},medalPositions:{},title:false,trophy:false,ball:'default'};
