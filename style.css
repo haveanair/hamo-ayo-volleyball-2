@@ -532,3 +532,17 @@ body[data-mode=deathmatch] #selection #selection-home {background:#5c2c51;color:
  }
  body[data-screen=selection] #roster .character-card {width:100%;min-width:0;}
 }
+@media (orientation:landscape) and (max-height:590px) {
+ body[data-screen=selection] .selection-view .selection-heading {
+  display:flex;top:max(2px,env(safe-area-inset-top));left:4%;right:30%;z-index:2;
+ }
+ body[data-screen=selection] .selection-heading h1 {
+  font-size:clamp(14px,4.4dvh,21px);line-height:1.1;
+ }
+ body[data-screen=selection] .selection-view #modes {
+  top:calc(max(2px,env(safe-area-inset-top)) + clamp(18px,5dvh,24px));
+ }
+ body[data-screen=selection] .selection-view .versus-preview {
+  top:calc(max(2px,env(safe-area-inset-top)) + clamp(56px,14dvh,72px));
+ }
+}
