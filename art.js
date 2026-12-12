@@ -413,6 +413,11 @@ export class Artwork {
      const distance=unit*(.13+travel*((breakthrough?1.08:.55)+(i%6)*.10));
      const shard=unit*(.022+(i%5)*.012)*(1+travel*(breakthrough?1.1:.45))*(breakthrough&&i%7===0?1.55:1);
      ctx.save();ctx.rotate(angle);ctx.translate(distance,0);ctx.rotate(i+travel*(i%2?9:-10));
+     if(breakthrough&&i%7===0){
+      const depth=1+travel*2.6,flip=Math.cos(i+travel*(12+i%5));
+      ctx.scale(depth*Math.max(.11,Math.abs(flip)),depth);
+      ctx.rotate(flip*.22);
+     }
      ctx.globalAlpha*=opacity;
      ctx.filter=breakthrough?'none':'blur('+impactBlur*(.6+travel*.65)+'px)';
      ctx.fillStyle=i%3?'#a9d9f5d9':'#effbff';
