@@ -5,7 +5,7 @@ import {Sound} from '../audio.js?v=collectible-cues';
 import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../progression.js?v=minigame-characters';
 
 const games=[
- ['하모와 아요 · 연속 토스','하모와 아요가 번갈아 공을 받아요. 공이 내려올 때 토스 버튼을 누르세요. 좌우로 움직여 공을 받습니다. 1인용에서는 하모를 조작하고 아요는 자동으로 받아요. 각 스테이지에서 토스 7회 성공이 목표이며, 일곱 번째는 파워 잔상볼입니다. 놓치면 기회 하나를 잃습니다.'],
+ ['하모와 아요 · 연속 토스','하모와 아요가 번갈아 공을 받아요. 공이 내려올 때 토스 버튼을 누르세요. 좌우로 움직여 공을 받습니다. 1인용에서는 하모를 조작하고 아요는 자동으로 받아요. 각 스테이지에서 토스 5회 성공이 목표이며, 다섯 번째는 파워 잔상볼입니다. 놓치면 기회 하나를 잃습니다.'],
  ['논개 · 남강 레이스','5인 레이스입니다. 좌우로 앞뒤 이동을 하고 네트를 점프로 넘으세요. 점프 중에 다시 누르면 2단 점프. 내려오는 공을 3번 쳐내면 룰렛이 돌고 공격 버튼으로 멈춥니다. 1P는 A/D 이동·W 점프·Space 공격, 2P는 방향키 이동/점프·Enter 공격. 물 한 개는 스태미너를 10% 회복합니다. 다섯 구간을 이어 달리고 마지막에 골인합니다.'],
  ['오소 · 중앙시장 다이빙','낮게 오는 공을 방향과 공격으로 받아내세요. 단계마다 세 번 받아내면 다음 단계로 넘어가고, 기본은 다섯 단계까지 진행됩니다.'],
  ['파워덕질 · 코인 표적','점프한 뒤 안내된 방향 커맨드로 공을 쳐내면 성공입니다. 공이 지나가며 모은 동전은 보너스 점수가 됩니다.'],
@@ -140,7 +140,7 @@ async function loadArt(){
   const image=new Image();image.src=new URL(file,artBase).href;
   await image.decode();art.images.set(file,image);
  }));
- const game=await fetch(new URL('public/game.wasm?v=diagonal-spike',artBase));
+ const game=await fetch(new URL('public/game.wasm?v=toss-power',artBase));
  if(!game.ok)throw Error('공격 연습 코어');
  const engine=await WebAssembly.compile(await game.arrayBuffer());
  [shotCore,shotGuideCore]=await Promise.all([engine,engine].map(async module=>
@@ -321,7 +321,7 @@ const shotLessons=[
  {direction:2, name:'앞 공격', cue:'앞으로 공격', x:148, feed:167, vx:-1},
  {direction:1, name:'뒤 공격', cue:'뒤로 공격', x:175, feed:164, vx:1}
 ];
-const tossesPerStage=7;
+const tossesPerStage=5;
 function endlessTempo(round){
  return 1+.5*Math.log2(1+Math.max(0,round-5)/5);
 }
@@ -749,6 +749,10 @@ function update(now){
    b=(landing<x-6?1:landing>x+6?2:0)|(ball>216?32:0);
   }
   if(mode===3&&!g.shotStarted&&(a&16))alignShotCoins(a);
+  if(mode===0){
+   const count=g.tossSaves%tossesPerStage;
+   if(g.tossPair?count===tossesPerStage-2:count===tossesPerStage-1&&shotCore.get(3,0)>=216)a|=128;
+  }
   shotCore.step(a,b);
   if(jumpEdge&&shotCore.get(2,0)!==0)g.jumpQueuedUntil=0;
   g.pressed.fill(false);g.shotAccumulator-=tickInterval;
@@ -796,9 +800,8 @@ function update(now){
     }
    }
   }
-  const tossPower=mode===0&&g.tossSaves%tossesPerStage===tossesPerStage-1;
-  if(tossPower||shotCore.get(12,0)>0||mode===3&&g.shotStarted&&shotCore.get(6,0)===0){
-   g.trail.push({x:shotCore.get(3,0)/432,y:art.worldY(shotCore.get(4,0),W,H)/H,super:tossPower||phase>0,time:now});
+  if(shotCore.get(12,0)>0||mode===3&&g.shotStarted&&shotCore.get(6,0)===0){
+   g.trail.push({x:shotCore.get(3,0)/432,y:art.worldY(shotCore.get(4,0),W,H)/H,super:phase>0,time:now});
   }
   g.trail=g.trail.filter(sample=>now-sample.time<1.35);
   if(mode===4&&shotCore.get(22,0)>0){
