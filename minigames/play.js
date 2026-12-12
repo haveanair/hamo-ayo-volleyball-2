@@ -895,7 +895,7 @@ function drawRaceBackdrop(now,distance){
  const strip=(key,im,y,h,width,height,feather=false)=>raceStrip(key,im,0,y,im.width,h,width,height,feather);
  drawRaceStrip(strip('mountains',far,0,far.height,frame.dw,frame.dh),distance,.05,frame.y);
  const clouds=art.images.get(layers.clouds);
- const cloudParallax=.005;
+ const cloudParallax=.02;
  if(clouds)drawRaceStrip(strip('clouds',clouds,0,clouds.height,frame.dw,frame.dh,true),distance,cloudParallax,frame.y-15);
  drawRaceStrip(strip('water',water,water.height*460/941,water.height*140/941,middleW,185*scale),distance,.24,frame.y+365*scale);
  const bankTop=Math.round(middle.height*.625);
