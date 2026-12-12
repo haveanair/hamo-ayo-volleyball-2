@@ -169,12 +169,12 @@ export class Artwork {
   ctx.fillStyle=pedestal;ctx.fillRect(x-size*.47,y-size*.13,size*.94,size*.13);
   ctx.fillStyle='#ffe098';ctx.fillRect(x-size*.36,y-size*.17,size*.72,size*.05);
   this.actor(ctx,id,x,y-size*.17,size,0,{statue:true});
-  if(age>=0&&age<4&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  if(age>=0){
    const colors=['#f7c259','#ff8d9e','#71bdcf','#efd97d'];
    for(let i=0;i<28;i++){
-    const t=age-i*.047;if(t<0)continue;
-    const px=w*((i*37%101)/101)+Math.sin(t*2+i)*w*.023,py=h*(-.08+t*(.17+(i%5)*.035));
-    ctx.save();ctx.globalAlpha=.68*Math.min(1,(4-age)*2);ctx.translate(px,py);ctx.rotate(i+t*3);
+    const t=(age+i*.173)%6;
+    const px=w*((i*37%101)/101)+Math.sin(t*2+i)*w*.023,py=h*(-.08+t*(.19+(i%5)*.021));
+    ctx.save();ctx.globalAlpha=.68;ctx.translate(px,py);ctx.rotate(i+t*3);
     ctx.fillStyle=colors[i%colors.length];ctx.fillRect(-size*.023,-size*.015,size*.046,size*.03);ctx.restore();
    }
   }
