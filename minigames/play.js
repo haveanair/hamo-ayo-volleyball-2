@@ -893,7 +893,7 @@ function drawRaceBackdrop(now,distance){
  const middleW=middleH*middle.width/middle.height;
  const scale=middleH/middle.height;
  const strip=(key,im,y,h,width,height,feather=false)=>raceStrip(key,im,0,y,im.width,h,width,height,feather);
- drawRaceStrip(strip('mountains',far,0,far.height,frame.dw,frame.dh),distance,.055,frame.y);
+ drawRaceStrip(strip('mountains',far,0,far.height,frame.dw,frame.dh),distance,.08,frame.y);
  const clouds=art.images.get(layers.clouds);
  const cloudParallax=.016;
  if(clouds)drawRaceStrip(strip('clouds',clouds,0,clouds.height,frame.dw,frame.dh,true),distance,cloudParallax,frame.y-15);
