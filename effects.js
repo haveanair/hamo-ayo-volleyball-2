@@ -129,7 +129,32 @@ export class CombatEffects{
    const x=(w-iw)/2+direction*travel*(1-enter-exit*exit);
    ctx.save();ctx.globalAlpha=visibility*.65;ctx.translate(x+iw/2,(h-ih)/2);
    if(rightSide&&this.id!=='powerduk')ctx.scale(-1,1);
-   ctx.drawImage(this.fadedCutin(im),-iw/2,0,iw,ih);ctx.restore();
+   const illustration=this.fadedCutin(im);
+   if(golden){
+    const layer=this.goldenCutinLayer??=document.createElement('canvas');
+    const width=Math.ceil(iw),height=Math.ceil(ih);
+    if(layer.width!==width||layer.height!==height){layer.width=width;layer.height=height}
+    const overlay=layer.getContext('2d');
+    overlay.clearRect(0,0,width,height);
+    overlay.drawImage(illustration,0,0,width,height);
+    const sweep=(age*1.9%1)*1.6-.3;
+    const shimmer=overlay.createLinearGradient(width*(sweep-.55),0,width*(sweep+.55),height);
+    const character=superStyles[this.id]||superStyles.hamo;
+    shimmer.addColorStop(0,character.main+'00');
+    shimmer.addColorStop(.23,character.main+'8c');
+    shimmer.addColorStop(.43,'#ffd14bc4');
+    shimmer.addColorStop(.51,'#fff6c5f5');
+    shimmer.addColorStop(.59,'#ffb529a8');
+    shimmer.addColorStop(.8,character.edge+'91');
+    shimmer.addColorStop(1,character.main+'00');
+    overlay.globalCompositeOperation='source-atop';
+    overlay.globalAlpha=.45+.19*Math.sin(age*19)**2;
+    overlay.fillStyle=shimmer;overlay.fillRect(0,0,width,height);
+    overlay.globalAlpha=1;
+    overlay.globalCompositeOperation='source-over';
+    ctx.drawImage(layer,-iw/2,0,iw,ih);
+   }else ctx.drawImage(illustration,-iw/2,0,iw,ih);
+   ctx.restore();
   }
   ctx.save();ctx.globalAlpha=visibility*.55;ctx.strokeStyle=s.main;ctx.lineWidth=Math.max(2,w*.005);
   for(let i=0;i<14;i++){
