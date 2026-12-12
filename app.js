@@ -614,6 +614,12 @@ window.addEventListener('keyup',e=>{keys.delete(e.code);edges.delete(e.code)});w
 $('court-shell').addEventListener('pointerdown',e=>{if(screen==='demo'){sound.unlock();home()}});
 for(const [i,s] of stages.entries()){const option=document.createElement('option');option.value=i;option.textContent=`${i+1} · ${s.court}`;$('court-select').append(option)}
 
+function rewardStatus(label,unlocked){
+ const status=document.createElement('span');status.className='reward-status';
+ status.dataset.unlocked=String(Boolean(unlocked));
+ status.textContent=(unlocked?'✓ 획득 완료':'○ 미획득')+(label?' · '+label:'');
+ return status;
+}
 function showChallenges(){
  const list=$('challenge-list');
  list.replaceChildren();
@@ -625,10 +631,10 @@ function showChallenges(){
  for(const challenge of challenges){
   const item=document.createElement('li'),done=achieved(saved,challenge);
   item.className=done?'achieved':'';
-  const title=document.createElement('h4');title.textContent=challenge.title+' · '+(done?'달성':'진행 중');
-  const desc=document.createElement('p');desc.textContent=challenge.detail;
-  const reward=document.createElement('strong');reward.textContent=challenge.reward;
-  item.append(title,desc,reward);tasks.append(item);
+  const title=document.createElement('h4');title.textContent=challenge.title;
+  const desc=document.createElement('p');desc.textContent='조건 · '+challenge.detail;
+  const reward=document.createElement('p');reward.textContent='보상 · '+challenge.reward;
+  item.append(title,desc,reward,rewardStatus('',done));tasks.append(item);
  }
  summary.append(tasks);list.append(summary);
  const unlocks=document.createElement('li');
@@ -638,15 +644,13 @@ function showChallenges(){
  const minigameNames=['연속 토스','논개 · 남강 레이스','중앙시장 다이빙','코인 표적','진주성 반격'];
  for(const [i,location] of stages.entries()){
   const entry=document.createElement('div'),row=document.createElement('h4'),bit=1<<i;
-  const hard=saved.miniBasic&bit?'어려움 해금':'어려움 · 난이도 3 이상 클리어';
-  const endless=saved.miniHard&bit?'엔들리스 해금':'엔들리스 · 난이도 4 이상 클리어';
   row.textContent=(i+1)+'스테이지 '+location.court+' · '+minigameNames[i];
-  const modes=document.createElement('p');modes.textContent=hard+' / '+endless;
-  const character=document.createElement('p');
+  const modes=document.createElement('p');modes.append(rewardStatus('어려움',saved.miniBasic&bit),rewardStatus('엔들리스',saved.miniHard&bit));
+  const character=document.createElement('p'),pick=minigameCharacterSelectUnlocked(saved,i);
   const host=characters[minigameHosts[i]].name;
-  character.textContent=minigameCharacterSelectUnlocked(saved,i)?'캐릭터 선택 해금':
-   '캐릭터 선택 · '+host+'로 스토리 5스테이지 모두 난이도 4 이상 클리어';
-  entry.append(row,modes,character);unlocks.append(entry);
+  character.append(rewardStatus('캐릭터 선택',pick));
+  if(!pick)character.append(' '+host+'로 스토리 5스테이지 모두 난이도 4 이상 클리어');
+  entry.className='reward-entry';entry.append(row,modes,character);unlocks.append(entry);
  }
  list.append(unlocks);appendStoryRewards(list);$('achievements-dialog').showModal()}
 function appendStoryRewards(list){
@@ -663,19 +667,24 @@ function appendStoryRewards(list){
     saved.deathmatchRoutes[id]&bit?'숙련':saved.routes[id]>i?'참가':'미획득';
   });
   heading.textContent=characters[id].name;
-  row.textContent=marks.map((mark,i)=>(i+1)+' '+mark).join(' / ');panel.append(heading,row);
+  for(const [i,mark] of marks.entries())row.append(rewardStatus((i+1)+'스테이지'+(mark==='미획득'?'':' '+mark+' 배지'),mark!=='미획득'));
+  panel.append(heading,row);
   if(saved.hardRoutes[id]){
-   rewardToggle(panel,characters[id].name+' · 리본',rewardOptions.outfits,id,()=>syncStoryRewards());
+   rewardToggle(panel,(masterRewardsUnlocked(saved,id)?'황금 리본':'은빛 리본'),rewardOptions.outfits,id,()=>syncStoryRewards());
   }
   if(masterRewardsUnlocked(saved,id)){
-   rewardToggle(panel,characters[id].name+' · 황금 필살기',rewardOptions.gold,id,()=>syncStoryRewards());
+   rewardToggle(panel,'황금 필살기',rewardOptions.gold,id,()=>syncStoryRewards());
+   const epilogue=document.createElement('button');
+   epilogue.type='button';epilogue.append(rewardStatus('우승 후일담',true),' 보기');
+   epilogue.onclick=()=>{$('achievements-dialog').close();showMasterEpilogue(id,heroes.indexOf(id));};
+   panel.append(epilogue);
   }
  }
  if(masterTitleUnlocked(saved))rewardToggle(panel,'여섯 친구의 타이틀 테마',rewardOptions,'title',()=>{
   if(screen==='title')sound.playTitle(rewardOptions.title);
  });
  else{
-  const p=document.createElement('p');p.textContent='타이틀 테마 · 여섯 캐릭터 모두 난이도 5 완주';panel.append(p);
+  const p=document.createElement('p');p.append(rewardStatus('타이틀 테마',false),' 여섯 캐릭터 모두 난이도 5 완주');panel.append(p);
  }
  list.append(panel);
 }
@@ -686,7 +695,7 @@ try{
 }catch{}
 function rewardToggle(panel,label,settings,key,apply){
  const button=document.createElement('button');
- const refresh=()=>{button.textContent=label+' · '+(settings[key]?'켜짐':'꺼짐');button.setAttribute('aria-pressed',Boolean(settings[key]));};
+ const refresh=()=>{button.replaceChildren(rewardStatus(label,true),settings[key]?' 적용 중':' 적용하기');button.setAttribute('aria-pressed',Boolean(settings[key]));};
  button.type='button';button.onclick=()=>{
   settings[key]=!settings[key];refresh();apply();
   try{localStorage.setItem('hamo-ayo.reward-options',JSON.stringify(rewardOptions));}catch{}

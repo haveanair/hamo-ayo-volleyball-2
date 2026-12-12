@@ -510,3 +510,7 @@ body[data-mode=deathmatch] #selection #selection-home {background:#5c2c51;color:
 #challenge-list h4 {margin:.85rem 0 .25rem;font-size:1.05em;}
 #challenge-list .achieved h4 {color:#397852;}
 #challenge-list h4 + p {margin-top:0;}
+#challenge-list .reward-status {display:inline-block;margin:.12em .35em .12em 0;padding:.13em .48em;border-radius:.4em;background:#eee8dc;color:#5d5346;font-size:.88em;}
+#challenge-list .reward-status[data-unlocked=true] {background:#dceee0;color:#245d43;}
+#challenge-list .reward-entry {padding:.3rem 0;border-top:1px solid #ccd9cc;}
+#challenge-list .reward-entry p {margin:.2rem 0 .55rem;}
