@@ -6,7 +6,7 @@ import {VictoryEnding} from './ending.js?v=deathmatch-ending';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork,trophyFinish,defaultMedalPositions,drawVolleyballCoin,volleyballCoin,collectionMedalPath,collectionTrophyPath} from './art.js?v=gemstone-team-art';
+import {Artwork,trophyFinish,defaultMedalPositions,drawVolleyballCoin,volleyballCoin,collectionMedalPath,collectionTrophyPath} from './art.js?v=court-trophy-layout';
 import {Sound} from './audio.js?v=master-rewards';
 import {CombatEffects} from './effects.js?v=mastery-seal';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
@@ -614,19 +614,26 @@ window.addEventListener('keyup',e=>{keys.delete(e.code);edges.delete(e.code)});w
 $('court-shell').addEventListener('pointerdown',e=>{if(screen==='demo'){sound.unlock();home()}});
 for(const [i,s] of stages.entries()){const option=document.createElement('option');option.value=i;option.textContent=`${i+1} · ${s.court}`;$('court-select').append(option)}
 
+function stageTrophyDisplay(index){
+ const choice=rewardOptions.trophyDisplay;
+ const highest=[7,6,5].find(collectionMedalUnlocked)??0;
+ return rewardOptions.stageTrophies[index]??{
+  regular:rewardOptions.trophy&&['highest','all','2','3','4'].includes(choice)?choice:'off',
+  team:rewardOptions.trophy?(choice==='all'?highest:Number(choice)>=5?Number(choice):0):0
+ };
+}
 function stageTrophyRewards(index){
- if(!rewardOptions.trophy)return [];
+ const {regular,team}=stageTrophyDisplay(index);
  const candidates=index===0?['hamo','ayo']:[stages[index].opponent];
  const trophies=candidates.flatMap(id=>{
   const highest=stageBadgeRank(id,index);
-  if(highest<2)return [];
-  const choice=rewardOptions.trophyDisplay;
-  if(choice==='all')return Array.from({length:highest-1},(_,i)=>({id,rank:i+2}));
-  const rank=choice==='highest'?highest:Number(choice);
+  if(highest<2||regular==='off')return [];
+  if(regular==='all')return Array.from({length:highest-1},(_,i)=>({id,rank:highest-i}));
+  const rank=regular==='highest'?highest:Number(regular);
   return rank>=2&&rank<=highest?[{id,rank}]:[];
  });
- const special=[5,6,7].filter(rank=>collectionMedalUnlocked(rank)&&(rewardOptions.trophyDisplay==='all'||Number(rewardOptions.trophyDisplay)===rank));
- return [...trophies,...special.map(rank=>({id:null,rank}))];
+ if(team>=5&&collectionMedalUnlocked(team))trophies.unshift({id:null,rank:team});
+ return trophies;
 }
 function stageBadgeRank(id,index){
  const bit=1<<index;
@@ -923,17 +930,25 @@ function appendStoryRewards(list){
  }
  shared.append(medals);
  const help=document.createElement('p');help.textContent='캐릭터 보상에서 착용 메달을 고르세요. 트로피는 코트 진입과 경기 중에 전시되며, 전시 중에는 꽃가루가 떨어집니다.';shared.append(help);
- if(heroes.some(id=>saved.deathmatchRoutes[id])){
-  shared.append(rewardSelect('트로피 전시',[
-   ['off','전시 안 함'],['highest','스테이지 최고 등급'],['2','동색 트로피'],['3','은색 트로피'],['4','황금 트로피'],
-   ...[5,6,7].map(rank=>[rank,collectionTrophyName(rank),!collectionMedalUnlocked(rank)]),['all','수집한 트로피 모두']
-  ],rewardOptions.trophy?rewardOptions.trophyDisplay:'off',value=>{
-   rewardOptions.trophy=value!=='off';
-   if(rewardOptions.trophy)rewardOptions.trophyDisplay=value;
-  }));
- }else{
-  const p=document.createElement('p');p.append(rewardStatus('트로피 연출',false),' 스토리 스테이지를 난이도 3 이상으로 클리어');shared.append(p);
+ const display=document.createElement('fieldset'),legend=document.createElement('legend');
+ legend.textContent='스테이지별 트로피 전시';
+ display.append(legend);
+ const settings=document.createElement('div');
+ let courtIndex=0;
+ function renderTrophySettings(){
+  const current=stageTrophyDisplay(courtIndex);
+  const set=(key,value)=>{rewardOptions.stageTrophies[courtIndex]={...stageTrophyDisplay(courtIndex),[key]:value}};
+  settings.replaceChildren(
+   rewardSelect('중앙 단체 트로피',[[0,'전시 안 함'],...[5,6,7].map(rank=>[rank,collectionTrophyName(rank),!collectionMedalUnlocked(rank)])],
+    current.team,value=>set('team',Number(value))),
+   rewardSelect('일반 트로피',[['off','전시 안 함'],['highest','캐릭터별 최고 등급'],['2','동색'],['3','은색'],['4','황금'],['all','해당 코트에서 획득한 모든 등급']],
+    current.regular,value=>set('regular',value))
+  );
  }
+ display.append(rewardSelect('전시 코트',stages.map((stage,index)=>[index,(index+1)+' · '+stage.court]),courtIndex,
+  value=>{courtIndex=Number(value);renderTrophySettings()}),settings);
+ renderTrophySettings();
+ shared.append(display);
  if(masterTitleUnlocked(saved))rewardToggle(shared,'여섯 친구의 타이틀 테마',rewardOptions,'title',()=>{
   if(screen==='title')sound.playTitle(rewardOptions.title);
  });
@@ -954,11 +969,16 @@ function appendStoryRewards(list){
  ballLabel.append(ballSelect);panel.insertBefore(ballLabel,panel.querySelector('.character-reward-group'));
  list.append(shared);
 }
-const rewardOptions={outfits:{},gold:{},medalPositions:{},title:false,trophy:false,trophyDisplay:'highest',ball:'default'};
+const rewardOptions={outfits:{},gold:{},medalPositions:{},title:false,trophy:false,trophyDisplay:'highest',stageTrophies:{},ball:'default'};
 try{
  const raw=JSON.parse(localStorage.getItem('hamo-ayo.reward-options')||'{}');
  Object.assign(rewardOptions.outfits,raw.outfits);Object.assign(rewardOptions.gold,raw.gold);rewardOptions.title=raw.title===true;rewardOptions.trophy=raw.trophy===true;
  if(['highest','all','2','3','4','5','6','7'].includes(raw.trophyDisplay))rewardOptions.trophyDisplay=raw.trophyDisplay;
+ for(const [key,display] of Object.entries(raw.stageTrophies??{})){
+  if(!/^[0-4]$/.test(key)||!display)continue;
+  const {regular,team}=display;
+  if(['off','highest','all','2','3','4'].includes(regular)&&[0,5,6,7].includes(team))rewardOptions.stageTrophies[key]={regular,team};
+ }
  if(heroes.includes(raw.ball))rewardOptions.ball=raw.ball;
  if(raw.medalPositions&&typeof raw.medalPositions==='object')rewardOptions.medalPositions=raw.medalPositions;
 }catch{}

@@ -191,13 +191,26 @@ export class Artwork {
  }
  icon(canvas,id){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,original=this.frames[id],meta=id==='powerduk'?original.left:original,im=this.images.get('assets/characters/'+meta.file),r=meta.frames[0];c.clearRect(0,0,w,h);if(!im)return;const fraction={hamo:.61,ayo:.66,oso:.68,nongae:.48,kimsimin:.56,powerduk:1}[id],rh=r.h*fraction,rw=r.w;const sx=r.x+(r.w-rw)/2,sy=r.y;const scale=Math.min(w*.94/rw,h*.94/rh);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(im,sx,sy,rw,rh,(w-rw*scale)/2,(h-rh*scale)/2,rw*scale,rh*scale)}
  stageTrophies(ctx,items,w,h,camera,age,visibleFloor=Infinity){
-  const floor=this.sceneFrame(w,h).floorTop;
-  const baseY=Math.min(visibleFloor,floor+h*.08)-(camera?.y??0)*.55;
-  const spacing=Math.min(w*.15,h*.21,w*.74/Math.max(1,items.length));
-  const size=Math.min(w*.15,h*.24,spacing);
-  for(const [i,{id,rank}] of items.entries()){
-   const x=w/2+(i-(items.length-1)/2)*spacing;
-   this.trophy(ctx,id,w,h,camera,i===items.length-1?age:-1,Infinity,rank,baseY,x,size,items.length>1?spacing*.96:undefined);
+  if(!items.length)return;
+  const baseY=Math.min(visibleFloor,this.sceneFrame(w,h).floorTop+h*.08)-(camera?.y??0)*.55;
+  const team=items.find(item=>item.rank>=5);
+  const regular=items.filter(item=>item.rank<5);
+  const centerWidth=w*.35;
+  const gap=Math.min(w*.016,h*.04);
+  const sideCount=Math.ceil(regular.length/2);
+  const spacing=team?Math.min(w*.14,h*.24,(w*.44-centerWidth/2-gap)/Math.max(1,sideCount)):
+   Math.min(w*.15,h*.24,w*.78/Math.max(1,regular.length));
+  if(team)this.trophy(ctx,team.id,w,h,camera,regular.length?-1:age,Infinity,team.rank,baseY,w/2,h*.26,centerWidth);
+  const hamoCount=regular.filter(item=>item.id==='hamo').length;
+  const hasPair=hamoCount>0&&regular.some(item=>item.id==='ayo');
+  for(const [i,{id,rank}] of regular.entries()){
+   let x=w/2+(i-(regular.length-1)/2)*spacing;
+   if(team){
+    const left=hasPair?id==='hamo':i%2===0;
+    const slot=hasPair?(left?i:i-hamoCount):Math.floor(i/2);
+    x=w/2+(left?-1:1)*(centerWidth/2+gap+(slot+.5)*spacing);
+   }
+   this.trophy(ctx,id,w,h,camera,i===regular.length-1?age:-1,Infinity,rank,baseY,x,h*.19,spacing*.88);
   }
  }
  trophy(ctx,id,w,h,camera={x:0,y:0},age=-1,visibleFloor=Infinity,rank=4,baseY=this.sceneFrame(w,h).floorTop-camera.y*.55,baseX=w/2,size=Math.min(w*.15,h*.24),maxWidth){
@@ -205,7 +218,7 @@ export class Artwork {
   if(!image)return;
   const x=baseX-camera.x*.55,y=Math.min(visibleFloor,baseY);
   const aspect=image.width/image.height;
-  const height=rank>=5?Math.min(size,(maxWidth??w*.52)/aspect):size;
+  const height=Math.min(size,(maxWidth??(rank>=5?w*.52:Infinity))/aspect);
   const width=height*aspect,top=y-height;
   ctx.save();
   ctx.beginPath();ctx.ellipse(x,y,width*.34,size*.038,0,0,Math.PI*2);
