@@ -618,7 +618,8 @@ for(const [i,s] of stages.entries()){const option=document.createElement('option
 
 function stageTrophyRewards(index){
  if(!rewardOptions.trophy)return [];
- return heroes.map(id=>({id,rank:stageBadgeRank(id,index)})).filter(({rank})=>rank>=2);
+ const candidates=index===0?['hamo','ayo']:[stages[index].opponent];
+ return candidates.map(id=>({id,rank:stageBadgeRank(id,index)})).filter(({rank})=>rank>=2);
 }
 function stageBadgeRank(id,index){
  const bit=1<<index;
