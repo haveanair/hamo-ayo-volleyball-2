@@ -887,10 +887,6 @@ function editMedalPosition(id){
    const [dx,dy]=settings?.offset??[0,0];
    const cx=x+(ax+dx)*width,cy=y+(ay+dy)*height+(position?.center&&!settings?.offset||id==='powerduk'?0:size*.70);
    ctx.drawImage(medal,cx-size/2,cy-size/2,size,size);
-   ctx.beginPath();ctx.moveTo(cx-8,cy);ctx.lineTo(cx+8,cy);
-   ctx.moveTo(cx,cy-8);ctx.lineTo(cx,cy+8);
-   ctx.strokeStyle='#173745';ctx.lineWidth=3;ctx.stroke();
-   ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();
   }
  }
  canvas.onclick=event=>{
