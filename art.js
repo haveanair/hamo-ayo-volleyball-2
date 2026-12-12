@@ -350,6 +350,7 @@ export class Artwork {
   const fractureFrames=goldenGlassHoldSeconds*impactFramesPerSecond;
   const rupture=breakthrough?impact-fractureFrames:impact;
   const stress=Math.max(0,Math.min(1,impact/fractureFrames));
+  const focus=breakthrough?(1-stress)**1.55:1;
   const foregroundBlur=h*.003;
   const impactBlur=Math.max(foregroundBlur*4,Math.min(14,Math.min(w,h)*.018));
   const approach=progress**2;
@@ -368,7 +369,7 @@ export class Artwork {
    const rays=breakthrough?23:17;
    const angleOf=ray=>ray*Math.PI*2/rays+Math.sin(ray*17)*.15;
    ctx.save();
-   ctx.filter='blur('+impactBlur*.85+'px)';
+   ctx.filter=focus>0?'blur('+impactBlur*.85*focus+'px)':'none';
    const crack=()=>{
     ctx.strokeStyle='#11223edf';ctx.lineWidth=unit*.019;ctx.stroke();
     ctx.strokeStyle='#e3f8ff';ctx.lineWidth=unit*(breakthrough?.004+.011*stress:.008);ctx.stroke();
@@ -399,13 +400,16 @@ export class Artwork {
     for(let i=0;i<(breakthrough?56:28);i++){
      const angle=angleOf(i%rays)+Math.sin(i*8)*.22;
      const distance=unit*(.13+travel*((breakthrough?1.08:.55)+(i%6)*.10));
-     const shard=unit*(.022+(i%5)*.012)*(1+travel*.45);
+     const shard=unit*(.022+(i%5)*.012)*(1+travel*(breakthrough?1.1:.45))*(breakthrough&&i%7===0?1.55:1);
      ctx.save();ctx.rotate(angle);ctx.translate(distance,0);ctx.rotate(i+travel*(i%2?9:-10));
      ctx.globalAlpha*=opacity;
-     ctx.filter='blur('+impactBlur*(.6+travel*.65)+'px)';
+     ctx.filter=breakthrough?'none':'blur('+impactBlur*(.6+travel*.65)+'px)';
      ctx.fillStyle=i%3?'#a9d9f5d9':'#effbff';
      ctx.beginPath();ctx.moveTo(-shard,-shard*.32);ctx.lineTo(shard,-shard*.72);ctx.lineTo(shard*.51,shard*.64);ctx.lineTo(-shard*.3,shard*.45);ctx.closePath();ctx.fill();
-     ctx.strokeStyle='#effbff';ctx.lineWidth=unit*.003;ctx.stroke();ctx.restore();
+     if(breakthrough){ctx.strokeStyle='#173d65';ctx.lineWidth=unit*.006;ctx.stroke();}
+     ctx.strokeStyle='#effbff';ctx.lineWidth=unit*.003;ctx.stroke();
+     if(breakthrough){ctx.beginPath();ctx.moveTo(-shard,-shard*.32);ctx.lineTo(shard*.51,shard*.64);ctx.stroke();}
+     ctx.restore();
     }
    }
    ctx.translate(-atX,-atY);
@@ -418,7 +422,7 @@ export class Artwork {
    this.ball(ctx,atX+(x-atX)*.18,atY+(y-atY)*.18,size*.81,age*.26,true,tint,breakthrough);
    ctx.restore();
   }
-  if(progress>0)ctx.filter='blur('+impactBlur*progress+'px)';
+  if(progress>0)ctx.filter=focus>0?'blur('+impactBlur*progress*focus+'px)':'none';
   if(breakthrough&&rupture>=0){
    const pass=rupture/7;
    if(pass<1){
