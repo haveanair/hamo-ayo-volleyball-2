@@ -1,6 +1,6 @@
 import {CombatEffects} from '../effects.js';
 import {vibrationPatterns} from '../vibration-patterns.js';
-import {Artwork} from '../art.js?v=master-rewards';
+import {Artwork,drawVolleyballCoin,volleyballCoin} from '../art.js?v=volleyball-coin';
 import {masterRewardsUnlocked} from '../progression.js?v=master-rewards';
 import {Sound} from '../audio.js?v=collectible-cues';
 import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../progression.js?v=master-rewards';
@@ -128,6 +128,7 @@ async function loadArt(){
  art.layers=depth.enabled?depth.stages:[];
  art.dronePaths=dronePaths;
  const files=new Set([
+  volleyballCoin,
   ...Array.from({length:5},(_,i)=>'assets/courts/stage-'+(i+1)+'.webp'),
   ...art.layers.flatMap(layer=>Object.values(layer).filter(value=>typeof value==='string'&&value.startsWith('assets/')))
  ]);
@@ -1084,8 +1085,7 @@ function draw(now){
    for(const coin of g.coins){
     if(coin.taken)continue;
     const x=coin.x/432*W-art.camera.x,y=art.worldY(coin.y,W,H)-art.camera.y;
-    c.beginPath();c.ellipse(x,y,8+Math.abs(Math.cos(now*8))*4,12,0,0,Math.PI*2);
-    c.fillStyle='#ffd269';c.fill();c.strokeStyle='#7a4718';c.lineWidth=2;c.stroke();
+    drawVolleyballCoin(c,art.images.get(volleyballCoin),x,y,26,now*8);
    }
    text('패턴 '+(g.drillClears%shotLessons.length+1)+' / '+shotLessons.length+' · 동전 보너스 +'+g.coinsTaken*30+'점',W/2,154,17,'#ffdf86');
    if(!g.resolved){

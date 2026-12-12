@@ -6,7 +6,7 @@ import {VictoryEnding} from './ending.js?v=deathmatch-ending';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork,trophyFinish,defaultMedalPositions} from './art.js?v=hero-trophies';
+import {Artwork,trophyFinish,defaultMedalPositions,drawVolleyballCoin,volleyballCoin} from './art.js?v=volleyball-coin';
 import {Sound} from './audio.js?v=master-rewards';
 import {CombatEffects} from './effects.js?v=mastery-seal';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
@@ -70,9 +70,7 @@ function drawCollectible(ctx,kind,size,animation=0,snack='kimbap'){
    }
    break;
   case 3:
-   ctx.scale(.32+.68*Math.abs(Math.cos(animation)),1);
-   oval(0,0,10,12,'#cf8629','#704918');oval(-1,0,8,10,'#ffd369','#986323');
-   path(()=>{ctx.moveTo(-2,-5);ctx.lineTo(2,-6);ctx.lineTo(3,4);ctx.lineTo(-2,5);ctx.closePath()},'#fff1ac','#d5a042');
+   drawVolleyballCoin(ctx,art.images.get(volleyballCoin),0,0,26,animation);
    break;
   case 4:{
    const pulse=.78+.22*Math.sin(animation);

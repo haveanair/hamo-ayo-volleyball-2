@@ -1,4 +1,10 @@
 import {superStyles} from './effects.js?v=mastery-seal';
+export const volleyballCoin='assets/brand/stage-medal.webp';
+export function drawVolleyballCoin(ctx,image,x,y,diameter,rotation){
+ if(!image)return;
+ const width=diameter*(.32+.68*Math.abs(Math.cos(rotation)));
+ ctx.drawImage(image,x-width/2,y-diameter/2,width,diameter);
+}
 export const trophyFinish={2:'sepia(1) saturate(1.65) hue-rotate(350deg) brightness(.76)',3:'grayscale(1) brightness(1.12)',4:'none'};
 export const defaultMedalPositions={
  hamo:{offset:[0.147216,-0.001635]},
