@@ -129,6 +129,7 @@ async function loadArt(){
  art.dronePaths=dronePaths;
  const files=new Set([
   volleyballCoin,
+  'assets/parallax/stage-2-far-raised.webp',
   ...Array.from({length:5},(_,i)=>'assets/courts/stage-'+(i+1)+'.webp'),
   ...art.layers.flatMap(layer=>Object.values(layer).filter(value=>typeof value==='string'&&value.startsWith('assets/')))
  ]);
@@ -886,19 +887,13 @@ function drawRaceBackdrop(now,distance){
  const layers=art.layers[1];
  if(!layers){art.backdrop(c,1,W,H,now);return;}
  const frame=art.sceneFrame(W,H);
- const far=art.images.get(layers.far),middle=art.images.get(layers.middle);
+ const far=art.images.get('assets/parallax/stage-2-far-raised.webp'),middle=art.images.get(layers.middle);
  const water=art.images.get(layers.water),court=art.images.get(layers.court);
  const middleH=frame.dh*.5834/layers.middleBaseline;
  const middleW=middleH*middle.width/middle.height;
  const scale=middleH/middle.height;
  const strip=(key,im,y,h,width,height,feather=false)=>raceStrip(key,im,0,y,im.width,h,width,height,feather);
- const sky=c.createLinearGradient(0,0,0,H*.58);
- sky.addColorStop(0,'#087de3');sky.addColorStop(1,'#a5d9f4');
- c.fillStyle=sky;c.fillRect(0,0,W,H);
- // Crop out clouds baked into the distant landscape. Only mountains scroll with the camera.
- const mountainTop=Math.round(far.height*.32);
- drawRaceStrip(strip('mountains',far,mountainTop,far.height-mountainTop,frame.dw,
-  frame.dh*(1-mountainTop/far.height)),distance,.055,frame.y+frame.dh*mountainTop/far.height);
+ drawRaceStrip(strip('mountains',far,0,far.height,frame.dw,frame.dh),distance,.055,frame.y);
  const clouds=art.images.get(layers.clouds);
  const cloudSpeed=24;
  if(clouds)drawRaceStrip(strip('clouds',clouds,0,clouds.height,frame.dw,frame.dh,true),now,cloudSpeed,frame.y-15);
