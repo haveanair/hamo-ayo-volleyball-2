@@ -569,3 +569,9 @@ body[data-mode=deathmatch] #selection #selection-home {background:#5c2c51;color:
 .character-stage-medals {display:flex;justify-content:center;gap:2px;min-width:0;line-height:1;}
 .character-stage-medals .gold-stage-medal {width:clamp(10px,1.45vw,18px);border-width:1px;font-size:clamp(7px,.9vw,11px);box-shadow:none;}
 .character-stage-medals .gold-stage-medal::before {inset:1px;opacity:.45;}
+.gold-stage-medal[data-rank="4"] {
+ border:0;background:transparent url('assets/brand/stage-medal.webp') center/contain no-repeat;box-shadow:none;
+}
+.gold-stage-medal[data-rank="4"]::before {display:none;}
+.gold-stage-medal>canvas {width:64%;height:64%;max-width:none;display:block;object-fit:contain;}
+.character-stage-medals .gold-stage-medal>canvas {width:72%!important;height:72%!important;flex:none!important;}

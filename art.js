@@ -4,7 +4,7 @@ export class Artwork {
  constructor(){this.images=new Map();this.frames={};this.ready=false;this.dronePoints=new Map();this.layers=[];this.camera={x:0,y:0,time:0,stage:-1};}
  async load(progress=()=>{}){
   const manifest=await fetch('assets/characters/frames.json?v=20261207-web-r29').then(r=>{if(!r.ok)throw Error('캐릭터 자료 준비 중');return r.json()});this.frames=manifest;this.dronePaths=await fetch('assets/characters/drone-paths.json?v=20261207-web-r29').then(r=>r.json());const depth=await fetch('assets/parallax/layers.json?v=20261208-raised-ridges').then(r=>r.json());this.layers=depth.enabled?depth.stages:[];
-  const files=[...new Set([...this.layers.flatMap(e=>Object.values(e).filter(v=>typeof v==='string'&&v.startsWith('assets/'))),'assets/brand/title-background.png','assets/brand/logo-horizontal.png','assets/brand/title-background-mobile.webp',...['hamo','ayo','nongae','oso','powerduk','powerduk-left','kimsimin'].map(id=>'assets/cutins/'+id+'.webp'),...Object.values(manifest).flatMap(e=>[e,e.run,e.left,e.right,e.blink,e.left?.blink,e.right?.blink].filter(Boolean).map(a=>'assets/characters/'+a.file)),...Array.from({length:5},(_,i)=>`assets/courts/stage-${i+1}.webp`)])];let done=0;
+  const files=[...new Set([...this.layers.flatMap(e=>Object.values(e).filter(v=>typeof v==='string'&&v.startsWith('assets/'))),'assets/brand/title-background.png','assets/brand/stage-trophy.webp','assets/brand/logo-horizontal.png','assets/brand/title-background-mobile.webp',...['hamo','ayo','nongae','oso','powerduk','powerduk-left','kimsimin'].map(id=>'assets/cutins/'+id+'.webp'),...Object.values(manifest).flatMap(e=>[e,e.run,e.left,e.right,e.blink,e.left?.blink,e.right?.blink].filter(Boolean).map(a=>'assets/characters/'+a.file)),...Array.from({length:5},(_,i)=>`assets/courts/stage-${i+1}.webp`)])];let done=0;
   await Promise.all(files.map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{this.images.set(src,im);progress(++done/files.length);resolve()};im.onerror=()=>reject(Error('그림을 불러오지 못했어요: '+src));im.src=src+'?v=20261207-web-r29'})));this.ready=true;
  }
  droneShape(id){return this.dronePaths?.[id]||[]}
@@ -118,15 +118,15 @@ export class Artwork {
 
  actorAspect(id){const meta=id==='powerduk'?this.frames[id].left:this.frames[id],r=meta.frames[0];return this.actorScale(id)*(id==='hamo'?r.w*.61/255:id==='ayo'?r.w*.61/275:r.w/r.h)}
  actorScale(id){return id==='kimsimin'?1.42:id==='nongae'?1.15:1}
- actor(ctx,id,x,y,height,frame=0,{facing=1,alpha=1,bob=0,tilt=0,squash=1,dim=false,run=-1,rotation=0,flash=0,effectTint=0}={}){
+ actor(ctx,id,x,y,height,frame=0,{facing=1,alpha=1,bob=0,tilt=0,squash=1,dim=false,run=-1,rotation=0,flash=0,effectTint=0,statue=false}={}){
   const original=this.frames[id];if(!original)return;height*=this.actorScale(id);const now=performance.now()/1000,seed=[...id].reduce((n,c)=>n+c.charCodeAt(0),0),resting=frame===0&&run<0,direction=id==='powerduk'?(facing>0?'right':'left'):null,base=direction?original[direction]||original.left:original;
   let meta=run>=0&&original.run?original.run:base;let selected=run>=0&&original.run?run%meta.frames.length:Math.min(frame,meta.frames.length-1);
-  const blinkPeriod=3.7+(seed%13)*.13,blink=(now+seed*.017)%blinkPeriod>blinkPeriod-.13;
+  const blinkPeriod=3.7+(seed%13)*.13,blink=!statue&&(now+seed*.017)%blinkPeriod>blinkPeriod-.13;
   if(resting&&blink&&base.blink){meta=base.blink;selected=0}
   let im=this.images.get('assets/characters/'+meta.file),r=meta.frames[selected]||meta.frames[0];if(!im)return;
   const idleHeight=original.frames[0].h,baseScale=id==='powerduk'?height/base.frames[0].h:(id==='hamo'||id==='ayo'?height*.61/(id==='hamo'?255:275):height/idleHeight),normalizer=meta===original.run?idleHeight/(meta.frames.reduce((n,r)=>n+r.h,0)/meta.frames.length):meta===base.blink?base.frames[0].h/r.h:1,scale=baseScale*normalizer,flip=id==='powerduk'?1:facing/(characters[id]?.base||1);
-  if(resting){bob=0;if(id!=='powerduk')squash*=1-Math.sin(now*2.05+seed)*.014;else squash=1}
-  ctx.save();ctx.globalAlpha=alpha;ctx.filter=flash>0?`brightness(${1+flash*1.7}) saturate(1.1)` : ({
+  if(resting){bob=0;if(id!=='powerduk'&&!statue)squash*=1-Math.sin(now*2.05+seed)*.014;else squash=1}
+  ctx.save();ctx.globalAlpha=alpha;ctx.filter=statue?'grayscale(1) sepia(1) saturate(3.6) contrast(1.25) brightness(1.12)':flash>0?`brightness(${1+flash*1.7}) saturate(1.1)` : ({
    1:'sepia(.68) saturate(2.5)',
    4:'sepia(.78) saturate(2.5) hue-rotate(246deg)',
    8:'sepia(.78) saturate(2.1) hue-rotate(151deg)',
@@ -134,7 +134,7 @@ export class Artwork {
    32:'sepia(.60) saturate(2.4) hue-rotate(323deg)',
    64:'sepia(.74) saturate(2.5) hue-rotate(55deg)'
   })[effectTint]||(dim?'saturate(.75) brightness(.9)':'none');ctx.translate(x,y+bob);if(rotation){ctx.translate(0,-height*.5);ctx.rotate(rotation);ctx.translate(0,height*.5)}ctx.rotate(tilt);ctx.scale(flip*squash,1/squash);ctx.drawImage(im,r.x,r.y,r.w,r.h,-r.w*scale/2,-r.h*scale,r.w*scale,r.h*scale);
-  if(this.masterOutfits?.[id]){
+  if(!statue&&this.masterOutfits?.[id]){
    const size=Math.max(6,height*.105);
    ctx.save();ctx.filter='none';ctx.translate(r.w*scale*.20,-r.h*scale*.45);
    ctx.fillStyle='#963746';ctx.fillRect(-size*.46,0,size*.92,size);
@@ -144,6 +144,42 @@ export class Artwork {
   ctx.restore();
  }
  icon(canvas,id){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,original=this.frames[id],meta=id==='powerduk'?original.left:original,im=this.images.get('assets/characters/'+meta.file),r=meta.frames[0];c.clearRect(0,0,w,h);if(!im)return;const fraction={hamo:.61,ayo:.66,oso:.68,nongae:.48,kimsimin:.56,powerduk:1}[id],rh=r.h*fraction,rw=r.w;const sx=r.x+(r.w-rw)/2,sy=r.y;const scale=Math.min(w*.94/rw,h*.94/rh);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(im,sx,sy,rw,rh,(w-rw*scale)/2,(h-rh*scale)/2,rw*scale,rh*scale)}
+ trophy(ctx,id,w,h){
+  const image=this.images.get('assets/brand/stage-trophy.webp');
+  if(!image)return;
+  const size=Math.min(w*.20,h*.34),x=w/2,y=h*.55;
+  this.trophyIcons??=new Map();
+  if(!this.trophyIcons.has(id)){
+   const face=document.createElement('canvas');face.width=face.height=100;this.icon(face,id);this.trophyIcons.set(id,face);
+  }
+  ctx.save();
+  const width=size*image.width/image.height;
+  ctx.drawImage(image,x-width/2,y-size,width,size);
+  const face=this.trophyIcons.get(id),r=size*.19,cy=y-size*.76;
+  ctx.beginPath();ctx.arc(x,cy,r,0,Math.PI*2);ctx.fillStyle='#fff2bd';ctx.fill();ctx.strokeStyle='#965817';ctx.lineWidth=Math.max(1,size*.021);ctx.stroke();
+  ctx.save();ctx.clip();ctx.drawImage(face,x-r,cy-r,2*r,2*r);ctx.restore();
+  ctx.restore();
+ }
+ championStatue(ctx,id,w,h,camera,age){
+  const x=w/2-camera.x*.55,y=this.sceneFrame(w,h).floorTop-camera.y*.55;
+  const size=Math.min(w*.14,h*.23);
+  ctx.save();
+  const pedestal=ctx.createLinearGradient(x-size*.5,0,x+size*.5,0);
+  pedestal.addColorStop(0,'#80501a');pedestal.addColorStop(.35,'#edbe52');pedestal.addColorStop(.64,'#ffe09a');pedestal.addColorStop(1,'#9a611b');
+  ctx.fillStyle=pedestal;ctx.fillRect(x-size*.47,y-size*.13,size*.94,size*.13);
+  ctx.fillStyle='#ffe098';ctx.fillRect(x-size*.36,y-size*.17,size*.72,size*.05);
+  this.actor(ctx,id,x,y-size*.17,size,0,{statue:true});
+  if(age>=0&&age<4&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+   const colors=['#f7c259','#ff8d9e','#71bdcf','#efd97d'];
+   for(let i=0;i<28;i++){
+    const t=age-i*.047;if(t<0)continue;
+    const px=w*((i*37%101)/101)+Math.sin(t*2+i)*w*.023,py=h*(-.08+t*(.17+(i%5)*.035));
+    ctx.save();ctx.globalAlpha=.68*Math.min(1,(4-age)*2);ctx.translate(px,py);ctx.rotate(i+t*3);
+    ctx.fillStyle=colors[i%colors.length];ctx.fillRect(-size*.023,-size*.015,size*.046,size*.03);ctx.restore();
+   }
+  }
+  ctx.restore();
+ }
  portrait(canvas,id,time=0,frame=0,facing=1){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;c.clearRect(0,0,w,h);canvas.dataset.character=id;this.actor(c,id,w/2,h*.94,Math.min(h*.84,h*.90/this.actorScale(id)),frame,{facing,bob:Math.sin(time*2)*2})}
  worldY(value,w,h){return w<h?h*.70+(value-274)*w/432:value/304*h}
  courtGeometry(w,h){const frame=this.sceneFrame(w,h),portrait=w<h,near=portrait?.735:.935,back=Math.max(portrait?.56:.725,(frame.floorTop+h*.035)/h);return {nearLeft:{x:w*.035,y:h*near},nearRight:{x:w*.965,y:h*near},farLeft:{x:w*.15,y:h*back},farRight:{x:w*.92,y:h*back},nearCenter:{x:w*.5,y:h*near},farCenter:{x:w*(portrait?.60:.535),y:h*back}}}
@@ -296,7 +332,7 @@ export class Artwork {
   this.ball(ctx,atX,atY,size,Math.min(age,13)*.26,true,tint);
   ctx.restore();
  }
- match(ctx,core,ids,stage,time,{w,h,particles=[],effects=null,lastHitter=0,rouletteEffects=[],iceBrokenAt=[],onScreenImpact=null,opponentOffset=0}={}){const camera=this.camera,dt=Math.min(.06,Math.max(0,time-camera.time));if(camera.stage!==stage){camera.x=0;camera.y=0;camera.stage=stage}camera.time=time;const follow=1-Math.exp(-dt*3);camera.x+=((core.get(3,0)/432-.5)*Math.min(32,w*.035)-camera.x)*follow;camera.y+=(Math.max(-5,Math.min(5,(core.get(4,0)/304-.42)*12))-camera.y)*follow;ctx.save();const shake=effects?.shake(time)||{x:0,y:0};ctx.translate(shake.x,shake.y);this.backdrop(ctx,stage,w,h,time,camera);ctx.save();ctx.translate(-camera.x,-camera.y);for(let side=0;side<2;side++)if(rouletteEffects[side]?.flag===8)this.iceCourt(ctx,w,h,side);this.court(ctx,w,h);for(let side=0;side<2;side++)this.iceShatter(ctx,w,h,side,time-iceBrokenAt[side]/1000);effects?.ground(ctx,w,h,time);const phase=core.get(17,0),owner=core.get(19,0),pulse=core.get(29,0);ctx.save();if(pulse||phase===6){const a=Math.min(8,2+core.get(18,0)/7);ctx.translate(Math.sin(time*83)*a,Math.cos(time*91)*a*.65)}
+ match(ctx,core,ids,stage,time,{w,h,particles=[],effects=null,lastHitter=0,rouletteEffects=[],iceBrokenAt=[],onScreenImpact=null,opponentOffset=0,trophy=null}={}){const camera=this.camera,dt=Math.min(.06,Math.max(0,time-camera.time));if(camera.stage!==stage){camera.x=0;camera.y=0;camera.stage=stage}camera.time=time;const follow=1-Math.exp(-dt*3);camera.x+=((core.get(3,0)/432-.5)*Math.min(32,w*.035)-camera.x)*follow;camera.y+=(Math.max(-5,Math.min(5,(core.get(4,0)/304-.42)*12))-camera.y)*follow;ctx.save();const shake=effects?.shake(time)||{x:0,y:0};ctx.translate(shake.x,shake.y);this.backdrop(ctx,stage,w,h,time,camera);if(trophy)this.championStatue(ctx,trophy.id,w,h,camera,trophy.age);ctx.save();ctx.translate(-camera.x,-camera.y);for(let side=0;side<2;side++)if(rouletteEffects[side]?.flag===8)this.iceCourt(ctx,w,h,side);this.court(ctx,w,h);for(let side=0;side<2;side++)this.iceShatter(ctx,w,h,side,time-iceBrokenAt[side]/1000);effects?.ground(ctx,w,h,time);const phase=core.get(17,0),owner=core.get(19,0),pulse=core.get(29,0);ctx.save();if(pulse||phase===6){const a=Math.min(8,2+core.get(18,0)/7);ctx.translate(Math.sin(time*83)*a,Math.cos(time*91)*a*.65)}
   for(let side=0;side<ids.length;side++){const entranceOffset=side===1?opponentOffset:0,x=core.get(0,side)/432*w,py=core.get(1,side),state=core.get(2,side),height=Math.min(h*.32,w*.25),vy=core.get(31,side),vx=core.get(30,side);let frame=state===1?2:state===2?3:state===3||state===4?4:state===5?5:Math.abs(vx)>0?1:0;
    ctx.save();ctx.fillStyle='#485c632d';ctx.beginPath();const shadowScale=Math.max(.3,1-(244-py)/220);ctx.ellipse(x+entranceOffset,this.worldY(274,w,h),height*.33*shadowScale,height*.035*shadowScale,0,0,Math.PI*2);ctx.fill();ctx.restore();
    const visualHeight=height*this.actorScale(ids[side]),target=core.get(20,0),knocked=side===target&&phase>=6&&phase<=8,elapsed=(phase===6?34:phase===7?66:45)-core.get(18,0),direction=side?1:-1,rotation=knocked?(phase===7?direction*(.7+elapsed*.23):phase===6?direction*(.4+Math.sin(elapsed*.8)*.22):Math.sin(time*5)*.06):0;
