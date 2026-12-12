@@ -765,9 +765,16 @@ function appendStoryRewards(list){
     row.append(rewardStatus((i+1)+'스테이지'+(mark==='미획득'?'':' '+mark+' 배지'),mark!=='미획득'));
     continue;
    }
-   const badge=document.createElement('span');
+   const badge=document.createElement('button');
+   badge.type='button';
    badge.className='gold-stage-badge';
    badge.append(stageMedal(i,stageBadgeRank(id,i)),(i+1)+'스테이지 '+mark+' 메달');
+   badge.onclick=()=>{
+    $('medal-detail-title').textContent=(i+1)+'스테이지 '+mark+' 메달';
+    $('medal-detail-name').textContent=characters[stages[i].opponent].name+' · '+stages[i].court;
+    $('medal-detail-art').replaceChildren(stageMedal(i,stageBadgeRank(id,i)));
+    $('medal-detail').showModal();
+   };
    row.append(badge);
   }
   group.append(heading,row);
