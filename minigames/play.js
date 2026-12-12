@@ -6,7 +6,7 @@ import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../pr
 
 const games=[
  ['하모와 아요 · 연속 토스','하모와 아요가 번갈아 공을 받아요. 공이 내려올 때 토스 버튼을 누르세요. 좌우로 움직여 공을 받습니다. 1인용에서는 하모를 조작하고 아요는 자동으로 받아요. 각 스테이지에서 토스 7회 성공이 목표이며, 일곱 번째는 파워 잔상볼입니다. 놓치면 기회 하나를 잃습니다.'],
- ['논개 · 남강 레이스','4인 레이스입니다. 좌우로 앞뒤 이동을 하고 네트를 점프로 넘으세요. 점프 중에 다시 누르면 2단 점프. 내려오는 공을 3번 쳐내면 룰렛이 돌고 공격 버튼으로 멈춥니다. 1P는 A/D 이동·W 점프·Space 공격, 2P는 방향키 이동/점프·Enter 공격. 물 한 개는 스태미너를 10% 회복합니다. 다섯 구간을 이어 달리고 마지막에 골인합니다.'],
+ ['논개 · 남강 레이스','5인 레이스입니다. 좌우로 앞뒤 이동을 하고 네트를 점프로 넘으세요. 점프 중에 다시 누르면 2단 점프. 내려오는 공을 3번 쳐내면 룰렛이 돌고 공격 버튼으로 멈춥니다. 1P는 A/D 이동·W 점프·Space 공격, 2P는 방향키 이동/점프·Enter 공격. 물 한 개는 스태미너를 10% 회복합니다. 다섯 구간을 이어 달리고 마지막에 골인합니다.'],
  ['오소 · 중앙시장 다이빙','낮게 오는 공을 방향과 공격으로 받아내세요. 단계마다 세 번 받아내면 다음 단계로 넘어가고, 기본은 다섯 단계까지 진행됩니다.'],
  ['파워덕질 · 코인 표적','점프한 뒤 안내된 방향 커맨드로 공을 쳐내면 성공입니다. 공이 지나가며 모은 동전은 보너스 점수가 됩니다.'],
  ['김시민 · 진주성 반격','상대마다 세 번 반격하면 다음 상대가 등장합니다. 1·2레벨은 이동 없이 점프 후 반격, 3·4레벨은 노란 위치로 이동 후 반격, 5레벨부터는 공 궤적을 보고 이동합니다. 공이 다가올 때 점프한 뒤 초록색 ‘지금 공격!’ 안내를 확인하세요. 키보드는 W로 점프, Space로 공격합니다.']
@@ -339,7 +339,7 @@ const diveLessons=[
  {name:'긴 거리 리시브', starts:[172,65,157]},
  {name:'빠른 공 · 긴 거리', starts:[174,67,170]}
 ];
-const rankBonus=[1500,950,600,300];
+const rankBonus=[1500,950,600,300,150];
 const raceEffects=[
  {name:'높은 점프',key:'jump',color:'#65dcff'},
  {name:'이동 가속',key:'speed',color:'#ffe46a'},
@@ -347,7 +347,7 @@ const raceEffects=[
  {name:'하트 회복',key:'heal',color:'#ff91a6'}
 ];
 let raceGround=313;
-const runnerDepth=[12,4,-4,-12];
+const runnerDepth=[16,8,0,-8,-16];
 function launch(){
  if(!art.ready||!hasMode(mode,selection.difficulty))return;
  if(mode===3)pickupSound.unlock();
@@ -376,7 +376,8 @@ function nextRound(now){
  if(mode===1){
   const humans=g.fighters.slice(0,g.tossPair?2:1);
   const previous=g.runners;
-   const rivals=['nongae','oso','ayo','hamo','kimsimin'].filter(id=>!humans.includes(id)).slice(0,4-humans.length);
+  const rivals=['nongae','oso','ayo','hamo','kimsimin']
+   .filter(id=>!humans.includes(id)).slice(0,rankBonus.length-humans.length);
   g.course=raceCourses[Math.min(round,courseCount-1)];
   g.courseStart=0;g.nextWater=now+3;g.water=null;
   g.runners=[...humans,...rivals].map((id,i)=>({id,i,human:i<humans.length,distance:0,height:0,velocity:0,
@@ -928,7 +929,7 @@ function drawRunners(now){
  const {finish,obstacles}=g.course;
  const finishLine=g.courseStart+finish;
  drawRaceBackdrop(now,camera);
- const ranking=[...g.runners].sort((a,b)=>(a.rank||5)-(b.rank||5)||b.distance-a.distance);
+ const ranking=[...g.runners].sort((a,b)=>(a.rank||Infinity)-(b.rank||Infinity)||b.distance-a.distance);
  c.save();c.strokeStyle='#fff3cdb0';c.setLineDash([24,16]);c.lineDashOffset=-camera%40;
  for(const edge of [raceGround-27,raceGround+24]){
   c.beginPath();c.moveTo(0,edge);c.lineTo(W,edge);c.stroke();
@@ -1304,7 +1305,7 @@ const menuRows=[
  bindArcadeRow('toss-players','플레이 인원',()=>[['one','1인용'],['two','2인용']],
   ()=>selection.players,players=>{selection.players=players;g=null;status.textContent='';document.body.dataset.tossPair=String(players==='two');},()=>mode<=1),
  ...selection.runners.map((_,side)=>bindArcadeRow('runner-'+(side+1),(side+1)+'P 캐릭터',
-  ()=>characters.filter(([id])=>mode>1||id!==selection.runners[1-side]),()=>selection.runners[side],id=>{selection.runners[side]=id;},
+  ()=>characters.filter(([id])=>(mode!==1||id!=='powerduk')&&(mode>1||id!==selection.runners[1-side])),()=>selection.runners[side],id=>{selection.runners[side]=id;},
   ()=>minigameCharacterSelectUnlocked(unlocks,mode)&&(!side||mode<=1&&selection.players==='two')))
 ];
 function bindArcadeRow(id,label,choices,current,change,visible=()=>true){
