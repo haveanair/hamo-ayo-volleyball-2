@@ -6,7 +6,7 @@ import {VictoryEnding} from './ending.js?v=deathmatch-ending';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork,trophyFinish} from './art.js?v=medal-center';
+import {Artwork,trophyFinish} from './art.js?v=medal-face-anchor';
 import {Sound} from './audio.js?v=master-rewards';
 import {CombatEffects} from './effects.js?v=mastery-seal';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
@@ -857,17 +857,12 @@ function unlockedBall(){
  return saved.routes[rewardOptions.ball]>=5?rewardOptions.ball:'default';
 }
 function editMedalPosition(id){
- const dialog=$('medal-position'),canvas=$('medal-position-art'),ctx=canvas.getContext('2d'),pose=$('medal-pose');
- const frameNames=['대기','이동','점프','공격','다이빙·피격','기뻐하기'];
- const poses=id==='powerduk'?[['left','왼쪽을 볼 때'],['right','오른쪽을 볼 때']]:
-  [...frameNames.map((name,index)=>[String(index),name]),
-   ...(art.frames[id].run?.frames??[]).map((_,index)=>['run'+index,'달리기 '+(index+1)])];
- pose.replaceChildren(...poses.map(([value,label])=>new Option(label,value)));
+ const dialog=$('medal-position'),canvas=$('medal-position-art'),ctx=canvas.getContext('2d');
+ const key=id==='powerduk'?'left':'0';
  $('medal-position-title').textContent=characters[id].name+' · 메달 위치 조정';
  function layout(){
-  const key=pose.value,run=key.startsWith('run'),direction=id==='powerduk';
-  const data=art.frames[id],meta=direction?data[key]:run?data.run:data;
-  const frame=meta.frames[direction?0:run?Number(key.slice(3)):Number(key)];
+  const data=art.frames[id],meta=id==='powerduk'?data.left:data;
+  const frame=meta.frames[0];
   const scale=Math.min((canvas.width-24)/frame.w,(canvas.height-24)/frame.h);
   const width=frame.w*scale,height=frame.h*scale;
   return {key,frame,meta,width,height,x:(canvas.width-width)/2,y:(canvas.height-height)/2};
@@ -876,12 +871,14 @@ function editMedalPosition(id){
   const {key,frame,meta,width,height,x,y}=layout();
   ctx.clearRect(0,0,canvas.width,canvas.height);
   ctx.drawImage(art.images.get('assets/characters/'+meta.file),frame.x,frame.y,frame.w,frame.h,x,y,width,height);
-  const position=rewardOptions.medalPositions[id]?.[key];
-  if(position){
-   const size=Math.min(width,height)*.15;
+  const settings=rewardOptions.medalPositions[id],position=settings?.[key];
+  {
+   const referenceHeight=id==='hamo'?255/.61:id==='ayo'?275/.61:frame.h;
+   const size=Math.max(7,height*referenceHeight/frame.h*(id==='powerduk'?.105:.12));
    const medal=art.images.get('assets/brand/medal-'+id+'.webp');
-   const [ax,ay]=position.center??position;
-   const cx=x+ax*width,cy=y+ay*height+(position.center||id==='powerduk'?0:size*.70);
+   const [ax,ay]=settings?.offset?art.medalAnchor(id,key):position?.center??position??art.medalAnchor(id,key);
+   const [dx,dy]=settings?.offset??[0,0];
+   const cx=x+(ax+dx)*width,cy=y+(ay+dy)*height+(position?.center&&!settings?.offset||id==='powerduk'?0:size*.70);
    ctx.drawImage(medal,cx-size/2,cy-size/2,size,size);
    ctx.beginPath();ctx.moveTo(cx-8,cy);ctx.lineTo(cx+8,cy);
    ctx.moveTo(cx,cy-8);ctx.lineTo(cx,cy+8);
@@ -894,12 +891,14 @@ function editMedalPosition(id){
   const px=((event.clientX-box.left)*canvas.width/box.width-x)/width;
   const py=((event.clientY-box.top)*canvas.height/box.height-y)/height;
   if(px<0||px>1||py<0||py>1)return;
-  (rewardOptions.medalPositions[id]??={})[key]={center:[px,py]};
+  const [ax,ay]=art.medalAnchor(id,key);
+  const ratio=id==='powerduk'?0:id==='hamo'?.12*.70*255/(.61*art.frames[id].frames[0].h):
+   id==='ayo'?.12*.70*275/(.61*art.frames[id].frames[0].h):.12*.70;
+  rewardOptions.medalPositions[id]={offset:[px-ax,py-ay-ratio]};
   syncStoryRewards();saveRewardOptions();render();
  };
- pose.onchange=render;
  $('medal-position-reset').onclick=()=>{
-  if(rewardOptions.medalPositions[id])delete rewardOptions.medalPositions[id][pose.value];
+  delete rewardOptions.medalPositions[id];
   syncStoryRewards();saveRewardOptions();render();
  };
  render();dialog.showModal();

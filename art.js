@@ -10,6 +10,10 @@ const badgeAnchors={
 };
 import {characters} from './story.js?v=20261207-web-r29';
 export class Artwork {
+ medalAnchor(id,key){
+  const anchors=badgeAnchors[id];
+  return id==='powerduk'?anchors[key]:anchors[key.startsWith('run')?1:Math.min(Number(key),anchors.length-1)];
+ }
  constructor(){this.images=new Map();this.frames={};this.ready=false;this.dronePoints=new Map();this.layers=[];this.camera={x:0,y:0,time:0,stage:-1};}
  async load(progress=()=>{}){
   const manifest=await fetch('assets/characters/frames.json?v=20261207-web-r29').then(r=>{if(!r.ok)throw Error('캐릭터 자료 준비 중');return r.json()});this.frames=manifest;this.dronePaths=await fetch('assets/characters/drone-paths.json?v=20261207-web-r29').then(r=>r.json());const depth=await fetch('assets/parallax/layers.json?v=20261208-raised-ridges').then(r=>r.json());this.layers=depth.enabled?depth.stages:[];
@@ -144,15 +148,17 @@ export class Artwork {
    64:'sepia(.74) saturate(2.5) hue-rotate(55deg)'
   })[effectTint]||(dim?'saturate(.75) brightness(.9)':'none');ctx.translate(x,y+bob);if(rotation){ctx.translate(0,-height*.5);ctx.rotate(rotation);ctx.translate(0,height*.5)}ctx.rotate(tilt);ctx.scale(flip*squash,1/squash);ctx.drawImage(im,r.x,r.y,r.w,r.h,-r.w*scale/2,-r.h*scale,r.w*scale,r.h*scale);
   if(!statue&&this.masterOutfits?.[id]){
-   const anchors=badgeAnchors[id];
-   const anchorKey=direction??(run>=0?'run'+selected:String(Math.min(frame,anchors.length-1)));
-   const position=this.medalPositions?.[id]?.[anchorKey];
-   const [anchorX,anchorY]=position?.center??position??(direction?anchors[direction]:anchors[run>=0?1:Math.min(frame,anchors.length-1)]);
+   const anchorKey=direction??(run>=0?'run'+selected:String(frame));
+   const savedPosition=this.medalPositions?.[id],position=savedPosition?.[anchorKey];
+   const [anchorX,anchorY]=savedPosition?.offset?this.medalAnchor(id,anchorKey):position?.center??position??this.medalAnchor(id,anchorKey);
+   const [offsetX,offsetY]=savedPosition?.offset??[0,0];
    const size=Math.max(7,height*(direction?.105:.12));
    const medal=this.images.get('assets/brand/medal-'+id+'.webp');
    if(medal){
     ctx.save();ctx.filter=this.masterOutfits[id]==='gold'?'none':'grayscale(1) brightness(1.12)';
-    ctx.translate((anchorX-.5)*r.w*scale,-(1-anchorY)*r.h*scale+(direction||position?.center?0:size*.70));
+    const reference=direction?original.left.frames[0]:original.frames[0];
+    ctx.translate((anchorX-.5)*r.w*scale+offsetX*(direction==='right'?-1:1)*reference.w*baseScale,
+     -(1-anchorY)*r.h*scale+offsetY*reference.h*baseScale+(direction||position?.center&&!savedPosition?.offset?0:size*.70));
     const gold=this.masterOutfits[id]==='gold';
     ctx.fillStyle=gold?'#e4ad37':'#afc4d6';
     ctx.strokeStyle=gold?'#8c5415':'#597087';ctx.lineWidth=size*.055;
