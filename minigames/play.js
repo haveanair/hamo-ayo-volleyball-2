@@ -892,9 +892,15 @@ function drawRaceBackdrop(now,distance){
  const middleW=middleH*middle.width/middle.height;
  const scale=middleH/middle.height;
  const strip=(key,im,y,h,width,height,feather=false)=>raceStrip(key,im,0,y,im.width,h,width,height,feather);
- drawRaceStrip(strip('far',far,0,far.height,frame.dw,frame.dh),distance,.055,frame.y);
+ const sky=c.createLinearGradient(0,0,0,H*.58);
+ sky.addColorStop(0,'#087de3');sky.addColorStop(1,'#a5d9f4');
+ c.fillStyle=sky;c.fillRect(0,0,W,H);
+ // Crop out clouds baked into the distant landscape. Only mountains scroll with the camera.
+ const mountainTop=Math.round(far.height*.32);
+ drawRaceStrip(strip('mountains',far,mountainTop,far.height-mountainTop,frame.dw,
+  frame.dh*(1-mountainTop/far.height)),distance,.055,frame.y+frame.dh*mountainTop/far.height);
  const clouds=art.images.get(layers.clouds);
- const cloudSpeed=185*.09;
+ const cloudSpeed=24;
  if(clouds)drawRaceStrip(strip('clouds',clouds,0,clouds.height,frame.dw,frame.dh,true),now,cloudSpeed,frame.y-15);
  drawRaceStrip(strip('water',water,water.height*460/941,water.height*140/941,middleW,185*scale),distance,.24,frame.y+365*scale);
  const bankTop=Math.round(middle.height*.625);
@@ -979,7 +985,7 @@ function drawRunners(now){
   if(r.hitBall&&now-r.hitBall.at<.44){
    const age=now-r.hitBall.at;art.ball(c,r.hitBall.x-camera+age*160,lane-r.hitBall.y-age*150+age*age*260,ballRadius,now*8);
   }
-  if(r.human){
+  if(r.human&&!practiceDemo&&now>=g.stageIntroUntil&&now>=(g.raceStageUntil??0)){
    const hudX=r.i?560:145;
    text((r.i+1)+'P · '+(ranking.indexOf(r)+1)+'위 · '+r.points+'점',hudX,30,23,'#ffdf86');
    text('♥'.repeat(r.hearts)+'♡'.repeat(3-r.hearts)+'   공 '+r.balls+'/3 · 누적 '+r.totalBalls,hudX,53,19,'#ffadb9');
@@ -1048,7 +1054,7 @@ function draw(now){
  update(now);
  const p=g.packet;
  const sceneTime=g.endedAt??(mode===4||mode===2&&g.diveRebound?now:g.resolvedAt??now);
- if(mode===1)drawRunners(sceneTime);
+ if(mode===1)drawRunners(now);
  else{
   const entrance=mode===4&&g.counterEntranceAt!==null?
    clamp((now-g.counterEntranceAt)/1.1,0,1):1;
