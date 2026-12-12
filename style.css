@@ -618,3 +618,15 @@ body[data-screen=selection] #selection.selection-view #selection-home {
 #challenge-list .reward-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem;padding:.5rem 0;}
 #challenge-list .reward-tabs button {font-size:clamp(.75rem,2.8vw,1rem);padding:.45em .2em;line-height:1.15;}
 #challenge-list .reward-tabs button[aria-pressed=true] {background:#285c62;color:#fff;}
+#achievements-dialog {
+ font-family:Jua,sans-serif;font-size:clamp(14px,2.8vw,17px);line-height:1.5;
+}
+#achievements-dialog>h2 {font-size:clamp(22px,5vw,32px);line-height:1.2;}
+#challenge-list {margin:.65rem 0 1rem;}
+#challenge-list h3 {font-size:clamp(18px,4vw,24px);line-height:1.25;}
+#challenge-list h4 {font-size:clamp(16px,3.4vw,20px);line-height:1.25;color:#214e54;}
+#challenge-list p {font-size:inherit;line-height:1.55;word-break:keep-all;}
+#challenge-list button,#challenge-list select,#achievements-dialog>button {
+ font-family:inherit;font-size:.95em;line-height:1.3;
+}
+#challenge-list .reward-status {font-size:.85em;}
