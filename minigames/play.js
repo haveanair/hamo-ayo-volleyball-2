@@ -918,13 +918,17 @@ function drawRaceForeground(){
  const canopy=art.images.get(canopyFile);
  if(canopy){
   for(const side of [0,1]){
-   const part=art.foregroundPart(canopyFile,side,false)||art.foregroundPart(canopyFile,0,false);
+   const ownPart=art.foregroundPart(canopyFile,side,false);
+   const mirrored=side===1&&!ownPart;
+   const part=ownPart||(mirrored?art.foregroundPart(canopyFile,0,false):null);
    if(!part)continue;
    const height=H*.27;
-   const tile=raceStrip('canopy'+side,canopy,part.x,part.y,part.w,part.h,height*part.w/part.h,height,true);
-   const anchor=side?W*.76:-tile.width*.22;
+   const tile=raceStrip('canopy'+side,canopy,part.x,part.y,part.w,part.h,height*part.w/part.h,height);
+   const overhang=tile.width*.17;
+   const anchor=side?W-tile.width+overhang:-overhang;
    c.save();c.filter='blur(1.1px)';
-   c.drawImage(tile.bitmap,anchor,-height*.17,tile.width,tile.height);
+   if(mirrored){c.translate(anchor+tile.width,0);c.scale(-1,1);}
+   c.drawImage(tile.bitmap,mirrored?0:anchor,-height*.10,tile.width,tile.height);
    c.restore();
   }
  }
