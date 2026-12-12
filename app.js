@@ -6,7 +6,7 @@ import {VictoryEnding} from './ending.js?v=deathmatch-ending';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork} from './art.js?v=mastery-seal';
+import {Artwork} from './art.js?v=gold-relief';
 import {Sound} from './audio.js?v=master-rewards';
 import {CombatEffects} from './effects.js?v=mastery-seal';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
@@ -626,8 +626,8 @@ function stageMedal(index,rank){
  const medal=document.createElement('span');medal.className='gold-stage-medal';
  medal.dataset.rank=String(rank);medal.textContent=String(index+1);medal.setAttribute('aria-hidden','true');
  if(rank===4&&art.ready){
-  const icon=document.createElement('canvas');icon.width=80;icon.height=80;
-  art.icon(icon,stages[index].opponent);medal.replaceChildren(icon);
+  const icon=document.createElement('img');icon.alt='';icon.src='assets/brand/medal-'+stages[index].opponent+'.webp';
+  medal.classList.add("relief-medal");medal.replaceChildren(icon);
  }
  return medal;
 }

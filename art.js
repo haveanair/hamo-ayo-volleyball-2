@@ -8,7 +8,7 @@ export class Artwork {
  constructor(){this.images=new Map();this.frames={};this.ready=false;this.dronePoints=new Map();this.layers=[];this.camera={x:0,y:0,time:0,stage:-1};}
  async load(progress=()=>{}){
   const manifest=await fetch('assets/characters/frames.json?v=20261207-web-r29').then(r=>{if(!r.ok)throw Error('캐릭터 자료 준비 중');return r.json()});this.frames=manifest;this.dronePaths=await fetch('assets/characters/drone-paths.json?v=20261207-web-r29').then(r=>r.json());const depth=await fetch('assets/parallax/layers.json?v=20261208-raised-ridges').then(r=>r.json());this.layers=depth.enabled?depth.stages:[];
-  const files=[...new Set([...this.layers.flatMap(e=>Object.values(e).filter(v=>typeof v==='string'&&v.startsWith('assets/'))),'assets/brand/title-background.png','assets/brand/stage-trophy.webp','assets/brand/stage-medal.webp',...Object.keys(badgeAnchors).map(id=>'assets/brand/orb-'+id+'.webp'),'assets/brand/logo-horizontal.png','assets/brand/title-background-mobile.webp',...['hamo','ayo','nongae','oso','powerduk','powerduk-left','kimsimin'].map(id=>'assets/cutins/'+id+'.webp'),...Object.values(manifest).flatMap(e=>[e,e.run,e.left,e.right,e.blink,e.left?.blink,e.right?.blink].filter(Boolean).map(a=>'assets/characters/'+a.file)),...Array.from({length:5},(_,i)=>`assets/courts/stage-${i+1}.webp`)])];let done=0;
+  const files=[...new Set([...this.layers.flatMap(e=>Object.values(e).filter(v=>typeof v==='string'&&v.startsWith('assets/'))),'assets/brand/title-background.png','assets/brand/stage-trophy.webp','assets/brand/stage-medal.webp',...Object.keys(badgeAnchors).flatMap(id=>['assets/brand/orb-'+id+'.webp','assets/brand/medal-'+id+'.webp']),'assets/brand/logo-horizontal.png','assets/brand/title-background-mobile.webp',...['hamo','ayo','nongae','oso','powerduk','powerduk-left','kimsimin'].map(id=>'assets/cutins/'+id+'.webp'),...Object.values(manifest).flatMap(e=>[e,e.run,e.left,e.right,e.blink,e.left?.blink,e.right?.blink].filter(Boolean).map(a=>'assets/characters/'+a.file)),...Array.from({length:5},(_,i)=>`assets/courts/stage-${i+1}.webp`)])];let done=0;
   await Promise.all(files.map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{this.images.set(src,im);progress(++done/files.length);resolve()};im.onerror=()=>reject(Error('그림을 불러오지 못했어요: '+src));im.src=src+'?v=20261207-web-r29'})));this.ready=true;
  }
  droneShape(id){return this.dronePaths?.[id]||[]}
@@ -140,7 +140,7 @@ export class Artwork {
   })[effectTint]||(dim?'saturate(.75) brightness(.9)':'none');ctx.translate(x,y+bob);if(rotation){ctx.translate(0,-height*.5);ctx.rotate(rotation);ctx.translate(0,height*.5)}ctx.rotate(tilt);ctx.scale(flip*squash,1/squash);ctx.drawImage(im,r.x,r.y,r.w,r.h,-r.w*scale/2,-r.h*scale,r.w*scale,r.h*scale);
   if(!statue&&this.masterOutfits?.[id]){
    const [anchorX,anchorY]=badgeAnchors[id],size=Math.max(8,height*.14);
-   const medal=this.images.get('assets/brand/stage-medal.webp');
+   const medal=this.images.get('assets/brand/medal-'+id+'.webp');
    if(medal){
     ctx.save();ctx.filter=this.masterOutfits[id]==='gold'?'none':'grayscale(1) brightness(1.12)';
     ctx.translate((anchorX-.5)*r.w*scale,-(1-anchorY)*r.h*scale);
@@ -154,16 +154,11 @@ export class Artwork {
   const image=this.images.get('assets/brand/stage-trophy.webp');
   if(!image)return;
   const size=Math.min(w*.20,h*.34),x=w/2,y=h*.55;
-  this.trophyIcons??=new Map();
-  if(!this.trophyIcons.has(id)){
-   const face=document.createElement('canvas');face.width=face.height=100;this.icon(face,id);this.trophyIcons.set(id,face);
-  }
   ctx.save();
   const width=size*image.width/image.height;
   ctx.drawImage(image,x-width/2,y-size,width,size);
-  const face=this.trophyIcons.get(id),r=size*.19,cy=y-size*.76;
-  ctx.beginPath();ctx.arc(x,cy,r,0,Math.PI*2);ctx.fillStyle='#fff2bd';ctx.fill();ctx.strokeStyle='#965817';ctx.lineWidth=Math.max(1,size*.021);ctx.stroke();
-  ctx.save();ctx.clip();ctx.drawImage(face,x-r,cy-r,2*r,2*r);ctx.restore();
+  const medal=this.images.get('assets/brand/medal-'+id+'.webp');
+  if(medal)ctx.drawImage(medal,x-size*.19,y-size*.95,size*.38,size*.38);
   ctx.restore();
  }
  championStatue(ctx,id,w,h,camera,age){
