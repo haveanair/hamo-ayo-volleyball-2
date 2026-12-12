@@ -645,6 +645,19 @@ const collectionMedals={2:'동색 메달',3:'은색 메달',4:'황금 메달',5:
 function collectionMedalUnlocked(rank){
  return heroes.every(id=>stages.every((_,index)=>stageBadgeRank(id,index)>=rank-3));
 }
+function rewardZoomButton(image){
+ const button=document.createElement('button');
+ button.type='button';button.className='reward-zoom-button';
+ button.setAttribute('aria-label',image.alt+' 확대');
+ button.append(image);
+ button.onclick=()=>{
+  const dialog=$('reward-zoom'),large=$('reward-zoom-image');
+  $('reward-zoom-title').textContent=image.alt;
+  large.src=image.src;large.alt=image.alt;large.style.filter=image.style.filter;
+  dialog.showModal();
+ };
+ return button;
+}
 function collectionMedalImage(rank){
  const image=document.createElement('img');
  image.src=collectionMedalPath(rank);image.alt=collectionMedals[rank];image.className='collection-medal-icon';
@@ -732,6 +745,10 @@ function showRewardPreview(id,index,rank){
  const dialog=$('medal-detail'),court=$('reward-preview-stage'),canvas=$('reward-preview-scene');
  const ctx=canvas.getContext('2d'),image=$('reward-preview-image');
  const modeButtons=[...dialog.querySelectorAll('[data-preview-kind]')];
+ if(image.parentElement.tagName!=='BUTTON'){
+  const slot=image.parentElement;
+  slot.append(rewardZoomButton(image));
+ }
  const rankButtons=[...dialog.querySelectorAll('[data-preview-rank]')];
  const labels={2:'동',3:'은',4:'금',5:'옥',6:'에메랄드',7:'다이아몬드'};
  const previewArt=new Artwork();
@@ -767,6 +784,7 @@ function showRewardPreview(id,index,rank){
   image.src=gem?(kind==='medal'?collectionMedalPath(rank):collectionTrophyPath(rank)):'assets/brand/'+kind+'-'+subject+'.webp';
   image.alt=characters[subject].name+' '+label;
   image.style.filter=trophyFinish[rank]??'none';
+  image.parentElement.setAttribute('aria-label',image.alt+' 확대');
   canvas.setAttribute('aria-label',image.alt+' 적용 모습');
  }
  court.onchange=render;
@@ -921,7 +939,7 @@ function appendStoryRewards(list){
   const item=document.createElement('div'),name=document.createElement('strong');
   name.textContent=collectionMedals[rank]+' · 트로피';
   const trophy=document.createElement('img');trophy.src=collectionTrophyPath(rank);trophy.alt=collectionTrophyName(rank);
-  const pair=document.createElement('div');pair.className='collection-reward-pair';pair.append(collectionMedalImage(rank),trophy);
+  const pair=document.createElement('div');pair.className='collection-reward-pair';pair.append(rewardZoomButton(collectionMedalImage(rank)),rewardZoomButton(trophy));
   const count=heroes.filter(id=>stages.every((_,i)=>stageBadgeRank(id,i)>=rank-3)).length;
   const preview=document.createElement('button');preview.type='button';preview.textContent='미리보기';
   preview.onclick=()=>showRewardPreview('hamo',0,rank);
