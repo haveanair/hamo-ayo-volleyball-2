@@ -6,7 +6,7 @@ import {VictoryEnding} from './ending.js?v=deathmatch-ending';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork} from './art.js?v=trophy-toggle';
+import {Artwork} from './art.js?v=character-volleyball';
 import {Sound} from './audio.js?v=master-rewards';
 import {CombatEffects} from './effects.js?v=20261208-cutin-fade';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
@@ -738,23 +738,38 @@ function appendStoryRewards(list){
  else{
   const p=document.createElement('p');p.append(rewardStatus('타이틀 테마',false),' 여섯 캐릭터 모두 난이도 5 완주');panel.append(p);
  }
+ const ballLabel=document.createElement('label');ballLabel.textContent='배구공 디자인 ';
+ const ballSelect=document.createElement('select');
+ for(const id of ['default',...heroes]){
+  const option=document.createElement('option');option.value=id;
+  option.textContent=id==='default'?'기본 배구공':characters[id].name+' 얼굴 공';
+  ballSelect.append(option);
+ }
+ ballSelect.value=rewardOptions.ball;
+ ballSelect.onchange=()=>{rewardOptions.ball=ballSelect.value;syncStoryRewards();saveRewardOptions();};
+ ballLabel.append(ballSelect);panel.append(ballLabel);
  list.append(panel);
 }
-const rewardOptions={outfits:{},gold:{},title:false,trophy:false};
+const rewardOptions={outfits:{},gold:{},title:false,trophy:false,ball:'default'};
 try{
  const raw=JSON.parse(localStorage.getItem('hamo-ayo.reward-options')||'{}');
  Object.assign(rewardOptions.outfits,raw.outfits);Object.assign(rewardOptions.gold,raw.gold);rewardOptions.title=raw.title===true;rewardOptions.trophy=raw.trophy===true;
+ if(heroes.includes(raw.ball))rewardOptions.ball=raw.ball;
 }catch{}
+function saveRewardOptions(){
+ try{localStorage.setItem('hamo-ayo.reward-options',JSON.stringify(rewardOptions));}catch{}
+}
 function rewardToggle(panel,label,settings,key,apply){
  const button=document.createElement('button');
  const refresh=()=>{button.replaceChildren(rewardStatus(label,true),settings[key]?' 적용 중':' 적용하기');button.setAttribute('aria-pressed',Boolean(settings[key]));};
  button.type='button';button.onclick=()=>{
   settings[key]=!settings[key];refresh();apply();
-  try{localStorage.setItem('hamo-ayo.reward-options',JSON.stringify(rewardOptions));}catch{}
+  saveRewardOptions();
  };
  refresh();panel.append(button);
 }
 function syncStoryRewards(){
+ art.ballCharacter=rewardOptions.ball==='default'?null:rewardOptions.ball;
  art.masterOutfits=Object.fromEntries(heroes.map(id=>[id,rewardOptions.outfits[id]&&saved.hardRoutes[id]?(masterRewardsUnlocked(saved,id)?'gold':'silver'):null]));
  combat.masterGold=Object.fromEntries(heroes.map(id=>[id,rewardOptions.gold[id]&&masterRewardsUnlocked(saved,id)]));
 }

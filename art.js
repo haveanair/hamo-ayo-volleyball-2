@@ -1,10 +1,14 @@
 import {superStyles} from './effects.js?v=master-rewards';
+const badgeAnchors={
+ hamo:[.32,.45],ayo:[.65,.46],nongae:[.46,.55],
+ oso:[.64,.48],powerduk:[.43,.79],kimsimin:[.61,.55]
+};
 import {characters} from './story.js?v=20261207-web-r29';
 export class Artwork {
  constructor(){this.images=new Map();this.frames={};this.ready=false;this.dronePoints=new Map();this.layers=[];this.camera={x:0,y:0,time:0,stage:-1};}
  async load(progress=()=>{}){
   const manifest=await fetch('assets/characters/frames.json?v=20261207-web-r29').then(r=>{if(!r.ok)throw Error('캐릭터 자료 준비 중');return r.json()});this.frames=manifest;this.dronePaths=await fetch('assets/characters/drone-paths.json?v=20261207-web-r29').then(r=>r.json());const depth=await fetch('assets/parallax/layers.json?v=20261208-raised-ridges').then(r=>r.json());this.layers=depth.enabled?depth.stages:[];
-  const files=[...new Set([...this.layers.flatMap(e=>Object.values(e).filter(v=>typeof v==='string'&&v.startsWith('assets/'))),'assets/brand/title-background.png','assets/brand/stage-trophy.webp','assets/brand/logo-horizontal.png','assets/brand/title-background-mobile.webp',...['hamo','ayo','nongae','oso','powerduk','powerduk-left','kimsimin'].map(id=>'assets/cutins/'+id+'.webp'),...Object.values(manifest).flatMap(e=>[e,e.run,e.left,e.right,e.blink,e.left?.blink,e.right?.blink].filter(Boolean).map(a=>'assets/characters/'+a.file)),...Array.from({length:5},(_,i)=>`assets/courts/stage-${i+1}.webp`)])];let done=0;
+  const files=[...new Set([...this.layers.flatMap(e=>Object.values(e).filter(v=>typeof v==='string'&&v.startsWith('assets/'))),'assets/brand/title-background.png','assets/brand/stage-trophy.webp','assets/brand/stage-medal.webp','assets/brand/character-volleyball.webp','assets/brand/logo-horizontal.png','assets/brand/title-background-mobile.webp',...['hamo','ayo','nongae','oso','powerduk','powerduk-left','kimsimin'].map(id=>'assets/cutins/'+id+'.webp'),...Object.values(manifest).flatMap(e=>[e,e.run,e.left,e.right,e.blink,e.left?.blink,e.right?.blink].filter(Boolean).map(a=>'assets/characters/'+a.file)),...Array.from({length:5},(_,i)=>`assets/courts/stage-${i+1}.webp`)])];let done=0;
   await Promise.all(files.map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{this.images.set(src,im);progress(++done/files.length);resolve()};im.onerror=()=>reject(Error('그림을 불러오지 못했어요: '+src));im.src=src+'?v=20261207-web-r29'})));this.ready=true;
  }
  droneShape(id){return this.dronePaths?.[id]||[]}
@@ -135,13 +139,23 @@ export class Artwork {
    64:'sepia(.74) saturate(2.5) hue-rotate(55deg)'
   })[effectTint]||(dim?'saturate(.75) brightness(.9)':'none');ctx.translate(x,y+bob);if(rotation){ctx.translate(0,-height*.5);ctx.rotate(rotation);ctx.translate(0,height*.5)}ctx.rotate(tilt);ctx.scale(flip*squash,1/squash);ctx.drawImage(im,r.x,r.y,r.w,r.h,-r.w*scale/2,-r.h*scale,r.w*scale,r.h*scale);
   if(!statue&&this.masterOutfits?.[id]){
-   const size=Math.max(6,height*.105);
-   ctx.save();ctx.filter='none';ctx.translate(r.w*scale*.20,-r.h*scale*.45);
-   ctx.fillStyle='#963746';ctx.fillRect(-size*.46,0,size*.92,size);
-   ctx.beginPath();ctx.arc(0,0,size*.58,0,Math.PI*2);ctx.fillStyle=this.masterOutfits[id]==='gold'?'#ffd474':'#dce7ef';ctx.fill();
-   ctx.strokeStyle='#75461c';ctx.lineWidth=Math.max(1,size*.09);ctx.stroke();ctx.restore();
+   const [anchorX,anchorY]=badgeAnchors[id],size=Math.max(8,height*.14);
+   const medal=this.images.get('assets/brand/stage-medal.webp');
+   if(medal){
+    ctx.save();ctx.filter=this.masterOutfits[id]==='gold'?'none':'grayscale(1) brightness(1.12)';
+    ctx.translate((anchorX-.5)*r.w*scale,-(1-anchorY)*r.h*scale);
+    ctx.drawImage(medal,-size/2,-size/2,size,size);ctx.restore();
+   }
   }
   ctx.restore();
+ }
+ faceIcon(id){
+  this.faceIcons??=new Map();
+  if(!this.faceIcons.has(id)){
+   const face=document.createElement('canvas');face.width=face.height=100;
+   this.icon(face,id);this.faceIcons.set(id,face);
+  }
+  return this.faceIcons.get(id);
  }
  icon(canvas,id){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,original=this.frames[id],meta=id==='powerduk'?original.left:original,im=this.images.get('assets/characters/'+meta.file),r=meta.frames[0];c.clearRect(0,0,w,h);if(!im)return;const fraction={hamo:.61,ayo:.66,oso:.68,nongae:.48,kimsimin:.56,powerduk:1}[id],rh=r.h*fraction,rw=r.w;const sx=r.x+(r.w-rw)/2,sy=r.y;const scale=Math.min(w*.94/rw,h*.94/rh);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(im,sx,sy,rw,rh,(w-rw*scale)/2,(h-rh*scale)/2,rw*scale,rh*scale)}
  trophy(ctx,id,w,h){
@@ -195,7 +209,7 @@ export class Artwork {
  ballRadius(w,h){return 2*Math.min(w*.022,h*.035)}
  ball(ctx,x,y,r,angle=0,power=false,tint='#eaa155'){
   ctx.save();ctx.translate(x,y);if(power){const glow=ctx.createRadialGradient(0,0,r*.4,0,0,r*2.5);glow.addColorStop(0,tint+'aa');glow.addColorStop(1,tint+'00');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,r*2.5,0,Math.PI*2);ctx.fill()}
-  ctx.save();ctx.rotate(angle);ctx.drawImage(this.volleyballTexture(),-r,-r,r*2,r*2);ctx.restore();if(power){ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();ctx.globalCompositeOperation='color';ctx.fillStyle=tint;ctx.fillRect(-r,-r,r*2,r*2);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.34;ctx.fillRect(-r,-r,r*2,r*2);ctx.restore()}const shine=ctx.createRadialGradient(-r*.37,-r*.4,r*.02,0,0,r);shine.addColorStop(0,'#ffffff55');shine.addColorStop(.5,'#ffffff00');shine.addColorStop(1,'#19365728');ctx.fillStyle=shine;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#54778b';ctx.lineWidth=Math.max(1,r*.025);ctx.stroke();ctx.restore()
+  ctx.save();ctx.rotate(angle);const skin=this.ballCharacter&&this.images.get('assets/brand/character-volleyball.webp');ctx.drawImage(skin||this.volleyballTexture(),-r,-r,r*2,r*2);if(skin){ctx.drawImage(this.faceIcon(this.ballCharacter),-r*.57,-r*.57,r*1.14,r*1.14)}ctx.restore();if(power){ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();ctx.globalCompositeOperation='color';ctx.fillStyle=tint;ctx.fillRect(-r,-r,r*2,r*2);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.34;ctx.fillRect(-r,-r,r*2,r*2);ctx.restore()}const shine=ctx.createRadialGradient(-r*.37,-r*.4,r*.02,0,0,r);shine.addColorStop(0,'#ffffff55');shine.addColorStop(.5,'#ffffff00');shine.addColorStop(1,'#19365728');ctx.fillStyle=shine;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#54778b';ctx.lineWidth=Math.max(1,r*.025);ctx.stroke();ctx.restore()
  }
 
  iceCourt(ctx,w,h,side){
