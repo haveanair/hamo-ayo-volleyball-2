@@ -194,7 +194,9 @@ export class Artwork {
   if(!items.length)return;
   const baseY=Math.min(visibleFloor,this.sceneFrame(w,h).floorTop+h*.08)-(camera?.y??0)*.55;
   const team=items.find(item=>item.rank>=5);
-  const regular=items.filter(item=>item.rank<5);
+  const earned=items.filter(item=>item.rank<5);
+  const pairOnBothSides=Boolean(team)&&this.courtStage>0;
+  const regular=pairOnBothSides?earned.flatMap(item=>[item,item]):earned;
   const centerWidth=w*.35;
   const gap=Math.min(w*.016,h*.04);
   const sideCount=Math.ceil(regular.length/2);
