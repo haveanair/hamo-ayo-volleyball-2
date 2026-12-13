@@ -130,7 +130,7 @@ async function loadArt(){
  const files=new Set([
   volleyballCoin,
   'assets/parallax/stage-2-race-raised-ridge.webp',
-  'assets/parallax/stage-2-race-foothill-scroll.webp',
+  'assets/parallax/stage-2-race-foothill-soft.webp',
   'assets/parallax/stage-2-race-first-distant-clouds.webp',
   ...Array.from({length:5},(_,i)=>'assets/courts/stage-'+(i+1)+'.webp'),
   ...art.layers.flatMap(layer=>Object.values(layer).filter(value=>typeof value==='string'&&value.startsWith('assets/')))
@@ -907,7 +907,7 @@ function drawRaceBackdrop(now,distance){
  const cloudParallax=.02;
  if(clouds)drawRaceStrip(strip('clouds',clouds,0,clouds.height,frame.dw,frame.dh,true),distance,cloudParallax,frame.y-frame.dh*.065);
  drawRaceStrip(strip('mountains',far,0,far.height,frame.dw,frame.dh),distance,.05,frame.y);
- const grove=art.images.get('assets/parallax/stage-2-race-foothill-scroll.webp');
+ const grove=art.images.get('assets/parallax/stage-2-race-foothill-soft.webp');
  drawRaceStrip(strip('grove',grove,0,grove.height,frame.dw,frame.dh),distance,.09,frame.y);
  drawRaceStrip(strip('water',water,water.height*460/941,water.height*140/941,middleW,185*scale),distance,.24,frame.y+365*scale);
  const bankTop=Math.round(middle.height*.625);
