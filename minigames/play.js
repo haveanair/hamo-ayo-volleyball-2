@@ -132,7 +132,7 @@ async function loadArt(){
   'assets/parallax/stage-2-race-opaque-ridge-base.webp',
   'assets/parallax/stage-2-race-foothill-pale.webp',
   'assets/parallax/stage-2-race-first-distant-clouds.webp',
-  ...Array.from({length:5},(_,i)=>'assets/courts/stage-'+(i+1)+'.webp'),
+  ...Array.from({length:5},(_,i)=>'assets/courts/stage-'+(i+1)+'.webp'+(i===1?'?v=white-hamo':'')),
   ...art.layers.flatMap(layer=>Object.values(layer).filter(value=>typeof value==='string'&&value.startsWith('assets/')))
  ]);
  for(const id of new Set([...actors,'ayo'])){
@@ -286,7 +286,7 @@ document.addEventListener('fullscreenchange',syncFullscreen);
 new MutationObserver(syncFullscreen).observe(document.body,{attributes:true,attributeFilter:['class']});
 syncFullscreen();
 function select(index){
- mode=index;document.body.style.setProperty('--stage-art','url(../assets/courts/stage-'+(index+1)+'.webp)');g=null;showSetup(true);held.clear();help.textContent=games[index][1];
+ mode=index;document.body.style.setProperty('--stage-art','url(../assets/courts/stage-'+(index+1)+'.webp'+(index===1?'?v=white-hamo':'')+')');g=null;showSetup(true);held.clear();help.textContent=games[index][1];
  byId('game-list').hidden=true;
  byId('game-options').hidden=false;
  byId('setup-title').textContent=games[index][0];
