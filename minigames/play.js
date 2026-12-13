@@ -130,7 +130,7 @@ async function loadArt(){
  const files=new Set([
   volleyballCoin,
   'assets/parallax/stage-2-race-raised-ridge.webp',
-  'assets/parallax/stage-2-race-foothill-muted.webp',
+  'assets/parallax/stage-2-race-foothill-muted-clear.webp',
   'assets/parallax/stage-2-race-first-distant-clouds.webp',
   ...Array.from({length:5},(_,i)=>'assets/courts/stage-'+(i+1)+'.webp'),
   ...art.layers.flatMap(layer=>Object.values(layer).filter(value=>typeof value==='string'&&value.startsWith('assets/')))
@@ -858,7 +858,7 @@ function update(now){
 }
 // Repeat each layer in world space so scrolling never exposes the canvas edge.
 const raceStrips=new Map();
-function raceStrip(key,image,sx,sy,sw,sh,width,height,feather=false){
+function raceStrip(key,image,sx,sy,sw,sh,width,height,feather=false,blur=0){
  if(raceStrips.has(key))return raceStrips.get(key);
  const bitmap=document.createElement('canvas');
  width=Math.ceil(width);height=Math.ceil(height);
@@ -866,6 +866,7 @@ function raceStrip(key,image,sx,sy,sw,sh,width,height,feather=false){
  bitmap.height=Math.ceil(height*renderScale);
  const ctx=bitmap.getContext('2d');
  ctx.imageSmoothingQuality='high';
+ if(blur)ctx.filter=`blur(${blur*renderScale}px)`;
  ctx.drawImage(image,sx,sy,sw,sh,0,0,bitmap.width,bitmap.height);
  if(feather){
   const fade=bitmap.width*.075;
@@ -907,7 +908,7 @@ function drawRaceBackdrop(now,distance){
  const cloudParallax=.02;
  if(clouds)drawRaceStrip(strip('clouds',clouds,0,clouds.height,frame.dw,frame.dh,true),distance,cloudParallax,frame.y-frame.dh*.065);
  drawRaceStrip(strip('mountains',far,0,far.height,frame.dw,frame.dh),distance,.05,frame.y);
- const grove=art.images.get('assets/parallax/stage-2-race-foothill-muted.webp');
+ const grove=art.images.get('assets/parallax/stage-2-race-foothill-muted-clear.webp');
  drawRaceStrip(strip('grove',grove,0,grove.height,frame.dw,frame.dh),distance,.09,frame.y);
  drawRaceStrip(strip('water',water,water.height*460/941,water.height*140/941,middleW,185*scale),distance,.24,frame.y+365*scale);
  const bankTop=Math.round(middle.height*.625);
@@ -936,11 +937,11 @@ function drawRaceForeground(){
    const mirrored=side===1&&!ownPart;
    const part=ownPart||(mirrored?art.foregroundPart(canopyFile,0,false):null);
    if(!part)continue;
-   const height=Math.min(H*.40,W*.52);
-   const tile=raceStrip('canopy'+side,canopy,part.x,part.y,part.w,part.h,height*part.w/part.h,height);
+   const height=Math.min(H*.48,W*.62);
+   const tile=raceStrip('canopy'+side,canopy,part.x,part.y,part.w,part.h,height*part.w/part.h,height,false,Math.max(2,H*.005));
    const overhang=tile.width*.17;
    const anchor=side?W-tile.width+overhang:-overhang;
-   c.save();c.filter=`blur(${H*.003}px)`;
+   c.save();
    if(mirrored){c.translate(anchor+tile.width,0);c.scale(-1,1);}
    c.drawImage(tile.bitmap,mirrored?0:anchor,-height*.10,tile.width,tile.height);
    c.restore();
@@ -952,9 +953,9 @@ function drawRaceForeground(){
  for(const side of [0,1]){
   const region=art.foregroundPart(file,side,true);
   if(!region)continue;
-  const height=H*.20,width=height*region.w/region.h;
-  const tile=raceStrip('flowers'+side,source,region.x,region.y,region.w,region.h,width,height);
-  c.save();c.filter=`blur(${H*.003}px)`;
+  const height=Math.min(H*.31,W*.45),width=height*region.w/region.h;
+  const tile=raceStrip('flowers'+side,source,region.x,region.y,region.w,region.h,width,height,false,Math.max(2,H*.005));
+  c.save();
   c.drawImage(tile.bitmap,side?W-tile.width+6:-6,H-height,tile.width,tile.height);
   c.restore();
  }
