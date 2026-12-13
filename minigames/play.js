@@ -936,11 +936,11 @@ function drawRaceForeground(){
    const mirrored=side===1&&!ownPart;
    const part=ownPart||(mirrored?art.foregroundPart(canopyFile,0,false):null);
    if(!part)continue;
-   const height=H*.27;
+   const height=Math.min(H*.40,W*.52);
    const tile=raceStrip('canopy'+side,canopy,part.x,part.y,part.w,part.h,height*part.w/part.h,height);
    const overhang=tile.width*.17;
    const anchor=side?W-tile.width+overhang:-overhang;
-   c.save();c.filter='blur(1.1px)';
+   c.save();c.filter=`blur(${H*.003}px)`;
    if(mirrored){c.translate(anchor+tile.width,0);c.scale(-1,1);}
    c.drawImage(tile.bitmap,mirrored?0:anchor,-height*.10,tile.width,tile.height);
    c.restore();
@@ -954,7 +954,7 @@ function drawRaceForeground(){
   if(!region)continue;
   const height=H*.20,width=height*region.w/region.h;
   const tile=raceStrip('flowers'+side,source,region.x,region.y,region.w,region.h,width,height);
-  c.save();c.filter='blur(1.2px)';
+  c.save();c.filter=`blur(${H*.003}px)`;
   c.drawImage(tile.bitmap,side?W-tile.width+6:-6,H-height,tile.width,tile.height);
   c.restore();
  }
