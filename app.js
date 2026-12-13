@@ -124,7 +124,7 @@ const rouletteSetting=$('roulette-setting');
 try{rouletteSetting.checked=localStorage.getItem('hamo-ayo.roulette')!=='off'}catch{}
 rouletteSetting.onchange=()=>{try{localStorage.setItem('hamo-ayo.roulette',rouletteSetting.checked?'on':'off')}catch{}};
 let roulette;
-const retryRewards=['난이도 한 단계 완화','2점 먼저 시작','필살기 게이지 MAX','1분 이동 가속 1.5배'];
+const retryRewards=['난이도 한 단계 완화','2점 먼저 시작','필살기 게이지 MAX','1분 이동 가속 1.5배','5점 먼저 시작'];
 function resetRoulette(){
  roulette={enabled:mode==='deathmatch'||rouletteSetting.checked,tick:0,next:24,item:null,
   counts:[0,0],snackDirection:1,roll:null,active:[null,null],iceBrokenAt:[-Infinity,-Infinity],notice:null};
@@ -349,12 +349,13 @@ function startMatch(retryReward=-1){
  core.init(mode==='deathmatch'?4:mode==='local'?1:0,Math.min(3,matchDifficulty),matchTarget);
  resetRoulette();
  if(retryReward===1)core.step(16384,0);
+ if(retryReward===4&&matchTarget>5)core.step(4194304,0);
  if(retryReward===2)core.step(32768,0);
  if(retryReward===3)roulette.active[0]={name:'이동 가속 1.5배',color:'#9dff83',flag:64,until:1500*storySpeed(matchDifficulty)};
  if(retryReward>=0)roulette.notice={name:retryRewards[retryReward],color:'#fff3ad',until:50};
 handled=false;resetPose();acc=0;last=performance.now();lastPhase=0;combat.reset();lastHitter=0;voiceScore='';trail.length=0;powerTrailOwner=null;setNames();$('message').textContent='';$('stage-label').textContent=(mode==='story'?`${stage+1} / 5 · `:mode==='local'?'2인 대전 · ':mode==='deathmatch'?'데스매치 · ':'컴퓨터 대전 · ')+stages[stage].court;sound.playMusic(stage);$('court').focus({preventScroll:true});fit()}
 function start(){sound.unlock();sound.tone(790,.1);if(mode==='story')intro(stage,startMatch);else{stage=Number($('court-select').value);const ids=names();const lines=mode==='deathmatch'?deathmatchEncounter(...ids,stage):varyEncounter(versusEncounter(...ids),...ids,mode+stage);beginText(lines,ids[1],startMatch)}}
-function finish(){if(handled)return;handled=true;clearInput();const won=core.get(10,0)===0;const score=mode==='deathmatch'?'':`${core.get(5,0)} : ${core.get(5,1)}`;const priorRewards=won&&mode==="story"?storyRewardSnapshot(storyHero,stage):null;const previousBadge=priorRewards?.rank??0;if(won){saved.wins++;if(mode==='story')recordStoryWin(saved,storyHero,stage,matchDifficulty,matchTarget);storeSave()}if(priorRewards)celebrateStoryRewards(priorRewards,storyHero,stage);showStageBadgeAward(stage,previousBadge,won&&mode==='story'?stageBadgeRank(storyHero,stage):0);$('result').hidden=false;$('result-kicker').textContent=won?'멋진 경기!':'한 번 더 도전!';$('result-title').textContent=mode==='local'?`${characters[names()[core.get(10,0)]].name} 승리!`:won?'멋진 승부였어요!':'다시 이어 받을 수 있어요!';$('result-score').hidden=mode==='deathmatch';$('result-score').textContent=score;const retryPool=matchDifficulty===1?[1,2,3]:[0,1,2,3];let retryReward=-1;const showRetry=!won&&mode!=='local'&&mode!=='deathmatch'&&roulette?.enabled;$('result-copy').textContent=mode==='story'?(won?stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'진주 한 바퀴를 완주했어요!':'잘했어요! 난이도 3 이상, 10점 이상으로 '+endingStageCount(saved,storyHero)+'/5 코트를 이겼어요. 다음에는 엔딩을 노려 보세요!'):'다음 만남이 기다리고 있어요.':'놓친 공보다, 다음에 받을 공을 생각해요!'):'함께한 한 판, 고마워요!';$('result-next').textContent=mode==='story'&&won?(stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'함께한 이야기 →':'타이틀로 →'):'다음 만남으로 →'):'다시 한 판 →';if(showRetry){
+function finish(){if(handled)return;handled=true;clearInput();const won=core.get(10,0)===0;const score=mode==='deathmatch'?'':`${core.get(5,0)} : ${core.get(5,1)}`;const priorRewards=won&&mode==="story"?storyRewardSnapshot(storyHero,stage):null;const previousBadge=priorRewards?.rank??0;if(won){saved.wins++;if(mode==='story')recordStoryWin(saved,storyHero,stage,matchDifficulty,matchTarget);storeSave()}if(priorRewards)celebrateStoryRewards(priorRewards,storyHero,stage);showStageBadgeAward(stage,previousBadge,won&&mode==='story'?stageBadgeRank(storyHero,stage):0);$('result').hidden=false;$('result-kicker').textContent=won?'멋진 경기!':'한 번 더 도전!';$('result-title').textContent=mode==='local'?`${characters[names()[core.get(10,0)]].name} 승리!`:won?'멋진 승부였어요!':'다시 이어 받을 수 있어요!';$('result-score').hidden=mode==='deathmatch';$('result-score').textContent=score;const retryPool=matchDifficulty===1?[1,2,3]:[0,1,2,3];if(matchTarget>5)retryPool.push(4);let retryReward=-1;const showRetry=!won&&mode!=='local'&&mode!=='deathmatch'&&roulette?.enabled;$('result-copy').textContent=mode==='story'?(won?stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'진주 한 바퀴를 완주했어요!':'잘했어요! 난이도 3 이상, 10점 이상으로 '+endingStageCount(saved,storyHero)+'/5 코트를 이겼어요. 다음에는 엔딩을 노려 보세요!'):'다음 만남이 기다리고 있어요.':'놓친 공보다, 다음에 받을 공을 생각해요!'):'함께한 한 판, 고마워요!';$('result-next').textContent=mode==='story'&&won?(stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'함께한 이야기 →':'타이틀로 →'):'다음 만남으로 →'):'다시 한 판 →';if(showRetry){
  const label=$('result-copy'),button=$('result-next');
  button.disabled=true;
  const started=performance.now();let stopped=null,lastAudioSlot=-1;
@@ -1156,7 +1157,7 @@ async function animateLoading() {
  requestAnimationFrame(draw);
 }
 animateLoading().catch(()=>{});
-try{const result=await Promise.all([fetch('public/game.wasm?v=diagonal-spike').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame);
+try{const result=await Promise.all([fetch('public/game.wasm?v=retry-five-point').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame);
  const promo=new URLSearchParams(location.search).get('intro-demo');
  if(window.parent!==window&&(promo==='normal'||promo==='gold')){
   sound.musicEnabled=false;
