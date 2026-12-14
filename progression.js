@@ -56,3 +56,11 @@ export function achieved(save,challenge){
  if(challenge.all)return finalEndingUnlocked(save);
  return save.cleared>=challenge.stage;
 }
+
+// Slot 0 is the best team medal, 1..5 are the actual rivals, 6 is the finisher.
+export function medalColumn(save,id,stages){
+ const best=(hero,i)=>save.masterRoutes[hero]&(1<<i)?4:save.hardRoutes[hero]&(1<<i)?3:save.deathmatchRoutes[hero]&(1<<i)?2:save.routes[hero]>i?1:0;
+ const complete=hero=>Math.min(...stages.map((_,i)=>best(hero,i)));
+ const team=Math.min(...heroes.map(complete)),own=complete(id);
+ return [{id:null,rank:team>=2?team+3:0},...stages.map((s,i)=>({id:opponentFor(id,s.opponent),rank:best(id,i)})),{id,rank:own>=2?own:0}];
+}

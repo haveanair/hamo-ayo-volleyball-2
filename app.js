@@ -1,7 +1,7 @@
 import {vibrationPatterns} from './vibration-patterns.js?v=glass-heavy';
 const finalPreview=location.hostname==='127.0.0.1'&&location.port==='8777'&&new URLSearchParams(location.search).get('preview')==='final';
 const endingPreview = new URLSearchParams(location.search).get('preview') === 'endings';
-import {heroes,challenges,normalizeSave,available,opponentFor,achieved,recordStoryWin,endingUnlocked,finalEndingUnlocked,endingStageCount,storySpeed,storyResumeStage,minigameHosts,minigameCharacterSelectUnlocked,deathmatchUnlocked,masterRewardsUnlocked,masterTitleUnlocked} from './progression.js?v=master-rewards';
+import {medalColumn,heroes,challenges,normalizeSave,available,opponentFor,achieved,recordStoryWin,endingUnlocked,finalEndingUnlocked,endingStageCount,storySpeed,storyResumeStage,minigameHosts,minigameCharacterSelectUnlocked,deathmatchUnlocked,masterRewardsUnlocked,masterTitleUnlocked} from './progression.js?v=medal-route-24';
 import {VictoryEnding} from './ending.js?v=group-facing';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
@@ -331,8 +331,8 @@ function home(){syncStoryRewards();armTitle(null);sound.stopVoices();show('title
 function openSelection(){if(mode==='story')stage=storyResumeStage(saved,storyHero);sound.stopVoices();show('selection');side=0;updateSelection()}
 function setMode(next){mode=next;if(mode==='story')stage=storyResumeStage(saved,storyHero);side=0;document.body.dataset.mode=mode;updateSelection();fit()}
 function updateSelection(){if(mode!=='story')for(let i=0;i<2;i++)if(!available(saved,chosen[i]))chosen[i]=i?'ayo':'hamo';sound.playMusic(mode==='story'?stage:Number($('court-select').value));document.body.dataset.mode=mode;const death=mode==='deathmatch';$('win-score').parentElement.hidden=death;rouletteSetting.parentElement.hidden=death;document.querySelectorAll('#modes button').forEach(b=>{const active=b.dataset.mode===mode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});$('story-route').hidden=mode!=='story';$('free-options').hidden=mode==='story';$('level-label').hidden=mode==='local';$('select-side').hidden=mode==='story';$('select-side').textContent=side?'← 1P 캐릭터 선택':mode==='cpu'?'상대 캐릭터 선택 →':'2P 캐릭터 선택 →';$('opponent-chip').textContent=mode==='local'?'2P':'컴퓨터';$('start').textContent=mode==='story'?'이야기 시작 →':mode==='local'?'둘이서 경기 시작 →':death?'데스매치 시작 →':'컴퓨터 대전 시작 →';$('roster-caption').textContent=mode==='story'?characters[storyHero].name+'와 진주를 한 바퀴!':side?'상대 캐릭터를 골라 주세요':'1P 캐릭터를 골라 주세요';$('selection-status').textContent=mode==='story'?'다섯 번의 만남이 기다려요':characters[chosen[side]].name+' 선택됨';$('mode-note').textContent=mode==='story'?'기본 엔딩은 난이도 3 이상 · 승리 점수 10점 이상으로 다섯 코트에서 승리하면 열려요.':mode==='local'?'PC는 키보드 하나로, 휴대폰은 가로 화면 양쪽 패드로 함께 즐겨요.':'원하는 캐릭터·코트·난이도를 골라 한 판!';
- const ids=names();$('selected1').textContent=characters[ids[0]].name;$('selected2').textContent=characters[ids[1]].name;$('tag1').textContent=characters[ids[0]].tag;$('tag2').textContent=characters[ids[1]].tag;art.portrait($('portrait1'),ids[0]);art.portrait($('portrait2'),ids[1],0,0,-1);
- const roster=$('roster');roster.replaceChildren();Object.entries(characters).forEach(([id,data],i)=>{const b=document.createElement('button');b.className='character-card'+(id===ids[0]?' active':'')+(id===ids[1]?' opponent':'');b.dataset.character=id;b.setAttribute('aria-label',data.name+' 선택');b.setAttribute('aria-pressed',String(id===ids[side]));const locked=!available(saved,id,mode==='story');b.classList.toggle('locked',locked);b.setAttribute('aria-disabled',String(locked));if(locked)b.setAttribute('aria-label',data.name+' 잠김 · 스토리 '+heroes.indexOf(id)+'스테이지 클리어로 해금');const canvas=document.createElement('canvas');canvas.width=200;canvas.height=200;const label=document.createElement('b');label.textContent=(locked?'🔒 ':'')+data.name;b.append(canvas,label);if(ids.includes(id)){const tag=document.createElement('small');tag.textContent=id===ids[0]?'1P':mode==='local'?'2P':'컴퓨터';b.append(tag)}art.icon(canvas,id);b.onclick=()=>{sound.unlock();sound.tone(580,.045);buzz();cursor=i;if(locked){$('selection-status').textContent=data.name+' 해금 조건: 스토리 '+heroes.indexOf(id)+'스테이지 승리';sound.tone(220,.08);return}if(mode==='story'){storyHero=id;stage=storyResumeStage(saved,id)}else chosen[side]=id;updateSelection();roster.children[i]?.focus({preventScroll:true})};attachStageMedals(b,id);roster.append(b)});
+ const ids=names();ids.forEach((id,i)=>attachStageMedals($('portrait'+(i+1)),id,i));$('selected1').textContent=characters[ids[0]].name;$('selected2').textContent=characters[ids[1]].name;$('tag1').textContent=characters[ids[0]].tag;$('tag2').textContent=characters[ids[1]].tag;art.portrait($('portrait1'),ids[0]);art.portrait($('portrait2'),ids[1],0,0,-1);
+ const roster=$('roster');roster.replaceChildren();Object.entries(characters).forEach(([id,data],i)=>{const b=document.createElement('button');b.className='character-card'+(id===ids[0]?' active':'')+(id===ids[1]?' opponent':'');b.dataset.character=id;b.setAttribute('aria-label',data.name+' 선택');b.setAttribute('aria-pressed',String(id===ids[side]));const locked=!available(saved,id,mode==='story');b.classList.toggle('locked',locked);b.setAttribute('aria-disabled',String(locked));if(locked)b.setAttribute('aria-label',data.name+' 잠김 · 스토리 '+heroes.indexOf(id)+'스테이지 클리어로 해금');const canvas=document.createElement('canvas');canvas.width=200;canvas.height=200;const label=document.createElement('b');label.textContent=(locked?'🔒 ':'')+data.name;b.append(canvas,label);if(ids.includes(id)){const tag=document.createElement('small');tag.textContent=id===ids[0]?'1P':mode==='local'?'2P':'컴퓨터';b.append(tag)}art.icon(canvas,id);b.onclick=()=>{sound.unlock();sound.tone(580,.045);buzz();cursor=i;if(locked){$('selection-status').textContent=data.name+' 해금 조건: 스토리 '+heroes.indexOf(id)+'스테이지 승리';sound.tone(220,.08);return}if(mode==='story'){storyHero=id;stage=storyResumeStage(saved,id)}else chosen[side]=id;updateSelection();roster.children[i]?.focus({preventScroll:true})};roster.append(b)});
  const map=$('stage-map');map.replaceChildren();stages.forEach((s,i)=>{const b=document.createElement('button');b.className='stage-stop'+(stage===i?' active':'');b.disabled=i>saved.routes[storyHero];const num=document.createElement('b');num.textContent=i<saved.routes[storyHero]?'✓':String(i+1);const text=document.createElement('span');text.textContent=characters[opponentFor(storyHero,s.opponent)].name;const small=document.createElement('small');small.textContent=s.court;text.append(small);b.append(num,text);b.onclick=()=>{stage=i;updateSelection();sound.tone(640,.06);buzz()};map.append(b)});
 }
 function intro(index,after,demo=false){const hero=demo?'hamo':storyHero;storyOpponent=opponentFor(hero,stages[index].opponent);story=hero==='hamo'?encounters[index]:[[''+hero,stages[index].court+'에 도착했네. '+['첫 공부터 내 방식으로 시작해 볼까?','물빛처럼 길게 이어 받을 준비가 됐어.','시장 골목의 응원을 코트까지 가져왔어.','네 번째 승부, 쉽게 끝낼 생각은 없어.','마지막 공까지, 진주 한 바퀴를 완성하자!'][index],'ready'],...versusEncounter(hero,storyOpponent),[storyOpponent,['좋아, 공북문 앞 첫 승부를 시작하자!','남강처럼 흔들림 없는 승부를 해 보자.','시장 친구들도 기다리니, 한 판 시작해 보소!','기록은 준비됐어. 이제 직접 보여 줘!','진주성의 마지막 승부, 끝까지 받아내겠네.'][index],'ready']];story=varyEncounter(story,hero,storyOpponent,(demo?'demo':'story')+index);storyIndex=0;storyDone=after;autoStory=demo;show('story');sound.playMusic(index);setLine()}
@@ -699,13 +699,13 @@ function collectionCondition(rank){
  return '6명 모두 전 스테이지를 난이도 '+(rank-2)+' 이상으로 클리어';
 }
 function wearableMedalUnlocked(id,rank){
- return rank>=5?collectionMedalUnlocked(rank):stages.some((_,index)=>stageBadgeRank(id,index)>=rank);
+ return rank>=5?collectionMedalUnlocked(rank):medalColumn(saved,id,stages)[6].rank>=rank;
 }
 function storyRewardSnapshot(id,index){
  const bit=1<<index;
  const host=minigameHosts.indexOf(id);
  return {
-  rank:stageBadgeRank(id,index),hard:Boolean(saved.miniBasic&bit),endless:Boolean(saved.miniHard&bit),
+  own:medalColumn(saved,id,stages)[6].rank,rank:stageBadgeRank(id,index),hard:Boolean(saved.miniBasic&bit),endless:Boolean(saved.miniHard&bit),
   face:saved.routes[id]>=5,epilogue:epilogueUnlocked(id),ending:endingUnlocked(saved,id),
   ribbon:Boolean(saved.hardRoutes[id]),master:masterRewardsUnlocked(saved,id),
   title:masterTitleUnlocked(saved),deathmatch:deathmatchUnlocked(saved),final:finalEndingUnlocked(saved),
@@ -717,7 +717,8 @@ function storyRewardSnapshot(id,index){
 function celebrateStoryRewards(before,id,index){
  const after=storyRewardSnapshot(id,index),items=$('reward-popup-list');
  const rewards=[];
- if(after.rank>before.rank)rewards.push((index+1)+'스테이지 '+['','참가 배지','동색 메달과 트로피','은색 메달과 트로피','황금 메달과 트로피'][after.rank]);
+ if(after.own>before.own)rewards.push(characters[id].name+' 완주 '+collectionMedals[after.own]);
+ if(after.rank>before.rank)rewards.push((index+1)+'스테이지 '+characters[opponentFor(id,stages[index].opponent)].name+' '+['','참가 배지','동색 메달과 트로피','은색 메달과 트로피','황금 메달과 트로피'][after.rank]);
  const names={
   hard:'해당 미니게임 · 어려움',endless:'해당 미니게임 · 엔들리스',
   face:characters[id].name+' 얼굴 공',epilogue:'후일담과 일러스트 PNG 저장',ending:'캐릭터 기본 엔딩',
@@ -735,7 +736,8 @@ function celebrateStoryRewards(before,id,index){
   const item=document.createElement('li');item.textContent=label;return item;
  }));
  const artwork=$('reward-popup-art');artwork.replaceChildren();
- if(after.rank>before.rank)artwork.append(stageMedal(index,after.rank));
+ if(after.rank>before.rank)artwork.append(stageMedal(index,after.rank,id));
+ if(after.own>before.own)artwork.append(stageMedal(5,after.own,id));
  for(const rank of newMedals){
   const trophy=document.createElement('img');trophy.src=collectionTrophyPath(rank);trophy.alt=collectionTrophyName(rank);trophy.className='collection-medal-icon';
   artwork.append(collectionMedalImage(rank),trophy);
@@ -744,16 +746,16 @@ function celebrateStoryRewards(before,id,index){
  dialog.showModal();
  dialog.addEventListener('close',()=>$('result-next').focus({preventScroll:true}),{once:true});
 }
-function stageMedal(index,rank){
+function stageMedal(index,rank,id=storyHero){
  const medal=document.createElement('span');medal.className='gold-stage-medal';
  medal.dataset.rank=String(rank);medal.textContent=String(index+1);medal.setAttribute('aria-hidden','true');
  if(rank>=2&&art.ready){
-  const icon=document.createElement('img');icon.alt='';icon.src='assets/brand/medal-'+stages[index].opponent+'.webp';
+  const icon=document.createElement('img');icon.alt='';icon.src='assets/brand/medal-'+(index===5?id:opponentFor(id,stages[index].opponent))+'.webp';
   icon.style.filter=trophyFinish[rank];medal.classList.add("relief-medal");medal.replaceChildren(icon);
  }
  return medal;
 }
-function showRewardPreview(id,index,rank){
+function showRewardPreview(id,index,rank,rival=false){
  const dialog=$('medal-detail'),court=$('reward-preview-stage'),canvas=$('reward-preview-scene');
  const ctx=canvas.getContext('2d'),image=$('reward-preview-image');
  const modeButtons=[...dialog.querySelectorAll('[data-preview-kind]')];
@@ -772,21 +774,21 @@ function showRewardPreview(id,index,rank){
  court.value=index;
  function render(){
   const stage=Number(court.value),earned=stageBadgeRank(id,stage);
-  const subject=id;
+  const subject=rival&&kind==='medal'?opponentFor(id,stages[stage].opponent):id;
   const gem=rank>=5;
-  $('reward-preview-condition').textContent=gem?collectionCondition(rank):'선택한 스테이지를 난이도 '+(rank+1)+' 이상으로 클리어';
+  $('reward-preview-condition').textContent=gem?collectionCondition(rank):!rival&&kind==='medal'?'전 스테이지 난이도 '+(rank+1)+' 이상 완주':'선택한 스테이지를 난이도 '+(rank+1)+' 이상으로 클리어';
   const w=canvas.width,h=canvas.height;
-  $('medal-detail-title').textContent=characters[id].name+' · 보상 미리보기';
+  $('medal-detail-title').textContent=characters[subject].name+' · 보상 미리보기';
   for(const button of modeButtons)button.setAttribute('aria-pressed',button.dataset.previewKind===kind);
   for(const button of rankButtons){
    const value=Number(button.dataset.previewRank);
    button.setAttribute('aria-pressed',value===rank);
-   button.replaceChildren(labels[value],rewardStatus('',value>=5?collectionMedalUnlocked(value):earned>=value));
+   button.replaceChildren(labels[value],rewardStatus('',value>=5?collectionMedalUnlocked(value):!rival&&kind==='medal'?wearableMedalUnlocked(id,value):earned>=value));
   }
   ctx.clearRect(0,0,w,h);
   if(kind==='medal'){
-   art.actor(ctx,id,w/2,h*.94,Math.min(h*.83/art.actorScale(id),w*.78/art.actorAspect(id)),0,
-    {facing:id==='powerduk'?-1:characters[id].base||1,medalRank:rank});
+   art.actor(ctx,subject,w/2,h*.94,Math.min(h*.83/art.actorScale(subject),w*.78/art.actorAspect(subject)),0,
+    {facing:subject==='powerduk'?-1:characters[subject].base||1,medalRank:rank});
   }else{
    previewArt.backdrop(ctx,stage,w,h);
    const baseY=previewArt.sceneFrame(w,h).floorTop+h*.12;
@@ -805,17 +807,21 @@ function showRewardPreview(id,index,rank){
  render();
  dialog.showModal();
 }
-function attachStageMedals(card,id){
- const medals=document.createElement('span');medals.className='character-stage-medals';
- for(let index=0;index<5;index++){
-  const rank=stageBadgeRank(id,index);
-  if(!rank)continue;
-  const item=stageMedal(index,rank);
-  item.removeAttribute('aria-hidden');
-  item.setAttribute('aria-label',(index+1)+'스테이지 '+['','참가','동색','은색','황금'][rank]+' 배지');
-  medals.append(item);
- }
- if(medals.childElementCount)card.append(medals);
+function attachStageMedals(canvas,id,side){
+ const parent=canvas.parentElement;
+ parent.querySelector('.route-medals')?.remove();
+ if(side&&mode==='story')return;
+ const row=document.createElement('span');
+ row.className='route-medals';
+ medalColumn(saved,id,stages).forEach(({id:owner,rank},slot)=>{
+  if(!rank)return;
+  const icon=slot?stageMedal(slot===6?5:slot-1,rank,id):collectionMedalImage(rank);
+  icon.style.gridRow=slot+1;
+  icon.removeAttribute('aria-hidden');
+  icon.setAttribute('aria-label',(slot===6?'완주 ':slot?slot+'스테이지 ':'단체 ')+(owner?characters[owner].name+' ':'')+(collectionMedals[rank]||'배지'));
+  row.append(icon);
+ });
+ parent.append(row);
 }
 function showStageBadgeAward(index,previous,current){
  const award=$('result-stage-badge');
@@ -881,7 +887,7 @@ function appendStoryRewards(list){
  const panel=document.createElement('li');
  const title=document.createElement('h3');title.textContent='스토리 도전 보상';panel.append(title);
  const detail=document.createElement('p');
- detail.textContent='스테이지 난이도 3·4·5를 클리어하면 동색·은색·황금 메달과 트로피를 얻습니다. 난이도 3 이상 완주는 후일담과 일러스트 저장, 난이도 5 완주는 우승 리본과 황금 필살기 연출을 엽니다.';
+ detail.textContent='난이도 3·4·5에서 이기면 상대의 동·은·금 메달을 얻습니다. 내 메달은 다섯 코트의 최고 기록 중 가장 낮은 등급으로 받습니다. 난이도 3 이상 완주는 후일담과 일러스트 저장, 난이도 5 완주는 우승 리본과 황금 필살기 연출을 엽니다.';
  panel.append(detail);
  const completed=heroes.filter(id=>masterRewardsUnlocked(saved,id)).length;
  const progress=document.createElement('p');progress.className='reward-overview';
@@ -906,8 +912,8 @@ function appendStoryRewards(list){
    const badge=document.createElement('button');
    badge.type='button';
    badge.className='gold-stage-badge';
-   badge.append(stageMedal(i,stageBadgeRank(id,i)),(i+1)+'스테이지 '+mark+' 메달');
-   badge.onclick=()=>showRewardPreview(id,i,stageBadgeRank(id,i));
+   badge.append(stageMedal(i,stageBadgeRank(id,i),id),characters[opponentFor(id,stages[i].opponent)].name+' '+mark+' 메달');
+   badge.onclick=()=>showRewardPreview(id,i,stageBadgeRank(id,i),true);
    row.append(badge);
   }
   const preview=document.createElement('button');
