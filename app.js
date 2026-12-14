@@ -653,7 +653,7 @@ function stageBadgeRank(id,index){
   saved.deathmatchRoutes[id]&bit?2:saved.routes[id]>index?1:0;
 }
 const collectionTrophyName=rank=>collectionMedals[rank].replace(/ ?메달$/,' 트로피');
-const collectionMedals={2:'동색 메달',3:'은색 메달',4:'황금 메달',5:'옥메달',6:'에메랄드 메달',7:'다이아몬드 메달'};
+const collectionMedals={2:'동색 메달',3:'은색 메달',4:'황금 메달',5:'옥메달',6:'사파이어 메달',7:'다이아몬드 메달'};
 function collectionMedalUnlocked(rank){
  return heroes.every(id=>stages.every((_,index)=>stageBadgeRank(id,index)>=rank-3));
 }
@@ -696,7 +696,7 @@ function medalSelection(id){
  })],selectedMedal(id),value=>{rewardOptions.outfits[id]=Number(value)});
 }
 function collectionCondition(rank){
- return '스토리 모드에서 6명 모두 각각 1~5스테이지를 난이도 '+(rank-2)+' 이상으로 클리어';
+ return '6명 모두 전 스테이지를 난이도 '+(rank-2)+' 이상으로 클리어';
 }
 function wearableMedalUnlocked(id,rank){
  return rank>=5?collectionMedalUnlocked(rank):stages.some((_,index)=>stageBadgeRank(id,index)>=rank);
@@ -762,7 +762,7 @@ function showRewardPreview(id,index,rank){
   slot.append(rewardZoomButton(image));
  }
  const rankButtons=[...dialog.querySelectorAll('[data-preview-rank]')];
- const labels={2:'동',3:'은',4:'금',5:'옥',6:'에메랄드',7:'다이아몬드'};
+ const labels={2:'동',3:'은',4:'금',5:'옥',6:'사파이어',7:'다이아몬드'};
  const previewArt=new Artwork();
  previewArt.images=art.images;
  previewArt.layers=art.layers;
