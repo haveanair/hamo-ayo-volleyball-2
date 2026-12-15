@@ -6,9 +6,9 @@ import {VictoryEnding} from './ending.js?v=group-facing';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork,trophyFinish,defaultMedalPositions,drawVolleyballCoin,volleyballCoin,collectionMedalPath,collectionTrophyPath} from './art.js?v=diagonal29';
-import {Sound} from './audio.js?v=diagonal29';
-import {CombatEffects} from './effects.js?v=diagonal29';
+import {Artwork,trophyFinish,defaultMedalPositions,drawVolleyballCoin,volleyballCoin,collectionMedalPath,collectionTrophyPath} from './art.js?v=rings30';
+import {Sound} from './audio.js?v=rings30';
+import {CombatEffects} from './effects.js?v=rings30';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
 const combat=new CombatEffects();let lastHitter=0;
 const $=id=>document.getElementById(id),art=new Artwork(),sound=new Sound(),touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
@@ -1193,7 +1193,7 @@ async function animateLoading() {
  requestAnimationFrame(draw);
 }
 animateLoading().catch(()=>{});
-try{const result=await Promise.all([fetch('public/game.wasm?v=diagonal29').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame);
+try{const result=await Promise.all([fetch('public/game.wasm?v=rings30').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame);
  const promo=new URLSearchParams(location.search).get('intro-demo');
  if(window.parent!==window&&(promo==='normal'||promo==='gold')){
   sound.musicEnabled=false;

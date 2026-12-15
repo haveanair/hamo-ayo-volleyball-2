@@ -526,6 +526,14 @@ export class Artwork {
  }else{
   for(let j=0;j<3;j++){ctx.strokeStyle=j===1?'#fffed8':st.edge;ctx.lineWidth=3;ctx.beginPath();ctx.arc(bx,by,h*(.08+j*.022),time*7+j*2,time*7+j*2+4);ctx.stroke()}
  }
+ if(up||fall){
+  for(let i=0;i<5;i++){
+   const a=(time*3+i*.2)%1;
+   ctx.globalAlpha=1-a*a;
+   ctx.strokeStyle=i%2?st.main:'#fff7ae';ctx.lineWidth=(1-a)*h*.016+1;
+   ctx.beginPath();ctx.ellipse(bx,by+(up?1:-1)*h*a*.36,h*(.06+a*.27),h*(.023+a*.04),0,0,Math.PI*2);ctx.stroke();
+  }
+ }
  ctx.globalAlpha=1;this.ball(ctx,bx,by,h*.069,time*9,true,st.main,true);ctx.restore()
  }
  tornNet(ctx,w,h,age,dir){
