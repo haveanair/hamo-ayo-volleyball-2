@@ -489,9 +489,12 @@ export class Artwork {
   ctx.restore();
  }
  skyStrike(ctx,w,h,time,fx,id,phase,core){
- const st=superStyles[id],up=phase===1,fall=phase===3,dir=fx.side?-1:1;
+ const st=superStyles[id],up=phase===1,casting=phase===3&&time-fx.phaseAt<.38,fall=phase===3&&!casting,dir=fx.side?-1:1;
+ const wind=casting?Math.min(1,(time-fx.phaseAt)/.16):0;
+ const swing=casting?Math.max(0,Math.min(1,(time-fx.phaseAt-.16)/.12)):0;
+ const release=casting?Math.max(0,(time-fx.phaseAt-.28)/.10):0;
  const t=Math.max(0,Math.min(1,up?(time-fx.skyAt)/1.03:fall?1-core.get(18,0)/12:1-core.get(18,0)/28));
- const elapsed=time-fx.phaseAt;
+ const elapsed=time-fx.phaseAt-.38;
  if(fall&&fx.dropStart!==fx.phaseAt){fx.dropStart=fx.phaseAt;fx.boom=0}
  const beats=[.14,.44,.68];
  if(fall&&fx.boom<3&&elapsed>=beats[fx.boom]*.86){
@@ -510,8 +513,13 @@ export class Artwork {
   ctx.beginPath();ctx.moveTo(u,v);ctx.lineTo(u+1+i%6,v);ctx.lineTo(u+(u-w/2)*.17,v+(up?1:-1)*h*(.08+i%7*.04));ctx.fill();
  }
  ctx.globalAlpha=1;
- if(!fall)this.actor(ctx,id,x,y+h*.19,h*.37,up?2:3,{facing:dir});
- const bx=x+(fall?0:dir*h*.09),by=y-(fall?0:h*.21);
+ if(!fall)this.actor(ctx,id,x+dir*h*(.085*swing-.03*wind),y+h*.19,h*.37,up||casting&&swing<.52?2:3,{facing:dir,rotation:dir*(-.32*wind+.78*swing),flash:release>0?.4*(1-release):0});
+ const bx=x+(fall?0:dir*h*(.09-.135*wind+.275*swing+.35*release)),by=y-(fall?0:h*(.21-.14*swing*swing-.53*release));
+ if(casting&&swing>0){
+  ctx.beginPath();ctx.moveTo(x-dir*h*.045,y-h*.21);ctx.quadraticCurveTo(x+dir*h*.18,y-h*.25,bx,by);
+  ctx.lineWidth=h*.031;ctx.strokeStyle=st.edge;ctx.stroke();
+  ctx.lineWidth=h*.012;ctx.strokeStyle='#fff7ac';ctx.stroke();
+ }
  if(fall){
   ctx.translate(bx,by);ctx.rotate(-dir*Math.atan(.6));ctx.translate(-bx,-by);
   for(let i=0;i<3;i++){ctx.fillStyle=[st.main,'#ffce42','#fff9e6'][i];ctx.beginPath();
@@ -526,7 +534,7 @@ export class Artwork {
  }else{
   for(let j=0;j<3;j++){ctx.strokeStyle=j===1?'#fffed8':st.edge;ctx.lineWidth=3;ctx.beginPath();ctx.arc(bx,by,h*(.08+j*.022),time*7+j*2,time*7+j*2+4);ctx.stroke()}
  }
- if(up||fall){
+ if(up||fall||casting){
   for(let i=0;i<5;i++){
    const a=(time*3+i*.2)%1;
    ctx.globalAlpha=1-a*a;
