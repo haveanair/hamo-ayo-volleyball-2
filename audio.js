@@ -48,6 +48,12 @@ export class Sound {
  setEffects(on){this.effectsEnabled=on;this.syncSurf();if(!on)this.stopVoices()}
  syncSurf(){if(!this.paused&&this.effectsEnabled&&this.effectsLevel>0&&this.track==='title')this.surf.play().catch(()=>{});else this.surf.pause()}
  tone(freq=440,duration=.08,volume=.025){if(!this.effectsEnabled||!this.ctx||this.ctx.state!=='running')return;const o=this.ctx.createOscillator(),g=this.ctx.createGain(),t=this.ctx.currentTime;o.type='sine';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*.72,t+duration);g.gain.setValueAtTime(volume*1.26*this.effectsLevel,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g);g.connect(this.ctx.destination);o.start(t);o.stop(t+duration);o.onended=()=>{o.disconnect();g.disconnect()}}
+ primeStrike(){
+  if(!this.ctx||!this.effectsEnabled)return;
+  for(const file of ['se_glass_shatter_heavy','se_glass_shatter','sonic-0','sonic-1','sonic-2']){
+   if(!this.buffers.has(file))this.buffers.set(file,fetch('assets/audio/'+file+'.wav').then(r=>r.arrayBuffer()).then(b=>this.ctx.decodeAudioData(b)).catch(()=>{this.buffers.delete(file);return null}));
+  }
+ }
  async clip(file,volume=.6,harmony=false){
   if(!this.effectsEnabled||!this.ctx||this.ctx.state!=='running')return;
   const ctx=this.ctx;

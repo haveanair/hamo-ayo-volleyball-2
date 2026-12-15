@@ -1,6 +1,6 @@
-import {CombatEffects} from '../effects.js';
+import {CombatEffects} from '../effects.js?v=strike27';
 import {vibrationPatterns} from '../vibration-patterns.js';
-import {Artwork,drawVolleyballCoin,volleyballCoin} from '../art.js?v=gemstone-team-art';
+import {Artwork,drawVolleyballCoin,volleyballCoin} from '../art.js?v=strike27';
 import {masterRewardsUnlocked} from '../progression.js?v=master-rewards';
 import {Sound} from '../audio.js?v=collectible-cues';
 import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../progression.js?v=master-rewards';
@@ -145,7 +145,7 @@ async function loadArt(){
   const image=new Image();image.src=new URL(file,artBase).href;
   await image.decode();art.images.set(file,image);
  }));
- const game=await fetch(new URL('public/game.wasm?v=toss-power',artBase));
+ const game=await fetch(new URL('public/game.wasm?v=strike27',artBase));
  if(!game.ok)throw Error('공격 연습 코어');
  const engine=await WebAssembly.compile(await game.arrayBuffer());
  [shotCore,shotGuideCore]=await Promise.all([engine,engine].map(async module=>
@@ -268,7 +268,7 @@ if(embedded){
  });
  window.parent.document.addEventListener('fullscreenchange',syncFullscreen);
 }
-fullscreen.onclick=async()=>{
+fullscreen.onclick=async()=>{if(practiceDemo)return;
  try{
   if(inheritedFullscreen())await window.parent.document.exitFullscreen();
   else if(document.fullscreenElement)await document.exitFullscreen();
@@ -299,7 +299,7 @@ function select(index){
  if(art.ready)status.textContent='';
  document.body.dataset.runner=String(index===1);
  for(const button of touchControls.querySelectorAll('[data-action^="attack"]')){const action=index===0?'토스':'공격';button.textContent=(button.dataset.action==='attack2'?'2P ':'')+action;button.setAttribute('aria-label',button.textContent);}
- document.body.dataset.tossPair=String(index<=1&&selection.players==='two');
+ document.body.dataset.tossPair=String((index<=1||index===4)&&selection.players==='two');
  showRanks();
  syncArcade();
  (startButton.disabled?byId('difficulty'):startButton).focus({preventScroll:true});
@@ -365,7 +365,7 @@ function launch(){
  }catch{}
  const now=practiceTime();
  const lives=mode>=3?5:3;
- g={tossPair:mode<=1&&selection.players==='two',hard:selection.difficulty!=='basic',
+ g={tossPair:(mode<=1||mode===4)&&selection.players==='two',hard:selection.difficulty!=='basic',
   fighters:practiceDemo?[actors[mode],'ayo']:selection.runners.slice(),
   endless:selection.difficulty==='endless',limit:courseCount,
   score:0,combo:0,maxLives:lives,lives,round:0,diveSaves:0,tossSaves:0,drillClears:0,counterSaves:0,last:now,kickoff:now+3,note:''};
@@ -405,7 +405,8 @@ function nextRound(now){
   g.serveAt=Math.max(now+.85,g.stageIntroUntil);
   g.note='';
  }else if(mode===4){
-  g.counterOpponent=counterOpponents[round%counterOpponents.length];
+  g.chain=0;
+  g.counterOpponent=g.tossPair?[g.fighters[1],'2P']:counterOpponents[round%counterOpponents.length];
   g.counterEntranceAt=previousRound!==g.round?now+.42:null;
   g.counterDefeat=false;
   g.counterReturn=false;
@@ -474,7 +475,7 @@ function finishGame(message,outcome='clear'){
 }
 function practiceMask(side){
  const prefix=side?'2':'';
- const allowMove=mode!==4||g.packet.counterPhase>0;
+ const allowMove=mode!==4||g.tossPair||g.packet.counterPhase>0;
  return (allowMove&&held.has('left'+prefix)?1:0)|(allowMove&&held.has('right'+prefix)?2:0)|
   (held.has('jump'+prefix)?4:0)|(held.has('down'+prefix)?8:0);
 }
@@ -704,7 +705,7 @@ function update(now){
      const phase=shotCore.get(17,0);
      if(mode===4&&phase!==g.counterPhase){
       g.counterPhase=phase;
-      combat.change(phase,shotCore.get(19,0)?g.counterOpponent[0]:'kimsimin',shotCore,now,y=>art.worldY(y,W,H)/H);
+      combat.change(phase,shotCore.get(19,0)?g.counterOpponent[0]:g.fighters[0],shotCore,now,y=>art.worldY(y,W,H)/H);
       if(g.counterDefeat&&phase===6){
        const recovered=g.lives<g.maxLives;
        if(recovered)g.lives++;
@@ -786,7 +787,7 @@ function update(now){
   const phase=shotCore.get(17,0);
   if(phase!==g.counterPhase){
    g.counterPhase=phase;
-   if(mode===4)combat.change(phase,shotCore.get(19,0)?g.counterOpponent[0]:'kimsimin',shotCore,now,y=>art.worldY(y,W,H)/H);
+   if(mode===4)combat.change(phase,shotCore.get(19,0)?g.counterOpponent[0]:g.fighters[0],shotCore,now,y=>art.worldY(y,W,H)/H);
    if(phase===4){playMatchSound(launchAudio);vibrate('launch');}
   }
   if(previousState!==shotCore.get(2,0)&&shotCore.get(2,0)===1)tone(460);
@@ -829,6 +830,19 @@ function update(now){
    g.trail.push({x:shotCore.get(3,0)/432,y:art.worldY(shotCore.get(4,0),W,H)/H,super:phase>0,time:now});
   }
   g.trail=g.trail.filter(sample=>now-sample.time<1.35);
+  if(mode===4&&g.tossPair){
+   const serial=shotCore.get(22,0);
+   if(serial>g.chain){
+    g.chain=serial;g.counterSaves++;g.score+=160*serial;g.bestChain=Math.max(serial,g.bestChain||0);
+    g.note=(shotCore.get(19,0)+1)+'P 반격 성공!   '+serial+'연쇄';
+    playMatchSound(counterAudio);vibrate('counter');
+   }
+   if(shotCore.get(21,0)>0){
+    const side=shotCore.get(20,0)+1;
+    resolve(false,now);g.note=side+'P 피격 / 최고 '+(g.bestChain||0)+'연쇄';g.next=now+1.1;break;
+   }
+   continue;
+  }
   if(mode===4&&shotCore.get(22,0)>0){
    g.counterSaves++;g.counterReturn=true;
    g.counterDefeat=g.counterSaves%3===0;
@@ -1130,8 +1144,8 @@ function draw(now){
    }
   }
   if(mode===4&&!g.done&&!g.resolved){
-   const probe=shotCore.counter_probe(practiceMask(0));
-   if(p.counterPhase===1){
+   const probe=shotCore.counter_probe(practiceMask(g.tossPair?shotCore.get(20,0):0));
+   if(!g.tossPair&&p.counterPhase===1){
     c.save();c.translate(-art.camera.x,-art.camera.y);c.strokeStyle='#fbd769';c.fillStyle='#ffd25a4d';c.lineWidth=3;
     c.beginPath();c.ellipse(p.lane,FLOOR+2,36,8,0,0,Math.PI*2);c.fill();c.stroke();c.restore();
    }
@@ -1141,7 +1155,7 @@ function draw(now){
    rect(gaugeLeft,gaugeTop,gaugeWidth,11,'#172a42');
    rect(gaugeLeft+gaugeWidth-successWidth,gaugeTop,successWidth,11,'#538b5c');
    if(probe>=0)rect(gaugeLeft+gaugeWidth*(1-Math.min(probe,11)/11)-2,gaugeTop-3,4,17,probe===0?'#9effba':'#fff3cf');
-   const jumpReady=probe<0&&shotCore.counter_probe(practiceMask(0)|4)>=0;
+   const jumpReady=probe<0&&shotCore.counter_probe(practiceMask(g.tossPair?shotCore.get(20,0):0)|4)>=0;
    text(probe===0?'지금 공격!':probe>0?'공격까지 '+probe+'프레임':jumpReady?'지금 점프!':g.counterPhase<4?'공 발사 준비':'공 접근 중',W/2,168,21,probe===0?'#9effba':'#ffc962');
   }
  }
@@ -1163,7 +1177,7 @@ function draw(now){
  if(mode!==1)text('남은 기회 '+g.lives+'회',119+(g.maxLives-3)*20,91,15,'#fff5de');
  if(mode===4){
   const count=g.counterSaves%3|| (g.counterDefeat?3:0);
-  text('상대 '+g.counterOpponent[1]+' · 반격 '+count+' / 3',W/2,60,19);
+  if(g.tossPair)text('연쇄 반격  '+g.chain+'회  /  '+(shotCore.get(20,0)+1)+'P 준비',W/2,60,19,'#ffed84');else text('상대 '+g.counterOpponent[1]+' · 반격 '+count+' / 3',W/2,60,19);
  }
  if(mode===2){
   text(['네트 앞 낮은 공','뒤 코트 높은 공','빠른 잔상공'][g.packet.diveVariant],W/2,54,16,'#ffdf86');
@@ -1249,7 +1263,7 @@ function down(action){
 }
 const controls={KeyA:'left',KeyD:'right',KeyW:'jump',KeyS:'down',Space:'attack'};
 function controlFor(code){
- if(mode<=1&&g?.tossPair)return {ArrowLeft:'left2',ArrowRight:'right2',ArrowUp:'jump2',ArrowDown:'down2',Enter:'attack2'}[code]||controls[code];
+ if((mode<=1||mode===4)&&g?.tossPair)return {ArrowLeft:'left2',ArrowRight:'right2',ArrowUp:'jump2',ArrowDown:'down2',Enter:'attack2'}[code]||controls[code];
  return controls[code];
 }
 function createStick(side){
@@ -1349,10 +1363,10 @@ const menuRows=[
  bindArcadeRow('difficulty','난이도',()=>difficultyChoices.filter(([level])=>hasMode(mode,level)),
   ()=>selection.difficulty,level=>{selection.difficulty=level;g=null;status.textContent='';showRanks();}),
  bindArcadeRow('toss-players','플레이 인원',()=>[['one','1인용'],['two','2인용']],
-  ()=>selection.players,players=>{selection.players=players;g=null;status.textContent='';document.body.dataset.tossPair=String(players==='two');},()=>mode<=1),
+  ()=>selection.players,players=>{selection.players=players;if(mode===4)help.textContent=players==='two'?'2인 연쇄 반격 · 번갈아 점프 후 공격, 반격마다 연쇄 +1':games[4][1];g=null;status.textContent='';document.body.dataset.tossPair=String(players==='two');},()=>(mode<=1||mode===4)),
  ...selection.runners.map((_,side)=>bindArcadeRow('runner-'+(side+1),(side+1)+'P 캐릭터',
-  ()=>characters.filter(([id])=>(mode!==1||id!=='powerduk')&&(mode>1||id!==selection.runners[1-side])),()=>selection.runners[side],id=>{selection.runners[side]=id;},
-  ()=>minigameCharacterSelectUnlocked(unlocks,mode)&&(!side||mode<=1&&selection.players==='two')))
+  ()=>characters.filter(([id])=>(mode!==1||id!=='powerduk')&&(mode>1&&mode!==4||id!==selection.runners[1-side])),()=>selection.runners[side],id=>{selection.runners[side]=id;},
+  ()=>minigameCharacterSelectUnlocked(unlocks,mode)&&(!side||(mode<=1||mode===4)&&selection.players==='two')))
 ];
 function bindArcadeRow(id,label,choices,current,change,visible=()=>true){
  const row=byId(id);

@@ -161,7 +161,7 @@ void game_init(Game* game, GameMode mode, uint8_t cpu_level, uint8_t match_win_s
     game->impact_x = game->impact_y = 0;
     game->impact_serial = game->counter_serial = game->impact_beat = 0;
     game->impact_pulse = 0;
-    game->counter_chain = 0;
+    game->gold_drop=0; game->counter_chain = 0;
     game->voice_serial[0] = game->voice_serial[1] = 0;
     game->voice_cue[0] = game->voice_cue[1] = 0;
     game->toss_practice = 0;
@@ -174,7 +174,7 @@ void game_init(Game* game, GameMode mode, uint8_t cpu_level, uint8_t match_win_s
     game->charge[0] = game->charge[1] = 0;
     game->super_armed[0] = game->super_armed[1] = 0;
     game->super_ticks = 0;
-    game->scores[0] = 0;
+    game->score_power[0]=game->score_power[1]=game->score_base[0]=game->score_base[1]=0;game->scores[0] = 0;
     game->scores[1] = 0;
     game->server = 0;
     game->rally_state = RALLY_GAME_START;
@@ -606,7 +606,7 @@ static uint8_t player_ball_overlap(const Game* game, const Player* player, const
 }
 
 /* Select a serve velocity using the same net, ceiling and floor rules as a match. */
-static void practice_toss(Ball* ball, int side, int precision) {
+static void practice_toss(Ball* ball, int side, int precision, int power) {
     int target = side ? 108 - precision * 3 : 324 + precision * 3;
     int best_error = 32767;
     for (int speed = 4; speed <= 24; ++speed) {
@@ -618,7 +618,8 @@ static void practice_toss(Ball* ball, int side, int precision) {
             for (int frame = 0; frame < 64; ++frame) {
                 if (move_ball_against_world(&trial)) {
                     if (crossed && (side ? trial.x < WORLD_HALF_WIDTH - 25 : trial.x > WORLD_HALF_WIDTH + 25)) {
-                        int error = iabs(trial.x - target) * 2 + iabs(lift - 19);
+                        int error = iabs(trial.x - target) * 2 + iabs(lift - 19) +
+                            (power ? frame * 12 : 0);
                         if (error < best_error) {
                             best_error = error;
                             ball->x_velocity = (int16_t)(side ? -speed : speed);
@@ -665,8 +666,8 @@ static void collide_ball_with_player(Game* game, Player* player, PlayerInput inp
     if(input.toss_direction && player->state != PLAYER_POWER_HIT) {
         ball->x_velocity = (int16_t)(input.toss_direction * 6);
         ball->y_velocity = -19;
-        if (game->toss_practice) practice_toss(ball, side, clamp_int(ball->y - player->y, -18, 18));
-        ball->power_effect_ticks = 0;
+        if (game->toss_practice) practice_toss(ball, side, clamp_int(ball->y - player->y, -18, 18), game->toss_practice == 2);
+        ball->power_effect_ticks = game->toss_practice == 2 ? 64 : 0;
         if(game->charge[side] < 10) ++game->charge[side];
         cue(game,side,2);
         ball->expected_landing_x = (int16_t)calculate_expected_landing_x(ball);
@@ -697,6 +698,16 @@ static void collide_ball_with_player(Game* game, Player* player, PlayerInput inp
             ball->x_velocity = (int16_t)-((iabs(input.x_direction) + 1) * 10);
         }
         ball->y_velocity = (int16_t)(iabs(ball->y_velocity) * (upper_shot ? -1 : input.y_direction) * 2);
+        const int horizontal = input.x_direction * (side ? -1 : 1);
+        if(!upper_shot && input.y_direction > 0) {
+            const int distance_to_net = iabs(ball->x - WORLD_HALF_WIDTH);
+            ball->x_velocity = (int16_t)((side ? -1 : 1) * clamp_int(22 + distance_to_net / 6, 22, 44));
+            ball->y_velocity = 9;
+        } else if(!upper_shot && input.y_direction == 0 && horizontal != 0) {
+            const int toward_other_court = ball->x < WORLD_HALF_WIDTH ? 1 : -1;
+            ball->x_velocity = (int16_t)(toward_other_court * (horizontal > 0 ? 22 : 11));
+            ball->y_velocity = (int16_t)(horizontal > 0 ? -4 : -20);
+        }
         ball->power_effect_ticks = 10;
         game->sound_events |= GAME_SOUND_POWER_HIT;
     } else {
@@ -717,19 +728,21 @@ static void award_point(Game* game)
     uint8_t loser = game->ball.x < WORLD_HALF_WIDTH ? 0u : 1u;
     uint8_t winner = (uint8_t)(1u - loser);
 
-    unsigned multiplier = game->counter_chain < 2 ? 1u : 1u << (game->counter_chain - 1);
-    if(game->roulette[winner] & 1) multiplier *= 2;
+    unsigned power=(game->counter_chain?game->counter_chain-1:0)+(game->roulette[winner]&1);
+    // Store a match-ending award exactly as a base and power of two.
+    unsigned multiplier=power<31?(1u<<power):game->match_win_score;
     if(game->deathmatch) {
-        unsigned damage = (game->super_phase == SUPER_GROGGY ? 28u : 12u) * multiplier;
+        unsigned damage = (game->super_phase == SUPER_GROGGY ? 28u : 12u) * (power>=7?100:multiplier);
         const uint8_t defense = game->roulette[loser];
         if(defense & 16) { damage = 0; ++game->shield_hits[loser]; }
         else if(defense & 32) damage /= 2;
         game->health[loser] = damage >= game->health[loser] ? 0 : game->health[loser] - damage;
     } else {
+        if(power>=31){game->score_power[winner]=power;game->score_base[winner]=game->scores[winner];}
         const unsigned score = game->scores[winner] + multiplier;
-        game->scores[winner] = score > 255 ? 255 : score;
+        game->scores[winner] = score;
     }
-    game->counter_chain = 0;
+    game->gold_drop=0; game->counter_chain = 0;
     game->super_phase = 0;
     game->groggy_ticks[0] = game->groggy_ticks[1] = 0;
     game->server = winner;
@@ -830,6 +843,10 @@ static uint8_t advance_super(Game* g, const PlayerInput inputs[2]) {
         g->sound_events|=(1u<<6); break;
     case SUPER_LAUNCH: case SUPER_COUNTER:
         if(phase==SUPER_LAUNCH&&g->team_kind[g->super_owner]==2)g->sound_events|=GAME_SOUND_POWER_HIT;
+        if(phase==SUPER_LAUNCH&&g->gold_drop){
+            g->ball.x=g->ball.previous_x=g->players[g->super_target].x;
+            g->ball.y=g->ball.previous_y=-26;g->ball.x_velocity=0;g->ball.y_velocity=25;
+        }
         g->super_phase=SUPER_FIRE;g->phase_ticks=0;g->sound_events|=GAME_SOUND_SUPER_FIRE;break;
     case SUPER_EXPLOSION:
         g->super_phase=SUPER_BOUNCE;g->phase_ticks=SUPER_BOUNCE_TICKS;break;
@@ -849,7 +866,7 @@ static void super_fire_contact(Game* g, PlayerInput input) {
         g->super_owner=(uint8_t)target;g->super_target=(uint8_t)(target^1);
         g->super_phase=SUPER_COUNTER;g->phase_ticks=8;
         g->counter_window[target]=0;g->ball.x_velocity=target?-26:26;
-        if (g->counter_chain < 8) ++g->counter_chain;
+        ++g->counter_chain;g->gold_drop=0;
         ++g->counter_serial;cue(g,target,7);g->sound_events|=(1u<<8);
     } else {
         g->super_phase=SUPER_EXPLOSION;g->phase_ticks=SUPER_EXPLOSION_TICKS;
@@ -912,7 +929,7 @@ void game_tick(Game* game, PlayerInput player_one_input, PlayerInput player_two_
         int dx=target->x-game->ball.x;
         game->ball.previous_x=game->ball.x;game->ball.previous_y=game->ball.y;
         game->ball.x=(int16_t)(game->ball.x+clamp_int(dx,-26,26));
-        game->ball.y=(int16_t)(game->ball.y+clamp_int(target->y-game->ball.y,-18,18));
+        game->ball.y=(int16_t)(game->ball.y+clamp_int(target->y-game->ball.y,-18,game->gold_drop?25:18));
         game->ball.power_effect_ticks=24;
     } else {
     if(partner_save(game)||demo_save_before_ground(game)) {

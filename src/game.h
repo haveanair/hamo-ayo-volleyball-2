@@ -134,7 +134,7 @@ typedef struct Game {
     int16_t impact_y;
     uint32_t impact_serial;
     uint32_t counter_serial;
-    uint8_t counter_chain;
+    uint32_t counter_chain; uint8_t gold_drop;
     uint32_t impact_beat;
     uint8_t impact_pulse;
     uint32_t voice_serial[2];
@@ -151,7 +151,7 @@ typedef struct Game {
     uint8_t super_ticks;
     Player players[2];
     Ball ball;
-    uint8_t scores[2];
+    uint32_t scores[2],score_power[2],score_base[2];
     uint8_t server;
     uint8_t rally_state;
     uint8_t point_winner;

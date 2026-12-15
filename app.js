@@ -6,9 +6,9 @@ import {VictoryEnding} from './ending.js?v=group-facing';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork,trophyFinish,defaultMedalPositions,drawVolleyballCoin,volleyballCoin,collectionMedalPath,collectionTrophyPath} from './art.js?v=sky25';
-import {Sound} from './audio.js?v=gold-voice-harmony';
-import {CombatEffects} from './effects.js?v=sky25';
+import {Artwork,trophyFinish,defaultMedalPositions,drawVolleyballCoin,volleyballCoin,collectionMedalPath,collectionTrophyPath} from './art.js?v=strike27';
+import {Sound} from './audio.js?v=strike27';
+import {CombatEffects} from './effects.js?v=strike27';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
 const combat=new CombatEffects();let lastHitter=0;
 const $=id=>document.getElementById(id),art=new Artwork(),sound=new Sound(),touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
@@ -118,6 +118,25 @@ const deathmatchRewards=[
  ['체력 20 회복','#ff9fd2',0,false],['필살기 게이지 MAX','#fff3ad',0,false],
  ['피해 무효 1회','#a6f7ff',16,false],['피해 절반','#ffe0a1',32,false],['이동 가속 1.5배','#9dff83',64,false]
 ];
+for(const pool of [rouletteRewards,deathmatchRewards])pool.push(['황금 초필살기','#ffca38',0,false]);
+function scoreLabel(side){
+ const power=core.get(53,side),base=core.get(54,side);
+ if(!power)return core.get(5,side);
+ if(power>52)return (base?base+'+':'')+'2^'+power;
+ return 2**power+base;
+}
+function chainFactor(){const n=core.get(51,0);return n<2?'1':n<=32?String(2**(n-1)):'2^'+(n-1)}
+function wireStrike(){
+ combat.onBoom=i=>{sound.clip('sonic-'+i,.94);buzz([55,15,24])};
+ combat.onTear=()=>sound.clip('se_glass_shatter',.34);
+}
+function shotInput(i){return (screen==='demo'?Object.values(combat.masterGold).some(Boolean):combat.masterGold?.[names()[i]]||roulette?.gold?.[i])?8388608:0}
+function prepareShot(){const ids=names();
+ const owner=core.get(19,0);
+ combat.baseGold??=combat.masterGold;
+ if(screen==='demo')return;combat.masterGold={...combat.baseGold,[ids[owner]]:!!(combat.baseGold?.[ids[owner]]||roulette?.gold?.[owner])};
+ if(roulette?.gold)roulette.gold[owner]=false;
+}
 const localRouletteRewards=[...rouletteRewards,['상대 점수 +1','#ffa08e',0,true]];
 const matchRewards=()=>mode==='deathmatch'?deathmatchRewards:mode==='local'?localRouletteRewards:rouletteRewards;
 const rouletteSetting=$('roulette-setting');
@@ -127,7 +146,7 @@ let roulette;
 const retryRewards=['난이도 한 단계 완화','2점 먼저 시작','필살기 게이지 MAX','1분 이동 가속 1.5배','5점 먼저 시작'];
 function resetRoulette(){
  roulette={enabled:mode==='deathmatch'||rouletteSetting.checked,tick:0,next:24,item:null,
-  counts:[0,0],snackDirection:1,roll:null,active:[null,null],iceBrokenAt:[-Infinity,-Infinity],notice:null};
+  gold:[false,false],counts:[0,0],snackDirection:1,roll:null,active:[null,null],iceBrokenAt:[-Infinity,-Infinity],notice:null};
 }
 function rouletteInput(){
  const flags=[0,0];
@@ -152,6 +171,7 @@ function rouletteInput(){
  if(r.roll&&t>=r.roll.end){
   const side=r.roll.side,effect=r.roll.effect,[name,color,flag,opponent]=matchRewards()[effect];
   if(flag)r.active[opponent?1-side:side]={name,color,flag,until:t+((flag!==4)?500*storySpeed(matchDifficulty):250)};
+  else if(name==='황금 초필살기'){r.gold[side]=true;flags[side]=8192;}
   else if(name==='상대 점수 +1')flags[side]=2097152;
   else if(effect===3)flags[side]=mode==='deathmatch'?65536:4096;
   else flags[side]=mode==='deathmatch'?131072:8192;
@@ -353,9 +373,9 @@ function startMatch(retryReward=-1){
  if(retryReward===2)core.step(32768,0);
  if(retryReward===3)roulette.active[0]={name:'이동 가속 1.5배',color:'#9dff83',flag:64,until:1500*storySpeed(matchDifficulty)};
  if(retryReward>=0)roulette.notice={name:retryRewards[retryReward],color:'#fff3ad',until:50};
-syncStoryRewards();handled=false;resetPose();acc=0;last=performance.now();lastPhase=0;combat.reset();lastHitter=0;voiceScore='';trail.length=0;powerTrailOwner=null;setNames();$('message').textContent='';$('stage-label').textContent=(mode==='story'?`${stage+1} / 5 · `:mode==='local'?'2인 대전 · ':mode==='deathmatch'?'데스매치 · ':'컴퓨터 대전 · ')+stages[stage].court;sound.playMusic(stage);$('court').focus({preventScroll:true});fit()}
+syncStoryRewards();handled=false;resetPose();acc=0;last=performance.now();lastPhase=0;combat.reset();wireStrike();lastHitter=0;voiceScore='';trail.length=0;powerTrailOwner=null;setNames();$('message').textContent='';$('stage-label').textContent=(mode==='story'?`${stage+1} / 5 · `:mode==='local'?'2인 대전 · ':mode==='deathmatch'?'데스매치 · ':'컴퓨터 대전 · ')+stages[stage].court;sound.playMusic(stage);$('court').focus({preventScroll:true});fit()}
 function start(){sound.unlock();sound.tone(790,.1);if(mode==='story')intro(stage,startMatch);else{stage=Number($('court-select').value);const ids=names();const lines=mode==='deathmatch'?deathmatchEncounter(...ids,stage):varyEncounter(versusEncounter(...ids),...ids,mode+stage);beginText(lines,ids[1],startMatch)}}
-function finish(){if(handled)return;handled=true;clearInput();const won=core.get(10,0)===0;const score=mode==='deathmatch'?'':`${core.get(5,0)} : ${core.get(5,1)}`;const priorRewards=won&&mode==="story"?storyRewardSnapshot(storyHero,stage):null;const previousBadge=priorRewards?.rank??0;if(won){saved.wins++;if(mode==='story')recordStoryWin(saved,storyHero,stage,matchDifficulty,matchTarget);storeSave()}if(priorRewards)celebrateStoryRewards(priorRewards,storyHero,stage);showStageBadgeAward(stage,previousBadge,won&&mode==='story'?stageBadgeRank(storyHero,stage):0);$('result').classList.toggle('winner',won||mode==='local');$('result').hidden=false;$('result-kicker').textContent=won?'멋진 경기!':'한 번 더 도전!';$('result-title').textContent=mode==='local'?`${characters[names()[core.get(10,0)]].name} 승리!`:won?'승리! 멋진 승부였어요!':'다시 이어 받을 수 있어요!';$('result-score').hidden=mode==='deathmatch';$('result-score').textContent=score;const retryPool=matchDifficulty===1?[1,2,3]:[0,1,2,3];if(matchTarget>5)retryPool.push(4);let retryReward=-1;const showRetry=!won&&mode!=='local'&&mode!=='deathmatch'&&roulette?.enabled;$('result-copy').textContent=mode==='story'?(won?stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'진주 한 바퀴를 완주했어요!':'잘했어요! 난이도 3 이상, 10점 이상으로 '+endingStageCount(saved,storyHero)+'/5 코트를 이겼어요. 다음에는 엔딩을 노려 보세요!'):'다음 만남이 기다리고 있어요.':'놓친 공보다, 다음에 받을 공을 생각해요!'):'함께한 한 판, 고마워요!';$('result-next').textContent=mode==='story'&&won?(stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'함께한 이야기 →':'타이틀로 →'):'다음 만남으로 →'):'다시 한 판 →';if(showRetry){
+function finish(){if(handled)return;handled=true;clearInput();const won=core.get(10,0)===0;const score=mode==='deathmatch'?'':`${scoreLabel(0)} : ${scoreLabel(1)}`;const priorRewards=won&&mode==="story"?storyRewardSnapshot(storyHero,stage):null;const previousBadge=priorRewards?.rank??0;if(won){saved.wins++;if(mode==='story')recordStoryWin(saved,storyHero,stage,matchDifficulty,matchTarget);storeSave()}if(priorRewards)celebrateStoryRewards(priorRewards,storyHero,stage);showStageBadgeAward(stage,previousBadge,won&&mode==='story'?stageBadgeRank(storyHero,stage):0);$('result').classList.toggle('winner',won||mode==='local');$('result').hidden=false;$('result-kicker').textContent=won?'멋진 경기!':'한 번 더 도전!';$('result-title').textContent=mode==='local'?`${characters[names()[core.get(10,0)]].name} 승리!`:won?'승리! 멋진 승부였어요!':'다시 이어 받을 수 있어요!';$('result-score').hidden=mode==='deathmatch';$('result-score').textContent=score;const retryPool=matchDifficulty===1?[1,2,3]:[0,1,2,3];if(matchTarget>5)retryPool.push(4);let retryReward=-1;const showRetry=!won&&mode!=='local'&&mode!=='deathmatch'&&roulette?.enabled;$('result-copy').textContent=mode==='story'?(won?stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'진주 한 바퀴를 완주했어요!':'잘했어요! 난이도 3 이상, 10점 이상으로 '+endingStageCount(saved,storyHero)+'/5 코트를 이겼어요. 다음에는 엔딩을 노려 보세요!'):'다음 만남이 기다리고 있어요.':'놓친 공보다, 다음에 받을 공을 생각해요!'):'함께한 한 판, 고마워요!';$('result-next').textContent=mode==='story'&&won?(stage===4?(matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)?'함께한 이야기 →':'타이틀로 →'):'다음 만남으로 →'):'다시 한 판 →';if(showRetry){
  const label=$('result-copy'),button=$('result-next');
  button.disabled=true;
  const started=performance.now();let stopped=null,lastAudioSlot=-1;
@@ -380,7 +400,7 @@ $('result-next').onclick=()=>{if(retryReward>=0){if(mode==='story')intro(stage,(
 function ending(hero=storyHero){replayHero=hero;show('ending');endingPlayer.start(performance.now(),hero)}
 
 let demoImpactShown=false;
-function startDemo(){combat.masterGold=Object.fromEntries(heroes.map(id=>[id,new URLSearchParams(location.search).get('intro-demo')!=='normal']));demoImpactShown=false;sound.stopVoices();demoAt=performance.now();demoElapsed=0;demoPhase='play';core.demo(demoStage+1);resetPose();show('demo');handled=false;lastPhase=0;combat.reset();lastHitter=0;trail.length=0;powerTrailOwner=null;setNames();$('stage-label').textContent='데모 · '+stages[demoStage].court;$('message').textContent='';sound.playMusic(demoStage);acc=0;last=performance.now()}
+function startDemo(){combat.baseGold=combat.masterGold=Object.fromEntries(heroes.map(id=>[id,new URLSearchParams(location.search).get('intro-demo')!=='normal']));demoImpactShown=false;sound.stopVoices();demoAt=performance.now();demoElapsed=0;demoPhase='play';core.demo(demoStage+1);resetPose();show('demo');handled=false;lastPhase=0;combat.reset();wireStrike();lastHitter=0;trail.length=0;powerTrailOwner=null;setNames();$('stage-label').textContent='데모 · '+stages[demoStage].court;$('message').textContent='';sound.playMusic(demoStage);acc=0;last=performance.now()}
 function updatePauseIcon(paused){
  const button=$('pause');
  const label=paused?'계속하기':'일시정지';
@@ -404,7 +424,7 @@ const goldenBounceSounds=goldenBounceEvents.reduce((mask,bit)=>mask|bit,1<<7);
 let powerTrailOwner = null;
 function tick(){if(!currentPose)resetPose();const rallyBefore=core.get(6,0),charges=[core.get(7,0),core.get(7,1)],states=[core.get(2,0),core.get(2,1)],contacts=[core.get(14,0),core.get(14,1)],beat=core.get(27,0),beforePhase=core.get(17,0),beforeTicks=core.get(18,0);previousPose=currentPose;const rouletteFlags=rouletteInput();
 const shieldHits=mode==='deathmatch'&&screen==='match'?[core.get(45,0),core.get(45,1)]:null;
-core.step(bits(0)|rouletteFlags[0],bits(1)|rouletteFlags[1]);
+core.step(bits(0)|rouletteFlags[0]|shotInput(0),bits(1)|rouletteFlags[1]|shotInput(1));
 if(shieldHits)for(let side=0;side<2;side++){
  if(core.get(45,side)!==shieldHits[side]&&roulette.active[side]?.flag===16){
   roulette.active[side]=null;
@@ -412,7 +432,7 @@ if(shieldHits)for(let side=0;side<2;side++){
   buzz('roll');
  }
 }if(screen==='match'&&charges.some((charge,side)=>charge<10&&core.get(7,side)===10)){sound.clip('se_gauge_full_chime',.7);buzz('charge')}currentPose=snapshot();if(currentPose[6]!==previousPose[6]||currentPose[7]!==previousPose[7]||currentPose[8]!==previousPose[8])previousPose=currentPose.slice();edges.clear();pointers.delete('super-pad1');pointers.delete('super-pad2');for(const [side,id] of ['dive-pad1','dive-pad2'].entries()){const queued=pointers.get(id);if(queued&&(core.get(2,side)===3||performance.now()>=queued.until))pointers.delete(id);}const now=performance.now()/1000,ids=screen==='demo'?['hamo',stages[demoStage].opponent]:names();for(let i=0;i<2;i++){const state=core.get(2,i),contact=core.get(14,i)>contacts[i];if(screen==='match'||screen==='demo'){if(contact){const powered=core.get(12,0)>0;sound.receive(powered);buzz(powered?'power':'receive')}else if(state!==states[i]){if(state===1&&states[i]===0){sound.jump();buzz('jump')}else if(state===2||state===3){sound.action(state===3);if(state===3)buzz('dive')}}}if(contact){if(powerTrailOwner!==null&&powerTrailOwner!==i)trail.length=0;powerTrailOwner=core.get(17,0)===0&&core.get(12,0)>0?i:null;lastHitter=i;combat.contact(now,ids[i],core.get(3,0)/432,normalizedWorldY(core.get(4,0)),core.get(12,0)>0)}}if(core.get(6,0)!==0){if(powerTrailOwner!==null)trail.length=0;powerTrailOwner=null}const events=core.sounds();const goldenBounce=beforePhase===7&&combat.masterGold?.[ids[core.get(19,0)]];if(screen==='match'||screen==='demo')sound.hit(goldenBounce?events&~goldenBounceSounds:events);if(screen==='match'){const rally=core.get(6,0);if(events&16)buzz('floor');else if(rallyBefore===2&&rally===0)buzz('serve');}
-const phase=core.get(17,0);if(phase!==lastPhase){lastPhase=phase;if(phase===1||phase===5||phase===6)previousPose=currentPose.slice();combat.change(phase,ids[core.get(19,0)],core,now,normalizedWorldY);if(phase===3||phase===5){lastHitter=core.get(19,0);trail.length=0}if((screen==='match'||screen==='demo')&&phase){sound.phase(phase,ids[core.get(19,0)],combat.masterGold?.[ids[core.get(19,0)]]);if(phase===5){sound.praise();if(core.get(43,0)>1){const banner=$('counter-multiplier');banner.textContent='점수 ×'+core.get(43,0)+'! 멋진 연속 반격!';banner.hidden=false;clearTimeout(counterBannerTimer);counterBannerTimer=setTimeout(()=>banner.hidden=true,1900);}}if(phase===6)buzz('impact');else if(phase===5)buzz('counter');else if(phase===1)buzz('windup');else if(phase===3)buzz('launch')}}if(goldenBounce){
+const phase=core.get(17,0);if(phase!==lastPhase){lastPhase=phase;if(phase===1||phase===4||phase===5||phase===6)previousPose=currentPose.slice();if(phase===1){prepareShot();sound.primeStrike();}combat.change(phase,ids[core.get(19,0)],core,now,normalizedWorldY);if(phase===3||phase===4||phase===5){lastHitter=core.get(19,0);trail.length=0}if((screen==='match'||screen==='demo')&&phase){sound.phase(phase,ids[core.get(19,0)],combat.masterGold?.[ids[core.get(19,0)]]);if(phase===5){sound.praise();if(core.get(51,0)>1){const banner=$('counter-multiplier');banner.textContent='점수 ×'+chainFactor()+'! 멋진 연속 반격!';banner.hidden=false;clearTimeout(counterBannerTimer);counterBannerTimer=setTimeout(()=>banner.hidden=true,1900);}}if(phase===6)buzz('impact');else if(phase===5)buzz('counter');else if(phase===1)buzz('windup');else if(phase===3)buzz('launch')}}if(goldenBounce){
  const before=Math.floor((66-beforeTicks)*8/66),elapsed=phase===8?66:66-core.get(18,0),after=Math.floor(elapsed*8/66);
  if(after>before){
   const index=(after-1)%4,kind=['wall','ceiling','net','ground'][index];
@@ -437,8 +457,8 @@ function renderMatch(now){const c=$('court').getContext('2d'),w=$('court').width
  const death=screen==='match'&&mode==='deathmatch';
  $('points').hidden=death;$('death-vs').hidden=!death;
  for(let i=1;i<=2;i++){const health=$('health'+i);health.parentElement.hidden=!death;if(death){const hp=core.get(44,i-1);health.style.width=hp+'%';$('hp'+i).textContent=hp;}}
- const scoreText=`${core.get(5,0)} : ${core.get(5,1)}`;if($('points').textContent!==scoreText)$('points').textContent=scoreText;for(let i=0;i<2;i++){const charge=core.get(7,i);$('charge'+(i+1)).textContent=charge===10?'MAX · 10 / 10':charge+' / 10';$('fill'+(i+1)).style.width=charge*10+'%';$('fill'+(i+1)).parentElement.classList.toggle('max',charge===10)}
- const state=core.get(6,0);if(!handled){const message=state===4?'준비됐나요?':state===2?'다음 서브 · '+characters[ids[core.get(42,0)]].name:state===1?'멋진 랠리!':'';$('message').textContent=screen==='demo'?'':message}if(screen==='match'&&voiceScore!==$('points').textContent){voiceScore=$('points').textContent;$('live').textContent=$('name1').textContent+' '+core.get(5,0)+'점, '+$('name2').textContent+' '+core.get(5,1)+'점'}
+ const scoreText=`${scoreLabel(0)} : ${scoreLabel(1)}`;if($('points').textContent!==scoreText)$('points').textContent=scoreText;$('points').style.scale=String(Math.min(1,7/scoreText.length));for(let i=0;i<2;i++){const charge=core.get(7,i);$('fill'+(i+1)).classList.toggle('gold-ready',charge===10&&(roulette?.gold?.[i]||combat.baseGold?.[ids[i]]));$('charge'+(i+1)).textContent=charge===10?'MAX · 10 / 10':charge+' / 10';$('fill'+(i+1)).style.width=charge*10+'%';$('fill'+(i+1)).parentElement.classList.toggle('max',charge===10)}
+ const state=core.get(6,0);if(!handled){const message=state===4?'준비됐나요?':state===2?'다음 서브 · '+characters[ids[core.get(42,0)]].name:state===1?'멋진 랠리!':'';$('message').textContent=screen==='demo'?'':message}if(screen==='match'&&voiceScore!==$('points').textContent){voiceScore=$('points').textContent;$('live').textContent=$('name1').textContent+' '+scoreLabel(0)+'점, '+$('name2').textContent+' '+scoreLabel(1)+'점'}
 }
 function frame(now){const delta=Math.min(.18,(now-last)/1000);last=now;if(art.ready){if(screen==='sponsor'){if(now-sponsorAt>3200)advanceSponsor()}else if(screen==='title'){drawTitle(now);if(!minigameFrame&&!$('ending-gallery').open&&!$('audio-settings').open&&now-titleAt>20000)showNextDemo()}else if(screen==='story'){drawStory(now);if(autoStory&&now-storyAt>Math.max(2800,story[storyIndex][1].length*80)){nextLine()}}else if(screen==='match'||screen==='demo'){if(!paused&&!handled||screen==='demo'){acc=now/1000<combat.hitStopUntil?0:acc+delta*(screen==='match'?storySpeed(matchDifficulty):1);let ticks=0;while(acc>=.04&&ticks++<6){if(art.screenImpact?.until>now/1000&&core.get(6,0)===2&&core.get(11,0)>=29){acc=0;break}tick();acc-=.04;if(now/1000<combat.hitStopUntil){acc=0;break}}}renderMatch(now);if(screen==='demo'&&now-demoAt>20000&&demoImpactShown&&!art.screenImpact&&core.get(17,0)===0){demoStage=(demoStage+1)%stages.length;if(demoStage===0)demoMinigame=0;sponsors()}}else if(screen==='ending'){endingPlayer.render(now)}else if(screen==='selection'){const bg=$('selection-backdrop'),ctx=bg.getContext('2d');if(bg.width!==innerWidth||bg.height!==innerHeight){bg.width=innerWidth;bg.height=innerHeight}art.backdrop(ctx,mode==='story'?stage:Number($('court-select').value),bg.width,bg.height,now/1000);const ids=names();art.portrait($('portrait1'),ids[0],now/1000);art.portrait($('portrait2'),ids[1],now/1000,0,-1)}}requestAnimationFrame(frame)}
 let minigameFrame,demoMinigame=-1,minigameDemoTimer;
@@ -446,18 +466,28 @@ function showNextDemo(){
  if(demoMinigame<0){intro(demoStage,startDemo,true);return;}
  sound.setPaused(true);
  const frame=document.createElement('iframe');
- frame.title='미니게임 데모';
+ frame.title='미니게임 데모';frame.tabIndex=-1;
  frame.src='./minigames/?demo='+demoMinigame;
  frame.allow='autoplay; fullscreen';
  frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#f6f2df';
  minigameFrame=frame;
- frame.onload=()=>frame.contentWindow.focus();
+ frame.onload=()=>window.focus();
  (document.fullscreenElement||document.body).append(frame);
  minigameDemoTimer=setTimeout(finishMinigameDemo,30000);
 }
+function closeMini(){
+ const frame=minigameFrame;if(!frame)return;
+ minigameFrame=null;frame.onload=null;frame.hidden=true;frame.style.display='none';
+ window.focus();document.body.tabIndex=-1;document.body.focus({preventScroll:true});
+ if(document.fullscreenElement){
+  frame.contentWindow.postMessage('minigames:suspend',location.origin);frame.src='about:blank';
+  document.addEventListener('fullscreenchange',()=>frame.remove(),{once:true});
+ }else frame.remove();
+}
 function finishMinigameDemo(){
+ if(!minigameFrame)return;
  clearTimeout(minigameDemoTimer);
- minigameFrame.remove();minigameFrame=null;
+ closeMini();
  demoMinigame=demoMinigame===4?-1:demoMinigame+1;
  sound.setPaused(false);sponsors();
 }
@@ -482,7 +512,7 @@ window.addEventListener('message',event=>{
  }
  if(event.data!=='minigames:return')return;
  clearTimeout(minigameDemoTimer);
- minigameFrame.remove();minigameFrame=null;
+ closeMini();
  sound.setPaused(false);home();$('title-minigames').focus();
 });
 for(const [id,action] of Object.entries({'title-start':()=>{mode='story';openSelection()},'title-minigames':openMinigames,'title-deathmatch':()=>{if(deathmatchUnlocked(saved)){mode='deathmatch';openSelection()}},'title-ending':()=>showEndingGallery(),'title-achievements':()=>showChallenges(),'demo-start':showNextDemo}))$(id).onclick=()=>{sound.unlock();if(armedTitle===$(id)){sound.tone(790,.08);action()}else{armTitle($(id));$(id).focus({preventScroll:true});sound.tone(590,.05);buzz(5)}};
@@ -1035,7 +1065,7 @@ function syncStoryRewards(){
  const ball=unlockedBall();
  art.ballCharacter=ball==='default'?null:ball;
  art.masterOutfits=Object.fromEntries(heroes.map(id=>[id,selectedMedal(id)]));
- combat.masterGold=Object.fromEntries(heroes.map(id=>[id,rewardOptions.gold[id]&&masterRewardsUnlocked(saved,id)]));
+ combat.baseGold=combat.masterGold=Object.fromEntries(heroes.map(id=>[id,rewardOptions.gold[id]&&masterRewardsUnlocked(saved,id)]));
 }
 function unlockedBall(){
  return saved.routes[rewardOptions.ball]>=5?rewardOptions.ball:'default';
@@ -1163,11 +1193,11 @@ async function animateLoading() {
  requestAnimationFrame(draw);
 }
 animateLoading().catch(()=>{});
-try{const result=await Promise.all([fetch('public/game.wasm?v=retry-five-point').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame);
+try{const result=await Promise.all([fetch('public/game.wasm?v=strike27').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame);
  const promo=new URLSearchParams(location.search).get('intro-demo');
  if(window.parent!==window&&(promo==='normal'||promo==='gold')){
   sound.musicEnabled=false;
-  combat.masterGold=Object.fromEntries(heroes.map(id=>[id,promo==='gold']));
+  combat.baseGold=combat.masterGold=Object.fromEntries(heroes.map(id=>[id,promo==='gold']));
   demoStage=0;startDemo();
   document.body.classList.add('intro-demo');
  }

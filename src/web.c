@@ -64,6 +64,7 @@ void game_setup_counter_practice(Game* game, int receiver_x);
 int game_super_in_flight(const Game* game);
 void counter_practice(int receiver_x) { game_setup_counter_practice(&g, receiver_x); }
 int counter_probe(int mask) {
+    int side=g.super_target;
     if (!game_super_in_flight(&g)) return -1;
     Game trial = g;
     PlayerInput motion = input(mask & ~16);
@@ -71,9 +72,9 @@ int counter_probe(int mask) {
         Game attempt = trial;
         PlayerInput attack = motion;
         attack.action_pressed = 1;
-        game_tick(&attempt, attack, (PlayerInput){0});
+        game_tick(&attempt,side?(PlayerInput){0}:attack,side?attack:(PlayerInput){0});
         if (attempt.counter_serial != trial.counter_serial) return ticks;
-        game_tick(&trial, motion, (PlayerInput){0});
+        game_tick(&trial,side?(PlayerInput){0}:motion,side?motion:(PlayerInput){0});
         if (!game_super_in_flight(&trial)) break;
     }
     return -1;
@@ -168,6 +169,7 @@ void step(int a, int b) {
             return;
         }
     }
+    if(g.super_phase==1)g.gold_drop=!!((g.super_owner?b:a)&8388608);
     game_tick(&g,input(a),input(b));
 }
 int get(int f, int s) {
@@ -198,7 +200,7 @@ int get(int f, int s) {
     case 39:return g.rescue_effect[s]; case 40:return g.rescue_x[s];
     case 41:return g.rescue_serial[s];
     case 42:return g.server;
-    case 43:return g.counter_chain < 2 ? 1 : 1 << (g.counter_chain - 1);
+    case 53:return g.score_power[s]; case 54:return g.score_base[s]; case 51:return g.counter_chain; case 52:return g.gold_drop; case 43:return g.counter_chain < 2 ? 1 : g.counter_chain>31 ? -1 : 1 << (g.counter_chain - 1);
     case 44:return g.health[s];
     case 45:return g.shield_hits[s];
     case 46:return g.contact_kind[s];
