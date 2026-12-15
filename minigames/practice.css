@@ -93,7 +93,7 @@ body[data-runner=true][data-toss-pair=true] .practice-stick {width:clamp(54px,20
 /* The preparation screen and court occupy separate views. */
 body:not(.playing) main {
  display:block;overflow:auto;
- background:#f6f2df var(--stage-art,url("../assets/courts/stage-1.webp")) center / cover no-repeat;
+ background:#cbffb9 var(--stage-art,url("../assets/courts/stage-1.webp")) center / cover no-repeat;
 }
 #setup {
  width:min(100%,38rem);min-height:100%;margin:auto;
@@ -127,7 +127,7 @@ body.expanded-view main {position:fixed;inset:0;}
 #fullscreen svg,#leave-practice svg {width:20px;height:20px;stroke-width:2;}
 
 /* Match the title menu: open typography, warm focus and a separate cursor. */
-#setup::before {content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#fff9e8df,#fff9e89c 50%,#fff9e8df);pointer-events:none;}
+#setup::before {content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#cbffb9df,#cbffb99c 50%,#cbffb9df);pointer-events:none;}
 #setup #actions,.setup-buttons {display:flex;flex-direction:column;align-items:stretch;gap:clamp(.15rem,1vh,.55rem);}
 #setup #actions {gap:0;}
 #game-options {display:grid;gap:clamp(.4rem,1.8vmin,.9rem);}

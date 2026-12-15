@@ -725,3 +725,7 @@ body.intro-demo #screen-controls,body.intro-demo .demo-banner,body.intro-demo #s
 .versus-preview .route-medals>.collection-medal-icon{width:min(14cqh,95cqw,52px)}
 .versus-preview>div:has(.route-medals) .player-chip{left:18%;right:auto}
 .versus-preview>div:last-child:has(.route-medals) .player-chip{left:auto;right:18%}
+
+#result.winner #result-title{color:#ffdf46;-webkit-text-stroke:.085em #b43b17;paint-order:stroke fill;text-shadow:0 .08em #bd441b,0 0 .44em #ffbf45;animation:winPop .58s ease-out both}
+#result.winner #result-kicker{color:#a63716;letter-spacing:.12em}
+@keyframes winPop{0%{transform:scale(.45) rotate(-5deg)}62%{transform:scale(1.09) rotate(2deg)}100%{transform:scale(1)}}

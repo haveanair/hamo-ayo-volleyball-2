@@ -75,7 +75,7 @@ function recordScore(entry,key){
 }
 byId('rank-entry-form').onsubmit=event=>{
  event.preventDefault();
- const name=playerInput.value.trim();
+ const name=playerInput.value.trim().normalize('NFC').slice(0,5);
  if(!pendingEntry||!name)return;
  const {key,entry}=pendingEntry;
  player=entry.player=name;
@@ -545,6 +545,13 @@ function raceAttack(r,now){
  raceImpactSound();vibrate('power');
 }
 function updateRunners(now,dt){
+ if(g.runOut){
+  for(const r of g.runners){
+   r.distance+=dt*(320+r.i*9);r.height=Math.max(0,r.height-dt*260);r.jumps=0;
+  }
+  if(g.runners.every(r=>!r.human||!r.hearts||r.distance-g.cameraDistance>W+65)){g.exitDelay=(g.exitDelay||0)+dt;if(g.exitDelay>=2)finishGame(g.runOut,'clear');}
+  return;
+ }
  const moveTime=dt*practiceTempo(1,g.round,g.hard,g.endless);
  const {finish,obstacles,pace}=g.course;
  const finishLine=g.courseStart+finish;
@@ -612,7 +619,10 @@ function updateRunners(now,dt){
   g.score=Math.max(...humans.map(r=>r.points));
   const details=humans.map(r=>(r.i+1)+'P '+(r.rank?r.rank+'위 · 순위 보너스 +'+rankBonus[r.rank-1]+'점':'탈락')).join(' / ');
   if(!order.length)finishGame(details,'over');
-  else finishGame(g.round+'코스 완주 · '+details,'clear');
+  else {
+   g.runOut=g.round+'코스 완주 · '+details;
+   for(const r of g.runners){r.distance=Math.max(g.cameraDistance-80,r.distance);r.ball=r.hitBall=null;}
+  }
   return;
  }
  const leader=Math.max(...g.runners.map(r=>r.distance));
@@ -986,7 +996,7 @@ function drawRunners(now){
   const lane=raceGround+runnerDepth[r.i],x=r.distance-camera;
   if(x>-55&&x<W+55){
    art.actor(c,r.id,x,lane-r.height,r.human?110:99,!r.hearts||r.hitUntil>now?4:r.attackUntil>now?3:r.jumps?2:0,
-    {facing:1,run:r.hearts&&!r.rank&&!r.jumps&&!(r.attackUntil>now)&&!(r.hitUntil>now)?Math.floor(now*15):-1,alpha:r.hearts?1:.45});
+    {facing:1,run:r.hearts&&(!r.rank||g.runOut)&&!r.jumps&&!(r.attackUntil>now)&&!(r.hitUntil>now)?Math.floor(now*15):-1,alpha:r.hearts?1:.45});
    if(r.human)text((r.i+1)+'P',x,lane-r.height-94,16);
   }
   if(r.ball&&r.ball.y!==undefined)art.ball(c,r.ball.x-camera,lane-r.ball.y,ballRadius,now*4);
