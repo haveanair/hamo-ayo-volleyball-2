@@ -191,6 +191,8 @@ int get(int f, int s) {
     case 25:return g.voice_cue[s]; case 26:return g.impact_x;
     case 27:return g.impact_beat; case 28:return g.impact_y;
     case 29:return g.impact_pulse;
+    case 55:return g.players[s].diving_direction;
+    case 56:return g.players[s].lying_ticks;
     case 30:return g.players[s].x_velocity;
     case 31:return g.players[s].y_velocity;
     case 32:return g.tick;
