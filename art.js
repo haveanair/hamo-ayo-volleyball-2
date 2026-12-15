@@ -498,7 +498,7 @@ export class Artwork {
   fx.onBoom?.(fx.boom++);fx.shakeAt=time;fx.shakePower=8+fx.boom*3;fx.boomAt=time;
  }
  const drop=fall?Math.min(1,elapsed*.48+t*.58):0;
- const x=w*(fall?.5:.5+dir*(-.23+.1*(up?t:1))),y=h*(up?.83-.54*(1-(1-t)**3):fall?.06+.94*drop**2.3:.29);
+ const x=fall?w*.5+dir*h*.56*(drop**2.3-.5):w*(.5+dir*(-.23+.1*(up?t:1))),y=h*(up?.83-.54*(1-(1-t)**3):fall?.06+.94*drop**2.3:.29);
  ctx.save();ctx.globalAlpha=up?Math.min(1,t*6):1;
  const sky=ctx.createLinearGradient(0,0,w*.16,h);
  sky.addColorStop(0,fall?'#100e31':st.deep);sky.addColorStop(.48,st.main);sky.addColorStop(.78,st.deep);sky.addColorStop(1,'#141334');
@@ -513,6 +513,7 @@ export class Artwork {
  if(!fall)this.actor(ctx,id,x,y+h*.19,h*.37,up?2:3,{facing:dir});
  const bx=x+(fall?0:dir*h*.09),by=y-(fall?0:h*.21);
  if(fall){
+  ctx.translate(bx,by);ctx.rotate(-dir*Math.atan(.6));ctx.translate(-bx,-by);
   for(let i=0;i<3;i++){ctx.fillStyle=[st.main,'#ffce42','#fff9e6'][i];ctx.beginPath();
    const r=h*(.1-.029*i);ctx.moveTo(bx-r,by);ctx.lineTo(bx,by-h*(.28+drop*.8));ctx.lineTo(bx+r,by);ctx.fill()}
   const age=(time-fx.boomAt)/.155;

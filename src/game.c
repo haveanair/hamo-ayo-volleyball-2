@@ -844,8 +844,9 @@ static uint8_t advance_super(Game* g, const PlayerInput inputs[2]) {
     case SUPER_LAUNCH: case SUPER_COUNTER:
         if(phase==SUPER_LAUNCH&&g->team_kind[g->super_owner]==2)g->sound_events|=GAME_SOUND_POWER_HIT;
         if(phase==SUPER_LAUNCH&&g->gold_drop){
-            g->ball.x=g->ball.previous_x=g->players[g->super_target].x;
-            g->ball.y=g->ball.previous_y=-26;g->ball.x_velocity=0;g->ball.y_velocity=25;
+            int direction=g->super_target?1:-1;
+            g->ball.x=g->ball.previous_x=g->players[g->super_target].x-direction*((g->players[g->super_target].y+26)*3/5);
+            g->ball.y=g->ball.previous_y=-26;g->ball.x_velocity=direction*15;g->ball.y_velocity=25;
         }
         g->super_phase=SUPER_FIRE;g->phase_ticks=0;g->sound_events|=GAME_SOUND_SUPER_FIRE;break;
     case SUPER_EXPLOSION:
@@ -927,6 +928,8 @@ void game_tick(Game* game, PlayerInput player_one_input, PlayerInput player_two_
     if(game->super_phase == SUPER_FIRE) {
         Player* target=&game->players[game->super_target];
         int dx=target->x-game->ball.x;
+        int dy=target->y-game->ball.y;
+        if(game->gold_drop && dy>25)dx=dx*25/dy;
         game->ball.previous_x=game->ball.x;game->ball.previous_y=game->ball.y;
         game->ball.x=(int16_t)(game->ball.x+clamp_int(dx,-26,26));
         game->ball.y=(int16_t)(game->ball.y+clamp_int(target->y-game->ball.y,-18,game->gold_drop?25:18));
