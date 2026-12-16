@@ -1,6 +1,6 @@
-import {CombatEffects} from '../effects.js?v=face35';
+import {CombatEffects} from '../effects.js?v=bounce36';
 import {vibrationPatterns} from '../vibration-patterns.js';
-import {Artwork,drawVolleyballCoin,volleyballCoin} from '../art.js?v=face35';
+import {Artwork,drawVolleyballCoin,volleyballCoin} from '../art.js?v=bounce36';
 import {masterRewardsUnlocked} from '../progression.js?v=master-rewards';
 import {Sound} from '../audio.js?v=collectible-cues';
 import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../progression.js?v=master-rewards';
@@ -145,7 +145,7 @@ async function loadArt(){
   const image=new Image();image.src=new URL(file,artBase).href;
   await image.decode();art.images.set(file,image);
  }));
- const game=await fetch(new URL('public/game.wasm?v=face35',artBase));
+ const game=await fetch(new URL('public/game.wasm?v=bounce36',artBase));
  if(!game.ok)throw Error('공격 연습 코어');
  const engine=await WebAssembly.compile(await game.arrayBuffer());
  [shotCore,shotGuideCore]=await Promise.all([engine,engine].map(async module=>

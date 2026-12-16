@@ -396,19 +396,26 @@ const layers=this.layers[stage],im=this.images.get(layers.court),frame=this.scen
    return min+(offset>span?2*span-offset:offset);
   };
   const radius=this.ballRadius(w,h)*1.1;
-  const padX=radius/w*432,padY=radius/(this.worldY(1,w,h)-this.worldY(0,w,h));
-  const x=Math.max(padX,Math.min(432-padX,core.get(26,0)));
-  const y=Math.max(padY,Math.min(274-padY,core.get(28,0)));
+  // Reflect in display pixels so that the camera aspect ratio cannot flatten the shot.
+  const unitY=this.worldY(1,w,h)-this.worldY(0,w,h),originY=this.worldY(0,w,h);
+  const floor=this.worldY(274,w,h)-radius;
+  const x=Math.max(radius,Math.min(w-radius,core.get(26,0)*w/432));
+  const y=Math.max(radius,Math.min(floor,this.worldY(core.get(28,0),w,h)));
   const key=[core.get(21,0),owner,x,y,w,h].join('/');
   if(this.bounceKey!==key){
    this.bounceKey=key;
-   const slopes=[.38,.51,.67,.85,1.04,1.27];
+   const angles=[39,45,49,54,58,63];
    this.bounceIndex=((this.bounceIndex??Math.floor(Math.random()*6))+1+Math.floor(Math.random()*5))%6;
-   const slope=slopes[this.bounceIndex]*(274-2*padY)/(432-2*padX);
-   this.bounceVX=(owner?1:-1)*21.95/Math.hypot(1,slope);
-   this.bounceVY=-Math.abs(this.bounceVX)*slope;
+   const angle=angles[this.bounceIndex]*Math.PI/180;
+   const span=w-2*radius,vertical=floor-radius;
+   const toWall=owner?w-radius-x:x-radius;
+   const speed=Math.max(3.55*span,4.3*vertical,
+    (toWall+1.08*span)/Math.cos(angle),(y-radius+1.08*vertical)/Math.sin(angle))/112.5;
+   this.bounceVX=(owner?1:-1)*speed*Math.cos(angle);
+   this.bounceVY=-speed*Math.sin(angle);
   }
-  return [reflect(x+this.bounceVX*tick,padX,432-padX),reflect(y+this.bounceVY*tick,padY,274-padY)];
+  return [reflect(x+this.bounceVX*tick,radius,w-radius)*432/w,
+          (reflect(y+this.bounceVY*tick,radius,floor)-originY)/unitY];
  }
  superScreenImpact(ctx,w,h,x,y,radius,age,tint,impactX,impactY,breakthrough=false){
   const progress=Math.min(1,age/13);
