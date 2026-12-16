@@ -182,3 +182,5 @@ body.show-result main {display:grid;background:#102337;overflow:auto;}
 }
 #pause-practice svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 2px #fff);}
 #practice-paused {text-align:center;}
+
+#top-ten.chain li{grid-template-columns:2em minmax(0,1fr) auto}#top-ten.chain li span:last-of-type{white-space:nowrap;font-size:.87em}

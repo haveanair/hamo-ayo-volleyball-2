@@ -596,11 +596,6 @@ static uint8_t player_ball_overlap(const Game* game, const Player* player, const
     const int reach = player->computer && game->mode != GAME_MODE_CPU_DEMO
         ? PLAYER_HALF_LENGTH - (game->cpu_level == 1u ? 7 : game->cpu_level == 2u ? 5 : 3)
         : PLAYER_HALF_LENGTH;
-    if(game->toss_practice) {
-        int height = player->y - ball->y;
-        return (uint8_t)(iabs(ball->x - player->x) <= reach &&
-                         height >= 0 && height <= TOSS_PRACTICE_REACH_ABOVE);
-    }
     return (uint8_t)(iabs(ball->x - player->x) <= reach &&
                      iabs(ball->y - player->y) <= PLAYER_HALF_LENGTH);
 }
@@ -979,12 +974,6 @@ void game_tick(Game* game, PlayerInput player_one_input, PlayerInput player_two_
     for(index = 0; index < 2; ++index) {
         Player* player = &game->players[index];
         if(game->solo_practice && index == 1) continue;
-        if(game->toss_practice &&
-            (!inputs[index].toss_direction || game->ball.y_velocity <= 0 ||
-             (game->ball.x >= WORLD_HALF_WIDTH) != player->is_right)) {
-            player->collision_latched = 0;
-            continue;
-        }
         if(player_ball_overlap(game, player, &game->ball)) {
             if(!player->collision_latched) {
                 collide_ball_with_player(game, player, inputs[index]);

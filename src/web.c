@@ -1,6 +1,8 @@
 #include "game.h"
 static Game g;
+static int chain_drill;
 void init(int mode, int level, int score) {
+    chain_drill=0;
     game_init(&g, (GameMode)(mode & 3), level, score);
     g.deathmatch = (mode & 4) != 0;
     g.health[0] = g.health[1] = 100;
@@ -18,6 +20,12 @@ void practice(int x, int level, int drill, int feed_x, int feed_velocity) {
     if (drill == 3 && feed_x > 0) {
         g.ball.x = g.ball.previous_x = feed_x;
         g.ball.x_velocity = feed_velocity;
+    }
+    chain_drill = drill == 5;
+    if (drill == 5) {
+        g.players[1].x = WORLD_WIDTH - x;
+        g.charge[0] = g.charge[1] = 10;
+        if(feed_x) g.ball.x = g.ball.previous_x = WORLD_WIDTH - x;
     }
     if (drill == 0) {
         g.toss_practice = 1;
@@ -171,6 +179,7 @@ void step(int a, int b) {
     }
     if(g.super_phase==1)g.gold_drop=!!((g.super_owner?b:a)&8388608);
     game_tick(&g,input(a),input(b));
+    if (chain_drill && (a & b & 8192)) g.charge[0] = g.charge[1] = 10;
 }
 int get(int f, int s) {
     s &= 1;

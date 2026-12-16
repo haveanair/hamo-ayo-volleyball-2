@@ -768,3 +768,5 @@ body[data-screen=selection] #selection .selection-navigation {grid-template-colu
 }
 
 .versus-preview .route-medals>.medal-glint>.gold-stage-medal{margin:0;width:100%!important;height:100%!important;max-height:none!important;max-width:none!important}
+
+#title[data-master-theme="true"] .title-actions{bottom:29%!important;max-height:59%!important} @media(orientation:portrait){#title[data-master-theme="true"] .title-actions{bottom:18%!important;max-height:39%!important}}
