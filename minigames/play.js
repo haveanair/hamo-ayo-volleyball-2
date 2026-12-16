@@ -1,6 +1,6 @@
-import {CombatEffects} from '../effects.js?v=dive32';
+import {CombatEffects} from '../effects.js?v=court33';
 import {vibrationPatterns} from '../vibration-patterns.js';
-import {Artwork,drawVolleyballCoin,volleyballCoin} from '../art.js?v=dive32';
+import {Artwork,drawVolleyballCoin,volleyballCoin} from '../art.js?v=court33';
 import {masterRewardsUnlocked} from '../progression.js?v=master-rewards';
 import {Sound} from '../audio.js?v=collectible-cues';
 import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../progression.js?v=master-rewards';
@@ -145,7 +145,7 @@ async function loadArt(){
   const image=new Image();image.src=new URL(file,artBase).href;
   await image.decode();art.images.set(file,image);
  }));
- const game=await fetch(new URL('public/game.wasm?v=dive32',artBase));
+ const game=await fetch(new URL('public/game.wasm?v=court33',artBase));
  if(!game.ok)throw Error('공격 연습 코어');
  const engine=await WebAssembly.compile(await game.arrayBuffer());
  [shotCore,shotGuideCore]=await Promise.all([engine,engine].map(async module=>
@@ -943,7 +943,7 @@ function drawRaceBackdrop(now,distance){
  const nearBank=strip('near-bank',middle,bankTop,middle.height-bankTop,middleW,(middle.height-bankTop)*scale,true);
  drawRaceStrip(nearBank,distance,1,bankY,Math.floor(nearBank.width*.86));
  const floorTop=Math.ceil(court.height*.6429);
- drawRaceStrip(strip('court',court,floorTop,court.height-floorTop,frame.dw,H-frame.floorTop+2),distance,1,frame.floorTop);
+ drawRaceStrip(strip('court',art.surface(1),0,400,frame.dw,H-frame.floorTop+2),distance,1,frame.floorTop);
  const boat=art.images.get(layers.boat);
  if(boat){
   const roam=(((distance*.24-now*10)%(W+340))+(W+340))%(W+340);

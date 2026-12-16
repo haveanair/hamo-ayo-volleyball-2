@@ -732,3 +732,39 @@ body.intro-demo #screen-controls,body.intro-demo .demo-banner,body.intro-demo #s
 
 #hud #fill1.gold-ready,#hud #fill2.gold-ready{background:linear-gradient(100deg,#ff5a73,#ffbf30,#edff47,#27ea97,#03eaff,#8964ff,#ff58ba,#ff5a73) 0 0/200% 100% !important;animation:goldCharge 1.15s linear infinite!important;filter:brightness(1.22)}
 @keyframes goldCharge{to{background-position:200% 0}}
+
+body[data-screen=selection] #selection .selection-navigation {grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-items:center}
+#selection .selection-navigation :is(#modes,#story-route,#stage-map,#free-options){position:static!important;inset:auto!important;transform:none!important;margin:0!important;width:100%!important;height:auto!important;grid-area:auto!important}
+#selection .selection-navigation #modes{grid-row:1!important}
+#selection .selection-navigation :is(#story-route,#free-options){grid-row:2!important}
+#selection .selection-navigation #stage-map .stage-stop{line-height:1.2;min-height:0;padding:2px 0!important}
+#selection .versus-preview .route-medals{bottom:auto;height:var(--medal-height,100%)}
+@media(orientation:portrait) and (max-width:650px){
+ #selection .selection-navigation{row-gap:9px!important}
+ #selection .selection-navigation #modes button{font-size:clamp(12px,3.8vw,16px)}
+ #selection .selection-navigation #stage-map .stage-stop{font-size:clamp(10px,3vw,13px)!important;white-space:nowrap;flex:0 0 auto}
+ #selection .versus-preview{--medal-height:calc(100% - 82px)}
+}
+@media(orientation:landscape) and (max-height:590px){
+ body[data-screen=selection] #selection .selection-navigation{top:7%;row-gap:1px}
+ #selection .selection-navigation #modes button{font-size:clamp(14px,4.7dvh,21px);padding:0;line-height:1.2}
+ body[data-screen=selection][data-mode=story] #selection .versus-preview{top:26%;bottom:auto;height:38%;--medal-height:100%}
+ #selection .versus-preview>div{grid-template-rows:minmax(0,1fr) 5.7dvh 5.3dvh!important;min-height:0}
+ #selection .versus-preview h2{font-size:5.1dvh}
+ #selection .versus-preview p{font-size:3.45dvh;min-height:0}
+ body[data-screen=selection][data-mode=story] #selection #roster{top:67%;bottom:auto;height:21%;align-items:start}
+ #selection #roster>.character-card{height:21dvh!important;min-height:0;justify-content:flex-start;padding:0;gap:0}
+ #selection #roster>.character-card canvas{height:14dvh!important;max-height:14dvh}
+}
+
+.medal-glint{display:block;position:relative}
+.medal-glint>*{display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important}
+.medal-glint::after{content:"";position:absolute;inset:0;clip-path:circle(44%);background:linear-gradient(110deg,transparent 42%,#ffffece0 50%,transparent 58%) 100% center/300% 100%;animation:medal-reflection 2.2s var(--lag,0s) linear infinite}
+@keyframes medal-reflection{0%{background-position:100% center}65%,100%{background-position:0 center}}
+@media(orientation:landscape) and (max-height:360px){
+ body[data-screen=selection][data-mode=story] #selection #roster{top:65%}
+ #selection #roster>.character-card canvas{height:12dvh!important;max-height:12dvh}
+ body[data-screen=selection] #selection.selection-view #selection-home{bottom:1px;font-size:12px;padding:2px 7px}
+}
+
+.versus-preview .route-medals>.medal-glint>.gold-stage-medal{margin:0;width:100%!important;height:100%!important;max-height:none!important;max-width:none!important}

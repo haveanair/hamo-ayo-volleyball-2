@@ -157,7 +157,7 @@ export class CombatEffects{
    const illustration=this.fadedCutin(im);
    if(golden){
     const layer=this.goldenCutinLayer??=document.createElement('canvas');
-    const width=Math.ceil(iw),height=Math.ceil(ih);
+    const ratio=Math.min(1,760/Math.max(iw,ih)),width=Math.ceil(iw*ratio),height=Math.ceil(ih*ratio);
     if(layer.width!==width||layer.height!==height){layer.width=width;layer.height=height}
     const overlay=layer.getContext('2d');
     overlay.clearRect(0,0,width,height);
