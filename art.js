@@ -1,4 +1,5 @@
 import {superStyles} from './effects.js?v=mastery-seal';
+export const courtSurfaces=[null,...[2,3,4,5].map(n=>'assets/parallax/paving-'+n+'.webp')];
 export const volleyballCoin='assets/brand/volleyball-coin.webp';
 export function drawVolleyballCoin(ctx,image,x,y,diameter,rotation){
  if(!image)return;
@@ -35,7 +36,7 @@ export class Artwork {
  constructor(){this.images=new Map();this.frames={};this.ready=false;this.dronePoints=new Map();this.layers=[];this.camera={x:0,y:0,time:0,stage:-1};}
  async load(progress=()=>{}){
   const manifest=await fetch('assets/characters/frames.json?v=20261207-web-r29').then(r=>{if(!r.ok)throw Error('캐릭터 자료 준비 중');return r.json()});this.frames=manifest;this.dronePaths=await fetch('assets/characters/drone-paths.json?v=20261207-web-r29').then(r=>r.json());const depth=await fetch('assets/parallax/layers.json?v=20261208-raised-ridges').then(r=>r.json());this.layers=depth.enabled?depth.stages:[];
-  const files=[...new Set([...[2,3,4,5].map(n=>'assets/parallax/paving-'+n+'.webp'),...this.layers.flatMap(e=>Object.values(e).filter(v=>typeof v==='string'&&v.startsWith('assets/'))),'assets/brand/title-background.png','assets/brand/stage-medal.webp',volleyballCoin,...[5,6,7].flatMap(rank=>[collectionMedalPath(rank),collectionTrophyPath(rank)]),...Object.keys(badgeAnchors).flatMap(id=>['assets/brand/orb-'+id+'.webp','assets/brand/medal-'+id+'.webp','assets/brand/trophy-'+id+'.webp']),'assets/brand/logo-horizontal.png','assets/brand/title-background-mobile.webp',...['hamo','ayo','nongae','oso','powerduk','powerduk-left','kimsimin'].map(id=>'assets/cutins/'+id+'.webp'),...Object.values(manifest).flatMap(e=>[e,e.run,e.left,e.right,e.blink,e.left?.blink,e.right?.blink].filter(Boolean).map(a=>'assets/characters/'+a.file)),...Array.from({length:5},(_,i)=>`assets/courts/stage-${i+1}.webp`)])];let done=0;
+  const files=[...new Set([...courtSurfaces.slice(1),...this.layers.flatMap(e=>Object.values(e).filter(v=>typeof v==='string'&&v.startsWith('assets/'))),'assets/brand/title-background.png','assets/brand/stage-medal.webp',volleyballCoin,...[5,6,7].flatMap(rank=>[collectionMedalPath(rank),collectionTrophyPath(rank)]),...Object.keys(badgeAnchors).flatMap(id=>['assets/brand/orb-'+id+'.webp','assets/brand/medal-'+id+'.webp','assets/brand/trophy-'+id+'.webp']),'assets/brand/logo-horizontal.png','assets/brand/title-background-mobile.webp',...['hamo','ayo','nongae','oso','powerduk','powerduk-left','kimsimin'].map(id=>'assets/cutins/'+id+'.webp'),...Object.values(manifest).flatMap(e=>[e,e.run,e.left,e.right,e.blink,e.left?.blink,e.right?.blink].filter(Boolean).map(a=>'assets/characters/'+a.file)),...Array.from({length:5},(_,i)=>`assets/courts/stage-${i+1}.webp`)])];let done=0;
   await Promise.all(files.map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{this.images.set(src,im);progress(++done/files.length);resolve()};im.onerror=()=>reject(Error('그림을 불러오지 못했어요: '+src));im.src=src+'?v=20261207-web-r29'})));this.ready=true;
  }
  droneShape(id){return this.dronePaths?.[id]||[]}
@@ -133,7 +134,7 @@ export class Artwork {
   const im=this.images.get(`assets/courts/stage-${stage+1}.webp`);if(im){const scale=Math.max(w/im.width,h/im.height);ctx.drawImage(im,(w-im.width*scale)/2,(h-im.height*scale)/2,im.width*scale,im.height*scale)}else{ctx.fillStyle='#cce7e4';ctx.fillRect(0,0,w,h)}if(stage===4){if(time%36<13||time%36>27)this.fireworks(ctx,w,h,time);this.droneShow(ctx,w,h,time)}
  }
  shopMiddle(ctx,layers,w,h,camera){const im=this.images.get(layers.middle),f=this.sceneFrame(w,h),y=Math.max(w<h?h*.09:h*.006,h*.012-camera.y*.48),dh=(f.floorTop-y)/.5834,dw=dh*im.width/im.height,x=(w-dw)/2-camera.x*.48;ctx.drawImage(im,x,y,dw,dh);this.shopSignBounds={x:x+642/im.width*dw,y,w:392/im.width*dw,h:192/im.height*dh};this.shopMiddleFrame={x,y,w:dw,h:dh}}
- surface(stage){return this.images.get('assets/parallax/paving-'+(stage+1)+'.webp')}
+ surface(stage){return this.images.get(courtSurfaces[stage])}
  floorReflection(ctx,stage,w,h,y,dh,camera,time){
   const layer=this.layers[stage],im=this.images.get(layer.middle);if(!im)return;
   const night=stage===4,frame=this.sceneFrame(w,h);

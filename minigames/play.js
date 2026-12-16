@@ -1,6 +1,6 @@
-import {CombatEffects} from '../effects.js?v=bounce36';
+import {CombatEffects} from '../effects.js?v=mini37';
 import {vibrationPatterns} from '../vibration-patterns.js';
-import {Artwork,drawVolleyballCoin,volleyballCoin} from '../art.js?v=bounce36';
+import {Artwork,courtSurfaces,drawVolleyballCoin,volleyballCoin} from '../art.js?v=mini37';
 import {masterRewardsUnlocked} from '../progression.js?v=master-rewards';
 import {Sound} from '../audio.js?v=collectible-cues';
 import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../progression.js?v=master-rewards';
@@ -128,7 +128,7 @@ async function loadArt(){
  art.layers=depth.enabled?depth.stages:[];
  art.dronePaths=dronePaths;
  const files=new Set([
-  volleyballCoin,
+  ...courtSurfaces.slice(1),volleyballCoin,
   'assets/parallax/stage-2-race-opaque-ridge-base.webp',
   'assets/parallax/stage-2-race-foothill-pale.webp',
   'assets/parallax/stage-2-race-first-distant-clouds.webp',
@@ -145,7 +145,7 @@ async function loadArt(){
   const image=new Image();image.src=new URL(file,artBase).href;
   await image.decode();art.images.set(file,image);
  }));
- const game=await fetch(new URL('public/game.wasm?v=bounce36',artBase));
+ const game=await fetch(new URL('public/game.wasm?v=mini37',artBase));
  if(!game.ok)throw Error('공격 연습 코어');
  const engine=await WebAssembly.compile(await game.arrayBuffer());
  [shotCore,shotGuideCore]=await Promise.all([engine,engine].map(async module=>
@@ -247,10 +247,25 @@ function playStageMusic(){
  if(stageMusic.paused)void stageMusic.play().catch(()=>{});
 }
 const courtFrame=canvas.parentElement;
+const preview=document.createElement('canvas');
+preview.setAttribute('aria-hidden','true');
+preview.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none';
+setup.before(preview);
+function refreshPreview(){
+ if(!art.ready||setup.hidden||practiceDemo||!innerWidth||!innerHeight)return;
+ const scale=Math.min(devicePixelRatio||1,1440/Math.max(innerWidth,innerHeight));
+ preview.width=Math.round(innerWidth*scale);preview.height=Math.round(innerHeight*scale);
+ const ctx=preview.getContext('2d');
+ art.backdrop(ctx,mode,preview.width,preview.height,0);
+ art.court(ctx,preview.width,preview.height);
+}
+window.addEventListener('resize',refreshPreview);
 function showSetup(visible){
+ preview.hidden=!visible;
  result.hidden=true;
  document.body.classList.remove('show-result');
  setup.hidden=!visible;
+ if(visible)refreshPreview();
  courtFrame.hidden=visible;
  document.body.classList.toggle('playing',!visible);
 }
@@ -915,7 +930,7 @@ function drawRaceBackdrop(now,distance){
  if(!layers){art.backdrop(c,1,W,H,now);return;}
  const frame=art.sceneFrame(W,H);
  const far=art.images.get('assets/parallax/stage-2-race-opaque-ridge-base.webp'),middle=art.images.get(layers.middle);
- const water=art.images.get(layers.water),court=art.images.get(layers.court);
+ const water=art.images.get(layers.water),court=art.surface(1);
  const middleH=frame.dh*.5834/layers.middleBaseline;
  const middleW=middleH*middle.width/middle.height;
  const scale=middleH/middle.height;
@@ -942,8 +957,7 @@ function drawRaceBackdrop(now,distance){
 
  const nearBank=strip('near-bank',middle,bankTop,middle.height-bankTop,middleW,(middle.height-bankTop)*scale,true);
  drawRaceStrip(nearBank,distance,1,bankY,Math.floor(nearBank.width*.86));
- const floorTop=Math.ceil(court.height*.6429);
- drawRaceStrip(strip('court',art.surface(1),0,art.surface(1).height,frame.dw,H-frame.floorTop+2),distance,1,frame.floorTop);
+ drawRaceStrip(strip('court',court,0,court.height,frame.dw,H-frame.floorTop+2),distance,1,frame.floorTop);
  const boat=art.images.get(layers.boat);
  if(boat){
   const roam=(((distance*.24-now*10)%(W+340))+(W+340))%(W+340);
@@ -1441,7 +1455,7 @@ function showGames(){
 byId('back-to-games').onclick=showGames;
 showGames();
 loadArt().then(()=>{
- if(!practiceDemo)return;
+ if(!practiceDemo){refreshPreview();return;}
  select(Number(demoIndex));launch();
  window.parent.postMessage('minigames:demo-ready',location.origin);
 }).catch(error=>{status.textContent='본편 그래픽을 불러오지 못했습니다. '+error.message;});
