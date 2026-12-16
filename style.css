@@ -490,21 +490,21 @@ body.touch[data-screen=match][data-mode=local] .touch-pad > .analog-stick {
   object-fit:contain;
   filter:drop-shadow(0 3px 3px #37102780);
 }
-body[data-mode=deathmatch] .match-options>label#level-label{grid-row:2}
+body[data-death=true] .match-options>label#level-label{grid-row:2}
 
-body[data-mode=deathmatch] #selection::before {
+body[data-death=true] #selection::before {
   background:linear-gradient(105deg,#421630e6,#57244da8 48%,#2e1b48dc);
   backdrop-filter:blur(3px);
 }
-body[data-mode=deathmatch] #selection :is(h1,h2,p,label,button,small,b,select) {
+body[data-death=true] #selection :is(h1,h2,p,label,button,small,b,select) {
   color:#fff1e8;
   -webkit-text-stroke:0;
   text-shadow:0 1px 3px #2e1533,0 0 6px #421832;
 }
-body[data-mode=deathmatch] #selection select {border-color:#eab6d2}
-body[data-mode=deathmatch] #selection option {background:#4a284a;color:#fff1e8}
-body[data-mode=deathmatch] #selection :is(.versus-sign,#start) {color:#ffd47e}
-body[data-mode=deathmatch] #selection #selection-home {background:#5c2c51;color:#fff1e8}
+body[data-death=true] #selection select {border-color:#eab6d2}
+body[data-death=true] #selection option {background:#4a284a;color:#fff1e8}
+body[data-death=true] #selection :is(.versus-sign,#start) {color:#ffd47e}
+body[data-death=true] #selection #selection-home {background:#5c2c51;color:#fff1e8}
 #challenge-list > li > ul {margin:.4rem 0 0;}
 #challenge-list > li > ul > li {padding:.65rem 0;}
 #challenge-list h4 {margin:.85rem 0 .25rem;font-size:1.05em;}
@@ -693,7 +693,7 @@ body[data-screen=selection] .selection-navigation #court-select {
  background:transparent;border:0;border-bottom:2px solid #43676c;border-radius:0;
  box-shadow:none;text-shadow:none;-webkit-text-stroke:0;color:inherit;
 }
-body[data-mode=deathmatch] .selection-navigation #court-select {border-bottom-color:#eab6d2;}
+body[data-death=true] .selection-navigation #court-select {border-bottom-color:#eab6d2;}
 @media (orientation:landscape), (min-width:651px) {
  body[data-screen=selection] .selection-view .versus-preview {top:calc(16% + 31px);}
 }
@@ -770,3 +770,10 @@ body[data-screen=selection] #selection .selection-navigation {grid-template-colu
 .versus-preview .route-medals>.medal-glint>.gold-stage-medal{margin:0;width:100%!important;height:100%!important;max-height:none!important;max-width:none!important}
 
 #title[data-master-theme="true"] .title-actions{bottom:29%!important;max-height:59%!important} @media(orientation:portrait){#title[data-master-theme="true"] .title-actions{bottom:18%!important;max-height:39%!important}}
+
+#reward-popup{width:min(46rem,94vw);background:radial-gradient(ellipse at top,#fff7c3,#fffdf2 60%);border:4px solid #e9a640}
+#reward-popup-art:not(:empty){display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.7em}
+#reward-popup-art figure{display:grid;justify-items:center;align-items:center;margin:0;color:#874616;font-size:clamp(15px,2.8vmin,22px);animation:lootEnter .5s ease-out}
+#reward-popup-art figure :is(img,canvas,.gold-stage-medal){width:clamp(88px,20vmin,180px);height:clamp(88px,20vmin,180px);object-fit:contain}
+#reward-popup-art figcaption{margin-top:.5rem}
+@keyframes lootEnter{from{transform:scale(.42) rotate(-10deg);opacity:0}to{transform:none;opacity:1}}

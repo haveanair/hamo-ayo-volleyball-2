@@ -1,7 +1,8 @@
-import {chainSeeds,chainMultipliers,compareRecords,settleChain,counterHud} from './counter-score.js?v=duel40';
-import {CombatEffects} from '../effects.js?v=duel40';
+import {webProgress} from '../quests.js?v=quest41';
+import {chainSeeds,chainMultipliers,compareRecords,settleChain,counterHud} from './counter-score.js?v=quest41';
+import {CombatEffects} from '../effects.js?v=quest41';
 import {vibrationPatterns} from '../vibration-patterns.js';
-import {Artwork,courtSurfaces,drawVolleyballCoin,volleyballCoin} from '../art.js?v=duel40';
+import {Artwork,courtSurfaces,drawVolleyballCoin,volleyballCoin} from '../art.js?v=quest41';
 import {masterRewardsUnlocked} from '../progression.js?v=master-rewards';
 import {Sound} from '../audio.js?v=collectible-cues';
 import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../progression.js?v=master-rewards';
@@ -106,6 +107,14 @@ const successVibration=['serve','net','dive','power','counter'];
 let counterAudio=null,launchAudio=null,impactAudio=null,shotCore,shotGuideCore;
 const pickupSound=new Sound();
 function vibrate(event){navigator.vibrate?.(vibrationPatterns[event][0]);}
+const calls=new Map();
+function callSkill(id){
+ const file=id==='powerduk'?'vc_powerduk_coin_rush':'vc_'+id+'_super_call';
+ if(!calls.has(id))calls.set(id,new Audio(new URL('assets/audio/'+file+'.wav',artBase)));
+ const voice=calls.get(id);let volume=1;
+ try{volume=(JSON.parse(localStorage.getItem('hamo-ayo-web.sound-levels')||'{}').effects??100)/100}catch{}
+ voice.volume=Math.max(0,Math.min(1,.75*volume));playMatchSound(voice)
+}
 function playMatchSound(sound){
  if(!sound)return;
  sound.currentTime=0;
@@ -154,7 +163,7 @@ async function loadArt(){
   const image=new Image();image.src=new URL(file,artBase).href;
   await image.decode();art.images.set(file,image);
  }));
- const game=await fetch(new URL('public/game.wasm?v=duel40',artBase));
+ const game=await fetch(new URL('public/game.wasm?v=quest41',artBase));
  if(!game.ok)throw Error('공격 연습 코어');
  const engine=await WebAssembly.compile(await game.arrayBuffer());
  [shotCore,shotGuideCore]=await Promise.all([engine,engine].map(async module=>
@@ -486,9 +495,11 @@ function finishGame(message,outcome='clear'){
  const entry={score:g.score,bestCombo:g.bestCombo||0,bestChain:g.bestChain||0,finishedAt:new Date().toISOString()};
  const rank=rankBoard([...(rankings[key]||[]),entry]).indexOf(entry)+1;
  byId('result-game').textContent=chainMode()?'진주성 · 초필살기 연쇄전':games[mode][0];
+ const quest=webProgress({track:2,stage:mode,level:g.endless?5:g.hard?4:2,clear:outcome==='clear'||g.chainGame&&g.bestChain>=5,endless:g.endless&&(g.round>5||g.chainGame&&g.bestChain>=5)});
  result.dataset.outcome=outcome;
  byId('result-title').textContent={over:'게임 오버',clear:'축하합니다! 클리어!',finish:'경기 종료'}[outcome];
  byId('result-message').textContent=g.chainGame?'1P  '+g.board.join(' : ')+'  '+(g.tossPair?'2P':'컴퓨터'):message;
+ if(quest.notice)byId('result-message').textContent+=' · '+quest.notice;
  byId('result-score').textContent=g.score.toLocaleString()+'점'+(g.chainGame?' · 최고 '+(g.bestChain||0)+'연쇄':mode===4?' · 최대 '+(g.bestCombo||0)+'콤보':'');
  byId('result-rank').textContent=rank?'TOP 10 · '+rank+'위':'';
  resultKeyDown=null;
@@ -839,6 +850,7 @@ function update(now){
   if(phase!==g.counterPhase){
    g.counterPhase=phase;
    if(mode===4)combat.change(phase,shotCore.get(19,0)?g.counterOpponent[0]:g.fighters[0],shotCore,now,y=>art.worldY(y,W,H)/H);
+   if(g.chainGame&&phase===2)callSkill(shotCore.get(19,0)?g.counterOpponent[0]:g.fighters[0]);
    if(phase===4){playMatchSound(launchAudio);vibrate('launch');}
   }
   if(previousState!==shotCore.get(2,0)&&shotCore.get(2,0)===1)tone(460);
