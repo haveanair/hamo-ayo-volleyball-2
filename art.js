@@ -35,7 +35,7 @@ export class Artwork {
  constructor(){this.images=new Map();this.frames={};this.ready=false;this.dronePoints=new Map();this.layers=[];this.camera={x:0,y:0,time:0,stage:-1};}
  async load(progress=()=>{}){
   const manifest=await fetch('assets/characters/frames.json?v=20261207-web-r29').then(r=>{if(!r.ok)throw Error('캐릭터 자료 준비 중');return r.json()});this.frames=manifest;this.dronePaths=await fetch('assets/characters/drone-paths.json?v=20261207-web-r29').then(r=>r.json());const depth=await fetch('assets/parallax/layers.json?v=20261208-raised-ridges').then(r=>r.json());this.layers=depth.enabled?depth.stages:[];
-  const files=[...new Set([...this.layers.flatMap(e=>Object.values(e).filter(v=>typeof v==='string'&&v.startsWith('assets/'))),'assets/brand/title-background.png','assets/brand/stage-medal.webp',volleyballCoin,...[5,6,7].flatMap(rank=>[collectionMedalPath(rank),collectionTrophyPath(rank)]),...Object.keys(badgeAnchors).flatMap(id=>['assets/brand/orb-'+id+'.webp','assets/brand/medal-'+id+'.webp','assets/brand/trophy-'+id+'.webp']),'assets/brand/logo-horizontal.png','assets/brand/title-background-mobile.webp',...['hamo','ayo','nongae','oso','powerduk','powerduk-left','kimsimin'].map(id=>'assets/cutins/'+id+'.webp'),...Object.values(manifest).flatMap(e=>[e,e.run,e.left,e.right,e.blink,e.left?.blink,e.right?.blink].filter(Boolean).map(a=>'assets/characters/'+a.file)),...Array.from({length:5},(_,i)=>`assets/courts/stage-${i+1}.webp`)])];let done=0;
+  const files=[...new Set([...[2,3,4,5].map(n=>'assets/parallax/paving-'+n+'.webp'),...this.layers.flatMap(e=>Object.values(e).filter(v=>typeof v==='string'&&v.startsWith('assets/'))),'assets/brand/title-background.png','assets/brand/stage-medal.webp',volleyballCoin,...[5,6,7].flatMap(rank=>[collectionMedalPath(rank),collectionTrophyPath(rank)]),...Object.keys(badgeAnchors).flatMap(id=>['assets/brand/orb-'+id+'.webp','assets/brand/medal-'+id+'.webp','assets/brand/trophy-'+id+'.webp']),'assets/brand/logo-horizontal.png','assets/brand/title-background-mobile.webp',...['hamo','ayo','nongae','oso','powerduk','powerduk-left','kimsimin'].map(id=>'assets/cutins/'+id+'.webp'),...Object.values(manifest).flatMap(e=>[e,e.run,e.left,e.right,e.blink,e.left?.blink,e.right?.blink].filter(Boolean).map(a=>'assets/characters/'+a.file)),...Array.from({length:5},(_,i)=>`assets/courts/stage-${i+1}.webp`)])];let done=0;
   await Promise.all(files.map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{this.images.set(src,im);progress(++done/files.length);resolve()};im.onerror=()=>reject(Error('그림을 불러오지 못했어요: '+src));im.src=src+'?v=20261207-web-r29'})));this.ready=true;
  }
  droneShape(id){return this.dronePaths?.[id]||[]}
@@ -133,33 +133,23 @@ export class Artwork {
   const im=this.images.get(`assets/courts/stage-${stage+1}.webp`);if(im){const scale=Math.max(w/im.width,h/im.height);ctx.drawImage(im,(w-im.width*scale)/2,(h-im.height*scale)/2,im.width*scale,im.height*scale)}else{ctx.fillStyle='#cce7e4';ctx.fillRect(0,0,w,h)}if(stage===4){if(time%36<13||time%36>27)this.fireworks(ctx,w,h,time);this.droneShow(ctx,w,h,time)}
  }
  shopMiddle(ctx,layers,w,h,camera){const im=this.images.get(layers.middle),f=this.sceneFrame(w,h),y=Math.max(w<h?h*.09:h*.006,h*.012-camera.y*.48),dh=(f.floorTop-y)/.5834,dw=dh*im.width/im.height,x=(w-dw)/2-camera.x*.48;ctx.drawImage(im,x,y,dw,dh);this.shopSignBounds={x:x+642/im.width*dw,y,w:392/im.width*dw,h:192/im.height*dh};this.shopMiddleFrame={x,y,w:dw,h:dh}}
- surface(stage){
-  this.surfaces??=[];
-  if(this.surfaces[stage])return this.surfaces[stage];
-  const tile=document.createElement('canvas');tile.width=1280;tile.height=400;
-  const c=tile.getContext('2d'),base=c.createLinearGradient(0,0,0,400);
-  const [top,bottom]=[[],['#bd7766','#e49d80'],['#858d94','#b5b7b5'],['#267f8e','#50b4ba'],['#151831','#323358']][stage];
-  base.addColorStop(0,top);base.addColorStop(1,bottom);c.fillStyle=base;c.fillRect(0,0,1280,400);
-  let seed=215;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
-  if(stage<=2){
-   const n=stage===1?8:3,cols=stage===1?14:5;
-   for(let row=0;row<n;row++){
-    const a=row/n,b=(row+1)/n,y=400*(.55*a+.45*a*a),end=400*(.55*b+.45*b*b);
-    for(let j=-1;j<=cols;j++){
-     const k=j+(row%2&&stage===1?.5:0),step=1280/cols;
-     c.fillStyle='rgba(60,34,29,'+(rnd()*.105)+')';c.fillRect(k*step,y,step,end-y);
-     c.strokeStyle=stage===1?'#75453f80':'#43475352';c.lineWidth=2;c.strokeRect(k*step,y,step,end-y);
-     c.fillStyle='#fff6dd47';c.fillRect(k*step+1,y+1,step-2,1.5);
-    }
-   }
+ surface(stage){return this.images.get('assets/parallax/paving-'+(stage+1)+'.webp')}
+ floorReflection(ctx,stage,w,h,y,dh,camera,time){
+  const layer=this.layers[stage],im=this.images.get(layer.middle);if(!im)return;
+  const night=stage===4,frame=this.sceneFrame(w,h);
+  const baseline=night?layer.middleBaseline:.5834;
+  const top=night?frame.y-camera.y*.48:Math.max(w<h?h*.09:h*.006,h*.012-camera.y*.48);
+  const height=night?frame.dh*.5834/baseline:(frame.floorTop-top)/baseline;
+  const width=height*im.width/im.height,left=(w-width)/2-camera.x*.48;
+  const count=night?42:14,depth=Math.min(baseline,dh/height*(night?1.32:1.15));
+  ctx.save();ctx.translate(0,y);ctx.scale(1,-1);
+  for(let i=0;i<count;i++){
+   const t=i/count,offset=night?(Math.sin(i*1.8+time*3)+Math.cos(i*.7-time*2))*w*(.001+t*.004):0;
+   ctx.globalAlpha=night?(.79-.47*t)*(.94+.06*Math.sin(i*4+time*3)):.23*(1-t);
+   const sy=im.height*(baseline-(night?0:.022)-depth*(i+1)/count);
+   ctx.drawImage(im,0,Math.max(0,sy),im.width,im.height*depth/count,left+offset,-dh*(i+1)/count,width,dh/count+.75);
   }
-  for(let i=0;i<(stage<3?30000:9000);i++){
-   c.fillStyle=rnd()<.5?'#ffffff1b':'#00000013';c.fillRect(rnd()*1280,rnd()*400,rnd()*3+.5,1.1);
-  }
-  if(stage===3){
-   for(let i=0;i<6;i++){const x=i*256,g=c.createRadialGradient(x,0,0,x,0,160);g.addColorStop(0,'#d5ffef66');g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.fillRect(x-160,0,320,160)}
-  }
-  return this.surfaces[stage]=tile
+  ctx.restore()
  }
  medalGlint(ctx,x,y,size,offset=0){
   const t=performance.now()/1000+offset;
@@ -172,12 +162,8 @@ export class Artwork {
  if(stage>0){
   const f=this.sceneFrame(w,h),y=f.floorTop-camera.y-1,dh=h-y+10+(this.portraitGroundExtra||0);
   ctx.drawImage(this.surface(stage),-36-camera.x,y,w+72,dh);
-  if(stage===4){
-   ctx.save();ctx.globalAlpha=.19+.035*Math.sin(time*2);
-   const im=this.images.get(this.layers[stage].middleWide||this.layers[stage].middle);
-   if(im){ctx.translate(0,y);ctx.scale(1,-1);ctx.drawImage(im,0,im.height*.26,im.width,im.height*.38,-camera.x-30,-dh,w+60,dh);ctx.scale(1,-1);ctx.translate(0,-y)}
-   const shade=ctx.createLinearGradient(0,y,0,h);shade.addColorStop(0,'#20193800');shade.addColorStop(1,'#171939d9');ctx.globalAlpha=1;ctx.fillStyle=shade;ctx.fillRect(0,y,w,dh);ctx.restore()
-  }return;
+  if(stage>=3)this.floorReflection(ctx,stage,w,h,y,dh,camera,time);
+  return;
  }
 const layers=this.layers[stage],im=this.images.get(layers.court),frame=this.sceneFrame(w,h),source=[.6876,.6429,.7439,.5834,.6451][stage],sy=Math.ceil(source*im.height);ctx.drawImage(im,0,sy,im.width,im.height-sy,frame.x-camera.x,frame.floorTop-camera.y,frame.dw,frame.dh*(1-.5834)+(this.portraitGroundExtra||0))}
  foregroundPart(file,side,bottom){
@@ -413,7 +399,16 @@ const layers=this.layers[stage],im=this.images.get(layers.court),frame=this.scen
   const padX=radius/w*432,padY=radius/(this.worldY(1,w,h)-this.worldY(0,w,h));
   const x=Math.max(padX,Math.min(432-padX,core.get(26,0)));
   const y=Math.max(padY,Math.min(274-padY,core.get(28,0)));
-  return [reflect(x+(owner?19:-19)*tick,padX,432-padX),reflect(y-11*tick,padY,274-padY)];
+  const key=[core.get(21,0),owner,x,y,w,h].join('/');
+  if(this.bounceKey!==key){
+   this.bounceKey=key;
+   const slopes=[.38,.51,.67,.85,1.04,1.27];
+   this.bounceIndex=((this.bounceIndex??Math.floor(Math.random()*6))+1+Math.floor(Math.random()*5))%6;
+   const slope=slopes[this.bounceIndex]*(274-2*padY)/(432-2*padX);
+   this.bounceVX=(owner?1:-1)*21.95/Math.hypot(1,slope);
+   this.bounceVY=-Math.abs(this.bounceVX)*slope;
+  }
+  return [reflect(x+this.bounceVX*tick,padX,432-padX),reflect(y+this.bounceVY*tick,padY,274-padY)];
  }
  superScreenImpact(ctx,w,h,x,y,radius,age,tint,impactX,impactY,breakthrough=false){
   const progress=Math.min(1,age/13);
@@ -648,7 +643,7 @@ const layers=this.layers[stage],im=this.images.get(layers.court),frame=this.scen
    }
   }
   if(effects?.tear)this.tornNet(ctx,w,h,time-effects.tear.born,effects.tear.dir);else this.net(ctx,w,h);let ballX=core.get(3,0),ballY=core.get(4,0);
-  let reboundTrail=[];
+  let reboundTrail=[];if(phase<6)this.bounceKey=null;
   if(phase===6||phase===7){
    [ballX,ballY]=this.superRicochet(core,0,w,h);
   }else if(phase===8){

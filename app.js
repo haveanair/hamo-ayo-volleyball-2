@@ -6,9 +6,9 @@ import {VictoryEnding} from './ending.js?v=group-facing';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork,trophyFinish,defaultMedalPositions,drawVolleyballCoin,volleyballCoin,collectionMedalPath,collectionTrophyPath} from './art.js?v=court33';
-import {Sound} from './audio.js?v=court33';
-import {CombatEffects} from './effects.js?v=court33';
+import {Artwork,trophyFinish,defaultMedalPositions,drawVolleyballCoin,volleyballCoin,collectionMedalPath,collectionTrophyPath} from './art.js?v=paving34';
+import {Sound} from './audio.js?v=paving34';
+import {CombatEffects} from './effects.js?v=paving34';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
 const combat=new CombatEffects();let lastHitter=0;
 const $=id=>document.getElementById(id),art=new Artwork(),sound=new Sound(),touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
@@ -316,7 +316,7 @@ function drawRoulette(c,w,h,ids){
 }
 const recentTouchDirection=[null,null];
 let counterBannerTimer;
-let story=null,storyIndex=0,storyAt=0,storyDone=null,storyOpponent='ayo',autoStory=false,titleAt=0,demoAt=0,demoStage=0,demoPhase='play',demoElapsed=0,dialogueBlip=0;
+let story=null,storyIndex=0,storyAt=0,storyDone=null,storyOpponent='ayo',autoStory=false,titleAt=0,demoAt=0,demoStage=0,demoGold=false,demoPhase='play',demoElapsed=0,dialogueBlip=0;
 const keys=new Set(),edges=new Set(),pointers=new Map(),trail=[];
 let vibrationUntil=0,vibrationPriority=0;
 function buzz(value=7){
@@ -400,7 +400,7 @@ $('result-next').onclick=()=>{if(retryReward>=0){if(mode==='story')intro(stage,(
 function ending(hero=storyHero){replayHero=hero;show('ending');endingPlayer.start(performance.now(),hero)}
 
 let demoImpactShown=false;
-function startDemo(){combat.baseGold=combat.masterGold=Object.fromEntries(heroes.map(id=>[id,new URLSearchParams(location.search).get('intro-demo')!=='normal']));demoImpactShown=false;sound.stopVoices();demoAt=performance.now();demoElapsed=0;demoPhase='play';core.demo(demoStage+1);resetPose();show('demo');handled=false;lastPhase=0;combat.reset();wireStrike();lastHitter=0;trail.length=0;powerTrailOwner=null;setNames();$('stage-label').textContent='데모 · '+stages[demoStage].court;$('message').textContent='';sound.playMusic(demoStage);acc=0;last=performance.now()}
+function startDemo(){combat.baseGold=combat.masterGold=Object.fromEntries(heroes.map(id=>[id,({normal:false,gold:true}[new URLSearchParams(location.search).get('intro-demo')]??demoGold)]));demoImpactShown=false;sound.stopVoices();demoAt=performance.now();demoElapsed=0;demoPhase='play';core.demo(demoStage+1);resetPose();show('demo');handled=false;lastPhase=0;combat.reset();wireStrike();lastHitter=0;trail.length=0;powerTrailOwner=null;setNames();$('stage-label').textContent='데모 · '+stages[demoStage].court;$('message').textContent='';sound.playMusic(demoStage);acc=0;last=performance.now()}
 function updatePauseIcon(paused){
  const button=$('pause');
  const label=paused?'계속하기':'일시정지';
@@ -460,7 +460,7 @@ function renderMatch(now){const c=$('court').getContext('2d'),w=$('court').width
  const scoreText=`${scoreLabel(0)} : ${scoreLabel(1)}`;if($('points').textContent!==scoreText)$('points').textContent=scoreText;$('points').style.scale=String(Math.min(1,7/scoreText.length));for(let i=0;i<2;i++){const charge=core.get(7,i);$('fill'+(i+1)).classList.toggle('gold-ready',charge===10&&(roulette?.gold?.[i]||combat.baseGold?.[ids[i]]));$('charge'+(i+1)).textContent=charge===10?'MAX · 10 / 10':charge+' / 10';$('fill'+(i+1)).style.width=charge*10+'%';$('fill'+(i+1)).parentElement.classList.toggle('max',charge===10)}
  const state=core.get(6,0);if(!handled){const message=state===4?'준비됐나요?':state===2?'다음 서브 · '+characters[ids[core.get(42,0)]].name:state===1?'멋진 랠리!':'';$('message').textContent=screen==='demo'?'':message}if(screen==='match'&&voiceScore!==$('points').textContent){voiceScore=$('points').textContent;$('live').textContent=$('name1').textContent+' '+scoreLabel(0)+'점, '+$('name2').textContent+' '+scoreLabel(1)+'점'}
 }
-function frame(now){const delta=Math.min(.18,(now-last)/1000);last=now;if(art.ready){if(screen==='sponsor'){if(now-sponsorAt>3200)advanceSponsor()}else if(screen==='title'){drawTitle(now);if(!minigameFrame&&!$('ending-gallery').open&&!$('audio-settings').open&&now-titleAt>20000)showNextDemo()}else if(screen==='story'){drawStory(now);if(autoStory&&now-storyAt>Math.max(2800,story[storyIndex][1].length*80)){nextLine()}}else if(screen==='match'||screen==='demo'){if(!paused&&!handled||screen==='demo'){acc=now/1000<combat.hitStopUntil?0:acc+delta*(screen==='match'?storySpeed(matchDifficulty):1);let ticks=0;while(acc>=.04&&ticks++<6){if(art.screenImpact?.until>now/1000&&core.get(6,0)===2&&core.get(11,0)>=29){acc=0;break}tick();acc-=.04;if(now/1000<combat.hitStopUntil){acc=0;break}}}renderMatch(now);if(screen==='demo'&&now-demoAt>20000&&demoImpactShown&&!art.screenImpact&&core.get(17,0)===0){demoStage=(demoStage+1)%stages.length;if(demoStage===0)demoMinigame=0;sponsors()}}else if(screen==='ending'){endingPlayer.render(now)}else if(screen==='selection'){const bg=$('selection-backdrop'),ctx=bg.getContext('2d');if(bg.width!==innerWidth||bg.height!==innerHeight){bg.width=innerWidth;bg.height=innerHeight}art.backdrop(ctx,mode==='story'?stage:Number($('court-select').value),bg.width,bg.height,now/1000);const ids=names();art.portrait($('portrait1'),ids[0],now/1000);art.portrait($('portrait2'),ids[1],now/1000,0,-1)}}requestAnimationFrame(frame)}
+function frame(now){const delta=Math.min(.18,(now-last)/1000);last=now;if(art.ready){if(screen==='sponsor'){if(now-sponsorAt>3200)advanceSponsor()}else if(screen==='title'){drawTitle(now);if(!minigameFrame&&!$('ending-gallery').open&&!$('audio-settings').open&&now-titleAt>20000)showNextDemo()}else if(screen==='story'){drawStory(now);if(autoStory&&now-storyAt>Math.max(2800,story[storyIndex][1].length*80)){nextLine()}}else if(screen==='match'||screen==='demo'){if(!paused&&!handled||screen==='demo'){acc=now/1000<combat.hitStopUntil?0:acc+delta*(screen==='match'?storySpeed(matchDifficulty):1);let ticks=0;while(acc>=.04&&ticks++<6){if(art.screenImpact?.until>now/1000&&core.get(6,0)===2&&core.get(11,0)>=29){acc=0;break}tick();acc-=.04;if(now/1000<combat.hitStopUntil){acc=0;break}}}renderMatch(now);if(screen==='demo'&&now-demoAt>20000&&demoImpactShown&&!art.screenImpact&&core.get(17,0)===0){demoStage=(demoStage+1)%stages.length;if(demoStage===0){demoGold=!demoGold;demoMinigame=0;}sponsors()}}else if(screen==='ending'){endingPlayer.render(now)}else if(screen==='selection'){const bg=$('selection-backdrop'),ctx=bg.getContext('2d');if(bg.width!==innerWidth||bg.height!==innerHeight){bg.width=innerWidth;bg.height=innerHeight}art.backdrop(ctx,mode==='story'?stage:Number($('court-select').value),bg.width,bg.height,now/1000);const ids=names();art.portrait($('portrait1'),ids[0],now/1000);art.portrait($('portrait2'),ids[1],now/1000,0,-1)}}requestAnimationFrame(frame)}
 let minigameFrame,demoMinigame=-1,minigameDemoTimer;
 function showNextDemo(){
  if(demoMinigame<0){intro(demoStage,startDemo,true);return;}
@@ -1215,7 +1215,7 @@ async function animateLoading() {
  requestAnimationFrame(draw);
 }
 animateLoading().catch(()=>{});
-try{const result=await Promise.all([fetch('public/game.wasm?v=court33').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame);
+try{const result=await Promise.all([fetch('public/game.wasm?v=paving34').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame);
  const promo=new URLSearchParams(location.search).get('intro-demo');
  if(window.parent!==window&&(promo==='normal'||promo==='gold')){
   sound.musicEnabled=false;
