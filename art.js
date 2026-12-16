@@ -624,10 +624,10 @@ const layers=this.layers[stage],im=this.images.get(layers.court),frame=this.scen
    ctx.save();ctx.fillStyle='#485c632d';ctx.beginPath();const shadowScale=Math.max(.3,1-(244-py)/220);ctx.ellipse(x+entranceOffset,this.worldY(274,w,h),height*.33*shadowScale,height*.035*shadowScale,0,0,Math.PI*2);ctx.fill();ctx.restore();
    const visualHeight=height*this.actorScale(ids[side]),target=core.get(20,0),knocked=side===target&&phase>=6&&phase<=8,elapsed=(phase===6?34:phase===7?66:45)-core.get(18,0),direction=side?1:-1,rotation=knocked?(phase===7?direction*(.7+elapsed*.23):phase===6?direction*(.4+Math.sin(elapsed*.8)*.22):Math.sin(time*5)*.06):0;
    const cabinet=ids[side]==='powerduk'&&!knocked&&(state===3||state===4);
-   const diveDir=cabinet?(Math.sign(core.get(55,side))||(side?-1:1)):0;
+   const face=side?-1:1;
+   const diveDir=cabinet?-face:0;
    const progress=cabinet?Math.min(1,Math.max(0,(state===3?vy+6:core.get(56,side)+1)/3)):0;
    const angle=diveDir*Math.PI*.5*progress*progress*(3-2*progress);
-   const face=cabinet?-diveDir:side?-1:1;
    const rect=(ids[side]==='powerduk'?this.frames.powerduk[face<0?'left':'right']:this.frames[ids[side]]).frames[0],scale=(ids[side]==='hamo'||ids[side]==='ayo'?visualHeight*.61/(ids[side]==='hamo'?255:275):visualHeight/rect.h),half=knocked?visualHeight*.60:cabinet?(Math.abs(Math.cos(angle))*rect.w*scale+Math.abs(Math.sin(angle))*visualHeight)/2:rect.w*scale/2,visualX=Math.max(half+7+camera.x,Math.min(w-half-7+camera.x,x))+entranceOffset,rawFeet=this.worldY(py+30,w,h),feet=knocked?Math.max(visualHeight*1.08+camera.y,Math.min(h-visualHeight*.08+camera.y,rawFeet)):rawFeet,walk=state===0&&Math.abs(vx)>0?Math.sin(time*19)*height*.018:0;
    if(knocked){frame=4;this.knockTrail??=[];this.knockTrail=this.knockTrail.filter(p=>time-p.time<.16&&p.id===ids[side]);if(phase===7){for(const [i,p]of this.knockTrail.entries())this.actor(ctx,p.id,p.x,p.y,height,4,{facing:side?-1:1,rotation:p.rotation,alpha:.10+i*.04});if(!this.knockTrail.length||time-this.knockTrail.at(-1).time>.035)this.knockTrail.push({id:ids[side],x:visualX,y:feet,rotation,time})}else this.knockTrail=[]}
    const lift=cabinet?(visualHeight*(1-Math.abs(Math.cos(angle)))-rect.w*scale*Math.abs(Math.sin(angle)))/2:0;
