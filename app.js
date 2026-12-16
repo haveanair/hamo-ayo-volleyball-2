@@ -6,9 +6,9 @@ import {VictoryEnding} from './ending.js?v=group-facing';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork,trophyFinish,defaultMedalPositions,drawVolleyballCoin,volleyballCoin,collectionMedalPath,collectionTrophyPath} from './art.js?v=chain38';
-import {Sound} from './audio.js?v=chain38';
-import {CombatEffects} from './effects.js?v=chain38';
+import {Artwork,trophyFinish,defaultMedalPositions,drawVolleyballCoin,volleyballCoin,collectionMedalPath,collectionTrophyPath} from './art.js?v=glint39';
+import {Sound} from './audio.js?v=glint39';
+import {CombatEffects} from './effects.js?v=glint39';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
 const combat=new CombatEffects();let lastHitter=0;
 const $=id=>document.getElementById(id),art=new Artwork(),sound=new Sound(),touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
@@ -467,7 +467,7 @@ function showNextDemo(){
  sound.setPaused(true);
  const frame=document.createElement('iframe');
  frame.title='미니게임 데모';frame.tabIndex=-1;
- frame.src='./minigames/?demo='+demoMinigame+'&v=chain38';
+ frame.src='./minigames/?demo='+demoMinigame+'&v=glint39';
  frame.allow='autoplay; fullscreen';
  frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#f6f2df';
  minigameFrame=frame;
@@ -492,12 +492,12 @@ function finishMinigameDemo(){
  sound.setPaused(false);sponsors();
 }
 function openMinigames(){
- if(!document.fullscreenElement){location.assign('./minigames/?v=chain38');return;}
+ if(!document.fullscreenElement){location.assign('./minigames/?v=glint39');return;}
  if(minigameFrame)return;
  sound.setPaused(true);
  const frame=document.createElement('iframe');
  frame.title='미니게임';
- frame.src='./minigames/?v=chain38';
+ frame.src='./minigames/?v=glint39';
  frame.allowFullscreen=true;
  frame.allow='autoplay; fullscreen';
  frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#f6f2df';
@@ -697,7 +697,27 @@ function reflectPreview(image){
   if(!image.isConnected||!image.closest('dialog')?.open||!image.classList.contains('glint-active')){
    canvas.remove();delete image.dataset.reflecting;return;
   }
-  const r=image.getBoundingClientRect(),size=Math.round(Math.min(r.width,r.height));
+  const r=image.getBoundingClientRect();
+  if(image.src.includes('troph')&&image.naturalWidth){
+   const scale=Math.min(r.width/image.naturalWidth,r.height/image.naturalHeight);
+   const w=Math.max(1,Math.round(image.naturalWidth*scale)),h=Math.max(1,Math.round(image.naturalHeight*scale));
+   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+   canvas.style.left=(r.left+(r.width-w)/2)+'px';canvas.style.top=(r.top+(r.height-h)/2)+'px';
+   const c=canvas.getContext('2d'),t=performance.now()/1000;
+   c.clearRect(0,0,w,h);c.save();c.drawImage(image,0,0,w,h);c.globalCompositeOperation='source-in';
+   const x=((t%3)/2*2-0.45)*w,band=c.createLinearGradient(x-w*.16,0,x+w*.24,h*.12);
+   for(const [a,color] of [[0,'#fff0'],[.5,'#ffffeacc'],[1,'#fff0']])band.addColorStop(a,color);
+   c.fillStyle=band;c.fillRect(0,0,w,h);c.restore();
+   for(let i=0;i<8;i++){
+    const radius=Math.min(w,h)*.065*Math.max(0,Math.sin(t*4+i*2.4))**6;
+    c.save();c.translate(w*(.21+i*.311% .58),h*(.18+i*.237% .65));c.rotate(t*.5);
+    c.fillStyle='#fffde8';c.shadowBlur=radius*.6;c.shadowColor='#ffdf76';c.beginPath();
+    for(let j=0;j<8;j++){const d=j%2?radius*.2:radius;c.lineTo(Math.cos(j*Math.PI/4)*d,Math.sin(j*Math.PI/4)*d)}
+    c.fill();c.restore();
+   }
+   requestAnimationFrame(paint);return;
+  }
+  const size=Math.round(Math.min(r.width,r.height));
   if(size>0){
    if(canvas.width!==size||canvas.height!==size)canvas.width=canvas.height=size;
    canvas.style.left=(r.left+(r.width-size)/2)+'px';canvas.style.top=(r.top+(r.height-size)/2)+'px';
@@ -715,7 +735,7 @@ function rewardZoomButton(image){
  button.onclick=()=>{
   const dialog=$('reward-zoom'),large=$('reward-zoom-image');
   $('reward-zoom-title').textContent=image.alt;
-  large.src=image.src;large.classList.toggle('glint-active',image.src.includes('medal'));large.alt=image.alt;large.style.filter=image.style.filter;if(large.classList.contains('glint-active'))reflectPreview(large);
+  large.src=image.src;large.classList.add('glint-active');large.alt=image.alt;large.style.filter=image.style.filter;if(large.classList.contains('glint-active'))reflectPreview(large);
   dialog.showModal();
  };
  return button;
@@ -816,6 +836,8 @@ function showRewardPreview(id,index,rank,rival=false){
  const rankButtons=[...dialog.querySelectorAll('[data-preview-rank]')];
  const labels={2:'동',3:'은',4:'금',5:'옥',6:'사파이어',7:'다이아몬드'};
  const previewArt=new Artwork();
+ let previewFrame;
+ dialog.addEventListener('close',()=>cancelAnimationFrame(previewFrame),{once:true});
  previewArt.images=art.images;
  previewArt.layers=art.layers;
  previewArt.dronePaths=art.dronePaths;
@@ -835,18 +857,25 @@ function showRewardPreview(id,index,rank,rival=false){
    button.setAttribute('aria-pressed',value===rank);
    button.replaceChildren(labels[value],rewardStatus('',value>=5?collectionMedalUnlocked(value):!rival&&kind==='medal'?wearableMedalUnlocked(id,value):earned>=value));
   }
-  ctx.clearRect(0,0,w,h);
+  cancelAnimationFrame(previewFrame);ctx.clearRect(0,0,w,h);
   if(kind==='medal'){
    art.actor(ctx,subject,w/2,h*.94,Math.min(h*.83/art.actorScale(subject),w*.78/art.actorAspect(subject)),0,
     {facing:subject==='powerduk'?-1:characters[subject].base||1,medalRank:rank});
   }else{
    previewArt.backdrop(ctx,stage,w,h);
    const baseY=previewArt.sceneFrame(w,h).floorTop+h*.12;
-   previewArt.trophy(ctx,subject,w,h,undefined,-1,Infinity,rank,baseY);
+   const still=ctx.getImageData(0,0,w,h);
+   let last=-100;
+   function animate(t){
+    if(!dialog.open||kind!=='trophy')return;
+    if(t-last>=40){ctx.putImageData(still,0,0);previewArt.trophy(ctx,subject,w,h,undefined,-1,Infinity,rank,baseY);last=t}
+    previewFrame=requestAnimationFrame(animate);
+   }
+   previewFrame=requestAnimationFrame(animate);
   }
   const label=labels[rank]+(kind==='medal'?'메달':' 트로피');
   image.src=gem?(kind==='medal'?collectionMedalPath(rank):collectionTrophyPath(rank)):'assets/brand/'+kind+'-'+subject+'.webp';
-  image.classList.toggle('glint-active',kind==='medal');if(kind==='medal')reflectPreview(image);image.alt=characters[subject].name+' '+label;
+  image.classList.add('glint-active');reflectPreview(image);image.alt=characters[subject].name+' '+label;
   image.style.filter=trophyFinish[rank]??'none';
   image.parentElement.setAttribute('aria-label',image.alt+' 확대');
   canvas.setAttribute('aria-label',image.alt+' 적용 모습');
@@ -1009,7 +1038,7 @@ function appendStoryRewards(list){
   const item=document.createElement('div'),name=document.createElement('strong');
   name.textContent=collectionMedals[rank]+' · 트로피';
   const trophy=document.createElement('img');trophy.src=collectionTrophyPath(rank);trophy.alt=collectionTrophyName(rank);
-  const pair=document.createElement('div');pair.className='collection-reward-pair';pair.append(rewardZoomButton(collectionMedalImage(rank)),rewardZoomButton(trophy));
+  const pair=document.createElement('div');pair.className='collection-reward-pair';pair.append(rewardZoomButton(collectionMedalImage(rank)),rewardZoomButton(trophy));requestAnimationFrame(()=>{if(trophy.closest('dialog')?.open){trophy.classList.add('glint-active');reflectPreview(trophy)}});
   const count=heroes.filter(id=>stages.every((_,i)=>stageBadgeRank(id,i)>=rank-3)).length;
   const preview=document.createElement('button');preview.type='button';preview.textContent='미리보기';
   preview.onclick=()=>showRewardPreview('hamo',0,rank);
@@ -1215,7 +1244,7 @@ async function animateLoading() {
  requestAnimationFrame(draw);
 }
 animateLoading().catch(()=>{});
-try{const result=await Promise.all([fetch('public/game.wasm?v=chain38').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame);
+try{const result=await Promise.all([fetch('public/game.wasm?v=glint39').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame);
  const promo=new URLSearchParams(location.search).get('intro-demo');
  if(window.parent!==window&&(promo==='normal'||promo==='gold')){
   sound.musicEnabled=false;

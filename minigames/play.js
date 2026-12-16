@@ -1,6 +1,6 @@
-import {CombatEffects} from '../effects.js?v=chain38';
+import {CombatEffects} from '../effects.js?v=glint39';
 import {vibrationPatterns} from '../vibration-patterns.js';
-import {Artwork,courtSurfaces,drawVolleyballCoin,volleyballCoin} from '../art.js?v=chain38';
+import {Artwork,courtSurfaces,drawVolleyballCoin,volleyballCoin} from '../art.js?v=glint39';
 import {masterRewardsUnlocked} from '../progression.js?v=master-rewards';
 import {Sound} from '../audio.js?v=collectible-cues';
 import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../progression.js?v=master-rewards';
@@ -10,7 +10,7 @@ const games=[
  ['논개 · 남강 레이스','5인 레이스입니다. 좌우로 앞뒤 이동을 하고 네트를 점프로 넘으세요. 점프 중에 다시 누르면 2단 점프. 내려오는 공을 3번 쳐내면 룰렛이 돌고 공격 버튼으로 멈춥니다. 1P는 A/D 이동·W 점프·Space 공격, 2P는 방향키 이동/점프·Enter 공격. 물 한 개는 스태미너를 10% 회복합니다. 다섯 구간을 이어 달리고 마지막에 골인합니다.'],
  ['오소 · 중앙시장 다이빙','낮게 오는 공을 방향과 공격으로 받아내세요. 단계마다 세 번 받아내면 다음 단계로 넘어가고, 기본은 다섯 단계까지 진행됩니다.'],
  ['파워덕질 · 코인 표적','점프한 뒤 안내된 방향 커맨드로 공을 쳐내면 성공입니다. 공이 지나가며 모은 동전은 보너스 점수가 됩니다.'],
- ['김시민 · 진주성 반격','훈련을 클리어하면 연쇄전이 열려요. 상대마다 세 번 반격하면 다음 상대가 등장합니다. 1·2레벨은 이동 없이 점프 후 반격, 3·4레벨은 노란 위치로 이동 후 반격, 5레벨부터는 공 궤적을 보고 이동합니다. 공이 다가올 때 점프한 뒤 초록색 ‘지금 공격!’ 안내를 확인하세요. 키보드는 W로 점프, Space로 공격합니다.']
+ ['김시민 · 진주성 반격','상대마다 세 번 반격하면 다음 상대가 등장합니다. 1·2레벨은 이동 없이 점프 후 반격, 3·4레벨은 노란 위치로 이동 후 반격, 5레벨부터는 공 궤적을 보고 이동합니다. 공이 다가올 때 점프한 뒤 초록색 ‘지금 공격!’ 안내를 확인하세요. 키보드는 W로 점프, Space로 공격합니다.']
 ];
 const byId=id=>document.getElementById(id);
 const canvas=byId('court'),c=canvas.getContext('2d'),status=byId('status');
@@ -19,12 +19,15 @@ const selection={chain:false,difficulty:'basic',players:'one',runners:['nongae',
 const rankingsKey='hamo-ayo.minigames.volleyball.top10.v3';
 let unlocks=normalizeSave();
 try{unlocks=normalizeSave(JSON.parse(localStorage.getItem('hamo-ayo-web.v1')||'{}')||{});}catch{}
+const fullPractice=document.documentElement.hasAttribute('data-all-practice');
+const canPick=index=>fullPractice||minigameCharacterSelectUnlocked(unlocks,index);
 const hasMode=(stage,level)=>{
- if(level==='basic')return true;
+ if(fullPractice||level==='basic')return true;
  return Boolean((unlocks[level==='endless'?'miniHard':'miniBasic']|0)&(1<<stage));
 };
 let chainOpen=false;
 try{chainOpen=localStorage.getItem('hamo-ayo.chain.v1')==='1'}catch{}
+chainOpen ||= fullPractice;
 const chainMode=()=>mode===4&&selection.chain;
 const rankKey=()=>{
  if(chainMode())return 'chain-'+selection.players+'-'+selection.difficulty;
@@ -150,7 +153,7 @@ async function loadArt(){
   const image=new Image();image.src=new URL(file,artBase).href;
   await image.decode();art.images.set(file,image);
  }));
- const game=await fetch(new URL('public/game.wasm?v=chain38',artBase));
+ const game=await fetch(new URL('public/game.wasm?v=glint39',artBase));
  if(!game.ok)throw Error('공격 연습 코어');
  const engine=await WebAssembly.compile(await game.arrayBuffer());
  [shotCore,shotGuideCore]=await Promise.all([engine,engine].map(async module=>
@@ -306,13 +309,13 @@ document.addEventListener('fullscreenchange',syncFullscreen);
 new MutationObserver(syncFullscreen).observe(document.body,{attributes:true,attributeFilter:['class']});
 syncFullscreen();
 function select(index){
- selection.chain=false;selection.players='one';mode=index;document.body.style.setProperty('--stage-art','url(../assets/courts/stage-'+(index+1)+'.webp)');g=null;showSetup(true);held.clear();help.textContent=games[index][1];
+ selection.chain=false;selection.players='one';mode=index;document.body.style.setProperty('--stage-art','url(../assets/courts/stage-'+(index+1)+'.webp)');g=null;showSetup(true);held.clear();help.textContent=index===4&&chainOpen?'종목에서 연쇄전도 선택할 수 있어요. '+games[index][1]:games[index][1];
  byId('game-list').hidden=true;
  byId('game-options').hidden=false;
  byId('setup-title').textContent=games[index][0];
  selection.runners=[actors[index],index===1?'hamo':'ayo'];
  const unlock=byId('character-unlock');
- unlock.hidden=minigameCharacterSelectUnlocked(unlocks,index);
+ unlock.hidden=canPick(index);
  unlock.textContent=characterNames[actors[index]]+'로 스토리 5스테이지를 모두 난이도 4 이상으로 클리어하면 캐릭터 선택이 열립니다.';
  selection.difficulty='basic';
  startButton.disabled=!art.ready;
@@ -1411,7 +1414,7 @@ const menuRows=[
   ()=>selection.players,players=>{selection.players=players;showRanks();g=null;status.textContent='';document.body.dataset.tossPair=String(players==='two');},()=>(mode<=1||chainMode())),
  ...selection.runners.map((_,side)=>bindArcadeRow('runner-'+(side+1),(side+1)+'P 캐릭터',
   ()=>characters.filter(([id])=>(mode!==1||id!=='powerduk')&&(mode>1&&mode!==4||id!==selection.runners[1-side])),()=>selection.runners[side],id=>{selection.runners[side]=id;},
-  ()=>minigameCharacterSelectUnlocked(unlocks,mode)&&(!side||(mode<=1||mode===4)&&selection.players==='two')))
+  ()=>canPick(mode)&&(!side||(mode<=1||mode===4)&&selection.players==='two')))
 ];
 function bindArcadeRow(id,label,choices,current,change,visible=()=>true){
  const row=byId(id);

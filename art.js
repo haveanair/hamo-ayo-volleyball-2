@@ -405,15 +405,12 @@ const layers=this.layers[stage],im=this.images.get(layers.court),frame=this.scen
   const key=[core.get(21,0),owner,x,y,w,h].join('/');
   if(this.bounceKey!==key){
    this.bounceKey=key;
-   const angles=[39,45,49,54,58,63];
+   // Travel in court spans, independent of the display aspect ratio.
+   const routes=[[3.65,3.15],[3.3,3.85],[4.15,3.35],[3.85,4.1],[3.25,3.05],[4.25,3.75]];
    this.bounceIndex=((this.bounceIndex??Math.floor(Math.random()*6))+1+Math.floor(Math.random()*5))%6;
-   const angle=angles[this.bounceIndex]*Math.PI/180;
-   const span=w-2*radius,vertical=floor-radius;
-   const toWall=owner?w-radius-x:x-radius;
-   const speed=Math.max(3.55*span,4.3*vertical,
-    (toWall+1.08*span)/Math.cos(angle),(y-radius+1.08*vertical)/Math.sin(angle))/112.5;
-   this.bounceVX=(owner?1:-1)*speed*Math.cos(angle);
-   this.bounceVY=-speed*Math.sin(angle);
+   const [across,high]=routes[this.bounceIndex];
+   this.bounceVX=(owner?1:-1)*(w-2*radius)*across/112.5;
+   this.bounceVY=-(floor-radius)*high/112.5;
   }
   return [reflect(x+this.bounceVX*tick,radius,w-radius)*432/w,
           (reflect(y+this.bounceVY*tick,radius,floor)-originY)/unitY];
