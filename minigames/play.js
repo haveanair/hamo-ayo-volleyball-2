@@ -2,9 +2,9 @@ import {webProgress} from '../quests.js?v=quest41';
 import {chainSeeds,chainMultipliers,compareRecords,settleChain,counterHud} from './counter-score.js?v=chain139';
 import {CombatEffects} from '../effects.js?v=quest41';
 import {vibrationPatterns} from '../vibration-patterns.js';
-import {Artwork,courtSurfaces,drawVolleyballCoin,volleyballCoin} from '../art.js?v=stable147';
+import {Artwork,courtSurfaces,drawVolleyballCoin,volleyballCoin} from '../art.js?v=fix155';
 import {masterRewardsUnlocked} from '../progression.js?v=master-rewards';
-import {Sound} from '../audio.js?v=stable147';
+import {Sound} from '../audio.js?v=fix155';
 import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../progression.js?v=master-rewards';
 
 const games=[
@@ -130,6 +130,7 @@ function stopPracticeAudio(){
 function callSkill(id){
  const file=id==='powerduk'?'vc_powerduk_coin_rush':'vc_'+id+'_super_call';
  if(!calls.has(id))calls.set(id,new Audio(new URL('assets/audio/'+file+'.wav',artBase)));
+ for(const [other,track] of calls)if(other!==id)track.pause();
  const voice=calls.get(id);let volume=1;
  try{volume=(JSON.parse(localStorage.getItem('hamo-ayo-web.sound-levels')||'{}').effects??100)/100}catch{}
  voice.volume=Math.max(0,Math.min(1,.75*volume));playMatchSound(voice)
@@ -151,6 +152,19 @@ async function loadArt(){
  impactAudio=new Audio(new URL('assets/audio/se_big_explosion.wav',artBase).href);
  impactAudio.volume=.6*effectsLevel;pickupSound.effectsLevel=effectsLevel;
  counterAudio.volume=.58*effectsLevel;launchAudio.volume=.46*effectsLevel;
+ const shared=practiceDemo&&window.frameElement?.demoResources;
+ if(shared){
+  art.images=new Map(shared.images);art.frames=shared.frames;art.layers=shared.layers;
+  art.dronePaths=shared.dronePaths;art.foregroundParts=new Map(shared.parts);
+  shotCore=shared.createCore();shotGuideCore=shared.createCore();
+  if(Number(demoIndex)===1){
+   for(const name of ['opaque-ridge-base','foothill-pale','first-distant-clouds']){
+    const f='assets/parallax/stage-2-race-'+name+'.webp';
+    if(!art.images.has(f)){const image=new Image();image.src=new URL(f,artBase).href;await image.decode();art.images.set(f,image)}
+   }
+  }
+  art.ready=true;startButton.disabled=false;status.textContent='';return;
+ }
  const read=async file=>{
   const response=await fetch(new URL(file,artBase));
   if(!response.ok)throw Error(file);
@@ -158,11 +172,11 @@ async function loadArt(){
  };
  const [frames,depth,dronePaths]=await Promise.all([
   read('assets/characters/frames.json'),
-  read('assets/parallax/layers.json?v=shop147'),
+  read('assets/parallax/layers.json?v=fix155'),
   read('assets/characters/drone-paths.json')
  ]);
  art.frames=frames;
- art.layers=depth.enabled?depth.stages:[];
+ art.layers=depth.enabled?depth.stages:[];art.foregroundParts=new Map(depth.foregroundParts);
  art.dronePaths=dronePaths;
  const files=new Set([
   ...courtSurfaces.slice(1),volleyballCoin,
@@ -259,7 +273,7 @@ function practiceTime(now=performance.now()){
  return ((pausedAt??now)-pausedDuration)/1000;
 }
 pauseButton.onclick=()=>{
- if(!g||g.done||!setup.hidden||pausedAt!==null)return;
+ if(practiceDemo||!g||g.done||!setup.hidden||pausedAt!==null)return;
  pausedAt=performance.now();held.clear();actionKeys.clear();
  g.pressed.fill(false);g.tossBuffer.fill(0);g.queuedDive=g.shotMask=recentStickDirection=null;g.jumpQueuedUntil=g.shotQueuedUntil=0;tapDirections.clear();
  stopPracticeAudio();stageMusic.pause();pauseDialog.showModal();
@@ -321,6 +335,7 @@ if(embedded){
   window.parent.postMessage('minigames:return',location.origin);
  });
  window.parent.document.addEventListener('fullscreenchange',syncFullscreen);
+ window.addEventListener('pagehide',()=>window.parent.document.removeEventListener('fullscreenchange',syncFullscreen),{once:true});
 }
 fullscreen.onclick=async()=>{if(practiceDemo)return;
  try{
@@ -879,7 +894,7 @@ function update(now){
   if(phase!==g.counterPhase){
    g.counterPhase=phase;
    if(mode===4)combat.change(phase,shotCore.get(19,0)?g.counterOpponent[0]:g.fighters[0],shotCore,now,y=>art.worldY(y,W,H)/H);
-   if(g.chainGame&&phase===2)callSkill(shotCore.get(19,0)?g.counterOpponent[0]:g.fighters[0]);
+   if(mode===4&&phase===2)callSkill(shotCore.get(19,0)?g.counterOpponent[0]:g.fighters[0]);
    if(phase===4){playMatchSound(launchAudio);vibrate('launch');}
   }
   if(previousState!==shotCore.get(2,0)&&shotCore.get(2,0)===1)tone(460);
@@ -1161,7 +1176,7 @@ function fitCourt(){
  const {width,height}=canvas.getBoundingClientRect();
  if(!width||!height)return false;
  const nextHeight=W*height/width;
- const density=Math.min(window.devicePixelRatio||1,2560/Math.max(width,height));
+ const density=Math.min(window.devicePixelRatio||1,(practiceDemo?1280:2560)/Math.max(width,height));
  const pixelWidth=Math.max(1,Math.round(width*density));
  const pixelHeight=Math.max(1,Math.round(height*density));
  if(H!==nextHeight||canvas.width!==pixelWidth||canvas.height!==pixelHeight){
@@ -1317,6 +1332,8 @@ function down(action){
  if(!g||g.done)return;
  const now=practiceTime();
  if(now<g.kickoff)return;
+ const opposite={left:'right',right:'left',jump:'down',down:'jump',left2:'right2',right2:'left2',jump2:'down2',down2:'jump2'}[action];
+ if(opposite)tapDirections.delete(opposite);
  held.add(action);
  if(mode!==1&&now>=g.serveAt&&!g.resolved)tapDirections.add(action);
  if(mode===3&&action==='jump'&&shotCore.get(2,0)===0)g.jumpQueuedUntil=Math.max(now,g.serveAt)+.32;
@@ -1558,6 +1575,17 @@ showGames();
 loadArt().then(()=>{
  if(!practiceDemo){refreshPreview();return;}
  select(Number(demoIndex));launch();
- window.parent.postMessage('minigames:demo-ready',location.origin);
+
 }).catch(error=>{status.textContent='본편 그래픽을 불러오지 못했습니다. '+error.message;});
-requestAnimationFrame(function frame(now){draw(practiceTime(now));requestAnimationFrame(frame);});
+let visibleDemoTime=0, lastDemoFrame=null;
+document.addEventListener('visibilitychange',()=>{lastDemoFrame=null});
+requestAnimationFrame(function frame(now){
+ draw(practiceTime(now));
+ if(practiceDemo&&g&&!document.hidden&&canvas.width&&canvas.clientWidth&&!courtFrame.hidden){
+  if(lastDemoFrame===null)window.parent.postMessage('minigames:demo-ready',location.origin);
+  else visibleDemoTime+=Math.min(250,now-lastDemoFrame);
+  lastDemoFrame=now;
+  if(visibleDemoTime>=20000){window.parent.postMessage('minigames:demo-complete',location.origin);return}
+ }
+ requestAnimationFrame(frame);
+});

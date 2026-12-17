@@ -44,23 +44,40 @@ export class Sound {
 
  setMusic(on){this.musicEnabled=on;this.syncMusic()}
  setPaused(paused){this.paused=paused;this.syncMusic();this.syncSurf()}
- syncMusic(){if(this.testMusic.paused&&!this.paused&&this.musicEnabled&&this.music.getAttribute('src'))this.music.play().catch(()=>{});else this.music.pause()}
+ syncMusic(){if(!this.testMusic.hasAttribute("src")&&!this.paused&&this.musicEnabled&&this.music.getAttribute('src'))this.music.play().catch(()=>{});else this.music.pause()}
  setEffects(on){this.effectsEnabled=on;this.syncSurf();if(!on)this.stopVoices()}
- syncSurf(){if(this.testMusic.paused&&!this.paused&&this.effectsEnabled&&this.effectsLevel>0&&this.track==='title')this.surf.play().catch(()=>{});else this.surf.pause()}
- tone(freq=440,duration=.08,volume=.025){if(!this.effectsEnabled||!this.ctx||this.ctx.state!=='running')return;const o=this.ctx.createOscillator(),g=this.ctx.createGain(),t=this.ctx.currentTime;o.type='sine';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*.72,t+duration);g.gain.setValueAtTime(volume*1.26*this.effectsLevel,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g);g.connect(this.ctx.destination);o.start(t);o.stop(t+duration);o.onended=()=>{o.disconnect();g.disconnect()}}
+ syncSurf(){if(!this.testMusic.hasAttribute("src")&&!this.paused&&this.effectsEnabled&&this.effectsLevel>0&&this.track==='title')this.surf.play().catch(()=>{});else this.surf.pause()}
+ tone(freq=440,duration=.08,volume=.025){if(!this.effectsEnabled||!this.ctx||this.ctx.state!=='running')return;const o=this.ctx.createOscillator(),g=this.ctx.createGain(),t=this.ctx.currentTime;o.type='sine';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*.72,t+duration);g.gain.setValueAtTime(volume*1.26*this.effectsLevel,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g);g.connect(this.ctx.destination);o.start(t);o.stop(t+duration);this.active.add(o);o.onended=()=>{this.active.delete(o);o.disconnect();g.disconnect()}}
+ loadClip(file){
+  if(!this.buffers.has(file)){
+   const ctx=this.ctx;
+   const pending=fetch('assets/audio/'+file+'.wav').then(r=>{
+    if(!r.ok)throw Error(file);return r.arrayBuffer()
+   }).then(b=>ctx.decodeAudioData(b)).catch(()=>{
+    this.buffers.delete(file);return null
+   });
+   this.buffers.set(file,pending);
+  }
+  return this.buffers.get(file)
+ }
+ warmCalls(ids){
+  if(!this.ctx||!this.effectsEnabled)return;
+  for(const id of ids)this.loadClip(id==='powerduk'?'vc_powerduk_coin_rush':'vc_'+id+'_super_call');
+ }
  primeStrike(){
   if(!this.ctx||!this.effectsEnabled)return;
   for(const file of ['se_glass_shatter_heavy','se_glass_shatter','sonic-0','sonic-1','sonic-2']){
-   if(!this.buffers.has(file))this.buffers.set(file,fetch('assets/audio/'+file+'.wav').then(r=>r.arrayBuffer()).then(b=>this.ctx.decodeAudioData(b)).catch(()=>{this.buffers.delete(file);return null}));
+   this.loadClip(file);
   }
  }
  async clip(file,volume=.6,harmony=false){
   const epoch=this.clipEpoch;
-  if(!this.effectsEnabled||!this.ctx||this.ctx.state!=='running')return;
+  if(!this.effectsEnabled||!this.ctx)return;
+  if(this.ctx.state!=='running'){if(!file.startsWith('vc_'))return;try{await this.ctx.resume()}catch{return}if(epoch!==this.clipEpoch||this.ctx.state!=='running')return;}
   const ctx=this.ctx;
   try{
-   if(!this.buffers.has(file))this.buffers.set(file,fetch('assets/audio/'+file+'.wav').then(r=>{if(!r.ok)throw Error(file);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).catch(()=>null));
-   const buffer=await this.buffers.get(file);
+   let buffer=await this.loadClip(file);
+   if(!buffer&&file.startsWith('vc_')&&epoch===this.clipEpoch)buffer=await this.loadClip(file);
    if(epoch!==this.clipEpoch||!buffer||!this.effectsEnabled)return;
    const output=ctx.createGain();
    output.gain.value=volume*1.26*this.effectsLevel;
@@ -93,7 +110,7 @@ export class Sound {
  }
  stopVoices(){this.clipEpoch=(this.clipEpoch||0)+1;for(const s of this.active)try{s.stop()}catch{}this.active.clear()}
  phase(phase,id,golden=false){if(!phase)return;const files={1:'se_freeze_thunder_screen_shake',2:'se_cutin_slam_whoosh',3:'se_fire_ignite',4:'se_fire_shot_launch',5:'se_counter_clash',6:'se_big_explosion',7:'se_knockback_bounce',8:'se_knockdown'};if(files[phase])this.clip(files[phase],phase===6?.55:.45);if(phase===2&&['hamo','ayo','nongae','oso','powerduk','kimsimin'].includes(id))this.clip(id==='powerduk'?'vc_powerduk_coin_rush':'vc_'+id+'_super_call',.75,golden)}
- praise(){for(const [delay,freq]of [[0,784],[90,988],[190,1319]])setTimeout(()=>this.tone(freq,.20,.065),delay)}
+ praise(){const epoch=this.clipEpoch;for(const [delay,freq]of [[0,784],[90,988],[190,1319]])setTimeout(()=>{if(epoch===this.clipEpoch)this.tone(freq,.20,.065)},delay)}
  playCue(notes){
   if(!this.effectsEnabled||this.ctx?.state!=='running')return;
   const ctx=this.ctx, start=ctx.currentTime;

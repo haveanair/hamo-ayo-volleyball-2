@@ -777,3 +777,6 @@ body[data-screen=selection] #selection .selection-navigation {grid-template-colu
 #reward-popup-art figure :is(img,canvas,.gold-stage-medal){width:clamp(88px,20vmin,180px);height:clamp(88px,20vmin,180px);object-fit:contain}
 #reward-popup-art figcaption{margin-top:.5rem}
 @keyframes lootEnter{from{transform:scale(.42) rotate(-10deg);opacity:0}to{transform:none;opacity:1}}
+
+body[data-screen="sponsor"] #screen-controls{z-index:201}
+body[data-screen="sponsor"] #screen-controls button:not(#fullscreen){display:none}
