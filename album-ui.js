@@ -60,7 +60,7 @@ function inspect(art,n,whole=false,source){
  }
  d.oncancel=e=>{e.preventDefault();putBack()};
  if(source){
- d.classList.add("view");const a=source.querySelector('canvas').getBoundingClientRect(),b=c.getBoundingClientRect(),x=a.left+a.width/2-b.left-b.width/2,y=a.top+a.height/2-b.top-b.height/2,s=a.height/b.height;
+ d.classList.add("view");const a=source.querySelector('canvas,img').getBoundingClientRect(),b=c.getBoundingClientRect(),x=a.left+a.width/2-b.left-b.width/2,y=a.top+a.height/2-b.top-b.height/2,s=a.height/b.height;
  const frames=[{transform:'translate('+x+'px,'+y+'px) scale('+s+')'},{transform:'translate('+x+'px,'+(y-a.height*.62)+'px) scale('+s+') rotate(-5deg)',offset:.37},{transform:'translate(0,0) scale(1)'}];
  source.style.opacity=0;flight=c.animate(frames,{fill:'backwards',duration:620,easing:'cubic-bezier(.22,.65,.25,1)'});d.addEventListener('close',()=>source.style.opacity=1)
  }
@@ -110,10 +110,12 @@ export function albumTab(art,summary){
  binder.classList.toggle('shut',closed)
  if(closed){
  const cover=btn('',()=>open(i===-1?0:12));cover.className='cover';cover.setAttribute('aria-label',i===-1?'앞표지 열기':'뒷표지 열기')
- let cv=el('canvas');cv.width=600;cv.height=864;let g=cv.getContext('2d');paintCard(g,art,0,0,0,600,864,0,true)
- if(i===13){g.fillStyle='#102843';g.fillRect(15,15,570,834);g.strokeStyle='#dcba75';g.lineWidth=2;g.strokeRect(32,32,536,800);for(let j=0;j<18;j++){g.beginPath();g.ellipse(300,410,118+j*3,92,j*.18,0,Math.PI*2);g.strokeStyle='#76abcd66';g.stroke()}}
- g.fillStyle='#ffdf98';g.textAlign='center';g.font='42px Jua';g.fillText(i===-1?'진주 카드북':'파워덕질',300,i===-1?200:410);g.font='22px Jua';g.fillText(i===-1?'C O L L E C T O R   /   0 1':'J I N J U    2 0 2 6',300,i===-1?790:456)
- cover.append(cv);binder.replaceChildren(cover);binder.dataset.spread=i
+ const front=i===-1;
+ cover.classList.toggle('back-cover',!front);
+ const emblem=el('div');emblem.className='emblem';
+ if(front){const logo=art.images.get('assets/brand/card-logo.png').cloneNode();logo.alt='하모 VS 아요 배구배틀 2';emblem.append(logo)}
+ else emblem.textContent='파워덕질';
+ cover.append(el('strong',front?'진주 카드북':''),emblem,el('small',front?'COLLECTOR  /  01':'JINJU  2026'));binder.replaceChildren(cover);binder.dataset.spread=i
  if(prev.length&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
  const dir=i===13?-1:1
  const ghost=el('div');ghost.className='binder';ghost.append(...prev);Object.assign(ghost.style,{position:'absolute',top:'0',left:'0',right:'0',pointerEvents:'none'});binder.prepend(ghost)
@@ -128,7 +130,7 @@ export function albumTab(art,summary){
  for(const [j,s] of [left,right].entries()){s.dataset.page=String(index*2+j+1);}
   for(const n of pageSlots(index)){
    const known=whole?completeSets.includes(n):book.cards.includes(n),b=btn('',()=>inspect(art,n,whole,b));
-   if(known){b.dataset.number=n;b.append(picture(art,n,whole),el('span','No. '+String(whole?(n-84)/4+1:n+1).padStart(3,'0')));b.setAttribute('aria-label',card(n).name)}
+   if(known){b.dataset.number=n;b.append(n<24?art.images.get("sample-"+n).cloneNode():picture(art,n,whole),el('span','No. '+String(whole?(n-84)/4+1:n+1).padStart(3,'0')));b.setAttribute('aria-label',card(n).name)}
    else{b.disabled=true;const back=el('canvas');back.width=n>=84?432:300;back.height=n>=84?270:432;paintCard(back.getContext('2d'),art,n,0,0,back.width,back.height,0,true);b.append(back,el('span','No. '+String(whole?(n-84)/4+1:n+1).padStart(3,'0')))
    }(left.children.length<(index>=7?4:6)?left:right).append(b);
   }

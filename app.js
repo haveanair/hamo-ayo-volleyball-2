@@ -1,12 +1,25 @@
-import {albumTab,readBook,reward,announce,resetBook} from './album-ui.js?v=130';
+import {albumTab,readBook,reward,announce,resetBook} from './album-ui.js?v=132';
 async function cardLoad(ids){
- await Promise.all([...ids.map(n=>[n<72?'sample-'+n:'ur-'+n,'cards/'+n+'.webp?v=130']),['assets/brand/card-logo.png','assets/brand/card-logo.png']].map(async ([key,url])=>{if(art.images.has(key))return;let im=new Image;im.src=url;await im.decode();art.images.set(key,im)}))
+ await Promise.all([...ids.map(n=>[n<72?'sample-'+n:'ur-'+n,'cards/'+n+(n<24?'.png':'.webp?v=130')]),['assets/brand/card-logo.png','assets/brand/card-logo.png']].map(async ([key,url])=>{if(art.images.has(key))return;let im=new Image;im.src=url;await im.decode();art.images.set(key,im)}))
 }
 async function openCards(){
  if(screen!=='title')return;show('cardbook');
  const d=document.createElement('dialog');d.className='card-popup collection';document.body.append(d);const close=document.createElement('button');close.textContent='타이틀로';close.onclick=()=>d.close();d.id='card-library';const full=$('fullscreen').cloneNode(true);full.id='book-full';full.onclick=fullscreen;const sync=()=>{full.title=document.fullscreenElement?'전체 화면 종료':'전체 화면';full.setAttribute('aria-label',full.title);full.querySelector('path').setAttribute('d',document.fullscreenElement?'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5':'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5')};sync();document.addEventListener('fullscreenchange',sync);d.append(close,full,' 카드북을 열고 있어요…');d.showModal()
- const bg=new Audio('cards/moon.wav');bg.loop=true;bg.volume=.43*sound.musicLevel;sound.setPaused(true);if(sound.musicEnabled)bg.play().catch(()=>{});
- d.onclose=()=>{document.removeEventListener('fullscreenchange',sync);bg.pause();d.remove();sound.setPaused(false);home()}
+ sound.setPaused(true);
+ let bg;
+ if(sound.musicEnabled){
+ const ctx=sound.ctx;
+ (async()=>{
+ if(!ctx)throw Error('audio');
+ await ctx.resume();
+ const buffer=await (sound.albumLoop??=fetch('cards/moon.wav').then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)));
+ if(!d.open)return;
+ const gain=ctx.createGain();gain.gain.value=.43*sound.musicLevel;gain.connect(ctx.destination);
+ const src=ctx.createBufferSource();src.buffer=buffer;src.loop=true;src.connect(gain);src.start();
+ bg=()=>{src.stop();src.disconnect();gain.disconnect()}
+ })().catch(()=>{sound.albumLoop=null;if(!d.open)return;const track=new Audio('cards/moon.wav');track.loop=true;track.volume=.43*sound.musicLevel;track.play().catch(()=>{});bg=()=>track.pause()})
+ }
+ d.onclose=()=>{document.removeEventListener('fullscreenchange',sync);bg?.();d.remove();sound.setPaused(false);home()}
  try{await cardLoad(readBook().cards.filter(n=>n<84));if(d.open)d.replaceChildren(close,full,albumTab(art,document.createElement('div')))}catch(e){d.replaceChildren(close,full,' 그림을 불러오지 못했습니다. 다시 열어 주세요.');console.error(e)}
 }
 import {tracks,goalText,webProgress,webQuests} from './quests.js?v=book128';
