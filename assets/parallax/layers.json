@@ -37,8 +37,8 @@
     },
     {
       "far": "assets/parallax/stage-4-far-clean.webp",
-      "middle": "assets/parallax/shop142.webp",
-      "spectators": "assets/parallax/fans142.webp",
+      "middle": "assets/parallax/shop143.webp",
+      "spectators": "assets/parallax/fans143.webp",
       "court": "assets/parallax/stage-4-court.webp",
       "foreground": "assets/parallax/stage-4-foreground-merch.webp",
       "foregroundCenter": "assets/parallax/stage-4-foreground-center.webp",
@@ -61,7 +61,9 @@
           "y": 0.2451
         }
       ],
-      "foregroundBottom": "assets/parallax/stage-4-foreground-wide.webp"
+      "foregroundBottom": "assets/parallax/stage-4-foreground-wide.webp",
+      "rack": "assets/parallax/rack143.webp",
+      "reflection": "assets/parallax/reflection143.webp"
     },
     {
       "far": "assets/parallax/stage-5-far.webp",

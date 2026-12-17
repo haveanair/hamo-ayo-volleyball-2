@@ -1,8 +1,8 @@
 export class Sound {
  constructor(){this.music=new Audio();this.music.loop=true;this.surf=new Audio();this.surf.loop=true;this.surf.volume=.36;this.surf.src="assets/audio/title-surf.mp3";this.music.volume=.135;this.musicEnabled=true;this.paused=false;this.effectsEnabled=true;this.ctx=null;this.buffers=new Map();this.track=0;this.active=new Set();this.musicLevel=1;this.effectsLevel=1;this.testMusic=new Audio();this.stageTracks=new Map()}
- unlock(){try{this.ctx??=new (window.AudioContext||window.webkitAudioContext)();const ready=this.ctx.resume().catch(()=>{});this.syncMusic();this.syncSurf();return ready}catch{}}
+ unlock(){try{this.ctx??=new (window.AudioContext||window.webkitAudioContext)();const ready=this.ctx.resume().catch(()=>{});if(this.music.paused)this.syncMusic();if(this.surf.paused)this.syncSurf();return ready}catch{}}
  playTitle(master=false){const track=master?'master-title':'title';if(this.track!==track){this.music.pause();this.music=new Audio();this.track=track;this.music.loop=true;this.music.src=master?'assets/audio/ending-jinju.wav':'assets/audio/title-jinju.mp3';this.music.volume=.32*this.musicLevel;this.music.load()}this.syncMusic();this.syncSurf()}
- playEnding(final=false){this.surf.pause();const track=final?'final-ending':'ending';if(this.track!==track){this.music.pause();this.music=new Audio();this.track=track;this.music.loop=true;this.music.src=final?'assets/audio/final-journey-major.wav':'assets/audio/ending-jinju.wav';this.music.volume=(final?.48:.24)*this.musicLevel;this.music.load()}if(this.musicEnabled)this.music.play().catch(()=>{})}
+ playEnding(final=false){this.surf.pause();const track=final?'final-ending':'ending';if(this.track!==track){this.music.pause();this.music=new Audio();this.track=track;this.music.loop=true;this.music.src=final?'assets/audio/final-journey-major.wav':'assets/audio/ending-jinju.wav';this.music.volume=(final?.48:.24)*this.musicLevel;this.music.load()}this.syncMusic()}
  prepareStage(stage){
   if(stage<0||stage>=5||this.stageTracks.has(stage))return;
   const media=new Audio();
@@ -23,12 +23,12 @@ export class Sound {
    this.track=n;
   }
   this.music.volume=.135*this.musicLevel;
-  if(this.musicEnabled)this.music.play().catch(()=>{});
+  this.syncMusic();
   this.prepareStage(stage+1);
  }
  setLevels(music,effects){
   this.musicLevel=music;this.effectsLevel=effects;
-  const base=this.track==='title'?.32:this.track==='final-ending'?.48:this.track==='ending'?.24:.135;
+  const base=(this.track==='title'||this.track==='master-title')?.32:this.track==='final-ending'?.48:this.track==='ending'?.24:.135;
   this.music.volume=base*music;this.surf.volume=.36*effects;this.testMusic.volume=.32*music;
   this.syncSurf();
  }
@@ -46,7 +46,7 @@ export class Sound {
  setPaused(paused){this.paused=paused;this.syncMusic();this.syncSurf()}
  syncMusic(){if(this.testMusic.paused&&!this.paused&&this.musicEnabled&&this.music.getAttribute('src'))this.music.play().catch(()=>{});else this.music.pause()}
  setEffects(on){this.effectsEnabled=on;this.syncSurf();if(!on)this.stopVoices()}
- syncSurf(){if(!this.paused&&this.effectsEnabled&&this.effectsLevel>0&&this.track==='title')this.surf.play().catch(()=>{});else this.surf.pause()}
+ syncSurf(){if(this.testMusic.paused&&!this.paused&&this.effectsEnabled&&this.effectsLevel>0&&this.track==='title')this.surf.play().catch(()=>{});else this.surf.pause()}
  tone(freq=440,duration=.08,volume=.025){if(!this.effectsEnabled||!this.ctx||this.ctx.state!=='running')return;const o=this.ctx.createOscillator(),g=this.ctx.createGain(),t=this.ctx.currentTime;o.type='sine';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*.72,t+duration);g.gain.setValueAtTime(volume*1.26*this.effectsLevel,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g);g.connect(this.ctx.destination);o.start(t);o.stop(t+duration);o.onended=()=>{o.disconnect();g.disconnect()}}
  primeStrike(){
   if(!this.ctx||!this.effectsEnabled)return;
