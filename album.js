@@ -295,9 +295,13 @@ export function paintCard(c,art,n,x,y,width,height,time=0,back=false,whole=false
  c.fillStyle='hsla('+((i*32+j*48+time*78)%360)+',95%,63%,'+(.035+.27*Math.max(0,Math.cos(phase))**4)+')';
  c.beginPath();c.moveTo(X,Y-29);c.lineTo(X+26,Y);c.lineTo(X,Y+29);c.lineTo(X-26,Y);c.fill()
  }c.restore()}
- const p=tier<3?w*(.39+.48*Math.sin(time*1.64+n)):((time*.31+n*.17)%1*1.8-.4)*w,g=c.createLinearGradient(p-100,0,p+80,h*.18);
+ const p=tier<3?w*(.39+.48*Math.sin(time*1.64+n)):((time*.31+n*.17)%1*1.8-.4)*w;
+ // Keep the previous diagonal band until its tail clears the lower-right corner.
+ for(const x of tier===3&&p<100+w+h*h*.001-1.8*w?[p,p+1.8*w]:[p]){
+ const g=c.createLinearGradient(x-100,0,x+80,h*.18);
   const colors=tier===3?['#fff0','#f980ca70','#ffc35970','#ffffffaa','#73daff70','#ab9cff77','#fff0']:['#fff0','#d0faff22','#ffffff99','#ecffff39','#fff0'];
   colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));rect(0,0,w,h,g);
+ }
   if(tier>=2)for(let i=0;i<34;i++){
    const r=13*Math.max(0,Math.sin(time*3+i*4))**4;
    c.save();c.translate(18+i*131%(w-36),23+i*i*31%(h-46));c.rotate(.45);c.fillStyle='#fffadc';c.beginPath();

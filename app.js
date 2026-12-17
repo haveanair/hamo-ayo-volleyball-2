@@ -1,4 +1,4 @@
-import {albumTab,readBook,reward,announce,resetBook} from './album-ui.js?v=141';
+import {albumTab,readBook,reward,announce,resetBook} from './album-ui.js?v=ur154';
 let releaseBook=null;
 function stopBookAudio(){art.stopPaper?.();releaseBook?.();releaseBook=null}
 async function cardLoad(ids){
