@@ -1,13 +1,13 @@
-import {albumTab,readBook,reward,announce,resetBook} from './album-ui.js?v=128b';
+import {albumTab,readBook,reward,announce,resetBook} from './album-ui.js?v=130';
 async function cardLoad(ids){
- await Promise.all([...ids.map(n=>[n<72?'sample-'+n:'ur-'+n,'cards/'+n+'.webp']),['assets/brand/card-logo.png','assets/brand/card-logo.png']].map(async ([key,url])=>{if(art.images.has(key))return;let im=new Image;im.src=url;await im.decode();art.images.set(key,im)}))
+ await Promise.all([...ids.map(n=>[n<72?'sample-'+n:'ur-'+n,'cards/'+n+'.webp?v=130']),['assets/brand/card-logo.png','assets/brand/card-logo.png']].map(async ([key,url])=>{if(art.images.has(key))return;let im=new Image;im.src=url;await im.decode();art.images.set(key,im)}))
 }
 async function openCards(){
  if(screen!=='title')return;show('cardbook');
- const d=document.createElement('dialog');d.className='card-popup collection';document.body.append(d);const close=document.createElement('button');close.textContent='타이틀로';close.onclick=()=>d.close();d.append(close,' 카드북을 열고 있어요…');d.showModal()
+ const d=document.createElement('dialog');d.className='card-popup collection';document.body.append(d);const close=document.createElement('button');close.textContent='타이틀로';close.onclick=()=>d.close();d.id='card-library';const full=$('fullscreen').cloneNode(true);full.id='book-full';full.onclick=fullscreen;const sync=()=>{full.title=document.fullscreenElement?'전체 화면 종료':'전체 화면';full.setAttribute('aria-label',full.title);full.querySelector('path').setAttribute('d',document.fullscreenElement?'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5':'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5')};sync();document.addEventListener('fullscreenchange',sync);d.append(close,full,' 카드북을 열고 있어요…');d.showModal()
  const bg=new Audio('cards/moon.wav');bg.loop=true;bg.volume=.43*sound.musicLevel;sound.setPaused(true);if(sound.musicEnabled)bg.play().catch(()=>{});
- d.onclose=()=>{bg.pause();d.remove();sound.setPaused(false);home()}
- try{await cardLoad(readBook().cards.filter(n=>n<84));if(d.open)d.replaceChildren(close,albumTab(art,document.createElement('div')))}catch(e){d.replaceChildren(close,' 그림을 불러오지 못했습니다. 다시 열어 주세요.');console.error(e)}
+ d.onclose=()=>{document.removeEventListener('fullscreenchange',sync);bg.pause();d.remove();sound.setPaused(false);home()}
+ try{await cardLoad(readBook().cards.filter(n=>n<84));if(d.open)d.replaceChildren(close,full,albumTab(art,document.createElement('div')))}catch(e){d.replaceChildren(close,full,' 그림을 불러오지 못했습니다. 다시 열어 주세요.');console.error(e)}
 }
 import {tracks,goalText,webProgress,webQuests} from './quests.js?v=book128';
 let deathRun=false;
@@ -475,7 +475,7 @@ function renderMatch(now){const c=$('court').getContext('2d'),w=$('court').width
  const scoreText=`${scoreLabel(0)} : ${scoreLabel(1)}`;if($('points').textContent!==scoreText)$('points').textContent=scoreText;$('points').style.scale=String(Math.min(1,7/scoreText.length));for(let i=0;i<2;i++){const charge=core.get(7,i);$('fill'+(i+1)).classList.toggle('gold-ready',charge===10&&(roulette?.gold?.[i]||combat.baseGold?.[ids[i]]));$('charge'+(i+1)).textContent=charge===10?'MAX · 10 / 10':charge+' / 10';$('fill'+(i+1)).style.width=charge*10+'%';$('fill'+(i+1)).parentElement.classList.toggle('max',charge===10)}
  const state=core.get(6,0);if(!handled){const message=state===4?'준비됐나요?':state===2?'다음 서브 · '+characters[ids[core.get(42,0)]].name:state===1?'멋진 랠리!':'';$('message').textContent=screen==='demo'?'':message}if(screen==='match'&&voiceScore!==$('points').textContent){voiceScore=$('points').textContent;$('live').textContent=$('name1').textContent+' '+scoreLabel(0)+'점, '+$('name2').textContent+' '+scoreLabel(1)+'점'}
 }
-function frame(now){const delta=Math.min(.18,(now-last)/1000);last=now;if(art.ready){if(screen==='sponsor'){if(now-sponsorAt>3200)advanceSponsor()}else if(screen==='title'){drawTitle(now);if(!minigameFrame&&!$('ending-gallery').open&&!$('audio-settings').open&&now-titleAt>20000)showNextDemo()}else if(screen==='story'){drawStory(now);if(autoStory&&now-storyAt>Math.max(2800,story[storyIndex][1].length*80)){nextLine()}}else if(screen==='match'||screen==='demo'){if(!paused&&!handled||screen==='demo'){acc=now/1000<combat.hitStopUntil?0:acc+delta*(screen==='match'?storySpeed(matchDifficulty):1);let ticks=0;while(acc>=.04&&ticks++<6){if(art.screenImpact?.until>now/1000&&core.get(6,0)===2&&core.get(11,0)>=29){acc=0;break}tick();acc-=.04;if(now/1000<combat.hitStopUntil){acc=0;break}}}renderMatch(now);if(screen==='demo'&&now-demoAt>20000&&demoImpactShown&&!art.screenImpact&&core.get(17,0)===0){demoStage=(demoStage+1)%stages.length;if(demoStage===0){demoGold=!demoGold;demoMinigame=0;}sponsors()}}else if(screen==='ending'){endingPlayer.render(now)}else if(screen==='selection'){const bg=$('selection-backdrop'),ctx=bg.getContext('2d');if(bg.width!==innerWidth||bg.height!==innerHeight){bg.width=innerWidth;bg.height=innerHeight}art.backdrop(ctx,mode==='story'?stage:Number($('court-select').value),bg.width,bg.height,now/1000);const ids=names();art.portrait($('portrait1'),ids[0],now/1000);art.portrait($('portrait2'),ids[1],now/1000,0,-1)}}requestAnimationFrame(frame)}
+function frame(now){const delta=Math.min(.18,(now-last)/1000);last=now;if(art.ready){if(screen==='sponsor'){if(now-sponsorAt>3200)advanceSponsor()}else if(screen==='title'){if(!$("audio-settings").open)drawTitle(now);if(!minigameFrame&&!$('ending-gallery').open&&!$('audio-settings').open&&now-titleAt>20000)showNextDemo()}else if(screen==='story'){drawStory(now);if(autoStory&&now-storyAt>Math.max(2800,story[storyIndex][1].length*80)){nextLine()}}else if(screen==='match'||screen==='demo'){if(!paused&&!handled||screen==='demo'){acc=now/1000<combat.hitStopUntil?0:acc+delta*(screen==='match'?storySpeed(matchDifficulty):1);let ticks=0;while(acc>=.04&&ticks++<6){if(art.screenImpact?.until>now/1000&&core.get(6,0)===2&&core.get(11,0)>=29){acc=0;break}tick();acc-=.04;if(now/1000<combat.hitStopUntil){acc=0;break}}}renderMatch(now);if(screen==='demo'&&now-demoAt>20000&&demoImpactShown&&!art.screenImpact&&core.get(17,0)===0){demoStage=(demoStage+1)%stages.length;if(demoStage===0){demoGold=!demoGold;demoMinigame=0;}sponsors()}}else if(screen==='ending'){endingPlayer.render(now)}else if(screen==='selection'){const bg=$('selection-backdrop'),ctx=bg.getContext('2d');if(bg.width!==innerWidth||bg.height!==innerHeight){bg.width=innerWidth;bg.height=innerHeight}art.backdrop(ctx,mode==='story'?stage:Number($('court-select').value),bg.width,bg.height,now/1000);const ids=names();art.portrait($('portrait1'),ids[0],now/1000);art.portrait($('portrait2'),ids[1],now/1000,0,-1)}}requestAnimationFrame(frame)}
 let minigameFrame,demoMinigame=-1,minigameDemoTimer;
 function showNextDemo(){if(screen==='cardbook')return;
  if(demoMinigame<0){intro(demoStage,startDemo,true);return;}
@@ -572,7 +572,7 @@ $('open-settings').onclick=()=>{
  $('audio-settings').showModal();
 };
 $('audio-settings-close').onclick=()=>$('audio-settings').close();
-$('audio-settings').onclose=()=>{sound.stopPreview();sound.stopVoices();titleAt=performance.now();};
+$('audio-settings').onclose=()=>{$('audio-settings').classList.remove('listening');$('audio-settings').querySelector('h2').textContent='소리 설정';sound.setPaused(false);sound.stopPreview();sound.stopVoices();titleAt=performance.now();};
 $('show-sound-test').onclick=()=>{
  const tracks=$('sound-test-track');tracks.replaceChildren(new Option('타이틀','title-jinju.mp3'));
  for(const [i,location] of stages.entries()){
@@ -590,7 +590,7 @@ $('show-sound-test').onclick=()=>{
   option.disabled=!unlocked;
   tracks.add(option);
  }
- $('sound-test').hidden=false;
+ $('sound-test').hidden=false;sound.setPaused(true);$('audio-settings').classList.add('listening');$('audio-settings').querySelector('h2').textContent='사운드 테스트';$('sound-test-track').focus();
 };
 $('sound-test-play').onclick=()=>{sound.unlock();sound.previewTrack($('sound-test-track').value);};
 $('sound-test-stop').onclick=()=>{sound.stopPreview();sound.stopVoices();};

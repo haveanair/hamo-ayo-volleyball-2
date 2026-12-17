@@ -7,7 +7,7 @@ const titles=['첫 서브','힘찬 발돋움','번개 리시브','역전의 순�
 export function card(n){
  const tier=bounds.findIndex(x=>x>n)-1,k=n-bounds[tier],set=Math.floor((n-84)/4);
  const id=cast[n<84?n%6:Math.max(0,set-5)],pose=Math.floor(n/6),actor=characters[id];
- return {tier,id,pose,set,part:k%4,stage:(n+pose)%5,name:tier===3?actor.name+' / '+['남강의 달빛 진주','가을빛 서브','벚꽃 리시브','과일 가게의 랠리','코인 잭팟','진주성의 불꽃','달밤의 산책','별을 잡아라','소원의 유등','야시장의 간식','픽셀 은하수','새벽의 출정'][n-72]:n<84?actor.name+' · '+titles[pose]:(set<5?stages[set].court:actor.skill),num:grades[tier]+'  '+String(k+1).padStart(2,'0')+' / '+(bounds[tier+1]-bounds[tier])};
+ return {tier,id,pose,set,part:k%4,stage:pose<10?pose%5:[0,0,1,2,3,4][n%6],name:tier===3?actor.name+' / '+['남강의 달빛 진주','가을빛 서브','벚꽃 리시브','과일 가게의 랠리','코인 잭팟','진주성의 불꽃','달밤의 산책','별을 잡아라','소원의 유등','야시장의 간식','픽셀 은하수','새벽의 출정'][n-72]:n<84?actor.name+' · '+titles[pose]:(set<5?stages[set].court:actor.skill),num:grades[tier]+'  '+String(k+1).padStart(2,'0')+' / '+(bounds[tier+1]-bounds[tier])};
 }
 export const tracks=[
  ['진주 한 바퀴',['첫 코트 승리','서로 다른 코트 3곳 승리','다섯 코트 승리','난이도 4 이상으로 3승','난이도 5로 5승']],
@@ -56,7 +56,7 @@ export function route(book,id,stage){
  book.runs[id]=0;if(!book.endings.includes(id))book.endings.push(id);return true;
 }
 export function sets(book){return Array.from({length:11},(_,i)=>84+i*4).filter(n=>[0,1,2,3].every(j=>book.cards.includes(n+j)))}
-export function pageSlots(page){return page===11?Array.from({length:11},(_,i)=>84+i*4):Array.from({length:Math.min(12,128-page*12)},(_,i)=>page*12+i)}
+export function pageSlots(i){const start=i<7?12*i:84+(i-7)*8;return Array.from({length:Math.min(i<7?12:8,128-start)},(_,j)=>start+j)}
 let prismTile;
 function prism(c,t){
  if(!prismTile){
@@ -73,7 +73,7 @@ function prism(c,t){
  c.restore()
 }
 export function paintCard(c,art,n,x,y,width,height,time=0,back=false,whole=false){
- const {tier,id,pose,set,part,stage,name,num}=card(n),hero=characters[id],wide=!back&&n>=84;
+ const {tier,id,pose,set,part,stage,name,num}=card(n),hero=characters[id],wide=n>=84;
  const w=wide?432:300,h=wide?270:432;
  const z=Math.min(width/w,height/h),color=['#995732','#186887','#493394','#602058','#185b59','#8c344d'][tier];
  c.save();c.translate(x+(width-w*z)/2,y+(height-h*z)/2);c.scale(z,z);
@@ -104,7 +104,14 @@ export function paintCard(c,art,n,x,y,width,height,time=0,back=false,whole=false
  }
  if(!back&&!art.noMark&&(wide||tier>0)){
   c.save();c.beginPath();c.roundRect(5,5,w-10,h-10,13);c.clip();
-  const p=tier<3?w*(.39+.48*Math.sin(time*1.64+n)):((time*.31+n*.17)%1*1.8-.4)*w,g=c.createLinearGradient(p-100,0,p+80,h*.18);
+  if(wide){
+ c.save();c.globalCompositeOperation='screen';
+ for(let j=0;j<6;j++)for(let i=0;i<10;i++){
+ const X=i*51+(j%2)*25,Y=j*55,phase=time*1.8+i*.64+j*.45;
+ c.fillStyle='hsla('+((i*32+j*48+time*78)%360)+',95%,63%,'+(.035+.27*Math.max(0,Math.cos(phase))**4)+')';
+ c.beginPath();c.moveTo(X,Y-29);c.lineTo(X+26,Y);c.lineTo(X,Y+29);c.lineTo(X-26,Y);c.fill()
+ }c.restore()}
+ const p=tier<3?w*(.39+.48*Math.sin(time*1.64+n)):((time*.31+n*.17)%1*1.8-.4)*w,g=c.createLinearGradient(p-100,0,p+80,h*.18);
   const colors=tier===3?['#fff0','#f980ca70','#ffc35970','#ffffffaa','#73daff70','#ab9cff77','#fff0']:['#fff0','#d0faff22','#ffffff99','#ecffff39','#fff0'];
   colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));rect(0,0,w,h,g);
   if(tier>=2)for(let i=0;i<34;i++){
@@ -113,6 +120,13 @@ export function paintCard(c,art,n,x,y,width,height,time=0,back=false,whole=false
    for(let j=0;j<8;j++){const d=j%2?r*.18:r;c.lineTo(Math.cos(j*Math.PI/4)*d,Math.sin(j*Math.PI/4)*d)}c.fill();c.restore();
   }c.restore();
  }
+ if(!back&&(wide||tier===3)){
+ c.save();c.lineWidth=1.5;c.strokeStyle='#733d17';c.lineJoin='round';
+ for(let i=0;i<(wide?4:5);i++){
+ let x=(wide?291:111)+16*i,y=wide?20:62;
+ c.beginPath();for(let j=0;j<10;j++){let a=j*Math.PI/5-Math.PI/2,r=j%2?3.7:8;c.lineTo(x+r*Math.cos(a),y+r*Math.sin(a))}c.closePath();
+ const fill=c.createLinearGradient(x,y-8,x,y+8);['#fffaed','#ffea62','#ff9f18'].forEach((v,k)=>fill.addColorStop(k/2,v));c.fillStyle=fill;c.stroke();c.fill()
+ }c.restore()}
  if(!back&&!wide&&tier&&!art.noMark)crest(c,tier,time);
  c.restore();
 }
