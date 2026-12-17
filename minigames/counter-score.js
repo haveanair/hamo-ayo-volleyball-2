@@ -7,16 +7,21 @@ export function compareRecords(a,b){
 export function chainAward(count){return (1n<<BigInt(Math.max(0,count-1))).toString()}
 export function settleChain(g,winner){
  const points=chainAward(g.chain);
+ if(g.tossPair){
+  const earned=g.chain?points:'0';
+  g.score=(BigInt(g.score)+BigInt(earned)).toString();
+  return '협동 +'+earned+'점'
+ }
  g.board[winner]=(BigInt(g.board[winner])+BigInt(points)).toString();
  g.score=g.tossPair&&BigInt(g.board[1])>BigInt(g.board[0])?g.board[1]:g.board[0];
  return (winner?(g.tossPair?'2P':g.counterOpponent[1]):'1P')+' +'+points+'점';
 }
 export function counterHud(g,text,w){
  if(g.chainGame){
-  const score='1P  '+g.board[0]+'  :  '+g.board[1]+'  '+(g.tossPair?'2P':g.counterOpponent[1]+'  '+g.round+(g.endless?'전':' / 5'));
+  const score=g.tossPair?'2인 협동  '+g.score+'점':'1P  '+g.board[0]+'  :  '+g.board[1]+'  '+(g.tossPair?'2P':g.counterOpponent[1]+'  '+g.round+(g.endless?'전':' / 5'));
   text(score,w/2,32,Math.min(30,535/score.length),'#ffdf73');
   text(g.chain+'연쇄  /  최고 '+(g.bestChain||0)+'회',w/2,64,18,'#fffadb');
-  text((g.resolved?'득점 ':'이번 공 ')+chainAward(g.chain)+'점',w/2,90,20,'#83ffcf');
+  if(g.tossPair)text('이번 공 '+(g.chain?chainAward(g.chain):0)+'점',85,68,16,'#83ffcf');else text((g.resolved?'득점 ':'이번 공 ')+chainAward(g.chain)+'점',w/2,90,20,'#83ffcf');
   text('기력 MAX',650,68,16,'#ffe069');
  }else{
   const count=g.counterSaves%3||(g.counterDefeat?3:0);

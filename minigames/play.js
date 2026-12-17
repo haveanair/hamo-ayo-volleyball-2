@@ -1,5 +1,5 @@
 import {webProgress} from '../quests.js?v=quest41';
-import {chainSeeds,chainMultipliers,compareRecords,settleChain,counterHud} from './counter-score.js?v=chain137';
+import {chainSeeds,chainMultipliers,compareRecords,settleChain,counterHud} from './counter-score.js?v=chain139';
 import {CombatEffects} from '../effects.js?v=quest41';
 import {vibrationPatterns} from '../vibration-patterns.js';
 import {Artwork,courtSurfaces,drawVolleyballCoin,volleyballCoin} from '../art.js?v=quest41';
@@ -32,6 +32,7 @@ try{chainOpen=localStorage.getItem('hamo-ayo.chain.v1')==='1'}catch{}
 chainOpen ||= fullPractice;
 const chainMode=()=>mode===4&&selection.chain;
 const rankKey=()=>{
+ if(chainMode()&&selection.players==='two')return 'chain-coop-'+selection.difficulty;
  if(chainMode())return 'chain-points-'+selection.players+'-'+selection.difficulty;
  const game=mode===2?'market-dive':mode===3?'arcade-trajectory':mode;
  return selection.difficulty==='basic'?game:game+'-'+selection.difficulty;
@@ -44,9 +45,16 @@ const rankEntry=byId('rank-entry');
 let pendingEntry=null;
 const arcadeNames=['하모','아요','논개','오소','김시민','진주별','남강바람','시장친구','성벽지기','강변산책'];
 const arcadeScores=[1900,1600,1350,1100,900,750,600,450,300,150];
+function comparePractice(a,b){
+ if(chainMode()&&selection.players==='two'){
+  const diff=(b.bestChain||0)-(a.bestChain||0);
+  if(diff)return diff;
+ }
+ return compareRecords(a,b)
+}
 function rankBoard(entries){
  const targets=arcadeNames.map((name,index)=>({player:name,score:chainMode()?chainSeeds[index]:arcadeScores[index],bestChain:chainMode()?chainMultipliers[index]:0,preset:true}));
- return [...entries,...targets].sort((a,b)=>compareRecords(a,b)||Number(Boolean(a.preset))-Number(Boolean(b.preset))).slice(0,10);
+ return [...entries,...targets].sort((a,b)=>comparePractice(a,b)||Number(Boolean(a.preset))-Number(Boolean(b.preset))).slice(0,10);
 }
 function showRanks(latest=null){
  const list=byId('top-ten');
@@ -74,7 +82,7 @@ function showRanks(latest=null){
 }
 function recordScore(entry,key){
  const entries=[...(rankings[key]||[]),entry];
- entries.sort((a,b)=>compareRecords(a,b));
+ entries.sort(comparePractice);
  // Keep each player's best even if it falls below the visible ten.
  const published=entries.slice(0,10);
  for(const item of entries)if(!published.some(other=>other.player===item.player))published.push(item);
@@ -401,7 +409,7 @@ function launch(){
  g={chainGame:chainMode(),tossPair:(mode<=1||mode===4)&&selection.players==='two',hard:selection.difficulty!=='basic',
   fighters:practiceDemo?[actors[mode],'ayo']:selection.runners.slice(),
   endless:selection.difficulty==='endless',limit:courseCount,
-  score:0,combo:0,maxLives:lives,lives,round:0,diveSaves:0,tossSaves:0,drillClears:0,chainWins:0,counterSaves:0,last:now,kickoff:now+3,note:''};
+  score:0,combo:0,maxLives:lives,lives,round:0,diveSaves:0,tossSaves:0,drillClears:0,pairRallies:0,chainWins:0,counterSaves:0,last:now,kickoff:now+3,note:''};
  showSetup(false);held.clear();recentStickDirection=null;status.textContent='';playStageMusic();
  nextRound(g.kickoff);
 }
@@ -445,7 +453,7 @@ function nextRound(now){
   g.counterDefeat=false;
   g.counterReturn=false;
   if(g.chainGame){
-   shotCore.practice(40,0,5,g.tossPair?(g.maxLives-g.lives)%2:0,0);
+   shotCore.practice(40,0,5,g.tossPair?g.pairRallies%2:0,0);
    g.note=(shotCore.get(3,0)<216?'1P':'2P')+' · 점프 중 위 + 공격';
   }else shotCore.counter_practice(73);
  }
@@ -493,12 +501,12 @@ function finishGame(message,outcome='clear'){
   message='초필살기 연쇄전 해금! 준비 메뉴에서 선택하세요.';syncArcade();
  }
  const entry={score:g.score,bestCombo:g.bestCombo||0,bestChain:g.bestChain||0,finishedAt:new Date().toISOString()};
- const rank=rankBoard([...(rankings[key]||[]),entry]).indexOf(entry)+1;
+ const rank=g.chainGame&&g.tossPair&&!g.bestChain?0:rankBoard([...(rankings[key]||[]),entry]).indexOf(entry)+1;
  byId('result-game').textContent=chainMode()?'진주성 · 초필살기 연쇄전':games[mode][0];
  const quest=webProgress({track:2,stage:mode,level:g.endless?5:g.hard?4:2,clear:outcome==='clear'||g.chainGame&&g.bestChain>=5,endless:g.endless&&(g.round>5||g.chainGame&&g.bestChain>=5)});
  result.dataset.outcome=outcome;
  byId('result-title').textContent={over:'게임 오버',clear:'축하합니다! 클리어!',finish:'경기 종료'}[outcome];
- byId('result-message').textContent=g.chainGame?'1P  '+g.board.join(' : ')+'  '+(g.tossPair?'2P':'컴퓨터'):message;
+ byId('result-message').textContent=g.chainGame&&g.tossPair?'2인 협동 · 합계 '+g.score+'점':g.chainGame?'1P  '+g.board.join(' : ')+'  '+(g.tossPair?'2P':'컴퓨터'):message;
  if(quest.notice)byId('result-message').textContent+=' · '+quest.notice;
  byId('result-score').textContent=g.score.toLocaleString()+'점'+(g.chainGame?' · 최고 '+(g.bestChain||0)+'연쇄':mode===4?' · 최대 '+(g.bestCombo||0)+'콤보':'');
  byId('result-rank').textContent=rank?'TOP 10 · '+rank+'위':'';
@@ -903,7 +911,9 @@ function update(now){
    if(shotCore.get(21,0)>0||shotCore.get(6,0)===1){
     const winner=shotCore.get(21,0)?1-shotCore.get(20,0):(shotCore.get(5,0)?0:1);
     const earned=settleChain(g,winner);
-    if(!g.tossPair&&winner===0){
+    if(g.tossPair){
+     g.pairRallies++;resolve(false,now);
+    }else if(winner===0){
      // Chain scores are already settled. Do not add training points or spend a heart.
      g.chainWins++;g.resolved=true;g.resolvedAt=now;tone(930);vibrate('counter');
     }else resolve(false,now);
@@ -1233,16 +1243,17 @@ function draw(now){
   if(label!==g.countLabel){g.countLabel=label;tone(label==='GO'?900:530);}
   announcement=[[label,W/2,H*.49,74,'#ffdb79']];
  }
+ const dual=g.chainGame&&g.tossPair;
  for(let i=0;mode!==1&&i<g.maxLives;i++){
-  c.save();c.translate(26+i*20,87);
+  c.save();c.translate(dual?W/2+(i-2)*22:26+i*20,dual?89:87);
   c.beginPath();c.moveTo(0,9);
   c.bezierCurveTo(-19,-3,-5,-12,0,-4);
   c.bezierCurveTo(5,-12,19,-3,0,9);
   c.fillStyle=i<g.lives?'#ff637b':'#364658';c.fill();
   c.strokeStyle='#fff5de';c.lineWidth=1.5;c.stroke();c.restore();
  }
- if(mode!==1)reserveHud(16,76,g.maxLives*20,22);
- if(mode!==1)text('남은 기회 '+g.lives+'회',119+(g.maxLives-3)*20,91,15,'#fff5de');
+ if(dual)reserveHud(W/2-55,78,110,22);else if(mode!==1)reserveHud(16,76,g.maxLives*20,22);
+ if(mode!==1&&!dual)text('남은 기회 '+g.lives+'회',119+(g.maxLives-3)*20,91,15,'#fff5de');
  if(mode===4){
   counterHud(g,text,W);
  }
@@ -1263,7 +1274,7 @@ function draw(now){
   if(count===tossesPerStage-1)text('마지막 공 · 파워 잔상볼',W/2,128,19,'#ffb56e');
  }
  if(mode!==1&&!g.chainGame)text(g.score+'점',658,69,20);
- const stage=g.chainGame?(g.tossPair?'2인 협력':g.counterOpponent[1]+' · '+g.round+(g.endless?'전':' / 5')):'스테이지 '+g.round+(g.endless?'':' / '+g.limit);
+ const stage=g.chainGame?(g.tossPair?'2인 협동':g.counterOpponent[1]+' · '+g.round+(g.endless?'전':' / 5')):'스테이지 '+g.round+(g.endless?'':' / '+g.limit);
  const stageName=mode===0?tossLevels[Math.min(g.round-1,tossLevels.length-1)].name:
   mode===1?games[1][0]:mode===2?diveLessons[Math.min(g.round-1,4)].name:
   mode===3?g.packet.lesson.name:g.chainGame?'초필살기 연쇄전':['이동 없이 점프 반격','표시 위치로 이동','공 궤적 읽기'][g.packet.counterPhase];
@@ -1432,7 +1443,7 @@ const menuRows=[
  bindArcadeRow('counter-game','종목',()=>chainOpen?[[false,'반격 훈련'],[true,'초필살기 연쇄전']]:[[false,'반격 훈련 · 클리어 시 연쇄전 해금']],()=>selection.chain,chain=>{
   selection.chain=chain;selection.players='one';document.body.dataset.tossPair='false';g=null;
   byId('setup-title').textContent=chain?'진주성 · 초필살기 연쇄전':games[4][0];
-  help.textContent=chain?'기력 MAX! 점프 중 위 + 공격으로 발사, 점프 후 공격으로 반격하세요. 1·2·4·8점으로 커지는 점수는 랠리 승자가 획득! 1인용은 상대가 놓치면 격파! 기본·어려움은 5명, 엔들리스는 무한 순환입니다. 내가 놓칠 때만 하트가 줄어요. 2인용은 하트 5개를 함께 써요.':games[4][1];showRanks();
+  help.textContent=chain?'기력 MAX! 점프 중 위 + 공격으로 발사, 점프 후 공격으로 반격하세요. 연쇄 점수는 1·2·4·8점으로 커져요. 1인용은 상대가 놓치면 격파! 기본·어려움은 5명, 엔들리스는 무한 순환입니다. 내가 놓칠 때만 하트가 줄어요. 2인 협동은 하트 5개를 함께 써요. 누구든 놓치면 하나씩 줄고 한 랠리에서 이어간 최고 연쇄로 순위를 정해요.':games[4][1];showRanks();
  },()=>mode===4),
  bindArcadeRow('toss-players','플레이 인원',()=>[['one','1인용'],['two','2인용']],
   ()=>selection.players,players=>{selection.players=players;showRanks();g=null;status.textContent='';document.body.dataset.tossPair=String(players==='two');},()=>(mode<=1||chainMode())),
