@@ -2,9 +2,9 @@ import {webProgress} from '../quests.js?v=quest41';
 import {chainSeeds,chainMultipliers,compareRecords,settleChain,counterHud} from './counter-score.js?v=chain139';
 import {CombatEffects} from '../effects.js?v=quest41';
 import {vibrationPatterns} from '../vibration-patterns.js';
-import {Artwork,courtSurfaces,drawVolleyballCoin,volleyballCoin} from '../art.js?v=stable145';
+import {Artwork,courtSurfaces,drawVolleyballCoin,volleyballCoin} from '../art.js?v=stable146';
 import {masterRewardsUnlocked} from '../progression.js?v=master-rewards';
-import {Sound} from '../audio.js?v=stable145';
+import {Sound} from '../audio.js?v=stable146';
 import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../progression.js?v=master-rewards';
 
 const games=[
@@ -158,7 +158,7 @@ async function loadArt(){
  };
  const [frames,depth,dronePaths]=await Promise.all([
   read('assets/characters/frames.json'),
-  read('assets/parallax/layers.json?v=shop145'),
+  read('assets/parallax/layers.json?v=shop146'),
   read('assets/characters/drone-paths.json')
  ]);
  art.frames=frames;
