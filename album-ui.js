@@ -1,4 +1,4 @@
-import {album,tracks,currentGoal,complete,route,sets,card,paintCard,pageSlots,bounds,grades} from './album.js?v=book134';
+import {album,tracks,currentGoal,complete,route,sets,card,paintCard,pageSlots,bounds,grades} from './album.js?v=book140';
 
 const key='hamo-ayo.album.3',all=document.documentElement.hasAttribute('data-all-practice');
 export function readBook(){
@@ -58,7 +58,7 @@ function inspect(art,n,whole=false,source){
  d.showModal();
  let closing=false,flight;
  async function putBack(){
- if(closing)return;closing=true;drag=null;target=Math.round(angle/(2*Math.PI))*2*Math.PI;
+ if(closing)return;closing=true;art.stopPaper?.();drag=null;target=Math.round(angle/(2*Math.PI))*2*Math.PI;
  d.style.pointerEvents='none';
  if(flight){while(Math.abs(angle-target)>.025)await new Promise(requestAnimationFrame);art.paper?.('insert');flight.reverse();await flight.finished;}
  d.close();if(source)source.style.opacity=1
@@ -72,7 +72,7 @@ function inspect(art,n,whole=false,source){
  function frame(t){
   if(!d.open)return;if(art.replaying){requestAnimationFrame(frame);return}
   angle+=(target-angle)*.21;
-  const rotation=Math.cos(angle);if(front!==(rotation>=0)){front=rotation>=0;art.paper?.('flip')}c.style.transform='perspective(1000px) rotateY('+Math.asin(Math.sin(angle))+'rad)';
+  const rotation=Math.cos(angle);if(front!==(rotation>=0)){front=rotation>=0;if(!closing)art.paper?.('flip')}c.style.transform='perspective(1000px) rotateY('+Math.asin(Math.sin(angle))+'rad)';
   ctx.clearRect(0,0,c.width,c.height);paintCard(ctx,art,n,0,0,c.width,c.height,t/1000,rotation<0,whole);requestAnimationFrame(frame)
  }frame(performance.now())
 }
@@ -109,7 +109,7 @@ export function albumTab(art,summary){
  requestAnimationFrame(refresh);
  function open(i){
   if(binder.inert){select.value=index;return}
- const prev=[...binder.children],forward=i>index;if(i< -1||i>13)return;if(prev.length&&index!==i)art.paper?.('page');const wasClosed=index===-1||index===13;index=i;nav.firstElementChild.disabled=index===-1;nav.lastElementChild.disabled=index===13;select.value=index;const whole=false,completeSets=sets(book);
+ const prev=[...binder.children],forward=i>index;if(i< -1||i>13||prev.length&&index===i)return;if(prev.length&&index!==i)art.paper?.('page');const wasClosed=index===-1||index===13;index=i;nav.firstElementChild.disabled=index===-1;nav.lastElementChild.disabled=index===13;select.value=index;const whole=false,completeSets=sets(book);
   heading.textContent='진주 카드북   '+book.cards.length+' / 128   ·   그림 '+completeSets.length+' / 11';
   const closed=i===-1||i===13;
  binder.classList.toggle('shut',closed)

@@ -204,14 +204,16 @@ function prism(c,t){
 }
 // Keep the live court separate from gameplay camera and HUD state.
 const liveViews=new WeakMap()
-function liveCourt(c,art,set,time){
- let v=liveViews.get(c)
+const stillCourts=new WeakMap()
+function liveCourt(c,art,set,time,part){
+ let still=stillCourts.get(art);if(!still){still=[];stillCourts.set(art,still)}
+ let v=part<0?liveViews.get(c):still[set]
  if(!v||v.set!==set){
   const canvas=document.createElement('canvas');canvas.width=816;canvas.height=459
   v={set,canvas,g:canvas.getContext('2d'),scene:Object.create(art),start:time,frame:-1}
-  v.scene.portraitGroundExtra=0;liveViews.set(c,v)
+  v.scene.portraitGroundExtra=0;if(part<0)liveViews.set(c,v);else still[set]=v
  }
- const t=time-v.start,frame=Math.floor(t*24)
+ const t=part<0?time-v.start:0,frame=Math.floor(t*24)
  if(frame!==v.frame){
   v.frame=frame
   const g=v.g
@@ -228,8 +230,10 @@ function liveCourt(c,art,set,time){
     g.fillStyle='#fff9';g.fillRect(-4,-.6,6,1.1);g.restore()
    }
   }
+  v.scene.foreground(g,set,816,388,t+3)
  }
- c.drawImage(v.canvas,0,0,816,388,12,36,408,194)
+ const sx=part<0?0:(part%2)*408,sy=part<0?0:Math.floor(part/2)*194
+ c.drawImage(v.canvas,sx,sy,part<0?816:408,part<0?388:194,12,36,408,194)
 }
 export function paintCard(c,art,n,x,y,width,height,time=0,back=false,whole=false){
  const {tier,id,pose,set,part,stage,name,num}=card(n),hero=characters[id],wide=n>=84;
@@ -261,7 +265,7 @@ export function paintCard(c,art,n,x,y,width,height,time=0,back=false,whole=false
  }else if(wide){
   const key=set<5?'cards/court-'+(set+1)+'.webp':'assets/cutins/'+id+'.webp';
   rect(12,36,w-24,h-76,'#243964');
-  if(whole&&set<5&&art.layers?.[set])liveCourt(c,art,set,time)
+  if(set<5&&art.layers?.[set])liveCourt(c,art,set,time,whole?-1:part)
   else img(key,12,36,w-24,h-76,false,whole?-1:part);
   label(name,18,21,19,'#fff8da','left');label(whole?'완성':(part+1)+' / 4',w-18,21,16,'#fff','right');
   label(whole?name+'  ·  완성':num+'   '+['왼쪽 위','오른쪽 위','왼쪽 아래','오른쪽 아래'][part],15,h-21,12,'#fff4d5','left');

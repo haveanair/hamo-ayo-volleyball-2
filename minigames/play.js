@@ -2,7 +2,7 @@ import {webProgress} from '../quests.js?v=quest41';
 import {chainSeeds,chainMultipliers,compareRecords,settleChain,counterHud} from './counter-score.js?v=chain139';
 import {CombatEffects} from '../effects.js?v=quest41';
 import {vibrationPatterns} from '../vibration-patterns.js';
-import {Artwork,courtSurfaces,drawVolleyballCoin,volleyballCoin} from '../art.js?v=quest41';
+import {Artwork,courtSurfaces,drawVolleyballCoin,volleyballCoin} from '../art.js?v=shop142';
 import {masterRewardsUnlocked} from '../progression.js?v=master-rewards';
 import {Sound} from '../audio.js?v=collectible-cues';
 import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../progression.js?v=master-rewards';
@@ -147,7 +147,7 @@ async function loadArt(){
  };
  const [frames,depth,dronePaths]=await Promise.all([
   read('assets/characters/frames.json'),
-  read('assets/parallax/layers.json'),
+  read('assets/parallax/layers.json?v=shop142'),
   read('assets/characters/drone-paths.json')
  ]);
  art.frames=frames;
@@ -450,12 +450,13 @@ function nextRound(now){
   g.counterOpponent=g.chainGame&&g.tossPair?[g.fighters[1],'2P']:counterOpponents[round%counterOpponents.length];
   if(!g.tossPair&&g.counterOpponent[0]===g.fighters[0])g.counterOpponent=['kimsimin','김시민 장군'];
   g.counterEntranceAt=previousRound!==g.round?now+.42:null;
+  g.serveAt=Math.max(g.stageIntroUntil,g.counterEntranceAt===null?now+.28:g.counterEntranceAt+1.1);
   g.counterDefeat=false;
   g.counterReturn=false;
   if(g.chainGame){
    shotCore.practice(40,0,5,g.tossPair?g.pairRallies%2:0,0);
    g.note=(shotCore.get(3,0)<216?'1P':'2P')+' · 점프 중 위 + 공격';
-  }else shotCore.counter_practice(73);
+  }else shotCore.practice(73,0,5,1,0);
  }
  else if(mode===3){
   shotCore.practice(lesson.x,0,3,lesson.feed,lesson.vx);
@@ -737,7 +738,7 @@ function update(now){
   if(practiceDemo)for(const runner of g.runners)runner.human=false;
   updateRunners(now,dt);return;
  }
- if((mode===0||mode===2||mode===3)&&now<g.serveAt)return;
+ if(now<g.serveAt)return;
  if(g.resolved){
   if(mode===4&&g.counterReturn&&!g.counterDefeat){
    g.returnX+=dt*950;
@@ -848,6 +849,10 @@ function update(now){
    if(shotCore.get(0,0)>=57)a&=~2;
    if(shotCore.get(0,1)<=375)b&=~1;
    a|=8192;b|=8192;
+  }
+  if(mode===4&&!g.chainGame){
+   b=!shotCore.get(17,0)&&shotCore.get(4,0)>90?(shotCore.get(2,1)===1?20:4):0;
+   if(!shotCore.get(17,0))a&=3;
   }
   shotCore.step(a,b);
   if(jumpEdge&&shotCore.get(2,0)!==0)g.jumpQueuedUntil=0;
@@ -1069,7 +1074,7 @@ function drawRunners(now){
  const finishLine=g.courseStart+finish;
  drawRaceBackdrop(now,camera);
  const ranking=[...g.runners].sort((a,b)=>(a.rank||Infinity)-(b.rank||Infinity)||b.distance-a.distance);
- c.save();c.strokeStyle='#fff3cdb0';c.setLineDash([24,16]);c.lineDashOffset=camera%40;
+ c.save();c.lineWidth=2;c.lineCap='butt';c.strokeStyle='#fff3cdb0';c.setLineDash([24,16]);c.lineDashOffset=camera%40;
  for(const edge of [raceGround-27,raceGround+24]){
   c.beginPath();c.moveTo(0,edge);c.lineTo(W,edge);c.stroke();
  }
@@ -1168,7 +1173,7 @@ function draw(now){
  else{
   const entrance=mode===4&&g.counterEntranceAt!==null?
    clamp((now-g.counterEntranceAt)/1.1,0,1):1;
-  const visualCore=mode===4&&g.counterReturn&&!g.counterDefeat?{
+  const visualCore=mode===4&&now<g.serveAt?{get:(field,side)=>field===3?-999:field===4?-999:shotCore.get(field,side)}:mode===4&&g.counterReturn&&!g.counterDefeat?{
    get(field,side){
     if(field===3)return g.returnX/W*432;
     if(field===17)return 0;

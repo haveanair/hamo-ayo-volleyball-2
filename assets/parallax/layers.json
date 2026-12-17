@@ -37,7 +37,8 @@
     },
     {
       "far": "assets/parallax/stage-4-far-clean.webp",
-      "middle": "assets/parallax/stage-4-middle-merch.webp",
+      "middle": "assets/parallax/shop142.webp",
+      "spectators": "assets/parallax/fans142.webp",
       "court": "assets/parallax/stage-4-court.webp",
       "foreground": "assets/parallax/stage-4-foreground-merch.webp",
       "foregroundCenter": "assets/parallax/stage-4-foreground-center.webp",

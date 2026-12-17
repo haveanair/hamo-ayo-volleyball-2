@@ -55,12 +55,13 @@ export class Sound {
   }
  }
  async clip(file,volume=.6,harmony=false){
+  const epoch=this.clipEpoch;
   if(!this.effectsEnabled||!this.ctx||this.ctx.state!=='running')return;
   const ctx=this.ctx;
   try{
    if(!this.buffers.has(file))this.buffers.set(file,fetch('assets/audio/'+file+'.wav').then(r=>{if(!r.ok)throw Error(file);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).catch(()=>null));
    const buffer=await this.buffers.get(file);
-   if(!buffer||!this.effectsEnabled)return;
+   if(epoch!==this.clipEpoch||!buffer||!this.effectsEnabled)return;
    const output=ctx.createGain();
    output.gain.value=volume*1.26*this.effectsLevel;
    output.connect(ctx.destination);
@@ -90,7 +91,7 @@ export class Sound {
    }
   }catch{}
  }
- stopVoices(){for(const s of this.active)try{s.stop()}catch{}this.active.clear()}
+ stopVoices(){this.clipEpoch=(this.clipEpoch||0)+1;for(const s of this.active)try{s.stop()}catch{}this.active.clear()}
  phase(phase,id,golden=false){if(!phase)return;const files={1:'se_freeze_thunder_screen_shake',2:'se_cutin_slam_whoosh',3:'se_fire_ignite',4:'se_fire_shot_launch',5:'se_counter_clash',6:'se_big_explosion',7:'se_knockback_bounce',8:'se_knockdown'};if(files[phase])this.clip(files[phase],phase===6?.55:.45);if(phase===2&&['hamo','ayo','nongae','oso','powerduk','kimsimin'].includes(id))this.clip(id==='powerduk'?'vc_powerduk_coin_rush':'vc_'+id+'_super_call',.75,golden)}
  praise(){for(const [delay,freq]of [[0,784],[90,988],[190,1319]])setTimeout(()=>this.tone(freq,.20,.065),delay)}
  playCue(notes){

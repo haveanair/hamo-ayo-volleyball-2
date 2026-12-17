@@ -35,7 +35,7 @@ export class Artwork {
  }
  constructor(){this.images=new Map();this.frames={};this.ready=false;this.dronePoints=new Map();this.layers=[];this.camera={x:0,y:0,time:0,stage:-1};}
  async load(progress=()=>{}){
-  const manifest=await fetch('assets/characters/frames.json?v=20261207-web-r29').then(r=>{if(!r.ok)throw Error('캐릭터 자료 준비 중');return r.json()});this.frames=manifest;this.dronePaths=await fetch('assets/characters/drone-paths.json?v=20261207-web-r29').then(r=>r.json());const depth=await fetch('assets/parallax/layers.json?v=20261208-raised-ridges').then(r=>r.json());this.layers=depth.enabled?depth.stages:[];
+  const manifest=await fetch('assets/characters/frames.json?v=20261207-web-r29').then(r=>{if(!r.ok)throw Error('캐릭터 자료 준비 중');return r.json()});this.frames=manifest;this.dronePaths=await fetch('assets/characters/drone-paths.json?v=20261207-web-r29').then(r=>r.json());const depth=await fetch('assets/parallax/layers.json?v=shop142').then(r=>r.json());this.layers=depth.enabled?depth.stages:[];
   const files=[...new Set([...courtSurfaces.slice(1),...this.layers.flatMap(e=>Object.values(e).filter(v=>typeof v==='string'&&v.startsWith('assets/'))),'assets/brand/title-background.png','assets/brand/stage-medal.webp',volleyballCoin,...[5,6,7].flatMap(rank=>[collectionMedalPath(rank),collectionTrophyPath(rank)]),...Object.keys(badgeAnchors).flatMap(id=>['assets/brand/orb-'+id+'.webp','assets/brand/medal-'+id+'.webp','assets/brand/trophy-'+id+'.webp']),'assets/brand/logo-horizontal.png','assets/brand/title-background-mobile.webp',...['hamo','ayo','nongae','oso','powerduk','powerduk-left','kimsimin'].map(id=>'assets/cutins/'+id+'.webp'),...Object.values(manifest).flatMap(e=>[e,e.run,e.left,e.right,e.blink,e.left?.blink,e.right?.blink].filter(Boolean).map(a=>'assets/characters/'+a.file)),...Array.from({length:5},(_,i)=>`assets/courts/stage-${i+1}.webp`)])];let done=0;
   await Promise.all(files.map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{this.images.set(src,im);progress(++done/files.length);resolve()};im.onerror=()=>reject(Error('그림을 불러오지 못했어요: '+src));im.src=src+'?v=20261207-web-r29'})));this.ready=true;
  }
@@ -130,10 +130,19 @@ export class Artwork {
  const {dw}=this.sceneFrame(w,h);
  const cloudCamera={x:camera.x,y:camera.y+h*.045/.18};
  this.depthLayer(ctx,layers.clouds,w,h,cloudCamera,.18,0,'contrast(1.12) brightness(1.05)',dw*[.26,.42,.33][stage]+time*(stage===1?15:12));
- }if(stage===4){this.fireworks(ctx,w,h,time);this.droneShow(ctx,w,h,time)}if(stage===1&&layers.water)this.namgangWater(ctx,layers,w,h,time,camera);if(stage===3)this.shopMiddle(ctx,layers,w,h,camera);else if(layers.middleWide)this.wideMiddle(ctx,layers,w,h,camera);else this.depthLayer(ctx,layers.middle,w,h,stage===3?{x:camera.x,y:camera.y-h*.018/.48}:camera,.48);if(stage===1&&layers.boat){const boatCamera={x:camera.x*.48-Math.sin(time*.10)*w*.045,y:camera.y*.48-Math.sin(time*1.45)*Math.min(2,h*.003)};this.depthLayer(ctx,layers.boat,w,h,boatCamera,1,0,'none',0,.5834/.6429)}this.groundLayer(ctx,stage,w,h,camera,time);this.lightEffects(ctx,stage,w,h,time,camera);return}
+ }if(stage===4){this.fireworks(ctx,w,h,time);this.droneShow(ctx,w,h,time)}if(stage===1&&layers.water)this.namgangWater(ctx,layers,w,h,time,camera);if(stage===3)this.shopMiddle(ctx,layers,w,h,camera,time);else if(layers.middleWide)this.wideMiddle(ctx,layers,w,h,camera);else this.depthLayer(ctx,layers.middle,w,h,stage===3?{x:camera.x,y:camera.y-h*.018/.48}:camera,.48);if(stage===1&&layers.boat){const boatCamera={x:camera.x*.48-Math.sin(time*.10)*w*.045,y:camera.y*.48-Math.sin(time*1.45)*Math.min(2,h*.003)};this.depthLayer(ctx,layers.boat,w,h,boatCamera,1,0,'none',0,.5834/.6429)}this.groundLayer(ctx,stage,w,h,camera,time);this.lightEffects(ctx,stage,w,h,time,camera);return}
   const im=this.images.get(`assets/courts/stage-${stage+1}.webp`);if(im){const scale=Math.max(w/im.width,h/im.height);ctx.drawImage(im,(w-im.width*scale)/2,(h-im.height*scale)/2,im.width*scale,im.height*scale)}else{ctx.fillStyle='#cce7e4';ctx.fillRect(0,0,w,h)}if(stage===4){if(time%36<13||time%36>27)this.fireworks(ctx,w,h,time);this.droneShow(ctx,w,h,time)}
  }
- shopMiddle(ctx,layers,w,h,camera){const im=this.images.get(layers.middle),f=this.sceneFrame(w,h),y=Math.max(w<h?h*.09:h*.006,h*.012-camera.y*.48),dh=(f.floorTop-y)/.5834,dw=dh*im.width/im.height,x=(w-dw)/2-camera.x*.48;ctx.drawImage(im,x,y,dw,dh);this.shopSignBounds={x:x+642/im.width*dw,y,w:392/im.width*dw,h:192/im.height*dh};this.shopMiddleFrame={x,y,w:dw,h:dh}}
+ shopMiddle(ctx,layers,w,h,camera,time=0){const im=this.images.get(layers.middle),f=this.sceneFrame(w,h),y=Math.max(w<h?h*.09:h*.006,h*.012-camera.y*.48),dh=(f.floorTop-y)/.5834,dw=dh*im.width/im.height,x=(w-dw)/2-camera.x*.48;ctx.drawImage(im,x,y,dw,dh);
+ const sheet=this.images.get(layers.spectators);
+ if(sheet){
+ ctx.save();ctx.translate(x,y);ctx.scale(dw/im.width,dh/im.height);
+ const ownerH=156+1.5*Math.sin(time*2.6),cheer=Math.sin(time*6),fanH=250+4*cheer;
+ ctx.drawImage(sheet,time%4.7>4.54?627:0,0,627,623,423,451-ownerH,166,ownerH);
+ ctx.drawImage(sheet,cheer>0?627:0,627,627,627,838,529-fanH,270,fanH);
+ ctx.restore();
+ }
+ this.shopSignBounds={x:x+642/im.width*dw,y,w:392/im.width*dw,h:192/im.height*dh};this.shopMiddleFrame={x,y,w:dw,h:dh}}
  surface(stage){return this.images.get(courtSurfaces[stage])}
  floorReflection(ctx,stage,w,h,y,dh,camera,time){
   const layer=this.layers[stage],im=this.images.get(layer.middle);if(!im)return;
