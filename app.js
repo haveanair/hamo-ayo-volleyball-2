@@ -559,12 +559,12 @@ function finishMinigameDemo(){
  sound.setPaused(false);sponsors();
 }
 function openMinigames(){
- if(!document.fullscreenElement){location.assign('./minigames/?v=chain136');return;}
+ if(!document.fullscreenElement){location.assign('./minigames/?v=chain137');return;}
  if(minigameFrame)return;
  sound.setPaused(true);
  const frame=document.createElement('iframe');
  frame.title='미니게임';
- frame.src='./minigames/?v=chain136';
+ frame.src='./minigames/?v=chain137';
  frame.allowFullscreen=true;
  frame.allow='autoplay; fullscreen';
  frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#f6f2df';

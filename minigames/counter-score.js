@@ -9,11 +9,11 @@ export function settleChain(g,winner){
  const points=chainAward(g.chain);
  g.board[winner]=(BigInt(g.board[winner])+BigInt(points)).toString();
  g.score=g.tossPair&&BigInt(g.board[1])>BigInt(g.board[0])?g.board[1]:g.board[0];
- return (winner?(g.tossPair?'2P':'컴퓨터'):'1P')+' +'+points+'점';
+ return (winner?(g.tossPair?'2P':g.counterOpponent[1]):'1P')+' +'+points+'점';
 }
 export function counterHud(g,text,w){
  if(g.chainGame){
-  const score='1P  '+g.board[0]+'  :  '+g.board[1]+'  '+(g.tossPair?'2P':'컴퓨터');
+  const score='1P  '+g.board[0]+'  :  '+g.board[1]+'  '+(g.tossPair?'2P':g.counterOpponent[1]+'  '+g.round+(g.endless?'전':' / 5'));
   text(score,w/2,32,Math.min(30,535/score.length),'#ffdf73');
   text(g.chain+'연쇄  /  최고 '+(g.bestChain||0)+'회',w/2,64,18,'#fffadb');
   text((g.resolved?'득점 ':'이번 공 ')+chainAward(g.chain)+'점',w/2,90,20,'#83ffcf');

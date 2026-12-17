@@ -1,5 +1,5 @@
 import {webProgress} from '../quests.js?v=quest41';
-import {chainSeeds,chainMultipliers,compareRecords,settleChain,counterHud} from './counter-score.js?v=quest41';
+import {chainSeeds,chainMultipliers,compareRecords,settleChain,counterHud} from './counter-score.js?v=chain137';
 import {CombatEffects} from '../effects.js?v=quest41';
 import {vibrationPatterns} from '../vibration-patterns.js';
 import {Artwork,courtSurfaces,drawVolleyballCoin,volleyballCoin} from '../art.js?v=quest41';
@@ -12,7 +12,7 @@ const games=[
  ['논개 · 남강 레이스','5인 레이스입니다. 좌우로 앞뒤 이동을 하고 네트를 점프로 넘으세요. 점프 중에 다시 누르면 2단 점프. 내려오는 공을 3번 쳐내면 룰렛이 돌고 공격 버튼으로 멈춥니다. 1P는 A/D 이동·W 점프·Space 공격, 2P는 방향키 이동/점프·Enter 공격. 물 한 개는 스태미너를 10% 회복합니다. 다섯 구간을 이어 달리고 마지막에 골인합니다.'],
  ['오소 · 중앙시장 다이빙','낮게 오는 공을 방향과 공격으로 받아내세요. 단계마다 세 번 받아내면 다음 단계로 넘어가고, 기본은 다섯 단계까지 진행됩니다.'],
  ['파워덕질 · 코인 표적','점프한 뒤 안내된 방향 커맨드로 공을 쳐내면 성공입니다. 공이 지나가며 모은 동전은 보너스 점수가 됩니다.'],
- ['김시민 · 진주성 반격','실수 없이 이어가면 상대가 바뀌어도 콤보가 쌓여요. 상대마다 세 번 반격하면 다음 상대가 등장합니다. 1·2레벨은 이동 없이 점프 후 반격, 3·4레벨은 노란 위치로 이동 후 반격, 5레벨부터는 공 궤적을 보고 이동합니다. 공이 다가올 때 점프한 뒤 초록색 ‘지금 공격!’ 안내를 확인하세요. 키보드는 W로 점프, Space로 공격합니다.']
+ ['김시민 · 진주성 반격','다섯 상대에게 도전하세요. 상대가 바뀌어도 콤보는 이어져요. 상대마다 세 번 반격하면 다음 상대가 등장합니다. 1·2레벨은 이동 없이 점프 후 반격, 3·4레벨은 노란 위치로 이동 후 반격, 5레벨부터는 공 궤적을 보고 이동합니다. 공이 다가올 때 점프한 뒤 초록색 ‘지금 공격!’ 안내를 확인하세요. 키보드는 W로 점프, Space로 공격합니다.']
 ];
 const byId=id=>document.getElementById(id);
 const canvas=byId('court'),c=canvas.getContext('2d'),status=byId('status');
@@ -323,7 +323,7 @@ function select(index){
  byId('game-list').hidden=true;
  byId('game-options').hidden=false;
  byId('setup-title').textContent=games[index][0];
- selection.runners=[actors[index],index===1?'hamo':index===4?'nongae':'ayo'];
+ selection.runners=[actors[index],index===1?'hamo':'ayo'];
  const unlock=byId('character-unlock');
  unlock.hidden=canPick(index);
  unlock.textContent=characterNames[actors[index]]+'로 스토리 5스테이지를 모두 난이도 4 이상으로 클리어하면 캐릭터 선택이 열립니다.';
@@ -340,7 +340,7 @@ function select(index){
 }
 byId('show-help').onclick=()=>byId('help-dialog').showModal();
 byId('show-ranks').onclick=()=>{showRanks();byId('rank-dialog').showModal();};
-const counterOpponents=[['nongae','논개'],['ayo','아요'],['oso','오소'],['powerduk','파워덕질'],['hamo','하모']];
+const counterOpponents=[['ayo','아요'],['nongae','논개'],['oso','오소'],['powerduk','파워덕질'],['hamo','하모']];
 const obstacles=[390,810,1150,1490,1920,2260,2600,3020,3400,3820,4160]
  .map((x,i)=>({x,height:[27,48,36,63,30,53,70,34,58,43,65][i]}));
 const courseCount=5;
@@ -399,15 +399,15 @@ function launch(){
  const now=practiceTime();
  const lives=mode>=3?5:3;
  g={chainGame:chainMode(),tossPair:(mode<=1||mode===4)&&selection.players==='two',hard:selection.difficulty!=='basic',
-  fighters:practiceDemo?[actors[mode],mode===4?'nongae':'ayo']:selection.runners.slice(),
+  fighters:practiceDemo?[actors[mode],'ayo']:selection.runners.slice(),
   endless:selection.difficulty==='endless',limit:courseCount,
-  score:0,combo:0,maxLives:lives,lives,round:0,diveSaves:0,tossSaves:0,drillClears:0,counterSaves:0,last:now,kickoff:now+3,note:''};
+  score:0,combo:0,maxLives:lives,lives,round:0,diveSaves:0,tossSaves:0,drillClears:0,chainWins:0,counterSaves:0,last:now,kickoff:now+3,note:''};
  showSetup(false);held.clear();recentStickDirection=null;status.textContent='';playStageMusic();
  nextRound(g.kickoff);
 }
 function nextRound(now){
  const previousRound=g.round;
- const round=mode===0?Math.floor(g.tossSaves/tossesPerStage):mode===2?Math.floor(g.diveSaves/3):mode===4?g.chainGame?0:Math.floor(g.counterSaves/3):mode===3?Math.floor(g.drillClears/shotLessons.length):g.round;
+ const round=mode===0?Math.floor(g.tossSaves/tossesPerStage):mode===2?Math.floor(g.diveSaves/3):mode===4?g.chainGame?g.chainWins:Math.floor(g.counterSaves/3):mode===3?Math.floor(g.drillClears/shotLessons.length):g.round;
  g.round=round+1;
  g.milestoneHeart=g.endless&&[0,2,3].includes(mode)&&previousRound>0&&
   previousRound%5===0&&g.round===previousRound+1&&g.lives<g.maxLives;
@@ -439,8 +439,8 @@ function nextRound(now){
   g.note='';
  }else if(mode===4){
   g.chain=0;g.board??=['0','0'];g.cpuSkip=-1;
-  g.counterOpponent=g.chainGame?[g.fighters[1],g.tossPair?'2P':'컴퓨터']:counterOpponents[round%counterOpponents.length];
-  if(g.counterOpponent[0]===g.fighters[0])g.counterOpponent=['kimsimin','김시민 장군'];
+  g.counterOpponent=g.chainGame&&g.tossPair?[g.fighters[1],'2P']:counterOpponents[round%counterOpponents.length];
+  if(!g.tossPair&&g.counterOpponent[0]===g.fighters[0])g.counterOpponent=['kimsimin','김시민 장군'];
   g.counterEntranceAt=previousRound!==g.round?now+.42:null;
   g.counterDefeat=false;
   g.counterReturn=false;
@@ -771,7 +771,7 @@ function update(now){
    return;
   }
 
-  if(!g.endless&&(mode===2?g.diveSaves>=g.limit*3:mode===4?!g.chainGame&&g.counterSaves>=g.limit*3:g.drillClears>=g.limit*shotLessons.length))finishGame('훈련 완료');else nextRound(now);
+  if(!g.endless&&(mode===2?g.diveSaves>=g.limit*3:mode===4?(g.chainGame?!g.tossPair&&g.chainWins>=g.limit:g.counterSaves>=g.limit*3):g.drillClears>=g.limit*shotLessons.length))finishGame('훈련 완료');else nextRound(now);
   return;
  }
  const tickInterval=.04;
@@ -905,9 +905,9 @@ function update(now){
     const earned=settleChain(g,winner);
     if(!g.tossPair&&winner===0){
      // Chain scores are already settled. Do not add training points or spend a heart.
-     g.resolved=true;g.resolvedAt=now;tone(930);vibrate('counter');
+     g.chainWins++;g.resolved=true;g.resolvedAt=now;tone(930);vibrate('counter');
     }else resolve(false,now);
-    if(!g.done)g.note=earned+' · '+g.chain+'연쇄';
+    if(!g.done)g.note=(!g.tossPair&&winner===0?g.counterOpponent[1]+' 격파! · ':'')+earned+' · '+g.chain+'연쇄';
     g.next=now+1.5;break;
    }
    continue;
@@ -1263,7 +1263,7 @@ function draw(now){
   if(count===tossesPerStage-1)text('마지막 공 · 파워 잔상볼',W/2,128,19,'#ffb56e');
  }
  if(mode!==1&&!g.chainGame)text(g.score+'점',658,69,20);
- const stage=g.chainGame?(g.tossPair?'2인 협력':'컴퓨터와 도전'):'스테이지 '+g.round+(g.endless?'':' / '+g.limit);
+ const stage=g.chainGame?(g.tossPair?'2인 협력':g.counterOpponent[1]+' · '+g.round+(g.endless?'전':' / 5')):'스테이지 '+g.round+(g.endless?'':' / '+g.limit);
  const stageName=mode===0?tossLevels[Math.min(g.round-1,tossLevels.length-1)].name:
   mode===1?games[1][0]:mode===2?diveLessons[Math.min(g.round-1,4)].name:
   mode===3?g.packet.lesson.name:g.chainGame?'초필살기 연쇄전':['이동 없이 점프 반격','표시 위치로 이동','공 궤적 읽기'][g.packet.counterPhase];
@@ -1432,7 +1432,7 @@ const menuRows=[
  bindArcadeRow('counter-game','종목',()=>chainOpen?[[false,'반격 훈련'],[true,'초필살기 연쇄전']]:[[false,'반격 훈련 · 클리어 시 연쇄전 해금']],()=>selection.chain,chain=>{
   selection.chain=chain;selection.players='one';document.body.dataset.tossPair='false';g=null;
   byId('setup-title').textContent=chain?'진주성 · 초필살기 연쇄전':games[4][0];
-  help.textContent=chain?'기력 MAX! 점프 중 위 + 공격으로 발사, 점프 후 공격으로 반격하세요. 1·2·4·8점으로 커지는 점수는 랠리 승자가 획득! 1인용은 내가 놓칠 때만 하트가 줄어요. 2인용은 하트 5개를 함께 써요.':games[4][1];showRanks();
+  help.textContent=chain?'기력 MAX! 점프 중 위 + 공격으로 발사, 점프 후 공격으로 반격하세요. 1·2·4·8점으로 커지는 점수는 랠리 승자가 획득! 1인용은 상대가 놓치면 격파! 기본·어려움은 5명, 엔들리스는 무한 순환입니다. 내가 놓칠 때만 하트가 줄어요. 2인용은 하트 5개를 함께 써요.':games[4][1];showRanks();
  },()=>mode===4),
  bindArcadeRow('toss-players','플레이 인원',()=>[['one','1인용'],['two','2인용']],
   ()=>selection.players,players=>{selection.players=players;showRanks();g=null;status.textContent='';document.body.dataset.tossPair=String(players==='two');},()=>(mode<=1||chainMode())),
