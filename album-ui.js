@@ -1,4 +1,4 @@
-import {album,tracks,currentGoal,complete,route,sets,card,paintCard,pageSlots,bounds,grades} from './album.js?v=book133';
+import {album,tracks,currentGoal,complete,route,sets,card,paintCard,pageSlots,bounds,grades} from './album.js?v=book134';
 
 const key='hamo-ayo.album.3',all=document.documentElement.hasAttribute('data-all-practice');
 export function readBook(){

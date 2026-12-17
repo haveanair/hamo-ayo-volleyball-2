@@ -202,6 +202,35 @@ function prism(c,t){
  c.drawImage(prismTile,x,y,20,20)}
  c.restore()
 }
+// Keep the live court separate from gameplay camera and HUD state.
+const liveViews=new WeakMap()
+function liveCourt(c,art,set,time){
+ let v=liveViews.get(c)
+ if(!v||v.set!==set){
+  const canvas=document.createElement('canvas');canvas.width=816;canvas.height=459
+  v={set,canvas,g:canvas.getContext('2d'),scene:Object.create(art),start:time,frame:-1}
+  v.scene.portraitGroundExtra=0;liveViews.set(c,v)
+ }
+ const t=time-v.start,frame=Math.floor(t*24)
+ if(frame!==v.frame){
+  v.frame=frame
+  const g=v.g
+  g.clearRect(0,0,816,459)
+  v.scene.backdrop(g,set,816,459,t+(set===4?11:3))
+  if(set<3){
+   const pink=set===1
+   for(let i=0;i<(pink?22:11);i++){
+    const a=t*(.7+i%4*.12)+i*2.4,y=(i*89+t*(21+i%5*4))%415-14
+    const x=(i*149+t*18+Math.sin(a)*31+816)%852-18
+    g.save();g.translate(x,y);g.rotate(a+Math.sin(a));g.scale(1,.32+.68*Math.abs(Math.cos(a)))
+    g.fillStyle=pink?'#ffaccae6':set===0?'#a0c94fd9':'#ffdc76dc'
+    g.beginPath();g.ellipse(0,0,pink?6:5,pink?3.7:2.3,0,0,Math.PI*2);g.fill()
+    g.fillStyle='#fff9';g.fillRect(-4,-.6,6,1.1);g.restore()
+   }
+  }
+ }
+ c.drawImage(v.canvas,0,0,816,388,12,36,408,194)
+}
 export function paintCard(c,art,n,x,y,width,height,time=0,back=false,whole=false){
  const {tier,id,pose,set,part,stage,name,num}=card(n),hero=characters[id],wide=n>=84;
  const w=wide?432:300,h=wide?270:432;
@@ -232,7 +261,8 @@ export function paintCard(c,art,n,x,y,width,height,time=0,back=false,whole=false
  }else if(wide){
   const key=set<5?'cards/court-'+(set+1)+'.webp':'assets/cutins/'+id+'.webp';
   rect(12,36,w-24,h-76,'#243964');
-  img(key,12,36,w-24,h-76,false,whole?-1:part);
+  if(whole&&set<5&&art.layers?.[set])liveCourt(c,art,set,time)
+  else img(key,12,36,w-24,h-76,false,whole?-1:part);
   label(name,18,21,19,'#fff8da','left');label(whole?'완성':(part+1)+' / 4',w-18,21,16,'#fff','right');
   label(whole?name+'  ·  완성':num+'   '+['왼쪽 위','오른쪽 위','왼쪽 아래','오른쪽 아래'][part],15,h-21,12,'#fff4d5','left');
   label(whole?['성문을 여는 첫 서브','꽃비가 내리는 나루터','한 줄 더 주세요!','동전 한 닢의 모험','남강에 피어난 불꽃','진주에서 태어난 파도','코트를 가르는 불씨','고요를 깨는 옥빛','온 장터를 울린 외침','잭팟의 순간','흔들리지 않는 성벽'][set]:lines[n],w-15,h-21,16,'#fff4d5','right');

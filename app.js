@@ -1,4 +1,4 @@
-import {albumTab,readBook,reward,announce,resetBook} from './album-ui.js?v=133';
+import {albumTab,readBook,reward,announce,resetBook} from './album-ui.js?v=134';
 async function cardLoad(ids){
  art.paper=kind=>{
  const ctx=sound.ctx;if(!ctx||!sound.effectsEnabled||!sound.effectsLevel)return;
