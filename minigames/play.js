@@ -901,9 +901,14 @@ function update(now){
     playMatchSound(counterAudio);vibrate('counter');
    }
    if(shotCore.get(21,0)>0||shotCore.get(6,0)===1){
-    const side=shotCore.get(21,0)?shotCore.get(20,0)+1:shotCore.get(5,0)?2:1;
-    const earned=settleChain(g,2-side);
-    resolve(false,now);if(!g.done)g.note=earned+' · '+g.chain+'연쇄';g.next=now+1.5;break;
+    const winner=shotCore.get(21,0)?1-shotCore.get(20,0):(shotCore.get(5,0)?0:1);
+    const earned=settleChain(g,winner);
+    if(!g.tossPair&&winner===0){
+     // Chain scores are already settled. Do not add training points or spend a heart.
+     g.resolved=true;g.resolvedAt=now;tone(930);vibrate('counter');
+    }else resolve(false,now);
+    if(!g.done)g.note=earned+' · '+g.chain+'연쇄';
+    g.next=now+1.5;break;
    }
    continue;
   }
@@ -1427,7 +1432,7 @@ const menuRows=[
  bindArcadeRow('counter-game','종목',()=>chainOpen?[[false,'반격 훈련'],[true,'초필살기 연쇄전']]:[[false,'반격 훈련 · 클리어 시 연쇄전 해금']],()=>selection.chain,chain=>{
   selection.chain=chain;selection.players='one';document.body.dataset.tossPair='false';g=null;
   byId('setup-title').textContent=chain?'진주성 · 초필살기 연쇄전':games[4][0];
-  help.textContent=chain?'기력 MAX! 점프 중 위 + 공격으로 발사, 점프 후 공격으로 반격하세요. 1·2·4·8점으로 커지는 점수는 랠리 승자가 획득! 하트 5개로 최고 연쇄에 도전하세요.':games[4][1];showRanks();
+  help.textContent=chain?'기력 MAX! 점프 중 위 + 공격으로 발사, 점프 후 공격으로 반격하세요. 1·2·4·8점으로 커지는 점수는 랠리 승자가 획득! 1인용은 내가 놓칠 때만 하트가 줄어요. 2인용은 하트 5개를 함께 써요.':games[4][1];showRanks();
  },()=>mode===4),
  bindArcadeRow('toss-players','플레이 인원',()=>[['one','1인용'],['two','2인용']],
   ()=>selection.players,players=>{selection.players=players;showRanks();g=null;status.textContent='';document.body.dataset.tossPair=String(players==='two');},()=>(mode<=1||chainMode())),
