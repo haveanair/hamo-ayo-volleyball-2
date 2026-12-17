@@ -23,7 +23,7 @@ async function cardLoad(ids){
  const stop=()=>{gain.disconnect();src.stop()};
  art.stopPaper=stop;src.onended=()=>{if(art.stopPaper===stop)art.stopPaper=null;src.disconnect();filter.disconnect();gain.disconnect()};src.start()
  };
- await Promise.all([...Array.from({length:5},(_,i)=>{const key='cards/court-'+(i+1)+'.webp';return [key,key+'?v=146']}),...ids.map(n=>[n<72?'sample-'+n:'ur-'+n,'cards/'+n+(n<24?'.png?v=146':'.webp?v=146')]),['assets/brand/card-logo.png','assets/brand/card-logo.png']].map(async ([key,url])=>{if(art.images.has(key))return;let im=new Image;im.src=url;await im.decode();art.images.set(key,im)}))
+ await Promise.all([...Array.from({length:5},(_,i)=>{const key='cards/court-'+(i+1)+'.webp';return [key,key+'?v=147']}),...ids.map(n=>[n<72?'sample-'+n:'ur-'+n,'cards/'+n+(n<24?'.png?v=147':'.webp?v=147')]),['assets/brand/card-logo.png','assets/brand/card-logo.png']].map(async ([key,url])=>{if(art.images.has(key))return;let im=new Image;im.src=url;await im.decode();art.images.set(key,im)}))
 }
 async function openCards(){
  if(screen!=='title')return;show('cardbook');
@@ -55,8 +55,8 @@ import {VictoryEnding} from './ending.js?v=group-facing';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork,trophyFinish,defaultMedalPositions,drawVolleyballCoin,volleyballCoin,collectionMedalPath,collectionTrophyPath} from './art.js?v=stable146';
-import {Sound} from './audio.js?v=stable146';
+import {Artwork,trophyFinish,defaultMedalPositions,drawVolleyballCoin,volleyballCoin,collectionMedalPath,collectionTrophyPath} from './art.js?v=stable147';
+import {Sound} from './audio.js?v=stable147';
 import {CombatEffects} from './effects.js?v=book128';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
 const combat=new CombatEffects();let lastHitter=0;
@@ -569,12 +569,12 @@ function finishMinigameDemo(){
  sound.setPaused(false);sponsors();
 }
 function openMinigames(){
- if(!document.fullscreenElement){location.assign('./minigames/?v=stable146');return;}
+ if(!document.fullscreenElement){location.assign('./minigames/?v=stable147');return;}
  if(minigameFrame)return;
  sound.setPaused(true);
  const frame=document.createElement('iframe');
  frame.title='미니게임';
- frame.src='./minigames/?v=stable146';
+ frame.src='./minigames/?v=stable147';
  frame.allowFullscreen=true;
  frame.allow='autoplay; fullscreen';
  frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#f6f2df';

@@ -35,7 +35,7 @@ export class Artwork {
  }
  constructor(){this.images=new Map();this.frames={};this.ready=false;this.dronePoints=new Map();this.layers=[];this.camera={x:0,y:0,time:0,stage:-1};}
  async load(progress=()=>{}){
-  const manifest=await fetch('assets/characters/frames.json?v=20261207-web-r29').then(r=>{if(!r.ok)throw Error('캐릭터 자료 준비 중');return r.json()});this.frames=manifest;this.dronePaths=await fetch('assets/characters/drone-paths.json?v=20261207-web-r29').then(r=>r.json());const depth=await fetch('assets/parallax/layers.json?v=shop146').then(r=>r.json());this.layers=depth.enabled?depth.stages:[];
+  const manifest=await fetch('assets/characters/frames.json?v=20261207-web-r29').then(r=>{if(!r.ok)throw Error('캐릭터 자료 준비 중');return r.json()});this.frames=manifest;this.dronePaths=await fetch('assets/characters/drone-paths.json?v=20261207-web-r29').then(r=>r.json());const depth=await fetch('assets/parallax/layers.json?v=shop147').then(r=>r.json());this.layers=depth.enabled?depth.stages:[];
   const files=[...new Set([...courtSurfaces.slice(1),...this.layers.flatMap(e=>Object.values(e).filter(v=>typeof v==='string'&&v.startsWith('assets/'))),'assets/brand/title-background.png','assets/brand/stage-medal.webp',volleyballCoin,...[5,6,7].flatMap(rank=>[collectionMedalPath(rank),collectionTrophyPath(rank)]),...Object.keys(badgeAnchors).flatMap(id=>['assets/brand/orb-'+id+'.webp','assets/brand/medal-'+id+'.webp','assets/brand/trophy-'+id+'.webp']),'assets/brand/logo-horizontal.png','assets/brand/title-background-mobile.webp',...['hamo','ayo','nongae','oso','powerduk','powerduk-left','kimsimin'].map(id=>'assets/cutins/'+id+'.webp'),...Object.values(manifest).flatMap(e=>[e,e.run,e.left,e.right,e.blink,e.left?.blink,e.right?.blink].filter(Boolean).map(a=>'assets/characters/'+a.file)),...Array.from({length:5},(_,i)=>`assets/courts/stage-${i+1}.webp`)])];let done=0;
   await Promise.all(files.map(src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{this.images.set(src,im);progress(++done/files.length);resolve()};im.onerror=()=>reject(Error('그림을 불러오지 못했어요: '+src));im.src=src+'?v=20261207-web-r29'})));this.ready=true;
  }
@@ -138,6 +138,7 @@ export class Artwork {
  if(sheet){
  ctx.save();ctx.translate(x,y);ctx.scale(dw/im.width,dh/im.height);
  const rack=this.images.get(layers.rack);if(rack)ctx.drawImage(rack,1090,217,464,309);
+ const pot=this.images.get(layers.pot);if(pot)ctx.drawImage(pot,1366,137,166,99.6);
  const ownerH=156+1.5*Math.sin(time*2.6),cheer=Math.sin(time*6),fanH=250+4*cheer;
  ctx.drawImage(sheet,time%4.7>4.54?627:0,0,627,623,423,451-ownerH,166,ownerH);
  const clap=cheer>0?627:0, fist=Math.sin(time*3.8+.8)>0?627:0;
