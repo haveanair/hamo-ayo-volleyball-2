@@ -9,7 +9,7 @@ box(0,0,300,432,rim,16);box(6,6,288,420,grad(k?['#fff4b3','#ff8b38','#fffad6','#
 c.save()
 if(F)box(6,6,288,420,null,11);else box(15,58,270,202,null,5,ink,5)
 c.clip()
-const pic=art.images.get('assets/courts/stage-'+(stage+1)+'.webp'),h=F?420:202,w=pic.width*h/pic.height
+const pic=art.images.get('cards/court-'+(stage+1)+'.webp'),h=F?420:202,w=pic.width*h/pic.height
 c.drawImage(pic,150-w*(.5+(pose%4-1.5)*.036),F?6:58,w,h)
 if(F)box(0,0,300,432,grad([ink+'eb','#ffd0ee11','#ffa4e633',ink+'fa'],0,0,0,406))
 if(U)prism(c,t);if(k)for(let i=0;i<28;i++){c.beginPath();c.ellipse(150,206,184+i*2,76+i*1.6,-.62,0,6.29);c.strokeStyle=i%7?'#fff9bf44':'#fff9c9ba';c.lineWidth=i%7?.7:2;c.stroke()}
@@ -29,7 +29,8 @@ if(F){box(11,11,278,410,null,8,rim,1.1);for(let x of [14,286])for(let y of [16,4
 else{box(15,258,270,22,ink,4);txt(['공북문','남강','진주중앙시장','파워덕질','진주성'][stage],150,269,13,'white','center')}
 txt(title,150,F?332:307,F?32:24,F?grad(gold,0,315,0,355):ink,'center',F?ink:'#fff9dc',4)
 box(29,F?354:326,242,1.5,rim)
-txt(hero.tag,150,F?373:349,16,fg,'center')
+c.font='16px Jua'
+txt(d.line,150,F?373:349,Math.min(16,16*264/c.measureText(d.line).width),fg,'center')
 if(!F)txt(hero.skill,150,374,15,ink,'center')
 box(22,391,256,1,fg);txt('JINJU   /   VOLLEY  02',22,406,11,fg);txt(num,278,406,12,fg,'right')
 }

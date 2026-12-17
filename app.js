@@ -1,6 +1,24 @@
-import {albumTab,readBook,reward,announce,resetBook} from './album-ui.js?v=132';
+import {albumTab,readBook,reward,announce,resetBook} from './album-ui.js?v=133';
 async function cardLoad(ids){
- await Promise.all([...ids.map(n=>[n<72?'sample-'+n:'ur-'+n,'cards/'+n+(n<24?'.png':'.webp?v=130')]),['assets/brand/card-logo.png','assets/brand/card-logo.png']].map(async ([key,url])=>{if(art.images.has(key))return;let im=new Image;im.src=url;await im.decode();art.images.set(key,im)}))
+ art.paper=kind=>{
+ const ctx=sound.ctx;if(!ctx||!sound.effectsEnabled||!sound.effectsLevel)return;
+ if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+ const start=ctx.currentTime;
+ const strokes={
+ page:[[0,.27,870,3300,.18],[.12,.37,2600,580,.21],[.39,.18,3900,1400,.085],[.68,.08,540,260,.16]],
+ flip:[[0,.081,3500,980,.24],[.052,.083,730,240,.29],[.064,.045,4600,2300,.13]],
+ out:[[0,.055,1300,3700,.13],[.035,.32,880,4600,.19],[.26,.075,1800,530,.16]],
+ insert:[[.08,.38,4100,1050,.17],[.29,.24,2700,630,.16],[.52,.076,790,230,.24],[.525,.042,3200,1200,.14]]
+ };
+ for(const [delay,len,lo,hi,vol] of strokes[kind]){
+ const buf=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*len),ctx.sampleRate),a=buf.getChannelData(0);
+ for(let i=0;i<a.length;i++){const u=i/a.length;a[i]=(Math.random()*2-1)*Math.sin(Math.PI*u)**.65*(.82+.18*Math.sin(53*u+6*Math.sin(19*u)))}
+ const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain(),at=start+delay;
+ src.buffer=buf;filter.type='bandpass';filter.Q.value=.84;filter.frequency.setValueAtTime(lo,at);filter.frequency.exponentialRampToValueAtTime(hi,at+len);
+ gain.gain.value=vol*sound.effectsLevel;src.connect(filter).connect(gain).connect(ctx.destination);src.start(at)
+ }
+ };
+ await Promise.all([...Array.from({length:5},(_,i)=>{const key='cards/court-'+(i+1)+'.webp';return [key,key+'?v=133']}),...ids.map(n=>[n<72?'sample-'+n:'ur-'+n,'cards/'+n+(n<24?'.png?v=133':'.webp?v=133')]),['assets/brand/card-logo.png','assets/brand/card-logo.png']].map(async ([key,url])=>{if(art.images.has(key))return;let im=new Image;im.src=url;await im.decode();art.images.set(key,im)}))
 }
 async function openCards(){
  if(screen!=='title')return;show('cardbook');

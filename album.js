@@ -1,13 +1,143 @@
-import {face} from './foil-preview.js';
+import {face} from './foil-preview.js?v=133';
 import {characters,stages} from './story.js';
 const cast=['hamo','ayo','nongae','oso','powerduk','kimsimin'];
 export const grades=['일반','레어','슈퍼레어','울트라레어','풍경','초필살기'];
 export const bounds=[0,24,48,72,84,104,128];
+const lines=[
+ "공북문까지 내 목소리 들리나?",
+ "첫 점은 내가 찜했다냥!",
+ "바람이 잦아들면 보낼게요.",
+ "공 하나 받으러 어서 오소!",
+ "동전 한 닢에 서브 한 판!",
+ "성문을 열어라. 시합이다!",
+ "물수제비처럼 통통!",
+ "내 발자국 좀 봐. 꽃잎 같지?",
+ "치맛자락에 봄바람이 들었네.",
+ "강바람 타니 발굽도 가볍소!",
+ "점프 버튼을 누른 게 누군가!",
+ "갑옷이 무겁냐고? 잘 보거라!",
+ "앗, 수박인 줄 알았네!",
+ "내 수염이 먼저 알아챘지!",
+ "광주리에 닿기 전에 살렸어요.",
+ "떨어질 뻔한 공, 덤으로 드리소!",
+ "동전보다 빠른 반사 신경!",
+ "장터 길목은 내가 맡겠다!",
+ "한 판 더 하길 잘했지?",
+ "졌다고? 점수판 다시 봐!",
+ "이번엔 제가 한 수 앞섰네요.",
+ "구경꾼이 늘어나니 힘이 나소!",
+ "신기록까지 딱 한 점!",
+ "빈틈 하나가 전세를 바꾼다!",
+ "불꽃 구경은 받고 나서!",
+ "꼬리 끝도 수비 범위라냥!",
+ "유등 하나 흔들리지 않게.",
+ "이쪽 문은 영업 끝났소!",
+ "방어막 충전 완료!",
+ "내 뒤로는 한 공도 못 간다!",
+ "이겼다! 아요야, 발바닥 짝!",
+ "하모야, 오늘은 네가 간식 사!",
+ "저기 성벽 위에서도 손을 흔드네요.",
+ "승리 기념으로 한 판 더 하소!",
+ "축하 팡파르, 최대 음량으로!",
+ "오늘의 공은 모두의 것이다!",
+ "김시민호랑 경주해 볼까?",
+ "물에 비친 나도 꽤 빠른데?",
+ "나루터까지 먼저 가 있을게요.",
+ "숨차도 꽃구경은 해야겠소.",
+ "강변 코스 최고 기록 갱신!",
+ "강을 따라 보폭을 넓혀라!",
+ "시장 골목에 바람길이 있어!",
+ "어묵 냄새 따라온 거 아니야!",
+ "펄럭이는 차양이 길을 알려주네요.",
+ "비키소, 장바구니 날아가겠소!",
+ "냉각 팬보다 시원한 바람!",
+ "깃발을 보아라. 바람이 바뀌었다!",
+ "천장에 머리 닿겠다!",
+ "발밑에 오락기가 다 보인다냥!",
+ "전구 사이로 길이 보여요.",
+ "내가 날 줄은 나도 몰랐소!",
+ "잠깐, 내 전원선은?!",
+ "높이 뜰수록 멀리 보이는 법!",
+ "한 번만 더! 이 밤이 아까워!",
+ "불꽃보다 내 공이 먼저야!",
+ "빛이 꺼져도 공은 보여요.",
+ "몇 번을 쳤는지 세어 보셨소?",
+ "연속 입력 기록 돌파!",
+ "북소리에 맞춰 되받아쳐라!",
+ "아요야, 이번엔 진심이야!",
+ "이 한 점에 내 간식 다 건다!",
+ "잔물결이 멎는 지금이에요.",
+ "마지막 한 점은 덤이 없소!",
+ "남은 기회 하나. 승부다!",
+ "한 점을 지켜야 성을 지킨다!",
+ "다 같이 찍자! 내 옆에 붙어!",
+ "가운데는 내 자리라냥!",
+ "강물에도 꽃이 활짝 피었어요.",
+ "오늘은 온 장터가 우리 편이소!",
+ "오늘 밤은 모두 무료 플레이!",
+ "진주성의 밤을 함께 즐기세!",
+ "달빛이 내 진주에 쏙!",
+ "단풍잎보다 먼저 닿을 거야!",
+ "꽃잎 한 장까지 받아낼게요.",
+ "과일은 살살, 공은 힘껏!",
+ "잭팟! 동전 비가 쏟아진다!",
+ "성 위에 새긴 승리의 불꽃!",
+ "오늘은 달도 같이 걷네.",
+ "저 별은 내 발톱에 걸렸어!",
+ "내 소원도 남강에 띄워요.",
+ "야시장 한 바퀴, 한 입씩 하소!",
+ "별 하나마다 숨겨진 게임 하나!",
+ "첫 햇살과 함께 나아가자!",
+ "동이 틀 무렵",
+ "성문이 활짝 열리고",
+ "먼저 온 하모가",
+ "첫 공을 띄웠다.",
+ "벚꽃 한 잎이",
+ "강물에 내려앉자",
+ "분홍빛 물결이",
+ "나루터까지 번졌다.",
+ "시장이 깨어나고",
+ "고소한 냄새에",
+ "발길을 멈춘 아요는",
+ "결국 한 줄 더 샀다.",
+ "불 꺼진 오락실에",
+ "동전 하나가 구르자",
+ "화면마다 별이 켜지고",
+ "두 번째 판이 시작됐다.",
+ "성벽에 빛이 번지고",
+ "밤하늘을 수놓은 점들이",
+ "두 친구의 얼굴이 되자",
+ "남강도 따라 웃었다.",
+ "발끝의 작은 파도",
+ "진주에 모인 물빛",
+ "하모가 팔을 뻗자",
+ "강물이 하늘로 솟았다!",
+ "꼬리 끝의 불씨",
+ "수염을 스친 열기",
+ "아요가 힘껏 뛰자",
+ "불꽃이 코트를 갈랐다!",
+ "옥빛 고요 속에",
+ "살며시 감은 두 눈",
+ "논개가 눈을 뜨자",
+ "한 줄기 빛이 꽂혔다!",
+ "장터를 울린 발굽",
+ "힘껏 뻗은 두 팔",
+ "오소의 우렁찬 한마디",
+ "이 공도 받아 보소!",
+ "반짝이는 동전 한 닢",
+ "빨갛게 달아오른 버튼",
+ "마지막 레버를 당기자",
+ "황금빛 소나기가 쏟아졌다!",
+ "성문을 울리는 북소리",
+ "굳게 다문 입술",
+ "장군의 호령과 함께",
+ "철벽이 앞으로 밀려왔다!"
+];
 const titles=['첫 서브','힘찬 발돋움','번개 리시브','역전의 순간','완벽한 수비','승리의 환호','남강의 질주','바람을 가르다','공중전','결승 랠리','마지막 1점','축제의 주인공','달빛의 약속','진주의 별'];
 export function card(n){
  const tier=bounds.findIndex(x=>x>n)-1,k=n-bounds[tier],set=Math.floor((n-84)/4);
  const id=cast[n<84?n%6:Math.max(0,set-5)],pose=Math.floor(n/6),actor=characters[id];
- return {tier,id,pose,set,part:k%4,stage:pose<10?pose%5:[0,0,1,2,3,4][n%6],name:tier===3?actor.name+' / '+['남강의 달빛 진주','가을빛 서브','벚꽃 리시브','과일 가게의 랠리','코인 잭팟','진주성의 불꽃','달밤의 산책','별을 잡아라','소원의 유등','야시장의 간식','픽셀 은하수','새벽의 출정'][n-72]:n<84?actor.name+' · '+titles[pose]:(set<5?stages[set].court:actor.skill),num:grades[tier]+'  '+String(k+1).padStart(2,'0')+' / '+(bounds[tier+1]-bounds[tier])};
+ return {line:lines[n],tier,id,pose,set,part:k%4,stage:pose<10?pose%5:[0,0,1,2,3,4][n%6],name:tier===3?actor.name+' / '+['남강의 달빛 진주','가을빛 서브','벚꽃 리시브','과일 가게의 랠리','코인 잭팟','진주성의 불꽃','달밤의 산책','별을 잡아라','소원의 유등','야시장의 간식','픽셀 은하수','새벽의 출정'][n-72]:n<84?actor.name+' · '+titles[pose]:(set<5?stages[set].court:actor.skill),num:grades[tier]+'  '+String(k+1).padStart(2,'0')+' / '+(bounds[tier+1]-bounds[tier])};
 }
 export const tracks=[
  ['진주 한 바퀴',['첫 코트 승리','서로 다른 코트 3곳 승리','다섯 코트 승리','난이도 4 이상으로 3승','난이도 5로 5승']],
@@ -75,7 +205,7 @@ function prism(c,t){
 export function paintCard(c,art,n,x,y,width,height,time=0,back=false,whole=false){
  const {tier,id,pose,set,part,stage,name,num}=card(n),hero=characters[id],wide=n>=84;
  const w=wide?432:300,h=wide?270:432;
- const z=Math.min(width/w,height/h),color=['#995732','#186887','#493394','#602058','#185b59','#8c344d'][tier];
+ const z=Math.min(width/w,height/h),color=tier===5?hero.color:['#995732','#186887','#493394','#602058','#185b59','#8c344d'][tier];
  c.save();c.translate(x+(width-w*z)/2,y+(height-h*z)/2);c.scale(z,z);
  const rect=(x,y,w,h,col,r=0)=>{c.beginPath();if(r)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);c.fillStyle=col;c.fill()};
  const label=(s,x,y,size,col,align='center')=>{c.font=size+'px Jua, sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillStyle=col;c.fillText(s,x,y)};
@@ -88,23 +218,43 @@ export function paintCard(c,art,n,x,y,width,height,time=0,back=false,whole=false
  const grad=c.createLinearGradient(0,0,w,h);
  [color,'#ffebae',color,'#fff7dc',color].forEach((v,i)=>grad.addColorStop(i/4,v));
  rect(0,0,w,h,grad,16);rect(5,5,w-10,h-10,back?'#142e56':color,13);
+ if(!back&&tier===5){
+ const enamel=c.createLinearGradient(0,0,w,h);
+ [hero.ink,hero.color,hero.ink,hero.color,hero.ink].forEach((v,i)=>enamel.addColorStop(i/4,v));
+ rect(5,5,w-10,h-10,enamel,13);
+ rect(12,8,w-24,26,'#08132769',8);rect(12,h-34,w-24,26,'#08132769',8)
+ }
  if(back){
   c.save();c.beginPath();c.roundRect(9,9,w-18,h-18,12);c.clip();
   for(let i=-10;i<20;i++){c.beginPath();c.ellipse(w*.5,h*.52,102+i*4,80+i*3,i*.19,0,Math.PI*2);c.strokeStyle='#8ddced42';c.lineWidth=1.8;c.stroke()}
   img('assets/brand/card-logo.png',w*.12,h*.29,w*.76,h*.42,true);
   label('J I N J U    /    V O L L E Y',w/2,h*.16,15,'#ffe2a4');label('하모 VS 아요   /   배구배틀 2',w/2,h*.85,15,'#fef3c6');c.restore();
  }else if(wide){
-  const key=set<5?'assets/courts/stage-'+(set+1)+'.webp':'assets/cutins/'+id+'.webp';
+  const key=set<5?'cards/court-'+(set+1)+'.webp':'assets/cutins/'+id+'.webp';
   rect(12,36,w-24,h-76,'#243964');
   img(key,12,36,w-24,h-76,false,whole?-1:part);
   label(name,18,21,19,'#fff8da','left');label(whole?'완성':(part+1)+' / 4',w-18,21,16,'#fff','right');
-  label(whole?'진주 컬렉션   /   완성 일러스트':num+'     '+['왼쪽 위','오른쪽 위','왼쪽 아래','오른쪽 아래'][part],w/2,h-21,17,'#fff4d5');
+  label(whole?name+'  ·  완성':num+'   '+['왼쪽 위','오른쪽 위','왼쪽 아래','오른쪽 아래'][part],15,h-21,12,'#fff4d5','left');
+  label(whole?['성문을 여는 첫 서브','꽃비가 내리는 나루터','한 줄 더 주세요!','동전 한 닢의 모험','남강에 피어난 불꽃','진주에서 태어난 파도','코트를 가르는 불씨','고요를 깨는 옥빛','온 장터를 울린 외침','잭팟의 순간','흔들리지 않는 성벽'][set]:lines[n],w-15,h-21,16,'#fff4d5','right');
  }else{
-  if(tier===3&&art.images.has('ur-'+n)){rect(0,0,w,h,grad,16);c.save();c.beginPath();c.roundRect(5,5,w-10,h-10,12);c.clip();img('ur-'+n,5,5,290,422);prism(c,time);rect(5,372,290,55,'#091a42b0');c.save();c.font=hero.name.length>4?'25px Jua':'32px Jua';c.lineJoin='round';c.lineWidth=6;c.strokeStyle='#311850';c.strokeText(hero.name,18,49);c.lineWidth=2;c.strokeStyle='#e99322';c.strokeText(hero.name,18,49);let gold=c.createLinearGradient(0,17,0,54);['#ffca49','#fffad9','#fff','#ffa927','#ffe787'].forEach((v,i)=>gold.addColorStop(i/4,v));c.fillStyle=gold;c.fillText(hero.name,18,49);c.restore();label(name.split('/').pop().trim(),150,391,22,'#fff5bc');label(num,150,414,12,'white');c.restore()}else if(art.images.has('sample-'+n))img('sample-'+n,0,0,300,432);else face(c,art,card(n),hero,titles[pose],time,prism);
+  if(tier===3&&art.images.has('ur-'+n)){rect(0,0,w,h,grad,16);c.save();c.beginPath();c.roundRect(5,5,w-10,h-10,12);c.clip();img('ur-'+n,5,5,290,422);prism(c,time);rect(5,372,290,55,'#091a42b0');c.save();c.font=hero.name.length>=4?'20px Jua':'30px Jua';c.lineJoin='round';c.lineWidth=6;c.strokeStyle='#311850';c.strokeText(hero.name,18,49);c.lineWidth=2;c.strokeStyle='#e99322';c.strokeText(hero.name,18,49);let gold=c.createLinearGradient(0,17,0,54);['#ffca49','#fffad9','#fff','#ffa927','#ffe787'].forEach((v,i)=>gold.addColorStop(i/4,v));c.fillStyle=gold;c.fillText(hero.name,18,49);c.restore();label(name.split('/').pop().trim(),150,391,22,'#fff5bc');label(lines[n],150,413,14,'white');rect(91,347,118,20,'#091a42c0',8);label(num,150,357,12,'white');c.restore()}else if(art.images.has('sample-'+n))img('sample-'+n,0,0,300,432);else face(c,art,card(n),hero,titles[pose],time,prism);
  }
  if(!back&&!art.noMark&&(wide||tier>0)){
   c.save();c.beginPath();c.roundRect(5,5,w-10,h-10,13);c.clip();
-  if(wide){
+  if(tier===5){
+ c.save();c.beginPath();c.rect(12,36,w-24,h-76);c.clip();c.globalCompositeOperation='screen';
+ for(let row=0;row<5;row++)for(let col=0;col<8;col++){
+ const phase=time*2+row*.73+col*.56;
+ c.save();c.translate(34+col*56+(row%2)*28,55+row*48);c.rotate(.4*row+.12*col);
+ c.globalAlpha=.055+.44*Math.max(0,Math.cos(phase))**4;
+ const foil=c.createLinearGradient(-20,-15,20,15);
+ for(let k=0;k<5;k++)foil.addColorStop(k/4,'hsl('+((phase*63+k*62)%360)+',100%,72%)');
+ c.beginPath();c.arc(0,0,20,0,Math.PI*2);c.fillStyle=foil;c.fill();c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke();c.clip();
+ for(let k=0;k<3;k++){c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(11,-4,12,-16);
+ c.moveTo(4,6);c.quadraticCurveTo(16,2,18,-10);c.moveTo(9,11);c.quadraticCurveTo(18,8,21,0);c.stroke();c.rotate(2*Math.PI/3)}
+ c.restore()
+ }c.restore()
+ }else if(wide){
  c.save();c.globalCompositeOperation='screen';
  for(let j=0;j<6;j++)for(let i=0;i<10;i++){
  const X=i*51+(j%2)*25,Y=j*55,phase=time*1.8+i*.64+j*.45;
@@ -123,7 +273,7 @@ export function paintCard(c,art,n,x,y,width,height,time=0,back=false,whole=false
  if(!back&&(wide||tier===3)){
  c.save();c.lineWidth=1.5;c.strokeStyle='#733d17';c.lineJoin='round';
  for(let i=0;i<(wide?4:5);i++){
- let x=(wide?291:111)+16*i,y=wide?20:62;
+ let x=(wide?291:(id==="powerduk"||id==="kimsimin"?128:117))+16*i,y=wide?20:32;
  c.beginPath();for(let j=0;j<10;j++){let a=j*Math.PI/5-Math.PI/2,r=j%2?3.7:8;c.lineTo(x+r*Math.cos(a),y+r*Math.sin(a))}c.closePath();
  const fill=c.createLinearGradient(x,y-8,x,y+8);['#fffaed','#ffea62','#ff9f18'].forEach((v,k)=>fill.addColorStop(k/2,v));c.fillStyle=fill;c.stroke();c.fill()
  }c.restore()}
