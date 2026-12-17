@@ -46,6 +46,11 @@ function inspect(art,n,whole=false,source){
  const d=modal(),c=picture(art,n,whole),ctx=c.getContext('2d');c.className='inspect';
  let angle=0,target=0,drag=null,front=true;if(source)art.paper?.('out');
  d.append(el('h2',card(n).name),c,btn('앞뒤 돌리기',()=>target+=Math.PI),btn('돌아가기',()=>putBack()));
+ if(whole&&n>=104&&source){
+ const controls=el('div');controls.className='skill-actions'
+ const [flip,back]=d.querySelectorAll('button')
+ controls.append(flip,btn('일반 필살기',()=>art.replaySkill(card(n).id,false)),btn('황금 필살기',()=>art.replaySkill(card(n).id,true)),back);d.append(controls)
+ }
  c.onpointerdown=e=>{drag=[e.clientX,target];c.setPointerCapture(e.pointerId)};
  c.onpointermove=e=>{if(drag)target=drag[1]+(e.clientX-drag[0])*.018};
  c.onpointerup=e=>{target=Math.abs(e.clientX-drag[0])<5?target+Math.PI:Math.round(target/Math.PI)*Math.PI;drag=null};
@@ -65,7 +70,7 @@ function inspect(art,n,whole=false,source){
  source.style.opacity=0;flight=c.animate(frames,{fill:'backwards',duration:620,easing:'cubic-bezier(.22,.65,.25,1)'});d.addEventListener('close',()=>source.style.opacity=1)
  }
  function frame(t){
-  if(!d.open)return;
+  if(!d.open)return;if(art.replaying){requestAnimationFrame(frame);return}
   angle+=(target-angle)*.21;
   const rotation=Math.cos(angle);if(front!==(rotation>=0)){front=rotation>=0;art.paper?.('flip')}c.style.transform='perspective(1000px) rotateY('+Math.asin(Math.sin(angle))+'rad)';
   ctx.clearRect(0,0,c.width,c.height);paintCard(ctx,art,n,0,0,c.width,c.height,t/1000,rotation<0,whole);requestAnimationFrame(frame)
