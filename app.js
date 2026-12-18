@@ -56,7 +56,7 @@ import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialog
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
 import {Artwork,trophyFinish,defaultMedalPositions,drawVolleyballCoin,volleyballCoin,collectionMedalPath,collectionTrophyPath} from './art.js?v=fix155';
-import {Sound} from './audio.js?v=fix155';
+import {Sound} from './audio.js?v=arc157';
 import {CombatEffects} from './effects.js?v=book128';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
 const combat=new CombatEffects();let lastHitter=0;
@@ -651,7 +651,7 @@ $('show-sound-test').onclick=()=>{
  }
  const endingTracks=[
   ['기본 엔딩','ending-jinju.wav',heroes.some(id=>endingUnlocked(saved,id)||webQuests().endings.includes(id)||epilogueUnlocked(id))],
-  ['다 같이 진주 한 바퀴','final-journey-major.wav',finalEndingUnlocked(saved)]
+  ['다 같이 진주 한 바퀴','final-journey-arc.wav',finalEndingUnlocked(saved)]
  ];
  for(const [name,file,unlocked] of endingTracks){
   const option=new Option(name+(unlocked?'':' · 클리어로 해금'),file);
