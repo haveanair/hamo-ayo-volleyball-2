@@ -55,7 +55,7 @@ import {VictoryEnding} from './ending.js?v=group-facing';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork,trophyFinish,defaultMedalPositions,drawVolleyballCoin,volleyballCoin,collectionMedalPath,collectionTrophyPath} from './art.js?v=fix155';
+import {Artwork,trophyFinish,defaultMedalPositions,drawVolleyballCoin,volleyballCoin,collectionMedalPath,collectionTrophyPath} from './art.js?v=reward159';
 import {Sound} from './audio.js?v=arc157';
 import {CombatEffects} from './effects.js?v=book128';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
@@ -554,7 +554,7 @@ function showNextDemo(){
  const frame=document.createElement('iframe');
  frame.demoResources={images:art.images,frames:art.frames,layers:art.layers,dronePaths:art.dronePaths,parts:art.foregroundParts,createCore:art.movieCore};
  frame.title='미니게임 데모';frame.tabIndex=-1;
- frame.src='./minigames/?demo='+demoMinigame+'&v=fix155';
+ frame.src='./minigames/?demo='+demoMinigame+'&v=reward159';
  frame.allow='autoplay; fullscreen';
  frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#f6f2df';
  minigameFrame=frame;
@@ -579,12 +579,12 @@ function finishMinigameDemo(){
  sound.setPaused(false);sponsors();
 }
 function openMinigames(){
- if(!document.fullscreenElement){location.assign('./minigames/?v=fix155');return;}
+ if(!document.fullscreenElement){location.assign('./minigames/?v=reward159');return;}
  if(minigameFrame)return;
  sound.setPaused(true);
  const frame=document.createElement('iframe');
  frame.title='미니게임';
- frame.src='./minigames/?v=fix155';
+ frame.src='./minigames/?v=reward159';
  frame.allowFullscreen=true;
  frame.allow='autoplay; fullscreen';
  frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#f6f2df';
@@ -828,7 +828,7 @@ function rewardZoomButton(image){
  button.onclick=()=>{
   const dialog=$('reward-zoom'),large=$('reward-zoom-image');
   $('reward-zoom-title').textContent=image.alt;
-  large.src=image.src;large.classList.add('glint-active');large.alt=image.alt;large.style.filter=image.style.filter;if(large.classList.contains('glint-active'))reflectPreview(large);
+  large.src=image.src;large.classList.toggle('glint-active',image.dataset.rank===undefined||Number(image.dataset.rank)>=4);large.alt=image.alt;large.style.filter=image.style.filter;if(large.classList.contains('glint-active'))reflectPreview(large);
   dialog.showModal();
  };
  return button;
@@ -981,7 +981,7 @@ function showRewardPreview(id,index,rank,rival=false){
   }
   const label=labels[rank]+(kind==='medal'?'메달':' 트로피');
   image.src=gem?(kind==='medal'?collectionMedalPath(rank):collectionTrophyPath(rank)):'assets/brand/'+kind+'-'+subject+'.webp';
-  image.classList.add('glint-active');reflectPreview(image);image.alt=characters[subject].name+' '+label;
+  image.dataset.rank=rank;image.classList.toggle('glint-active',rank>=4);if(rank>=4)reflectPreview(image);image.alt=characters[subject].name+' '+label;
   image.style.filter=trophyFinish[rank]??'none';
   image.parentElement.setAttribute('aria-label',image.alt+' 확대');
   canvas.setAttribute('aria-label',image.alt+' 적용 모습');
@@ -1005,7 +1005,7 @@ function attachStageMedals(canvas,id,side){
   icon.removeAttribute('aria-hidden');
   icon.setAttribute('aria-label',(slot===6?'완주 ':slot?slot+'스테이지 ':'단체 ')+(owner?characters[owner].name+' ':'')+(collectionMedals[rank]||'배지'));
   if(rank>=2){
-   const wrap=document.createElement('span');wrap.className='medal-glint';wrap.style.gridRow=slot+1;wrap.style.setProperty('--lag',(-slot*.14)+'s');wrap.append(icon);row.append(wrap)
+   const wrap=document.createElement('span');wrap.className=rank>=4?'medal-glint':'medal-glint matte';wrap.style.gridRow=slot+1;wrap.style.setProperty('--lag',(-slot*.14)+'s');wrap.append(icon);row.append(wrap)
   }else row.append(icon);
  });
  parent.append(row);

@@ -759,7 +759,7 @@ body[data-screen=selection] #selection .selection-navigation {grid-template-colu
 
 .medal-glint{display:block;position:relative}
 .medal-glint>*{display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important}
-.medal-glint::after{content:"";position:absolute;inset:0;clip-path:circle(44%);background:linear-gradient(110deg,transparent 42%,#ffffece0 50%,transparent 58%) 100% center/300% 100%;animation:medal-reflection 2.2s var(--lag,0s) linear infinite}
+.medal-glint:not(.matte)::after{content:"";position:absolute;inset:0;clip-path:circle(44%);background:linear-gradient(110deg,transparent 42%,#ffffece0 50%,transparent 58%) 100% center/300% 100%;animation:medal-reflection 2.2s var(--lag,0s) linear infinite}
 @keyframes medal-reflection{0%{background-position:100% center}65%,100%{background-position:0 center}}
 @media(orientation:landscape) and (max-height:360px){
  body[data-screen=selection][data-mode=story] #selection #roster{top:65%}
