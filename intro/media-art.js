@@ -1,4 +1,4 @@
-import {Artwork} from '../art.js?v=glass-rupture-opening';
+import {Artwork,courtSurfaces} from '../art.js?v=court177';
 
 const button=document.getElementById('media-art-play');
 const canvas=document.getElementById('media-art-canvas');
@@ -13,8 +13,9 @@ async function prepare(){
   return response.json();
  });
  const [depth,paths]=await Promise.all([json('assets/parallax/layers.json'),json('assets/characters/drone-paths.json')]);
- art.layers=depth.stages;art.dronePaths=paths;
+ art.layers=depth.stages;art.foregroundParts=new Map(depth.foregroundParts);art.dronePaths=paths;
  const files=new Set(Object.values(depth.stages[4]).filter(value=>typeof value==='string'&&value.startsWith('assets/')));
+ files.add(courtSurfaces[4]);
  await Promise.all([...files].map(async file=>{
   const image=new Image();image.src=new URL(file,base).href;
   await image.decode();art.images.set(file,image);
@@ -28,6 +29,7 @@ function draw(now){
  const elapsed=(now-start)/1000;
  const {width,height}=canvas;
  art.backdrop(ctx,4,width,height,12+elapsed);
+ art.court(ctx,width,height);
  art.foreground(ctx,4,width,height,12+elapsed);
  if(elapsed<17)frame=requestAnimationFrame(draw);else stop();
 }
