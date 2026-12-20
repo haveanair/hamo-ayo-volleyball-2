@@ -1392,7 +1392,6 @@ function appendStoryRewards(list){
  shared.append(collectionTitle);
  const medals=document.createElement('div');medals.className='collection-medals';
  for(const rank of [5,6,7]){
-  if(rank>5&&!collectionMedalUnlocked(rank-1))break;
   const item=document.createElement('div'),name=document.createElement('strong');
   name.textContent=collectionMedals[rank]+' · 트로피';
   const trophy=document.createElement('img');trophy.src=collectionTrophyPath(rank);trophy.alt=collectionTrophyName(rank);
