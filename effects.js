@@ -192,6 +192,16 @@ export class CombatEffects{
    this.motif(ctx,s,rightSide?w-x:x,y,Math.min(w,h)*.022,age*5+i);
   }
   ctx.restore();ctx.globalAlpha=visibility;
-  ctx.textAlign=rightSide?'right':'left';ctx.textBaseline='middle';const tx=w*(rightSide?.295:.705),ty=h*.5,font=Math.min(w*.058,h*.105,76),words=characters[this.id].skill.split(' ');if(golden)words.unshift('슈퍼');ctx.font='400 '+Math.max(20,font*.42)+'px Jua,sans-serif';ctx.fillStyle=s.edge;ctx.fillText(characters[this.id].name,tx,ty-font*(words.length*.55+.8));ctx.font='400 '+font+'px Jua,sans-serif';ctx.lineWidth=6;ctx.strokeStyle='#182235';ctx.fillStyle='#fff6d9';for(let i=0;i<words.length;i++){const y=ty+(i-(words.length-1)/2)*font*1.12;ctx.strokeText(words[i],tx,y);ctx.fillText(words[i],tx,y)}ctx.fillStyle=s.main;ctx.fillRect(rightSide?tx-w*.22:tx,ty+font*(words.length*.58+.25),w*.22,Math.max(3,h*.006));ctx.restore()
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+  const tx=w*(rightSide?.245:.755),ty=h*.57,font=Math.min(w*.064,h*.104,76);
+  const words=characters[this.id].skill.split(' '),top=ty-(words.length-1)*font*.56;
+  const caption=(word,y,size,color)=>{
+   ctx.font='400 '+size+'px Jua,sans-serif';ctx.lineWidth=Math.max(2,size*.09);
+   ctx.strokeStyle='#182235';ctx.fillStyle=color;ctx.strokeText(word,tx,y);ctx.fillText(word,tx,y)
+  };
+  caption(characters[this.id].name,top-font*1.74,font*.47,s.edge);
+  if(golden)caption('슈퍼',top-font*.99,font*.78,'#ffde6a');
+  words.forEach((word,i)=>caption(word,top+i*font*1.12,font,'#fff6d9'));
+  ctx.restore()
  }
 }

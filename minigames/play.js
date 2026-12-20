@@ -1,4 +1,5 @@
-import {reward,announce} from '../album-ui.js?v=loot171';
+import {rewardChime} from '../reward-sound.js';
+import {reward,announce} from '../album-ui.js?v=reward173';
 async function miniLoot(event){
  const session=g,draw=reward(event);
  if(!draw.ids.length&&!draw.goal&&!draw.error)return;
@@ -7,11 +8,11 @@ async function miniLoot(event){
  const key=n<84?n<72?'sample-'+n:'ur-'+n:n<104?'cards/court-'+(1+Math.floor((n-84)/4))+'.webp':'assets/cutins/'+['hamo','ayo','nongae','oso','powerduk','kimsimin'][Math.floor((n-104)/4)]+'.webp';
  const img=new Image();img.src=new URL(n<84?'cards/'+n+(n<24?'.png':'.webp'):key,artBase);await img.decode();artCopy.images.set(key,img)
  }));
- if(session===g&&g?.done&&!result.hidden)announce(artCopy,draw)
+ if(session===g&&g?.done&&!result.hidden)announce(artCopy,draw,[],()=>{},()=>rewardChime(audio,effectsLevel))
 }
 import {webProgress} from '../quests.js?v=quest41';
 import {chainSeeds,chainMultipliers,compareRecords,settleChain,counterHud} from './counter-score.js?v=chain139';
-import {CombatEffects} from '../effects.js?v=arc161';
+import {CombatEffects} from '../effects.js?v=reward173';
 import {vibrationPatterns} from '../vibration-patterns.js';
 import {Artwork,courtSurfaces,drawVolleyballCoin,volleyballCoin} from '../art.js?v=release169';
 import {masterRewardsUnlocked} from '../progression.js?v=master-rewards';

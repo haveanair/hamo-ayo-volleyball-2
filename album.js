@@ -159,16 +159,24 @@ export function complete(book,{hero,track,stage,level,superUsed=false,finish=fal
   const pool=[];for(let i=a;i<b;i++)if(!book.cards.includes(i))pool.push(i);
   if(pool.length){const n=pool[Math.floor(rng()*pool.length)];ids.push(n);book.cards.push(n);return true}
  }
- const tier=Math.max(0,Math.min(3,level-2));
- if(finish&&['hamo','ayo'].includes(hero)&&!book.first[hero]){
- const pool=[72,78].map(n=>n+cast.indexOf(hero)).filter(n=>!book.cards.includes(n))
- if(pool.length){let n=pool[Math.floor(rng()*pool.length)];ids.push(n);book.cards.push(n)}
- book.first[hero]=true
+ // Separate full runs by character and mode. Replaying only the final court is not a run.
+ const key='ur5:'+track+':'+hero;
+ let full=false;
+ if((track===0||track===3)&&hero){
+  if(level!==5)book.runs[key]=0;
+  else if(stage===0)book.runs[key]=1;
+  else if(book.runs[key]===stage)book.runs[key]=stage+1;
+  if(book.runs[key]===5){full=true;book.runs[key]=0}
+ }
+ const tier=level===5?(full?3:2):Math.max(0,Math.min(2,level-2));
+ if(finish&&(level!==5||full)&&['hamo','ayo'].includes(hero)&&!book.first[hero]){
+  const pool=[72,78].map(n=>n+cast.indexOf(hero)).filter(n=>!book.cards.includes(n));
+  if(pool.length){const n=pool[Math.floor(rng()*pool.length)];ids.push(n);book.cards.push(n)}
+  book.first[hero]=true
  }
  if(!ids.length){
-  const piece=rng()<44/128;
   const character=()=>pick(bounds[tier],bounds[tier+1]);
-  if(piece){if(!pick(84,128))character()}
+  if(!full&&rng()<44/128){if(!pick(84,128))character()}
   else if(!character())pick(84,128);
  }
  let goal='';

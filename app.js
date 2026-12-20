@@ -1,4 +1,5 @@
-import {albumTab,readBook,reward,announce,resetBook} from './album-ui.js?v=loot171';
+import {rewardChime} from './reward-sound.js';
+import {albumTab,readBook,reward,announce,resetBook} from './album-ui.js?v=reward173';
 let releaseBook=null;
 function stopBookAudio(){art.stopPaper?.();releaseBook?.();releaseBook=null}
 async function cardLoad(ids){
@@ -66,7 +67,7 @@ import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
 import {Artwork,trophyFinish,defaultMedalPositions,drawVolleyballCoin,volleyballCoin,collectionMedalPath,collectionTrophyPath} from './art.js?v=release169';
 import {Sound} from './audio.js?v=release169';
-import {CombatEffects} from './effects.js?v=arc161';
+import {CombatEffects} from './effects.js?v=reward173';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
 const combat=new CombatEffects();let lastHitter=0;
 const $=id=>document.getElementById(id),art=new Artwork(),sound=new Sound(),touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
@@ -609,7 +610,7 @@ function finish(){if(handled)return;handled=true;resultReadyAt=performance.now()
 if(won&&mode!=='local'&&screen!=='demo'){const draw=reward({track:deathRun?3:mode==='story'?0:1,level:matchDifficulty,stage,hero:storyHero,superUsed:core.get(16,0)>0,finish:mode==='story'&&stage===4&&(!deathRun||quest.ending)});
  const resultId=resultReadyAt;const extra=[];pendingPrizes=extra;
  cardLoad(draw.ids.filter(n=>n<84)).catch(err=>console.warn(err)).then(()=>{
-  if(screen==='match'&&handled&&resultReadyAt===resultId){pendingPrizes=null;announce(art,draw,extra,()=>{resultReadyAt=performance.now()+400;if(extra.details)extra.details()})}
+  if(screen==='match'&&handled&&resultReadyAt===resultId){pendingPrizes=null;announce(art,draw,extra,()=>{resultReadyAt=performance.now()+400;if(extra.details)extra.details()},()=>rewardChime(sound.ctx,sound.effectsEnabled?sound.effectsLevel:0))}
  }).catch(err=>console.warn('카드 이미지 로딩 실패',err))}
 const priorRewards=won&&!deathRun&&mode==="story"?storyRewardSnapshot(storyHero,stage):null;const previousBadge=priorRewards?.rank??0;if(won){saved.wins++;if(!deathRun&&mode==='story')recordStoryWin(saved,storyHero,stage,matchDifficulty,matchTarget);storeSave()}if(priorRewards)celebrateStoryRewards(priorRewards,storyHero,stage,quest.notice);else if(quest.notice)questPopup(quest.notice,names()[0]);showStageBadgeAward(stage,previousBadge,won&&mode==='story'?stageBadgeRank(storyHero,stage):0);$('result').classList.toggle('winner',won||mode==='local');$('result').hidden=false;$('result-kicker').textContent=won?'멋진 경기!':'한 번 더 도전!';$('result-title').textContent=mode==='local'?`${characters[names()[core.get(10,0)]].name} 승리!`:won?'승리! 멋진 승부였어요!':'다시 이어 받을 수 있어요!';$('result-score').hidden=deathRun;$('result-score').textContent=score;
  $('result-stats').hidden=classic;
@@ -1154,7 +1155,7 @@ function celebrateStoryRewards(before,id,index,goal){
  }
  const dialog=$('reward-popup');
  if(pendingPrizes){
-  for(const fig of artwork.children)pendingPrizes.push([fig.firstElementChild,fig.lastElementChild.textContent]);
+  for(const fig of artwork.children)pendingPrizes.push([fig.querySelector('.relief-medal img')||fig.firstElementChild,fig.lastElementChild.textContent]);
   artwork.replaceChildren();pendingPrizes.details=()=>{if(items.children.length)dialog.showModal()};return
  }
  dialog.showModal();
@@ -1163,9 +1164,9 @@ function celebrateStoryRewards(before,id,index,goal){
 function stageMedal(index,rank,id=storyHero){
  const medal=document.createElement('span');medal.className='gold-stage-medal';
  medal.dataset.rank=String(rank);medal.textContent=String(index+1);medal.setAttribute('aria-hidden','true');
- if(rank>=2&&art.ready){
-  const icon=document.createElement('img');icon.alt='';icon.src='assets/brand/medal-'+(index===5?id:opponentFor(id,stages[index].opponent))+'.webp';
-  icon.style.filter=trophyFinish[rank];medal.classList.add("relief-medal");medal.replaceChildren(icon);
+ if(rank>=1){
+  const icon=document.createElement('img');icon.alt='';icon.src=rank===1?'assets/brand/stage-medal.webp':'assets/brand/medal-'+(index===5?id:opponentFor(id,stages[index].opponent))+'.webp';
+  icon.style.filter=trophyFinish[rank]||'none';medal.classList.add("relief-medal");medal.replaceChildren(icon);
  }
  return medal;
 }
@@ -1343,7 +1344,7 @@ function appendStoryRewards(list){
   for(const [i,mark] of marks.entries()){
    if(i>saved.routes[id]&&mark==='미획득')continue;
    if(mark==='미획득'||mark==='참가'){
-    row.append(rewardStatus((i+1)+'스테이지'+(mark==='미획득'?'':' '+mark+' 배지'),mark!=='미획득'));
+    if(mark==='참가')row.append(stageMedal(i,1,id));row.append(rewardStatus((i+1)+'스테이지'+(mark==='미획득'?'':' '+mark+' 배지'),mark!=='미획득'));
     continue;
    }
    const badge=document.createElement('button');
