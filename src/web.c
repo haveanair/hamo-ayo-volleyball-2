@@ -5,6 +5,7 @@ void init(int mode, int level, int score) {
     chain_drill=0;
     game_init(&g, (GameMode)(mode & 3), level, score);
     g.deathmatch = (mode & 4) != 0;
+    g.retry_narrow = (mode & 8) != 0;
     g.health[0] = g.health[1] = 100;
 }
 void set_style(int id){g.cpu_style=(id>=0&&id<=5)?id:0;}

@@ -1,5 +1,5 @@
 import {rewardChime} from '../reward-sound.js';
-import {reward,announce} from '../album-ui.js?v=cards176';
+import {reward,announce} from '../album-ui.js?v=run180';
 async function miniLoot(event){
  const session=g,draw=reward(event);
  if(!draw.ids.length&&!draw.goal&&!draw.error)return;
@@ -10,14 +10,14 @@ async function miniLoot(event){
  }));
  if(session===g&&g?.done&&!result.hidden)announce(artCopy,draw,[],()=>{},()=>rewardChime(audio,effectsLevel))
 }
-import {webProgress} from '../quests.js?v=quest41';
+import {webProgress} from '../quests.js?v=run180';
 import {chainSeeds,chainMultipliers,compareRecords,settleChain,counterHud} from './counter-score.js?v=chain139';
 import {CombatEffects} from '../effects.js?v=cards176';
 import {vibrationPatterns} from '../vibration-patterns.js';
 import {Artwork,courtSurfaces,drawVolleyballCoin,volleyballCoin} from '../art.js?v=bounce179';
-import {masterRewardsUnlocked} from '../progression.js?v=master-rewards';
+import {masterRewardsUnlocked} from '../progression.js?v=run180';
 import {Sound} from '../audio.js?v=stable168';
-import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../progression.js?v=master-rewards';
+import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../progression.js?v=run180';
 
 const games=[
  ['하모와 아요 · 연속 토스','좌우로 움직여 공 아래에 서세요. 몸에 닿으면 자동으로 토스하고 득점합니다. 1인용에서는 하모를 조작하고 아요는 자동으로 받아요. 각 스테이지에서 토스 5회 성공이 목표이며, 다섯 번째는 파워 잔상볼입니다. 놓치면 기회 하나를 잃습니다.'],
@@ -1622,7 +1622,7 @@ loadArt().then(()=>{
 }).catch(error=>{status.textContent='본편 그래픽을 불러오지 못했습니다. '+error.message;});
 let visibleDemoTime=0, lastDemoFrame=null;
 document.addEventListener('visibilitychange',()=>{lastDemoFrame=null});
-import {classic,engine} from '../controls.js?v=release169';
+import {classic,engine} from '../controls.js?v=run180';
 import {setupInput,padReader,rumble} from '../input24.js?v=169';
 const poll=padReader();
 setupInput(()=>!practiceDemo&&g&&!g.done&&setup.hidden&&pausedAt===null);

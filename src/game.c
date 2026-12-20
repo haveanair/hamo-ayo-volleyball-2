@@ -188,7 +188,7 @@ void game_init(Game* game, GameMode mode, uint8_t cpu_level, uint8_t match_win_s
     game->rally_state = RALLY_GAME_START;
     game->point_winner = 0;
     game->mode = (uint8_t)mode;
-    game->cpu_style = 0;
+    game->cpu_style = 0; game->retry_narrow = 0;
     game->cpu_level = clamp_level(cpu_level);
     game->match_win_score = match_win_score ? match_win_score : MATCH_WIN_SCORE;
     game->state_ticks = 0;
@@ -612,7 +612,7 @@ static void move_player(Game* game, Player* player, PlayerInput input)
 static uint8_t player_ball_overlap(const Game* game, const Player* player, const Ball* ball)
 {
     const int reach = player->computer && game->mode != GAME_MODE_CPU_DEMO
-        ? PLAYER_HALF_LENGTH - (game->cpu_level == 1u ? 7 : game->cpu_level == 2u ? 5 : 3)
+        ? PLAYER_HALF_LENGTH - (game->retry_narrow ? 5 : 0) - (game->cpu_level == 1u ? 7 : game->cpu_level == 2u ? 5 : 3)
         : PLAYER_HALF_LENGTH;
     if(!player->computer && player->state == PLAYER_DIVING &&
        (ball->x - player->x)*player->diving_direction > reach &&

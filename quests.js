@@ -12,12 +12,12 @@ export function goalText(book,i){
  const q=book.steps[i];
  return q.step===5?'칭호 획득 · '+tracks[i][2]:tracks[i][1][q.step]+'   '+q.value+' / '+target(i,q.step);
 }
-export function progress(book,{track,stage,level,hero,superUsed,endless=false,clear=true}){
+export function progress(book,{track,stage,level,hero,runEnding,superUsed,endless=false,clear=true}){
  const q=book.steps[track],s=q.step;
  let ending=false,notice='';
  if(track===3&&hero){
-  if(stage===0||book.runs[hero]===stage)book.runs[hero]=stage+1;
-  if(book.runs[hero]===5){book.runs[hero]=0;ending=true;if(!book.endings.includes(hero))book.endings.push(hero)}
+  ending=runEnding===true;
+  if(ending&&!book.endings.includes(hero))book.endings.push(hero)
  }
  if(s<5){
   const unique=s===1||s===2&&(track===0||track===2);

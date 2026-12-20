@@ -153,7 +153,7 @@ export function currentGoal(book,i){
  const q=book.quests[i],target=[1,3,i===0||i===2?5:1,3,i===2?1:5][q.step];
  return target?tracks[i][1][q.step]+'   '+q.value+' / '+target:'모든 의뢰 완료';
 }
-export function complete(book,{hero,track,stage,level,superUsed=false,finish=false,endless=false},rng=Math.random){
+export function complete(book,{hero,track,stage,level,runFull,superUsed=false,finish=false,endless=false},rng=Math.random){
  const ids=[],q=book.quests[track],step=q.step;
  function pick(a,b){
   const pool=[];for(let i=a;i<b;i++)if(!book.cards.includes(i))pool.push(i);
@@ -161,8 +161,8 @@ export function complete(book,{hero,track,stage,level,superUsed=false,finish=fal
  }
  // Separate full runs by character and mode. Replaying only the final court is not a run.
  const key='ur'+level+':'+track+':'+hero;
- let full=false;
- if((track===0||track===3)&&hero){
+ let full=runFull===true;
+ if(runFull===undefined&&(track===0||track===3)&&hero){
   for(const other of [1,2,3,4,5])if(other!==level)book.runs['ur'+other+':'+track+':'+hero]=0;
   
   if(stage===0)book.runs[key]=1;

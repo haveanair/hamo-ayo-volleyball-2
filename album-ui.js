@@ -1,4 +1,4 @@
-import {album,tracks,currentGoal,complete,route,sets,card,paintCard,pageSlots,bounds,grades} from './album.js?v=cards176';
+import {album,tracks,currentGoal,complete,route,sets,card,paintCard,pageSlots,bounds,grades} from './album.js?v=run180';
 
 const key='hamo-ayo.album.3',all=document.documentElement.hasAttribute('data-all-practice');
 export function readBook(){
@@ -230,7 +230,7 @@ export function albumTab(art,summary,demo=false){
  }
  select.add(new Option("앞표지",-1));for(let i=0;i<13;i++)select.add(new Option((2*i+1)+' - '+(2*i+2)+'쪽',i));
  select.add(new Option("뒷표지",13));select.onchange=()=>open(+select.value);nav.append(btn('이전',()=>open(index-1)),select,btn('다음',()=>open(index+1)));
- page.append(heading,el('p','일반 경기 1·2 일반, 3 레어, 4·5 슈퍼레어. 조각은 3 이상에서만 등장해요. 같은 캐릭터와 난이도로 1~5스테이지 완주 시 1 조각, 2 레어, 3 슈퍼레어, 4·5 UR. 중복 없이 최대 한 장!'),info,nav,binder);open(demo?6:-1);
+ page.append(heading,el('p','일반 경기 1·2 일반, 3 레어, 4·5 슈퍼레어. 조각은 3 이상에서만 등장해요. 5점 경기와 이를 포함한 완주는 보상 제외. 회차 최저 난이도별 완주 보상 1 조각, 2 레어, 3 슈퍼레어, 4·5 UR. 중복 없이 최대 한 장!'),info,nav,binder);open(demo?6:-1);
  if(demo){heading.textContent='진주 카드북';nav.replaceChildren(el('strong','울트라레어 · 13 – 14쪽'));binder.style.pointerEvents='none';for(const b of binder.querySelectorAll('button'))b.tabIndex=-1}
  return page
 }

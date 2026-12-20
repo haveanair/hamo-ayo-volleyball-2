@@ -22,29 +22,38 @@ export function normalizeSave(raw={}){
  const previousHard=(raw.miniBasic|0)&FULL_STORY;
  const miniHard=((raw.miniHard|0)|(raw.minigameUnlockVersion===2?0:previousHard))&FULL_STORY;
  const miniBasic=previousHard|miniHard|Object.values(deathmatchRoutes).reduce((total,mask)=>total|mask,0);
- return {basicEndingSeen:raw.basicEndingSeen===true,cleared:Math.max(cleared,...Object.values(routes)),wins:Math.max(0,raw.wins|0),routes,endingStages,hardRoutes,deathmatchRoutes,masterRoutes,miniBasic,miniHard,minigameUnlockVersion:2};
+ const finishes=Object.fromEntries(heroes.map(id=>[id,raw.finishes?.[id]??(masterRoutes[id]===31?5:hardRoutes[id]===31?4:deathmatchRoutes[id]===31?3:0)]));
+ return {finishes,runs:{...raw.runs},basicEndingSeen:raw.basicEndingSeen===true,cleared:Math.max(cleared,...Object.values(routes)),wins:Math.max(0,raw.wins|0),routes,endingStages,hardRoutes,deathmatchRoutes,masterRoutes,miniBasic,miniHard,minigameUnlockVersion:2};
 }
 export const minigameHosts=['hamo','nongae','oso','powerduk','kimsimin'];
 export const minigameCharacterSelectUnlocked=(save,index)=>save.hardRoutes[minigameHosts[index]]===FULL_STORY;
-export const deathmatchUnlocked=save=>heroes.filter(id=>save.deathmatchRoutes[id]===FULL_STORY).length>=2;
-export const masterRewardsUnlocked=(save,id)=>save.masterRoutes[id]===FULL_STORY;
+export const deathmatchUnlocked=save=>heroes.filter(id=>save.finishes[id]>=3).length>=2;
+export const masterRewardsUnlocked=(save,id)=>save.finishes[id]>=5;
 export const masterTitleUnlocked=save=>heroes.every(id=>masterRewardsUnlocked(save,id));
 export const storySpeed=difficulty=>difficulty===5?2:difficulty===4?1.5:1;
-export const endingUnlocked=(save,id)=>save.endingStages[id]===FULL_STORY;
-export function storyResumeStage(save,id){
- const latest=Math.min(save.routes[id],4);
- for(let stage=0;stage<latest;stage++){
-  if((save.endingStages[id]&(1<<stage))===0)return stage;
+export const endingUnlocked=(save,id)=>save.finishes[id]>=3||save.endingStages[id]===FULL_STORY;
+export function storyResumeStage(save,id,death=false){return save.runs[(death?'d':'s')+id]?.next??0}
+export function assessWin(save,id,stage,difficulty,target,story,death){
+ const key=(death?'d':'s')+id,prev=story&&stage>0?save.runs[key]:null;
+ const sequential=story&&(stage===0||prev?.next===stage);
+ const level=Math.min(difficulty,prev?.level??difficulty),score=death?null:Math.min(target,prev?.score??target);
+ const paid=death||target>=10,eligible=death||score>=10;
+ const full=sequential&&stage===4&&eligible;
+ if(story){
+  if(sequential&&stage<4)save.runs[key]={next:stage+1,level,score};
+  else if(stage===4)delete save.runs[key]
  }
- return latest;
+ return {level,score,paid,full,ending:full&&level>=3,draw:paid&&(!story||stage!==4||full)}
 }
 export const finalEndingUnlocked=save=>heroes.every(id=>endingUnlocked(save,id));
 export const endingStageCount=(save,id)=>Array.from({length:5},(_,i)=>i).filter(i=>save.endingStages[id]&(1<<i)).length;
-export function recordStoryWin(save,id,stage,difficulty,target){
+export function recordStoryWin(save,id,stage,difficulty,target,run=assessWin(save,id,stage,difficulty,target,true,false)){
+ if(!run.paid)return;
+ if(run.full)save.finishes[id]=Math.max(save.finishes[id],run.level);
  const bit=1<<stage;
  save.routes[id]=Math.max(save.routes[id],stage+1);
  save.cleared=Math.max(save.cleared,stage+1);
- if(difficulty>=3&&target>=10)save.endingStages[id]|=bit;
+ if(run.ending)save.endingStages[id]=FULL_STORY;
  if(difficulty>=3){save.miniBasic|=bit;save.deathmatchRoutes[id]|=bit;}
  if(difficulty>=4){save.miniHard|=bit;save.hardRoutes[id]|=bit;}
  if(difficulty>=5)save.masterRoutes[id]|=bit;
@@ -60,7 +69,7 @@ export function achieved(save,challenge){
 // Slot 0 is the best team medal, 1..5 are the actual rivals, 6 is the finisher.
 export function medalColumn(save,id,stages){
  const best=(hero,i)=>save.masterRoutes[hero]&(1<<i)?4:save.hardRoutes[hero]&(1<<i)?3:save.deathmatchRoutes[hero]&(1<<i)?2:0;
- const complete=hero=>Math.min(...stages.map((_,i)=>best(hero,i)));
+ const complete=hero=>save.finishes[hero]>=3?save.finishes[hero]-1:0;
  const team=Math.min(...heroes.map(complete)),own=complete(id);
  return [{id:null,rank:team>=2?team+3:0},...stages.map((s,i)=>({id:opponentFor(id,s.opponent),rank:best(id,i)})),{id,rank:own>=2?own:0}];
 }

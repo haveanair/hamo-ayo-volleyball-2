@@ -1,5 +1,5 @@
 import {rewardChime} from './reward-sound.js';
-import {albumTab,readBook,reward,announce,resetBook} from './album-ui.js?v=cards176';
+import {albumTab,readBook,reward,announce,resetBook} from './album-ui.js?v=run180';
 let releaseBook=null;
 function stopBookAudio(){art.stopPaper?.();releaseBook?.();releaseBook=null}
 async function cardLoad(ids){
@@ -55,12 +55,12 @@ async function openCards(demo=false){
   }
  }catch(e){d.replaceChildren(close,full,' 그림을 불러오지 못했습니다. 다시 열어 주세요.');console.error(e)}
 }
-import {tracks,goalText,webProgress,webQuests} from './quests.js?v=book128';
+import {tracks,goalText,webProgress,webQuests} from './quests.js?v=run180';
 let deathRun=false;
 import {vibrationPatterns} from './vibration-patterns.js?v=glass-heavy';
 const finalPreview=location.hostname==='127.0.0.1'&&location.port==='8777'&&new URLSearchParams(location.search).get('preview')==='final';
 const endingPreview = new URLSearchParams(location.search).get('preview') === 'endings';
-import {medalColumn,heroes,challenges,normalizeSave,available,opponentFor,achieved,recordStoryWin,endingUnlocked,finalEndingUnlocked,endingStageCount,storySpeed,storyResumeStage,minigameHosts,minigameCharacterSelectUnlocked,deathmatchUnlocked,masterRewardsUnlocked,masterTitleUnlocked} from './progression.js?v=cards176';
+import {assessWin,medalColumn,heroes,challenges,normalizeSave,available,opponentFor,achieved,recordStoryWin,endingUnlocked,finalEndingUnlocked,endingStageCount,storySpeed,storyResumeStage,minigameHosts,minigameCharacterSelectUnlocked,deathmatchUnlocked,masterRewardsUnlocked,masterTitleUnlocked} from './progression.js?v=run180';
 import {VictoryEnding} from './ending.js?v=arc161';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
@@ -250,7 +250,7 @@ const rouletteSetting=$('roulette-setting');
 try{rouletteSetting.checked=localStorage.getItem('hamo-ayo.roulette')!=='off'}catch{}
 rouletteSetting.onchange=()=>{try{localStorage.setItem('hamo-ayo.roulette',rouletteSetting.checked?'on':'off')}catch{}};
 let roulette;
-const retryRewards=['난이도 한 단계 완화','2점 먼저 시작','필살기 게이지 MAX','1분 이동 가속 1.5배','5점 먼저 시작'];
+const retryRewards=['상대 리시브 판정 축소','2점 먼저 시작','필살기 게이지 MAX','1분 이동 가속 1.5배','5점 먼저 시작'];
 function resetRoulette(){
  roulette={enabled:deathRun||rouletteSetting.checked,tick:0,next:24,item:null,
   gold:[false,false],counts:[0,0],snackDirection:1,roll:null,effects:[new Map(),new Map()],active:[null,null],iceBrokenAt:[-Infinity,-Infinity],notice:null};
@@ -437,7 +437,7 @@ function drawRoulette(c,w,h,ids){
 const recentTouchDirection=[null,null];
 let counterBannerTimer;
 let story=null,storyIndex=0,storyAt=0,storyDone=null,storyOpponent='ayo',autoStory=false,titleAt=0,demoAt=0,demoStage=0,demoGold=false,demoPhase='play',demoElapsed=0,dialogueBlip=0;
-import {classic,engine} from './controls.js?v=release169';
+import {classic,engine} from './controls.js?v=run180';
 document.documentElement.classList.add('release169');
 import {setupInput,padReader,rumble} from './input24.js?v=169';
 const poll=padReader(),padHeld=[0,0],padTap=[0,0];
@@ -518,15 +518,15 @@ function sponsors(index=0){sound.stopVoices();sponsorIndex=index;sponsorAt=perfo
 function advanceSponsor(){if(sponsorIndex===0)sponsors(1);else home()}
 let titleVisit=0;
 function home(){pendingPrizes=null;const visit=++titleVisit;deathRun=false;document.body.dataset.death='false';syncStoryRewards();armTitle(null);sound.stopVoices();show('title');$('title-deathmatch').hidden=!deathmatchUnlocked(saved);$('title-ending').hidden=!heroes.some(id=>endingUnlocked(saved,id)||webQuests().endings.includes(id)||epilogueUnlocked(id));titleAt=performance.now();if(endingPreview)showEndingGallery();const logo=$('title-logo-wrap');logo.classList.remove('hero-impact');void logo.offsetWidth;logo.classList.add('hero-impact');for(const delay of [510,690])setTimeout(()=>{if(visit===titleVisit&&screen==='title'&&!minigameFrame&&!document.hidden&&!document.querySelector('dialog[open]')){sound.tone(75,.22,.075);buzz(10)}},delay);sound.playTitle(masterTitleUnlocked(saved)&&rewardOptions.title);$('title-start').focus({preventScroll:true})}
-function openSelection(){if(mode==='story')stage=deathRun?(webQuests().runs[storyHero]||0):storyResumeStage(saved,storyHero);sound.stopVoices();show('selection');side=0;updateSelection()}
-function setMode(next){mode=next;if(mode==='story')stage=deathRun?(webQuests().runs[storyHero]||0):storyResumeStage(saved,storyHero);side=0;document.body.dataset.mode=mode;updateSelection();fit()}
+function openSelection(){if(mode==='story')stage=storyResumeStage(saved,storyHero,deathRun);sound.stopVoices();show('selection');side=0;updateSelection()}
+function setMode(next){mode=next;if(mode==='story')stage=storyResumeStage(saved,storyHero,deathRun);side=0;document.body.dataset.mode=mode;updateSelection();fit()}
 const captionHome=document.createComment("roster-caption");
 const caption=$('roster-caption').parentElement;caption.before(captionHome);
 function updateSelection(){
  if(mode==='story')$('story-route').prepend(caption);else captionHome.after(caption);
  document.body.dataset.death=String(deathRun);if(mode!=='story')for(let i=0;i<2;i++)if(!available(saved,chosen[i]))chosen[i]=i?'ayo':'hamo';sound.playMusic(mode==='story'?stage:Number($('court-select').value));document.body.dataset.mode=mode;const death=deathRun;$('win-score').parentElement.hidden=death;rouletteSetting.parentElement.hidden=death;document.querySelectorAll('#modes button').forEach(b=>{const active=b.dataset.mode===mode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});$('story-route').hidden=mode!=='story';$('free-options').hidden=mode==='story';$('level-label').hidden=mode==='local';$('select-side').hidden=mode==='story';$('select-side').textContent=side?'← 1P 캐릭터 선택':mode==='cpu'?'상대 캐릭터 선택 →':'2P 캐릭터 선택 →';$('opponent-chip').textContent=mode==='local'?'2P':'컴퓨터';$('start').textContent=mode==='story'?(deathRun?'데스매치 시작 →':'이야기 시작 →'):mode==='local'?'둘이서 경기 시작 →':death?'데스매치 시작 →':'컴퓨터 대전 시작 →';$('roster-caption').textContent=mode==='story'?characters[storyHero].name+'와 진주를 한 바퀴!':side?'상대 캐릭터를 골라 주세요':'1P 캐릭터를 골라 주세요';$('selection-status').textContent=mode==='story'?'스테이지를 선택하세요':characters[chosen[side]].name+' 선택됨';$('mode-note').textContent=deathRun?'데스매치 · 진주 한 바퀴를 1~5 순서로 완주하면 엔딩이 열려요.':mode==='story'?'기본 엔딩은 난이도 3 이상 · 승리 점수 10점 이상으로 다섯 코트에서 승리하면 열려요.':mode==='local'?'PC는 키보드 하나로, 휴대폰은 가로 화면 양쪽 패드로 함께 즐겨요.':'원하는 캐릭터·코트·난이도를 골라 한 판!';
  const ids=names();ids.forEach((id,i)=>attachStageMedals($('portrait'+(i+1)),id,i));$('selected1').textContent=characters[ids[0]].name;$('selected2').textContent=characters[ids[1]].name;$('tag1').textContent=characters[ids[0]].tag;$('tag2').textContent=characters[ids[1]].tag;art.portrait($('portrait1'),ids[0]);art.portrait($('portrait2'),ids[1],0,0,-1);
- const roster=$('roster');roster.replaceChildren();Object.entries(characters).forEach(([id,data],i)=>{const b=document.createElement('button');b.className='character-card'+(id===ids[0]?' active':'')+(id===ids[1]?' opponent':'');b.dataset.character=id;b.setAttribute('aria-label',data.name+' 선택');b.setAttribute('aria-pressed',String(id===ids[side]));const locked=!available(saved,id,mode==='story');b.classList.toggle('locked',locked);b.setAttribute('aria-disabled',String(locked));if(locked)b.setAttribute('aria-label',data.name+' 잠김 · 스토리 '+heroes.indexOf(id)+'스테이지 클리어로 해금');const canvas=document.createElement('canvas');canvas.width=200;canvas.height=200;const label=document.createElement('b');label.textContent=(locked?'🔒 ':'')+data.name;b.append(canvas,label);if(ids.includes(id)){const tag=document.createElement('small');tag.textContent=id===ids[0]?'1P':mode==='local'?'2P':'컴퓨터';b.append(tag)}art.icon(canvas,id);b.onclick=()=>{sound.unlock();sound.tone(580,.045);buzz();cursor=i;if(locked){$('selection-status').textContent=data.name+' 해금 조건: 스토리 '+heroes.indexOf(id)+'스테이지 승리';sound.tone(220,.08);return}if(mode==='story'){storyHero=id;stage=deathRun?(webQuests().runs[id]||0):storyResumeStage(saved,id)}else chosen[side]=id;updateSelection();roster.children[i]?.focus({preventScroll:true})};roster.append(b)});
+ const roster=$('roster');roster.replaceChildren();Object.entries(characters).forEach(([id,data],i)=>{const b=document.createElement('button');b.className='character-card'+(id===ids[0]?' active':'')+(id===ids[1]?' opponent':'');b.dataset.character=id;b.setAttribute('aria-label',data.name+' 선택');b.setAttribute('aria-pressed',String(id===ids[side]));const locked=!available(saved,id,mode==='story');b.classList.toggle('locked',locked);b.setAttribute('aria-disabled',String(locked));if(locked)b.setAttribute('aria-label',data.name+' 잠김 · 스토리 '+heroes.indexOf(id)+'스테이지 클리어로 해금');const canvas=document.createElement('canvas');canvas.width=200;canvas.height=200;const label=document.createElement('b');label.textContent=(locked?'🔒 ':'')+data.name;b.append(canvas,label);if(ids.includes(id)){const tag=document.createElement('small');tag.textContent=id===ids[0]?'1P':mode==='local'?'2P':'컴퓨터';b.append(tag)}art.icon(canvas,id);b.onclick=()=>{sound.unlock();sound.tone(580,.045);buzz();cursor=i;if(locked){$('selection-status').textContent=data.name+' 해금 조건: 스토리 '+heroes.indexOf(id)+'스테이지 승리';sound.tone(220,.08);return}if(mode==='story'){storyHero=id;stage=storyResumeStage(saved,id,deathRun)}else chosen[side]=id;updateSelection();roster.children[i]?.focus({preventScroll:true})};roster.append(b)});
  const map=$('stage-map');map.replaceChildren();stages.forEach((s,i)=>{const b=document.createElement('button');b.className='stage-stop'+(stage===i?' active':'');b.disabled=!deathRun&&i>saved.routes[storyHero];const num=document.createElement('b');num.textContent=i<saved.routes[storyHero]?'✓':String(i+1);const text=document.createElement('span');text.textContent=characters[opponentFor(storyHero,s.opponent)].name;const small=document.createElement('small');small.textContent=s.court;text.append(small);b.append(num,text);b.onclick=()=>{stage=i;updateSelection();sound.tone(640,.06);buzz()};map.append(b)});
 }
 let warmSequence=0;
@@ -593,9 +593,9 @@ function startMatch(retryReward=-1){
  trophyStartedAt=performance.now()/1000;
  show('match');
  const selectedDifficulty=mode==='local'?3:Number($('level').value);
- matchDifficulty=retryReward===0?Math.max(1,selectedDifficulty-1):selectedDifficulty;
+ matchDifficulty=selectedDifficulty;
  matchTarget=Number($('win-score').value);
- core.init((deathRun?4:0)|(mode==='local'?1:0),Math.min(3,matchDifficulty),matchTarget);
+ core.init((retryReward===0?8:0)|(deathRun?4:0)|(mode==='local'?1:0),Math.min(3,matchDifficulty),matchTarget);
  if(!classic&&mode!=='local')core.set_style(heroes.indexOf(names()[1]));
  resetRoulette();
  if(retryReward===1)core.step(16384,0);
@@ -606,13 +606,13 @@ function startMatch(retryReward=-1){
 syncStoryRewards();handled=false;resetPose();acc=0;last=performance.now();lastPhase=0;combat.reset();wireStrike();lastHitter=0;voiceScore='';trail.length=0;powerTrailOwner=null;setNames();$('message').textContent='';$('stage-label').textContent=(mode==='story'?`${stage+1} / 5 · `:mode==='local'?'2인 대전 · ':deathRun?'데스매치 · ':'컴퓨터 대전 · ')+stages[stage].court;sound.playMusic(stage);$('court').focus({preventScroll:true});fit()}
 function start(){sound.unlock();sound.tone(790,.1);if(mode==='story')intro(stage,startMatch);else{stage=Number($('court-select').value);const ids=names();const lines=deathRun?deathmatchEncounter(...ids,stage):varyEncounter(versusEncounter(...ids),...ids,mode+stage);beginText(lines,ids[1],startMatch)}}
 let resultReadyAt=0;
-function finish(){if(handled)return;handled=true;resultReadyAt=performance.now()+650;sound.stopVoices();clearInput();const won=core.get(10,0)===0;const score=deathRun?'':`${scoreLabel(0)} : ${scoreLabel(1)}`;const quest=won&&mode!=='local'?webProgress({track:deathRun?3:mode==='story'?0:1,level:matchDifficulty,stage,hero:mode==='story'?storyHero:null,superUsed:core.get(16,0)>0}):{};
-if(won&&mode!=='local'&&screen!=='demo'){const draw=reward({track:deathRun?3:mode==='story'?0:1,level:matchDifficulty,stage,hero:storyHero,superUsed:core.get(16,0)>0,finish:mode==='story'&&stage===4&&(!deathRun||quest.ending)});
+function finish(){if(handled)return;handled=true;resultReadyAt=performance.now()+650;sound.stopVoices();clearInput();const won=core.get(10,0)===0;const score=deathRun?'':`${scoreLabel(0)} : ${scoreLabel(1)}`;const run=won?assessWin(saved,storyHero,stage,matchDifficulty,matchTarget,mode==='story',deathRun):{};const quest=won&&run.draw&&mode!=='local'?webProgress({track:deathRun?3:mode==='story'?0:1,level:run.level,runFull:run.full,runEnding:run.ending,stage,hero:mode==='story'?storyHero:null,superUsed:core.get(16,0)>0}):{};
+if(won&&run.draw&&mode!=='local'&&screen!=='demo'){const draw=reward({track:deathRun?3:mode==='story'?0:1,level:run.level,runFull:run.full,runEnding:run.ending,stage,hero:storyHero,superUsed:core.get(16,0)>0,finish:mode==='story'&&stage===4&&(!deathRun||quest.ending)});
  const resultId=resultReadyAt;const extra=[];pendingPrizes=extra;
  cardLoad(draw.ids.filter(n=>n<84)).catch(err=>console.warn(err)).then(()=>{
   if(screen==='match'&&handled&&resultReadyAt===resultId){pendingPrizes=null;announce(art,draw,extra,()=>{resultReadyAt=performance.now()+400;if(extra.details)extra.details()},()=>rewardChime(sound.ctx,sound.effectsEnabled?sound.effectsLevel:0))}
  }).catch(err=>console.warn('카드 이미지 로딩 실패',err))}
-const priorRewards=won&&!deathRun&&mode==="story"?storyRewardSnapshot(storyHero,stage):null;const previousBadge=priorRewards?.rank??0;if(won){saved.wins++;if(!deathRun&&mode==='story')recordStoryWin(saved,storyHero,stage,matchDifficulty,matchTarget);storeSave()}if(priorRewards)celebrateStoryRewards(priorRewards,storyHero,stage,quest.notice);else if(quest.notice)questPopup(quest.notice,names()[0]);showStageBadgeAward(stage,previousBadge,won&&mode==='story'?stageBadgeRank(storyHero,stage):0);$('result').classList.toggle('winner',won||mode==='local');$('result').hidden=false;$('result-kicker').textContent=won?'멋진 경기!':'한 번 더 도전!';$('result-title').textContent=mode==='local'?`${characters[names()[core.get(10,0)]].name} 승리!`:won?'승리! 멋진 승부였어요!':'다시 이어 받을 수 있어요!';$('result-score').hidden=deathRun;$('result-score').textContent=score;
+const priorRewards=won&&run.paid&&!deathRun&&mode==="story"?storyRewardSnapshot(storyHero,stage):null;const previousBadge=priorRewards?.rank??0;if(won){if(run.paid)saved.wins++;if(!deathRun&&mode==='story')recordStoryWin(saved,storyHero,stage,matchDifficulty,matchTarget,run);storeSave()}if(priorRewards)celebrateStoryRewards(priorRewards,storyHero,stage,quest.notice);else if(quest.notice)questPopup(quest.notice,names()[0]);showStageBadgeAward(stage,previousBadge,won&&run.paid&&!deathRun&&mode==='story'?stageBadgeRank(storyHero,stage):0);$('result').classList.toggle('winner',won||mode==='local');$('result').hidden=false;$('result-kicker').textContent=won?'멋진 경기!':'한 번 더 도전!';$('result-title').textContent=mode==='local'?`${characters[names()[core.get(10,0)]].name} 승리!`:won?'승리! 멋진 승부였어요!':'다시 이어 받을 수 있어요!';$('result-score').hidden=deathRun;$('result-score').textContent=score;
  $('result-stats').hidden=classic;
  $('result-stats').textContent='최장 랠리 '+bestRally+'회  ·  최대 반격 '+bestCounter+'연쇄';
  if(!classic){
@@ -624,7 +624,7 @@ const priorRewards=won&&!deathRun&&mode==="story"?storyRewardSnapshot(storyHero,
    $('result-stats').textContent+=' · 최고 '+high[0]+'회 / '+high[1]+'연쇄';
   }catch{}
  }
- const retryPool=matchDifficulty===1?[1,2,3]:[0,1,2,3];if(matchTarget>5)retryPool.push(4);let retryReward=-1;const showRetry=!won&&mode!=='local'&&!deathRun&&roulette?.enabled;$('result-copy').textContent=mode==='story'?(won?stage===4?((deathRun?quest.ending:matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero))?'진주 한 바퀴를 완주했어요!':deathRun?'첫 코트부터 순서대로 도전하면 엔딩을 볼 수 있어요.':'잘했어요! 난이도 3 이상, 10점 이상으로 '+endingStageCount(saved,storyHero)+'/5 코트를 이겼어요. 다음에는 엔딩을 노려 보세요!'):'다음 만남이 기다리고 있어요.':'놓친 공보다, 다음에 받을 공을 생각해요!'):'함께한 한 판, 고마워요!';$('result-next').textContent=mode==='story'&&won?(stage===4?((deathRun?quest.ending:matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero))?'함께한 이야기 →':'타이틀로 →'):'다음 만남으로 →'):'다시 한 판 →';if(showRetry){
+ const retryPool=[0,1,2,3];if(matchTarget>5)retryPool.push(4);let retryReward=-1;const showRetry=!won&&mode!=='local'&&!deathRun&&roulette?.enabled;$('result-copy').textContent=mode==='story'?(won?stage===4?((deathRun?quest.ending:run.ending)?'진주 한 바퀴를 완주했어요!':deathRun?'난이도 3 이상으로 다섯 코트를 순서대로 이기면 엔딩을 볼 수 있어요.':'난이도 3 이상, 10점 이상으로 다섯 코트를 순서대로 이겨 보세요!'):'다음 만남이 기다리고 있어요.':'놓친 공보다, 다음에 받을 공을 생각해요!'):'함께한 한 판, 고마워요!';$('result-next').textContent=mode==='story'&&won?(stage===4?((deathRun?quest.ending:run.ending)?'함께한 이야기 →':'타이틀로 →'):'다음 만남으로 →'):'다시 한 판 →';if(!deathRun&&matchTarget===5)$('result-copy').textContent='5점 경기는 보상이 없으며 이번 회차의 완주 보상도 제외됩니다.';if(showRetry){
  const label=$('result-copy'),button=$('result-next');
  button.disabled=true;
  const started=performance.now();let stopped=null,lastAudioSlot=-1;
@@ -645,7 +645,7 @@ const priorRewards=won&&!deathRun&&mode==="story"?storyRewardSnapshot(storyHero,
  }
  requestAnimationFrame(spinRetry);
 }
-$('result-next').onclick=()=>{if(pendingPrizes||performance.now()<resultReadyAt||screen!=='match'||!handled)return;if(retryReward>=0){if(mode==='story')intro(stage,()=>startMatch(retryReward));else startMatch(retryReward);return}if(mode==='story'&&won){const done=()=>{if(stage===4){if((deathRun?quest.ending:matchDifficulty>=3&&matchTarget>=10&&endingUnlocked(saved,storyHero)))ending();else home()}else{stage++;intro(stage,startMatch)}};if(deathRun){done();return}beginText(varyEncounter(storyHero==='hamo'?victories[stage]:[[names()[1],characters[storyHero].name+'의 공은 끝까지 방심할 수 없었어. 함께한 승부를 기억할게.','happy'],[storyHero,['첫 번째 문을 넘었어. 이제 남강에서 기다릴 다음 친구를 만나자!','물빛에 오늘의 약속을 남겼어. 다음은 중앙시장으로!','장바구니보다 추억이 더 무거워졌네. 다음 코트에서도 잘 부탁해!','마지막 기록은 진주성에서 완성하자. 불빛을 따라 출발!','마지막 공까지 이어 받았어. 함께한 친구들에게 인사하러 가자!'][stage],'happy']],...names(),'post'+stage),names()[1],done)}else if(mode==='story')intro(stage,startMatch);else startMatch()};sound.tone(won?880:350,.26,.03);buzz('point')}
+$('result-next').onclick=()=>{if(pendingPrizes||performance.now()<resultReadyAt||screen!=='match'||!handled)return;if(retryReward>=0){if(mode==='story')intro(stage,()=>startMatch(retryReward));else startMatch(retryReward);return}if(mode==='story'&&won){const done=()=>{if(stage===4){if((deathRun?quest.ending:run.ending))ending();else home()}else{stage++;intro(stage,startMatch)}};if(deathRun){done();return}beginText(varyEncounter(storyHero==='hamo'?victories[stage]:[[names()[1],characters[storyHero].name+'의 공은 끝까지 방심할 수 없었어. 함께한 승부를 기억할게.','happy'],[storyHero,['첫 번째 문을 넘었어. 이제 남강에서 기다릴 다음 친구를 만나자!','물빛에 오늘의 약속을 남겼어. 다음은 중앙시장으로!','장바구니보다 추억이 더 무거워졌네. 다음 코트에서도 잘 부탁해!','마지막 기록은 진주성에서 완성하자. 불빛을 따라 출발!','마지막 공까지 이어 받았어. 함께한 친구들에게 인사하러 가자!'][stage],'happy']],...names(),'post'+stage),names()[1],done)}else if(mode==='story')intro(stage,startMatch);else startMatch()};sound.tone(won?880:350,.26,.03);buzz('point')}
 function ending(hero=storyHero){replayHero=hero;show('ending');endingPlayer.start(performance.now(),hero)}
 
 let demoImpactShown=false,finishReplay=null;
@@ -1010,7 +1010,7 @@ function stageBadgeRank(id,index){
 const collectionTrophyName=rank=>collectionMedals[rank].replace(/ ?메달$/,' 트로피');
 const collectionMedals={2:'동색 메달',3:'은색 메달',4:'황금 메달',5:'옥메달',6:'사파이어 메달',7:'다이아몬드 메달'};
 function collectionMedalUnlocked(rank){
- return heroes.every(id=>stages.every((_,index)=>stageBadgeRank(id,index)>=rank-3));
+ return heroes.every(id=>saved.finishes[id]>=rank-2);
 }
 function reflectPreview(image){
  if(image.dataset.reflecting)return;
@@ -1323,7 +1323,7 @@ function appendStoryRewards(list){
  const panel=document.createElement('li');
  const title=document.createElement('h3');title.textContent='스토리 도전 보상';panel.append(title);
  const detail=document.createElement('p');
- detail.textContent='난이도 3·4·5에서 이기면 상대의 동·은·금 메달을 얻습니다. 내 메달은 다섯 코트의 최고 기록 중 가장 낮은 등급으로 받습니다. 난이도 3 이상 완주는 후일담과 일러스트 저장, 난이도 5 완주는 우승 리본과 황금 필살기 연출을 엽니다.';
+ detail.textContent='난이도 3·4·5에서 이기면 상대의 동·은·금 메달을 얻습니다. 내 메달은 한 회차에서 이긴 다섯 코트 중 가장 낮은 등급으로 받습니다. 난이도 3 이상 완주는 후일담과 일러스트 저장, 난이도 5 완주는 우승 리본과 황금 필살기 연출을 엽니다.';
  panel.append(detail);
  const completed=heroes.filter(id=>masterRewardsUnlocked(saved,id)).length;
  const progress=document.createElement('p');progress.className='reward-overview';
@@ -1396,7 +1396,7 @@ function appendStoryRewards(list){
   name.textContent=collectionMedals[rank]+' · 트로피';
   const trophy=document.createElement('img');trophy.src=collectionTrophyPath(rank);trophy.alt=collectionTrophyName(rank);
   const pair=document.createElement('div');pair.className='collection-reward-pair';pair.append(rewardZoomButton(collectionMedalImage(rank)),rewardZoomButton(trophy));requestAnimationFrame(()=>{if(trophy.closest('dialog')?.open){trophy.classList.add('glint-active');reflectPreview(trophy)}});
-  const count=heroes.filter(id=>stages.every((_,i)=>stageBadgeRank(id,i)>=rank-3)).length;
+  const count=heroes.filter(id=>saved.finishes[id]>=rank-2).length;
   const preview=document.createElement('button');preview.type='button';preview.textContent='미리보기';
   preview.onclick=()=>showRewardPreview('hamo',0,rank);
   item.append(pair,name,document.createTextNode(collectionCondition(rank)),document.createTextNode('완주 '+count+' / '+heroes.length+'명'),rewardStatus('',count===heroes.length),preview);
@@ -1525,7 +1525,7 @@ function editMedalPosition(id){
  render();dialog.showModal();
 }
 function epilogueUnlocked(id){
- return saved.deathmatchRoutes[id]===31;
+ return saved.finishes[id]>=3;
 }
 function showEndingGallery(){
  const list=$('ending-choices');list.replaceChildren();
