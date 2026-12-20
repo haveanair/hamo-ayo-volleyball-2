@@ -1,3 +1,4 @@
+import {classic} from './controls.js?v=release169';
 import {superStyles} from './effects.js?v=mastery-seal';
 export const courtSurfaces=[null,...[2,3,4,5].map(n=>'assets/parallax/paving-'+n+'.webp')];
 export const volleyballCoin='assets/brand/volleyball-coin.webp';
@@ -350,6 +351,29 @@ const layers=this.layers[stage],im=this.images.get(layers.court),frame=this.scen
   g.putImageData(image,0,0);this.volleyball=c;return c;
  }
  ballRadius(w,h){return 2*Math.min(w*.022,h*.035)}
+ trackImpact(core,time){
+  if(classic)return;
+  const x=core.get(3,0),y=core.get(4,0),prev=this.motion;
+  if(core.get(17,0)){this.motion=null;this.surfaceAt=-Infinity;return}
+  const dx=prev?x-prev.x:0,dy=prev?y-prev.y:0;
+  const hits=core.get(14,0)+core.get(14,1);
+  this.motion={x,y,dx,dy,hits};
+  if(!prev||hits!==prev.hits||Math.abs(dx)>42||Math.abs(dy)>42){this.surfaceAt=-Infinity;return}
+  const net=Math.abs(prev.x-216)<25&&prev.y>176;
+  const wall=dx*prev.dx<0&&(net||prev.x<20+Math.abs(prev.dx)+2||prev.x>430-Math.abs(prev.dx));
+  const flat=(prev.y<252&&y===252)||(dy*prev.dy<0&&(net||prev.y<=Math.abs(prev.dy)+1));
+  if(!wall&&!flat)return;
+  this.surfaceAt=time;
+  this.surfaceStrength=(wall?-1:1)*Math.min(.48,.10+Math.abs(wall?prev.dx:prev.dy)*.014);
+ }
+ strikeBall(ctx,age,strength,x,y,...args){
+  if(classic||!(age>=0&&age<.26))return this.ball(ctx,x,y,...args);
+  const wave=age<.055?1:age<.145?.74*Math.cos((age-.055)*Math.PI/.09)+.26:
+   -.48*(1+Math.cos(Math.PI*(age-.145)/.115))/2;
+  const scale=strength<0?1/(1-strength*wave):1+strength*wave;
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,1/scale);ctx.translate(-x,-y);
+  this.ball(ctx,x,y,...args);ctx.restore();
+ }
  ball(ctx,x,y,r,angle=0,power=false,tint='#eaa155',golden=false){
   ctx.save();ctx.translate(x,y);if(power){const glow=ctx.createRadialGradient(0,0,r*.4,0,0,r*2.5);glow.addColorStop(0,tint+'aa');glow.addColorStop(1,tint+'00');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,r*2.5,0,Math.PI*2);ctx.fill()}
   ctx.save();ctx.rotate(angle);const skin=this.ballCharacter&&this.images.get('assets/brand/orb-'+this.ballCharacter+'.webp');ctx.drawImage(skin||this.volleyballTexture(),-r,-r,r*2,r*2);ctx.restore();if(power){ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();ctx.globalCompositeOperation='color';if(golden){
@@ -420,7 +444,7 @@ const layers=this.layers[stage],im=this.images.get(layers.court),frame=this.scen
   const from=segment===0?points[0]:points[1+(segment-1)%4],to=points[1+segment%4];
   return [from[0]+(to[0]-from[0])*part,from[1]+(to[1]-from[1])*part];
  }
- superRicochet(core,tick,w=432,h=304){
+ superRicochet(core,tick,w=432,h=304,impact=null){
   const owner=core.get(19,0);
   const reflect=(position,min,max)=>{
    const span=max-min,offset=((position-min)%(2*span)+2*span)%(2*span);
@@ -431,7 +455,7 @@ const layers=this.layers[stage],im=this.images.get(layers.court),frame=this.scen
   const unitY=this.worldY(1,w,h)-this.worldY(0,w,h),originY=this.worldY(0,w,h);
   const floor=this.worldY(274,w,h)-radius;
   const x=Math.max(radius,Math.min(w-radius,core.get(26,0)*w/432));
-  const y=Math.max(radius,Math.min(floor,this.worldY(core.get(28,0),w,h)));
+  const y=!classic&&core.get(28,0)>=244?floor:Math.max(radius,Math.min(floor,this.worldY(core.get(28,0),w,h)));
   const key=[core.get(21,0),owner,x,y,w,h].join('/');
   if(this.bounceKey!==key){
    this.bounceKey=key;
@@ -441,6 +465,17 @@ const layers=this.layers[stage],im=this.images.get(layers.court),frame=this.scen
    const [across,high]=routes[this.bounceIndex];
    this.bounceVX=(owner?1:-1)*(w-2*radius)*across/112.5;
    this.bounceVY=-(floor-radius)*high/112.5;
+  }
+  if(impact){
+   // Time since crossing the last mirror plane, including skipped render frames.
+   const since=(start,v,span)=>{
+    const offset=v>0?start-radius:span-(start-radius);
+    const speed=Math.abs(v),distance=offset+speed*tick;
+    return distance<span?Infinity:distance%span/speed;
+   };
+   const side=since(x,this.bounceVX,w-2*radius),vertical=since(y,this.bounceVY,floor-radius);
+   impact.age=Math.min(side,vertical)/62.5;
+   impact.axis=side<vertical?-1:1;
   }
   return [reflect(x+this.bounceVX*tick,radius,w-radius)*432/w,
           (reflect(y+this.bounceVY*tick,radius,floor)-originY)/unitY];
@@ -562,7 +597,7 @@ const layers=this.layers[stage],im=this.images.get(layers.court),frame=this.scen
    }
   }else{
    const pressure=breakthrough&&impact>=0?1+.11*stress+.025*stress*Math.sin(age*2.8):1;
-   this.ball(ctx,atX,atY,size*pressure,(breakthrough?age:Math.min(age,13))*.26,true,tint,breakthrough);
+   this.strikeBall(ctx,impact/impactFramesPerSecond,breakthrough?.68:.53,atX,atY,size*pressure,(breakthrough?age:Math.min(age,13))*.26,true,tint,breakthrough);
   }
   ctx.restore();
  }
@@ -620,7 +655,7 @@ const layers=this.layers[stage],im=this.images.get(layers.court),frame=this.scen
    ctx.beginPath();ctx.ellipse(bx,by+(up?1:-1)*h*a*.36,h*(.06+a*.27),h*(.023+a*.04),0,0,Math.PI*2);ctx.stroke();
   }
  }
- ctx.globalAlpha=1;this.ball(ctx,bx,by,h*.069,time*9,true,st.main,true);ctx.restore()
+ ctx.globalAlpha=1;this.strikeBall(ctx,up?time-fx.skyAt:phase===3?time-fx.phaseAt-.23:-1,.68,bx,by,h*.069,time*9,true,st.main,true);ctx.restore()
  }
  tornNet(ctx,w,h,age,dir){
  const {frontTop:a,backTop:b,frontBottom:f,backBottom:g,frontMeshBottom:d,backMeshBottom:e}=this.netGeometry(w,h);
@@ -678,12 +713,12 @@ for(let side=0;side<ids.length;side++){if(side===1){if(effects?.tear)this.tornNe
 
   }
 if(ids.length<2){if(effects?.tear)this.tornNet(ctx,w,h,time-effects.tear.born,effects.tear.dir);else this.net(ctx,w,h)}let ballX=core.get(3,0),ballY=core.get(4,0);
-  let reboundTrail=[];if(phase<6)this.bounceKey=null;
+  const reboundHit={};let reboundTrail=[];if(phase<6)this.bounceKey=null;
   if(phase===6||phase===7){
    [ballX,ballY]=this.superRicochet(core,0,w,h);
   }else if(phase===8){
    const beat=(45-core.get(18,0)+Math.min(1,core.interpolation?.()??0))*2.5;
-   [ballX,ballY]=this.superRicochet(core,beat,w,h);
+   [ballX,ballY]=this.superRicochet(core,beat,w,h,reboundHit);
    for(let i=8;i>=1;i--)if(beat-i*.85>=0)reboundTrail.push([...this.superRicochet(core,beat-i*.85,w,h),i]);
 
   }
@@ -717,7 +752,40 @@ if(ids.length<2){if(effects?.tear)this.tornNet(ctx,w,h,time-effects.tear.born,ef
    ctx.save();ctx.globalAlpha=.62*(1-i/9);ctx.imageSmoothingEnabled=true;
    this.ball(ctx,x/432*w,this.worldY(y,w,h),r*(1-i*.044),time*.8-i*.13,true,tint,golden);ctx.restore();
   }
-  if(phase!==0||!this.screenImpact||core.get(6,0)===0)this.ball(ctx,bx,by,power?r*1.1:r,time*.8,inSuper,tint,golden);effects?.bursts(ctx,w,h,time);ctx.restore();ctx.restore();scenery("shotFront",c=>this.foreground(c,stage,w,h,time,camera,this.portraitForegroundOverlay?"top":"all"));ctx.restore();if(phase>=1&&phase<=3&&effects?.masterGold?.[ids[owner]])this.skyStrike(ctx,w,h,time,effects,ids[owner],phase,core);effects?.screen(ctx,w,h,time,core,this.images);
+  if(phase!==0||!this.screenImpact||core.get(6,0)===0){
+ const surface=this.surfaceAt>this.reboundAt||(!Number.isFinite(this.reboundAt)&&Number.isFinite(this.surfaceAt));
+ const dt=time-(surface?this.surfaceAt:this.reboundAt);
+ const impact=phase===1||phase===3||phase===5||phase===6;
+ const age=phase===8?reboundHit.age*1.65:impact?time-effects?.phaseAt:phase?-1:dt;
+ const strength=phase===8?reboundHit.axis*(golden?.62:.46):
+  impact?(phase===6&&!golden?-1:1)*(effects?.masterGold?.[ids[owner]]?.68:.53):
+  surface?this.surfaceStrength:this.reboundKind===3?.39:this.reboundKind===1?.14:this.reboundKind===2?.32:this.reboundKind===4?.29:.23;
+ if(!classic&&age>=0&&age<.13&&Math.abs(strength)>=.28){
+  const k=age/.13;
+  ctx.save();ctx.translate(bx,by);ctx.globalAlpha=.85*(1-k);
+  ctx.strokeStyle=golden?'#ffdc59':inSuper?tint:'#fffbda';
+  ctx.lineWidth=Math.max(1,r*.115*(1-k));
+  for(let i=0;i<10;i++){
+   ctx.rotate(Math.PI/5);const d=r*(1.12+k*1.2);
+   ctx.beginPath();ctx.moveTo(d,0);ctx.lineTo(d+r*Math.abs(strength)*(i%2?1:1.85),0);ctx.stroke()
+  }
+  ctx.restore()
+ }
+ const pinned=!classic&&(phase===6||phase===7)&&core.get(28,0)>=244;
+ const size=power?r*1.1:r;
+ if(pinned){
+  const floor=this.worldY(274,w,h),cy=floor-size*.66;
+  const spin=time*2*Math.PI*(golden?6:5)*(bx<w/2?-1:1);
+  ctx.save();ctx.translate(bx,floor);
+  ctx.fillStyle='#23132588';ctx.beginPath();ctx.ellipse(0,0,size*1.17,size*.24,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.rect(-size*3,-size*5,size*6,size*5);ctx.clip();
+  this.ball(ctx,0,cy-floor,size,spin,inSuper,tint,golden);
+  ctx.translate(0,cy-floor);ctx.rotate(spin);
+  ctx.lineCap='round';ctx.strokeStyle='#fffce0ce';ctx.lineWidth=size*.045;
+  for(const offset of [0,2.6]){ctx.beginPath();ctx.arc(0,0,size*1.08,offset,offset+.95);ctx.stroke()}
+  ctx.restore();
+ }else this.strikeBall(ctx,age,strength,bx,by,size,time*.8,inSuper,tint,golden);
+}effects?.bursts(ctx,w,h,time);ctx.restore();ctx.restore();scenery("shotFront",c=>this.foreground(c,stage,w,h,time,camera,this.portraitForegroundOverlay?"top":"all"));ctx.restore();if(phase>=1&&phase<=3&&effects?.masterGold?.[ids[owner]])this.skyStrike(ctx,w,h,time,effects,ids[owner],phase,core);effects?.screen(ctx,w,h,time,core,this.images);
   if(phase===8){
    const beat=(45-core.get(18,0)+Math.min(1,core.interpolation?.()??0))*2.5;
    const [before,beforeY]=this.superRicochet(core,beat-1,w,h);

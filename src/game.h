@@ -91,6 +91,8 @@ typedef struct Player {
     uint8_t standby_near_net;
     uint8_t power_ticks;
     uint8_t power_upward;
+    int8_t strike_x, strike_y;
+    uint8_t jump_buffer, dive_buffer;
     uint8_t ai_reaction_ticks;
     uint8_t ai_mistake;
     uint8_t ai_dive_cooldown;
@@ -140,6 +142,7 @@ typedef struct Game {
     uint32_t voice_serial[2];
     uint8_t voice_cue[2];
     uint32_t contacts[2];
+    uint8_t cpu_rebounds;
     uint8_t toss_practice;
     uint8_t solo_practice;
     uint8_t practice_shot_direction;
@@ -156,7 +159,7 @@ typedef struct Game {
     uint8_t rally_state;
     uint8_t point_winner;
     uint8_t mode;
-    uint8_t cpu_level;
+    uint8_t cpu_level, cpu_style;
     uint8_t match_win_score;
     uint16_t state_ticks;
     uint16_t sound_events;

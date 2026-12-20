@@ -7,6 +7,7 @@ void init(int mode, int level, int score) {
     g.deathmatch = (mode & 4) != 0;
     g.health[0] = g.health[1] = 100;
 }
+void set_style(int id){g.cpu_style=(id>=0&&id<=5)?id:0;}
 void practice(int x, int level, int drill, int feed_x, int feed_velocity) {
     game_init(&g, GAME_MODE_LINK, 3, 20);
     g.rally_state = RALLY_ACTIVE;

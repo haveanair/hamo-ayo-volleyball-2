@@ -184,3 +184,8 @@ body.show-result main {display:grid;background:#102337;overflow:auto;}
 #practice-paused {text-align:center;}
 
 #top-ten.chain li{grid-template-columns:2em minmax(0,1fr) auto}#top-ten.chain li span:last-of-type{white-space:nowrap;font-size:.87em}
+
+#result-score{font-size:clamp(1.15rem,min(6.5vw,8vmin),3.5rem);overflow-wrap:anywhere}
+#result-rank{font-size:clamp(.85rem,3.6vmin,1.6rem);word-break:keep-all}
+
+body.playing[data-auto-toss=true] #touch-controls button[data-action]{display:none}

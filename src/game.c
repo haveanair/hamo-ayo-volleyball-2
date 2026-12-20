@@ -105,6 +105,8 @@ static void reset_player(Game* game, Player* player, uint8_t is_right, uint8_t c
     player->state = PLAYER_NORMAL;
     player->collision_latched = 0;
     player->standby_near_net = (uint8_t)(game_rand(game) & 1u);
+    player->strike_x = player->strike_y = 0;
+    player->jump_buffer = player->dive_buffer = 0;
     player->power_ticks = 0;
     player->ai_reaction_ticks = 0;
     player->ai_cached_x = 0;
@@ -127,6 +129,7 @@ static void reset_player(Game* game, Player* player, uint8_t is_right, uint8_t c
 
 static void prepare_round(Game* game)
 {
+    game->cpu_rebounds = 0;
     for(int s=0;s<2;s++){game->rescue_used[s]=0;game->rescue_warning[s]=0;game->rescue_effect[s]=0;}
     uint8_t p1_computer = game->players[0].computer;
     game->super_phase = 0;
@@ -185,6 +188,7 @@ void game_init(Game* game, GameMode mode, uint8_t cpu_level, uint8_t match_win_s
     game->rally_state = RALLY_GAME_START;
     game->point_winner = 0;
     game->mode = (uint8_t)mode;
+    game->cpu_style = 0;
     game->cpu_level = clamp_level(cpu_level);
     game->match_win_score = match_win_score ? match_win_score : MATCH_WIN_SCORE;
     game->state_ticks = 0;
@@ -420,6 +424,12 @@ static PlayerInput computer_input(Game* game, Player* player, const Player* othe
             target = (game->cpu_level >= 4u || player->standby_near_net) ?
                      net_position : center_position + clamp_int(game->ball.x - (other->is_right ? 324 : 108), -72, 72) / 2;
         }
+        if(!landing_on_side && player->is_right){
+            // Shift the waiting position only. No extra reach or movement speed.
+            static const int offsets[6]={0,-18,12,17,0,-12};
+            int shift=game->cpu_style==4 ? ((game->contacts[1]&1)?18:-18) : offsets[game->cpu_style];
+            target += shift;
+        }
         target = clamp_int(target, left_boundary + PLAYER_HALF_LENGTH,
                            right_boundary - PLAYER_HALF_LENGTH);
         player->ai_target_x = (int16_t)target;
@@ -452,7 +462,8 @@ static PlayerInput computer_input(Game* game, Player* player, const Player* othe
            player->ai_dive_cooldown == 0u && game->cpu_level >= 2u && !player->ai_mistake) {
             input.action_pressed = 1;
             input.x_direction = (int8_t)(landing_dx < 0 ? -1 : 1);
-            player->ai_dive_cooldown = 12;
+            input.y_direction = 0;
+            player->ai_dive_cooldown = game->cpu_style==3?9:12;
         }
     } else if(player->state == PLAYER_JUMPING || player->state == PLAYER_POWER_HIT) {
         int steering_dx = (game->cpu_level >= 4u && landing_on_side) ?
@@ -580,6 +591,8 @@ static void move_player(Game* game, Player* player, PlayerInput input)
             player->state = PLAYER_POWER_HIT;
             player->power_ticks = 10;
             player->power_upward = input.y_direction == -1;
+            player->strike_x = input.x_direction;
+            player->strike_y = input.y_direction;
             game->sound_events |= GAME_SOUND_PIKA;
             cue(game,player->is_right,2);
         } else if(player->state == PLAYER_NORMAL && input.x_direction != 0) {
@@ -601,6 +614,10 @@ static uint8_t player_ball_overlap(const Game* game, const Player* player, const
     const int reach = player->computer && game->mode != GAME_MODE_CPU_DEMO
         ? PLAYER_HALF_LENGTH - (game->cpu_level == 1u ? 7 : game->cpu_level == 2u ? 5 : 3)
         : PLAYER_HALF_LENGTH;
+    if(!player->computer && player->state == PLAYER_DIVING &&
+       (ball->x - player->x)*player->diving_direction > reach &&
+       (ball->x - player->x)*player->diving_direction <= reach + 6 &&
+       ball->y >= player->y - 12 && ball->y <= player->y + PLAYER_HALF_LENGTH) return 1;
     return (uint8_t)(iabs(ball->x - player->x) <= reach &&
                      iabs(ball->y - player->y) <= PLAYER_HALF_LENGTH);
 }
@@ -641,6 +658,27 @@ static void collide_ball_with_player(Game* game, Player* player, PlayerInput inp
     int difference = ball->x - player->x;
     int abs_y_velocity;
     int side = player->is_right ? 1 : 0;
+    if(!player->computer && player->state == PLAYER_POWER_HIT && !input.x_direction && !input.y_direction) {
+        input.x_direction = player->strike_x;
+        input.y_direction = player->strike_y;
+    }
+    if(player->computer && player->is_right && game->cpu_style &&
+       player->state==PLAYER_POWER_HIT && game->charge[side]<10 && !player->ai_mistake){
+        int gap=ball->x-WORLD_HALF_WIDTH;
+        int ticks=(gap+21)/22+1;
+        int safe=gap>0 && ball->y+ticks*9+ticks*(ticks-1)/2 < NET_TOP_Y-6;
+        int forward=gap>0 && ball->y+ticks*(ticks-1)/2 < NET_TOP_Y-4;
+        int far=game->players[0].x<96;
+        int style=game->cpu_style;
+        if(style==4)style=1+(game->contacts[1]*3+game->tick/11)%3;
+        if(style==3 || (style==2 && !far)){
+            input.x_direction=1;input.y_direction=0;player->power_upward=0;
+        }else if(safe && (style==5 || (style==2 && far))){
+            input.x_direction=-1;input.y_direction=1;player->power_upward=0;
+        }else if(forward){
+            input.x_direction=-1;input.y_direction=0;player->power_upward=0;
+        }
+    }
     uint8_t upper_shot = (uint8_t)(player->state == PLAYER_POWER_HIT && (player->power_upward || input.y_direction == -1));
     uint8_t super_hit = (uint8_t)(upper_shot && game->charge[side] == 10);
     ++game->contacts[side];
@@ -961,7 +999,29 @@ void game_tick(Game* game, PlayerInput player_one_input, PlayerInput player_two_
         Player* player = &game->players[index];
         PlayerInput motion = inputs[index];
         const int16_t previous_x = player->x;
+        if(!player->computer && !game->super_phase && !game->groggy_ticks[index]){
+            if(player->jump_buffer) --player->jump_buffer;
+            if(player->dive_buffer) --player->dive_buffer;
+            if(motion.y_direction==1) player->jump_buffer=0;
+            if(motion.y_direction==-1 && !motion.action_pressed &&
+               ((player->y_velocity>0 && player->y>=PLAYER_GROUND_Y-40 && player->state<PLAYER_DIVING)
+                || (player->state==PLAYER_LYING && player->lying_ticks<=1))) player->jump_buffer=3;
+            if(player->state<PLAYER_DIVING && player->y==PLAYER_GROUND_Y){
+                if(player->jump_buffer && !motion.action_pressed) motion.y_direction=-1;
+                if(motion.y_direction==-1) player->dive_buffer=0;
+                else if(player->state==PLAYER_NORMAL && motion.action_pressed && !motion.x_direction) player->dive_buffer=3;
+                else if(player->dive_buffer && motion.x_direction) motion.action_pressed=1;
+            }
+            if(player->state==PLAYER_POWER_HIT && (motion.x_direction || motion.y_direction)){
+                player->strike_x=motion.x_direction;
+                player->strike_y=motion.y_direction;
+            }
+        }else player->jump_buffer=player->dive_buffer=0;
         move_player(game, player, motion);
+        if(player->state==PLAYER_DIVING || player->state==PLAYER_JUMPING || player->state==PLAYER_POWER_HIT){
+            if(player->y_velocity<0)player->jump_buffer=0;
+            player->dive_buffer=0;
+        }
         const uint8_t boost = game->roulette[index];
         if((boost & 2) || ((boost & 64) && ((game->tick + index) & 1u) == 0)) {
             motion.action_pressed = 0;
@@ -982,6 +1042,15 @@ void game_tick(Game* game, PlayerInput player_one_input, PlayerInput player_two_
         if(player_ball_overlap(game, player, &game->ball)) {
             if(!player->collision_latched) {
                 collide_ball_with_player(game, player, inputs[index]);
+                // Recover from a repeating CPU self-pass without changing contact reach.
+                if(!player->computer || game->mode==GAME_MODE_CPU_DEMO ||
+                   player->state==PLAYER_POWER_HIT || game->super_phase) game->cpu_rebounds=0;
+                else if(++game->cpu_rebounds>=3){
+                    game->cpu_rebounds=0;
+                    game->ball.x_velocity=(int16_t)clamp_int((96-game->ball.x)/30,-11,-4);
+                    game->ball.y_velocity=-17;
+                    game->ball.expected_landing_x=(int16_t)calculate_expected_landing_x(&game->ball);
+                }
                 player->collision_latched = 1;
             }
         } else {

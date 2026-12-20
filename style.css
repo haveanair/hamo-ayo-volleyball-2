@@ -796,3 +796,24 @@ body[data-screen="sponsor"] #screen-controls button:not(#fullscreen){display:non
  animation:reward-star 2.7s ease-in-out infinite
 }
 @keyframes reward-star{0%,28%,61%,100%{opacity:0;transform:scale(.2) rotate(0)}43%{opacity:1;transform:scale(1.05) rotate(65deg)}}
+
+@keyframes health-alert{
+ 0%,100%{outline-color:#ff414b;box-shadow:0 0 5px 2px #a50028}
+ 48%,58%{outline-color:#fffbc2;box-shadow:0 0 14px 5px #ff273c,0 0 6px 2px #ffdf44 inset}
+}
+.release169 #hud .death-health{width:25cqw}
+#hud .death-health.critical{outline:2px solid #ffdb68;outline-offset:1px;background:#9f0e29}
+#hud .death-health.critical span{color:#fff9ca;text-shadow:0 1px 2px #560010,0 0 4px #560010}
+@keyframes danger-fill{50%{background:#ffdf45}}
+@keyframes danger-number{50%{transform:scale(1.18);color:white}}
+@media(prefers-reduced-motion:no-preference){
+ #hud .death-health.critical{animation:health-alert .76s ease-in-out infinite}
+ #hud .death-health.critical i{animation:danger-fill .76s ease-in-out infinite}
+ #hud .death-health.critical span{animation:danger-number .76s ease-in-out infinite}
+}
+body[data-death=true] #selection .roster-heading :is(#roster-caption,#selection-status){
+ color:#67204b;-webkit-text-stroke:clamp(2px,.16em,4px) white;paint-order:stroke fill;
+ text-shadow:0 2px 3px #40143366;
+}
+#io-panel :is(button,select,input):focus{outline:3px solid #e99424}
+body[data-screen=selection] #selection :focus,body[data-screen=title] .settings :focus{outline:3px solid #f6aa36;outline-offset:1px}
