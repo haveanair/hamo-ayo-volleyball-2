@@ -1,4 +1,4 @@
-import {album,tracks,currentGoal,complete,route,sets,card,paintCard,pageSlots,bounds,grades} from './album.js?v=reward173';
+import {album,tracks,currentGoal,complete,route,sets,card,paintCard,pageSlots,bounds,grades} from './album.js?v=reward174';
 
 const key='hamo-ayo.album.3',all=document.documentElement.hasAttribute('data-all-practice');
 export function readBook(){
@@ -230,7 +230,7 @@ export function albumTab(art,summary,demo=false){
  }
  select.add(new Option("앞표지",-1));for(let i=0;i<13;i++)select.add(new Option((2*i+1)+' - '+(2*i+2)+'쪽',i));
  select.add(new Option("뒷표지",13));select.onchange=()=>open(+select.value);nav.append(btn('이전',()=>open(index-1)),select,btn('다음',()=>open(index+1)));
- page.append(heading,el('p','한 번에 최대 한 장! 난이도 1·2 일반, 3 레어, 4·5 슈퍼레어 또는 조각 카드. 난이도 5에서 같은 캐릭터로 1~5스테이지를 순서대로 완주하면 UR! 모은 카드는 다시 나오지 않아요.'),info,nav,binder);open(demo?6:-1);
+ page.append(heading,el('p','한 번에 최대 한 장! 난이도 1·2 일반, 3 레어, 4·5 슈퍼레어 또는 조각 카드. 난이도 4 또는 5를 유지하고 한 캐릭터로 1~5스테이지 완주 시 UR! 모은 카드는 다시 나오지 않아요.'),info,nav,binder);open(demo?6:-1);
  if(demo){heading.textContent='진주 카드북';nav.replaceChildren(el('strong','울트라레어 · 13 – 14쪽'));binder.style.pointerEvents='none';for(const b of binder.querySelectorAll('button'))b.tabIndex=-1}
  return page
 }

@@ -1,5 +1,5 @@
 import {rewardChime} from '../reward-sound.js';
-import {reward,announce} from '../album-ui.js?v=reward173';
+import {reward,announce} from '../album-ui.js?v=reward174';
 async function miniLoot(event){
  const session=g,draw=reward(event);
  if(!draw.ids.length&&!draw.goal&&!draw.error)return;
@@ -12,7 +12,7 @@ async function miniLoot(event){
 }
 import {webProgress} from '../quests.js?v=quest41';
 import {chainSeeds,chainMultipliers,compareRecords,settleChain,counterHud} from './counter-score.js?v=chain139';
-import {CombatEffects} from '../effects.js?v=reward173';
+import {CombatEffects} from '../effects.js?v=reward174';
 import {vibrationPatterns} from '../vibration-patterns.js';
 import {Artwork,courtSurfaces,drawVolleyballCoin,volleyballCoin} from '../art.js?v=release169';
 import {masterRewardsUnlocked} from '../progression.js?v=master-rewards';
