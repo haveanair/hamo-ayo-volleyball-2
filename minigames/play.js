@@ -4,7 +4,7 @@ import {CombatEffects} from '../effects.js?v=arc161';
 import {vibrationPatterns} from '../vibration-patterns.js';
 import {Artwork,courtSurfaces,drawVolleyballCoin,volleyballCoin} from '../art.js?v=arc161';
 import {masterRewardsUnlocked} from '../progression.js?v=master-rewards';
-import {Sound} from '../audio.js?v=fix155';
+import {Sound} from '../audio.js?v=stable163';
 import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../progression.js?v=master-rewards';
 
 const games=[
@@ -524,7 +524,7 @@ function loseAttempt(message){
 function finishGame(message,outcome='clear'){
  if(practiceDemo){nextRound(practiceTime());return;}
  if(g.done)return;
- g.endedAt=g.last;g.done=true;
+ stopPracticeAudio();g.endedAt=g.last;g.done=true;
  g.note=message;
  const key=rankKey();
  if(mode===4&&!g.chainGame&&outcome==='clear'&&!chainOpen){

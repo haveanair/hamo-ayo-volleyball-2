@@ -1,5 +1,5 @@
 export class Sound {
- constructor(){this.music=new Audio();this.music.loop=true;this.surf=new Audio();this.surf.loop=true;this.surf.volume=.36;this.surf.src="assets/audio/title-surf.mp3";this.music.volume=.135;this.musicEnabled=true;this.paused=false;this.effectsEnabled=true;this.ctx=null;this.buffers=new Map();this.track=0;this.active=new Set();this.musicLevel=1;this.effectsLevel=1;this.testMusic=new Audio();this.stageTracks=new Map()}
+ constructor(){this.music=new Audio();this.music.loop=true;this.surf=new Audio();this.surf.loop=true;this.surf.volume=.36;this.surf.src="assets/audio/title-surf.mp3";this.music.volume=.135;this.musicEnabled=true;this.paused=false;this.effectsEnabled=true;this.ctx=null;this.buffers=new Map();this.track=0;this.outputs=new Set();this.active=new Set();this.musicLevel=1;this.effectsLevel=1;this.testMusic=new Audio();this.stageTracks=new Map()}
  unlock(){try{this.ctx??=new (window.AudioContext||window.webkitAudioContext)();const ready=this.ctx.resume().catch(()=>{});if(this.music.paused)this.syncMusic();if(this.surf.paused)this.syncSurf();return ready}catch{}}
  playTitle(master=false){const track=master?'master-title':'title';if(this.track!==track){this.music.pause();this.music=new Audio();this.track=track;this.music.loop=true;this.music.src=master?'assets/audio/ending-jinju.wav':'assets/audio/title-jinju.mp3';this.music.volume=.32*this.musicLevel;this.music.load()}this.syncMusic();this.syncSurf()}
  playEnding(final=false){this.surf.pause();const track=final?'final-ending':'ending';if(this.track!==track){this.music.pause();this.music=new Audio();this.track=track;this.music.loop=true;this.music.src=final?'assets/audio/final-journey-arc.wav':'assets/audio/ending-jinju.wav';this.music.volume=(final?.48:.24)*this.musicLevel;this.music.load()}this.syncMusic()}
@@ -44,9 +44,9 @@ export class Sound {
 
  setMusic(on){this.musicEnabled=on;this.syncMusic()}
  setPaused(paused){this.paused=paused;this.syncMusic();this.syncSurf()}
- syncMusic(){if(!this.testMusic.hasAttribute("src")&&!this.paused&&this.musicEnabled&&this.music.getAttribute('src'))this.music.play().catch(()=>{});else this.music.pause()}
+ syncMusic(){if(!document.hidden&&!this.testMusic.hasAttribute("src")&&!this.paused&&this.musicEnabled&&this.music.getAttribute('src'))this.music.play().catch(()=>{});else this.music.pause()}
  setEffects(on){this.effectsEnabled=on;this.syncSurf();if(!on)this.stopVoices()}
- syncSurf(){if(!this.testMusic.hasAttribute("src")&&!this.paused&&this.effectsEnabled&&this.effectsLevel>0&&this.track==='title')this.surf.play().catch(()=>{});else this.surf.pause()}
+ syncSurf(){if(!document.hidden&&!this.testMusic.hasAttribute("src")&&!this.paused&&this.effectsEnabled&&this.effectsLevel>0&&this.track==='title')this.surf.play().catch(()=>{});else this.surf.pause()}
  tone(freq=440,duration=.08,volume=.025){if(!this.effectsEnabled||!this.ctx||this.ctx.state!=='running')return;const o=this.ctx.createOscillator(),g=this.ctx.createGain(),t=this.ctx.currentTime;o.type='sine';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*.72,t+duration);g.gain.setValueAtTime(volume*1.26*this.effectsLevel,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g);g.connect(this.ctx.destination);o.start(t);o.stop(t+duration);this.active.add(o);o.onended=()=>{this.active.delete(o);o.disconnect();g.disconnect()}}
  loadClip(file){
   if(!this.buffers.has(file)){
@@ -71,17 +71,17 @@ export class Sound {
   }
  }
  async clip(file,volume=.6,harmony=false){
-  const epoch=this.clipEpoch;
-  if(!this.effectsEnabled||!this.ctx)return;
+  const epoch=this.clipEpoch,requested=performance.now(),voice=file.startsWith('vc_');
+  if(document.hidden||!this.effectsEnabled||!this.ctx)return;
   if(this.ctx.state!=='running'){if(!file.startsWith('vc_'))return;try{await this.ctx.resume()}catch{return}if(epoch!==this.clipEpoch||this.ctx.state!=='running')return;}
   const ctx=this.ctx;
   try{
    let buffer=await this.loadClip(file);
    if(!buffer&&file.startsWith('vc_')&&epoch===this.clipEpoch)buffer=await this.loadClip(file);
-   if(epoch!==this.clipEpoch||!buffer||!this.effectsEnabled)return;
+   if(epoch!==this.clipEpoch||!buffer||!this.effectsEnabled||document.hidden||performance.now()-requested>(voice?1200:450))return;
    const output=ctx.createGain();
    output.gain.value=volume*1.26*this.effectsLevel;
-   output.connect(ctx.destination);
+   output.connect(ctx.destination);this.outputs.add(output);
    let remaining=harmony?2:1;
    const voices=harmony?[[0,-14,-.24,.79],[.026,-315,.28,.54]]:[[0,0,0,1]];
    const now=ctx.currentTime;
@@ -101,14 +101,14 @@ export class Sound {
     this.active.add(source);
     source.onended=()=>{
      this.active.delete(source);source.disconnect();
-     const release=()=>{gain.disconnect();stereo?.disconnect();for(const node of echoes)node.disconnect();if(--remaining===0)output.disconnect()};
+     const release=()=>{gain.disconnect();stereo?.disconnect();for(const node of echoes)node.disconnect();if(--remaining===0){output.disconnect();this.outputs.delete(output)}};
      if(harmony)setTimeout(release,250);else release();
     };
     source.start(now+offset);
    }
   }catch{}
  }
- stopVoices(){this.clipEpoch=(this.clipEpoch||0)+1;for(const s of this.active)try{s.stop()}catch{}this.active.clear()}
+ stopVoices(){for(const node of this.outputs)node.disconnect();this.outputs.clear();this.clipEpoch=(this.clipEpoch||0)+1;for(const s of this.active)try{s.stop()}catch{}this.active.clear()}
  phase(phase,id,golden=false){if(!phase)return;const files={1:'se_freeze_thunder_screen_shake',2:'se_cutin_slam_whoosh',3:'se_fire_ignite',4:'se_fire_shot_launch',5:'se_counter_clash',6:'se_big_explosion',7:'se_knockback_bounce',8:'se_knockdown'};if(files[phase])this.clip(files[phase],phase===6?.55:.45);if(phase===2&&['hamo','ayo','nongae','oso','powerduk','kimsimin'].includes(id))this.clip(id==='powerduk'?'vc_powerduk_coin_rush':'vc_'+id+'_super_call',.75,golden)}
  praise(){const epoch=this.clipEpoch;for(const [delay,freq]of [[0,784],[90,988],[190,1319]])setTimeout(()=>{if(epoch===this.clipEpoch)this.tone(freq,.20,.065)},delay)}
  playCue(notes){

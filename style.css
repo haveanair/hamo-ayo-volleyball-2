@@ -780,3 +780,19 @@ body[data-screen=selection] #selection .selection-navigation {grid-template-colu
 
 body[data-screen="sponsor"] #screen-controls{z-index:201}
 body[data-screen="sponsor"] #screen-controls button:not(#fullscreen){display:none}
+
+/* Scoped to the reward list so selection and zoom keep their own light. */
+.stage-medals .gold-stage-medal[data-rank="4"],.collection-reward-pair .reward-medal-shine{position:relative;isolation:isolate}
+.stage-medals .gold-stage-medal[data-rank="4"]::after,.collection-reward-pair .reward-medal-shine::after{
+ content:"";position:absolute;pointer-events:none;z-index:1;inset:0;margin:auto;aspect-ratio:1;width:min(100%,88px);max-height:100%;
+ clip-path:circle(44%);background:linear-gradient(112deg,transparent 40%,#fff9cd80 46%,#fffffff7 50%,#fffce983 54%,transparent 60%) 100% 50%/300% 100%;
+ animation:medal-reflection 2.7s ease-in-out infinite
+}
+.collection-reward-pair .reward-medal-shine{width:min(100%,88px);aspect-ratio:1;justify-self:center}
+.stage-medals .gold-stage-badge:nth-child(even) .gold-stage-medal::after{animation-delay:-.62s}
+.stage-medals .gold-stage-medal[data-rank="4"]::before,.collection-reward-pair .reward-medal-shine::before{
+ content:"";display:block;position:absolute;pointer-events:none;z-index:2;inset:14% 13% auto auto;width:29%;aspect-ratio:1;
+ background:white;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
+ animation:reward-star 2.7s ease-in-out infinite
+}
+@keyframes reward-star{0%,28%,61%,100%{opacity:0;transform:scale(.2) rotate(0)}43%{opacity:1;transform:scale(1.05) rotate(65deg)}}
