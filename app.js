@@ -1,4 +1,4 @@
-import {albumTab,readBook,reward,announce,resetBook} from './album-ui.js?v=ur154';
+import {albumTab,readBook,reward,announce,resetBook} from './album-ui.js?v=arc161';
 let releaseBook=null;
 function stopBookAudio(){art.stopPaper?.();releaseBook?.();releaseBook=null}
 async function cardLoad(ids){
@@ -25,7 +25,7 @@ async function cardLoad(ids){
  };
  await Promise.all([...Array.from({length:5},(_,i)=>{const key='cards/court-'+(i+1)+'.webp';return [key,key+'?v=147']}),...ids.map(n=>[n<72?'sample-'+n:'ur-'+n,'cards/'+n+(n<24?'.png?v=147':'.webp?v=147')]),['assets/brand/card-logo.png','assets/brand/card-logo.png']].map(async ([key,url])=>{if(art.images.has(key))return;let im=new Image;im.src=url;await im.decode();art.images.set(key,im)}))
 }
-async function openCards(){
+async function openCards(demo=false){
  if(screen!=='title')return;show('cardbook');
  const d=document.createElement('dialog');d.className='card-popup collection';document.body.append(d);const close=document.createElement('button');close.textContent='타이틀로';close.onclick=()=>d.close();d.id='card-library';const full=$('fullscreen').cloneNode(true);full.id='book-full';full.onclick=fullscreen;const sync=()=>{full.title=document.fullscreenElement?'전체 화면 종료':'전체 화면';full.setAttribute('aria-label',full.title);full.querySelector('path').setAttribute('d',document.fullscreenElement?'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5':'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5')};sync();document.addEventListener('fullscreenchange',sync);d.append(close,full,' 카드북을 열고 있어요…');d.showModal()
  sound.stopVoices();sound.setPaused(true);
@@ -42,8 +42,17 @@ async function openCards(){
  bg=()=>{src.stop();src.disconnect();gain.disconnect()}
  })().catch(()=>{sound.albumLoop=null;if(!d.open||!releaseBook)return;const track=new Audio('cards/moon.wav');track.loop=true;track.volume=.43*sound.musicLevel;track.play().catch(()=>{});bg=()=>track.pause()})
  }
- d.onclose=()=>{document.removeEventListener('fullscreenchange',sync);stopBookAudio();d.remove();sound.setPaused(false);home()}
- try{await cardLoad(readBook().cards.filter(n=>n<84));if(d.open)d.replaceChildren(close,full,albumTab(art,document.createElement('div')))}catch(e){d.replaceChildren(close,full,' 그림을 불러오지 못했습니다. 다시 열어 주세요.');console.error(e)}
+ let timer,finished=false;
+ const finish=()=>{if(d.open){finished=true;d.close()}};
+ if(demo)timer=setTimeout(finish,30000);
+ d.onclose=()=>{clearTimeout(timer);document.removeEventListener('fullscreenchange',sync);stopBookAudio();d.remove();sound.setPaused(false);if(finished)sponsors();else home()}
+ try{
+  await cardLoad(demo?Array.from({length:12},(_,i)=>72+i):readBook().cards.filter(n=>n<84));
+  if(d.open){
+   d.replaceChildren(close,full,albumTab(art,document.createElement('div'),demo));
+   if(demo){clearTimeout(timer);timer=setTimeout(finish,12000)}
+  }
+ }catch(e){d.replaceChildren(close,full,' 그림을 불러오지 못했습니다. 다시 열어 주세요.');console.error(e)}
 }
 import {tracks,goalText,webProgress,webQuests} from './quests.js?v=book128';
 let deathRun=false;
@@ -51,13 +60,13 @@ import {vibrationPatterns} from './vibration-patterns.js?v=glass-heavy';
 const finalPreview=location.hostname==='127.0.0.1'&&location.port==='8777'&&new URLSearchParams(location.search).get('preview')==='final';
 const endingPreview = new URLSearchParams(location.search).get('preview') === 'endings';
 import {medalColumn,heroes,challenges,normalizeSave,available,opponentFor,achieved,recordStoryWin,endingUnlocked,finalEndingUnlocked,endingStageCount,storySpeed,storyResumeStage,minigameHosts,minigameCharacterSelectUnlocked,deathmatchUnlocked,masterRewardsUnlocked,masterTitleUnlocked} from './progression.js?v=medal-route-24';
-import {VictoryEnding} from './ending.js?v=group-facing';
+import {VictoryEnding} from './ending.js?v=arc161';
 import {versusEncounter,varyEncounter,deathmatchEncounter} from './versus-dialogue.js?v=court-specific-encounters';
 import {installTitleMotion} from './title-motion.js?v=20261209-final-journey';
 import {characters,stages,encounters,victories} from './story.js?v=20261209-final-journey';
-import {Artwork,trophyFinish,defaultMedalPositions,drawVolleyballCoin,volleyballCoin,collectionMedalPath,collectionTrophyPath} from './art.js?v=reward159';
+import {Artwork,trophyFinish,defaultMedalPositions,drawVolleyballCoin,volleyballCoin,collectionMedalPath,collectionTrophyPath} from './art.js?v=arc161';
 import {Sound} from './audio.js?v=arc157';
-import {CombatEffects} from './effects.js?v=book128';
+import {CombatEffects} from './effects.js?v=arc161';
 const foregroundOverlay=document.createElement('canvas');foregroundOverlay.id='portrait-foreground';foregroundOverlay.setAttribute('aria-hidden','true');document.getElementById('game').append(foregroundOverlay);
 const combat=new CombatEffects();let lastHitter=0;
 const $=id=>document.getElementById(id),art=new Artwork(),sound=new Sound(),touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
@@ -549,12 +558,13 @@ document.addEventListener('close',event=>{
 },true);
 function showNextDemo(){
  if(screen!=='title'||minigameFrame||document.hidden||document.querySelector('dialog[open]'))return;
+ if(demoMinigame===5){demoMinigame=-1;openCards(true);return}
  if(demoMinigame<0){intro(demoStage,startDemo,true);return;}
  sound.setPaused(true);
  const frame=document.createElement('iframe');
  frame.demoResources={images:art.images,frames:art.frames,layers:art.layers,dronePaths:art.dronePaths,parts:art.foregroundParts,createCore:art.movieCore};
  frame.title='미니게임 데모';frame.tabIndex=-1;
- frame.src='./minigames/?demo='+demoMinigame+'&v=reward159';
+ frame.src='./minigames/?demo='+demoMinigame+'&v=arc161';
  frame.allow='autoplay; fullscreen';
  frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#f6f2df';
  minigameFrame=frame;
@@ -575,16 +585,16 @@ function finishMinigameDemo(){
  if(!minigameFrame)return;
  clearTimeout(minigameDemoTimer);
  closeMini();
- demoMinigame=demoMinigame===4?-1:demoMinigame+1;
+ demoMinigame++;
  sound.setPaused(false);sponsors();
 }
 function openMinigames(){
- if(!document.fullscreenElement){location.assign('./minigames/?v=reward159');return;}
+ if(!document.fullscreenElement){location.assign('./minigames/?v=arc161');return;}
  if(minigameFrame)return;
  sound.setPaused(true);
  const frame=document.createElement('iframe');
  frame.title='미니게임';
- frame.src='./minigames/?v=reward159';
+ frame.src='./minigames/?v=arc161';
  frame.allowFullscreen=true;
  frame.allow='autoplay; fullscreen';
  frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#f6f2df';

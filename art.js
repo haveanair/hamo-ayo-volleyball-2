@@ -655,7 +655,14 @@ const layers=this.layers[stage],im=this.images.get(layers.court),frame=this.scen
    ctx.drawImage(layer,0,0,w,h);
   };
   scenery('shotBack',c=>this.backdrop(c,stage,w,h,time,camera));if(trophy)this.stageTrophies(ctx,trophy.items,w,h,camera,trophy.age);ctx.save();ctx.translate(-camera.x,-camera.y);for(let side=0;side<2;side++)if(rouletteEffects[side]?.flag===8)this.iceCourt(ctx,w,h,side);this.court(ctx,w,h);for(let side=0;side<2;side++)this.iceShatter(ctx,w,h,side,time-iceBrokenAt[side]/1000);effects?.ground(ctx,w,h,time);const phase=core.get(17,0),owner=core.get(19,0),pulse=core.get(29,0);ctx.save();if(pulse||phase===6){const a=Math.min(8,2+core.get(18,0)/7);ctx.translate(Math.sin(time*83)*a,Math.cos(time*91)*a*.65)}
-  for(let side=0;side<ids.length;side++){const entranceOffset=side===1?opponentOffset:0,rapid=phase===7&&side===core.get(20,0)&&effects?.masterGold?.[ids[owner]],position=rapid?this.goldenKnockback(core,66-core.get(18,0)+(core.interpolation?.()??0)):null,x=(position?.[0]??core.get(0,side))/432*w,py=position?.[1]??core.get(1,side),state=core.get(2,side),height=Math.min(h*.32,w*.25),vy=core.get(31,side),vx=core.get(30,side);let frame=state===1?2:state===2?3:state===3||state===4?4:state===5?5:Math.abs(vx)>0?1:0;
+    if(effects){
+   if(phase===0&&core.get(6,0)!==0||phase===1)effects.tear=null;
+   const dir=owner?-1:1;
+   if(phase===4&&!core.get(52,0)&&dir*(core.get(3,0)-216)>=0&&effects.crossAt!==effects.phaseAt){
+    effects.crossAt=effects.phaseAt;effects.tear={born:time,dir};effects.onTear?.()
+   }
+  }
+for(let side=0;side<ids.length;side++){if(side===1){if(effects?.tear)this.tornNet(ctx,w,h,time-effects.tear.born,effects.tear.dir);else this.net(ctx,w,h);}const entranceOffset=side===1?opponentOffset:0,rapid=phase===7&&side===core.get(20,0)&&effects?.masterGold?.[ids[owner]],position=rapid?this.goldenKnockback(core,66-core.get(18,0)+(core.interpolation?.()??0)):null,x=(position?.[0]??core.get(0,side))/432*w,py=position?.[1]??core.get(1,side),state=core.get(2,side),height=Math.min(h*.32,w*.25),vy=core.get(31,side),vx=core.get(30,side);let frame=state===1?2:state===2?3:state===3||state===4?4:state===5?5:Math.abs(vx)>0?1:0;
    ctx.save();ctx.fillStyle='#485c632d';ctx.beginPath();const shadowScale=Math.max(.3,1-(244-py)/220);ctx.ellipse(x+entranceOffset,this.worldY(274,w,h),height*.33*shadowScale,height*.035*shadowScale,0,0,Math.PI*2);ctx.fill();ctx.restore();
    const visualHeight=height*this.actorScale(ids[side]),target=core.get(20,0),knocked=side===target&&phase>=6&&phase<=8,elapsed=(phase===6?34:phase===7?66:45)-core.get(18,0),direction=side?1:-1,rotation=knocked?(phase===7?direction*(.7+elapsed*.23):phase===6?direction*(.4+Math.sin(elapsed*.8)*.22):Math.sin(time*5)*.06):0;
    const cabinet=ids[side]==='powerduk'&&!knocked&&(state===3||state===4);
@@ -670,14 +677,7 @@ const layers=this.layers[stage],im=this.images.get(layers.court),frame=this.scen
    if(knocked&&phase===8){ctx.save();ctx.fillStyle='#ffe795';ctx.strokeStyle='#b1833a';ctx.lineWidth=1;for(let i=0;i<3;i++){const a=time*4+i*Math.PI*2/3,sx=visualX+(side?-1:1)*visualHeight*.24+Math.cos(a)*visualHeight*.19,sy=feet-visualHeight*.76+Math.sin(a)*visualHeight*.055;ctx.beginPath();for(let j=0;j<10;j++){const q=j*Math.PI/5-Math.PI/2,r=j%2?4:10;ctx.lineTo(sx+Math.cos(q)*r,sy+Math.sin(q)*r)}ctx.closePath();ctx.fill();ctx.stroke()}ctx.restore()}
 
   }
-  if(effects){
-   if(phase===0&&core.get(6,0)!==0||phase===1)effects.tear=null;
-   const dir=owner?-1:1;
-   if(phase===4&&!core.get(52,0)&&dir*(core.get(3,0)-216)>=0&&effects.crossAt!==effects.phaseAt){
-    effects.crossAt=effects.phaseAt;effects.tear={born:time,dir};effects.onTear?.()
-   }
-  }
-  if(effects?.tear)this.tornNet(ctx,w,h,time-effects.tear.born,effects.tear.dir);else this.net(ctx,w,h);let ballX=core.get(3,0),ballY=core.get(4,0);
+if(ids.length<2){if(effects?.tear)this.tornNet(ctx,w,h,time-effects.tear.born,effects.tear.dir);else this.net(ctx,w,h)}let ballX=core.get(3,0),ballY=core.get(4,0);
   let reboundTrail=[];if(phase<6)this.bounceKey=null;
   if(phase===6||phase===7){
    [ballX,ballY]=this.superRicochet(core,0,w,h);

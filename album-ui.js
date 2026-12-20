@@ -31,7 +31,7 @@ dialog.card-popup::backdrop{background:#09112bca}.card-popup h2{color:#ffe077;fo
 .binder:after{content:'';position:absolute;inset:8% calc(50% - 13px);background:repeating-linear-gradient(transparent 0 7%,#071721 7%,#fff2d4 7.5%,#aa874e 8.2%,#443528 9%,transparent 9.2% 20%);pointer-events:none}
 .binder button{min-height:0;min-width:0;border-radius:5px;padding:3px;position:relative;box-shadow:inset 0 0 5px #fff2}
 .binder button:disabled{opacity:1;cursor:default}.binder span{font-size:clamp(9px,1.7vmin,15px);display:block}
-dialog.collection{width:min(95vw,128dvh);padding:5px;box-sizing:border-box}dialog.collection li{list-style:none}dialog.collection h3{margin:0}dialog.collection canvas{max-height:25dvh}dialog.collection li>p{display:none}dialog.collection>button{position:absolute;right:4px;top:0;font-size:14px}dialog.collection button.cover canvas{max-height:none}dialog.card-popup.view::backdrop{background:#08102774}dialog.view h2{-webkit-text-stroke:1px #372444;text-shadow:0 2px 5px #081027}.card-nav button:disabled{opacity:.32;cursor:default}.card-nav button{font:inherit;background:#ffdf96;color:#26395b;border:0;border-radius:18px;padding:5px 13px;cursor:pointer}dialog.view{background:transparent;border:none;overflow:visible;width:95vw;padding:0}dialog.view .inspect{height:70dvh;width:auto;max-width:94vw;margin:auto}
+dialog.collection{width:min(95vw,128dvh);padding:5px;box-sizing:border-box}dialog.collection li{list-style:none}dialog.collection h3{margin:0}dialog.collection canvas{max-height:25dvh}dialog.collection li>p{display:none}dialog.collection>button{position:absolute;right:4px;top:0;font-size:14px}dialog.collection button.cover canvas{max-height:none}dialog.card-popup.view::backdrop{background:#08102774}dialog.view h2{-webkit-text-stroke:1px #372444;text-shadow:0 2px 5px #081027}.card-nav button:disabled{opacity:.32;cursor:default}.card-nav button{font:inherit;background:#ffdf96;color:#26395b;border:0;border-radius:18px;padding:5px 13px;cursor:pointer}dialog.card-popup.view{background:transparent;border:none;outline:0;box-shadow:none;border-radius:0;overflow:visible;width:95vw;padding:0}dialog.view .inspect{height:auto;width:auto;max-height:70dvh;max-width:94vw;margin:auto;outline:0;border:0;box-shadow:none;clip-path:inset(0 1px)}
 @media(max-width:600px) and (orientation:portrait){.binder section{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,1fr);padding:6px 9px 22px;gap:3px}.binder:after{inset-inline:calc(50% - 8px)}}
 `;document.head.append(banner);
 function modal(){
@@ -43,7 +43,7 @@ function picture(art,n,whole=false){
  paint(performance.now()/1000);return c
 }
 function inspect(art,n,whole=false,source){
- const d=modal(),c=picture(art,n,whole),ctx=c.getContext('2d');c.className='inspect';
+ const d=modal(),c=picture(art,n,whole),ctx=c.getContext('2d');c.className='inspect';c.style.width='min(94vw,'+(70*c.width/c.height)+'dvh)';
  let angle=0,target=0,drag=null,front=true;if(source)art.paper?.('out');
  d.append(el('h2',card(n).name),c,btn('앞뒤 돌리기',()=>target+=Math.PI),btn('돌아가기',()=>putBack()));
  if(whole&&n>=104&&source){
@@ -72,7 +72,7 @@ function inspect(art,n,whole=false,source){
  function frame(t){
   if(!d.open)return;if(art.replaying){requestAnimationFrame(frame);return}
   angle+=(target-angle)*.21;
-  const rotation=Math.cos(angle);if(front!==(rotation>=0)){front=rotation>=0;if(!closing)art.paper?.('flip')}c.style.transform='perspective(1000px) rotateY('+Math.asin(Math.sin(angle))+'rad)';
+  const rotation=Math.cos(angle);if(front!==(rotation>=0)){front=rotation>=0;if(!closing)art.paper?.('flip')}c.style.transform=Math.abs(Math.sin(angle))<.0001?'none':'perspective(1000px) rotateY('+Math.asin(Math.sin(angle))+'rad)';
   ctx.clearRect(0,0,c.width,c.height);paintCard(ctx,art,n,0,0,c.width,c.height,t/1000,rotation<0,whole);requestAnimationFrame(frame)
  }frame(performance.now())
 }
@@ -90,12 +90,30 @@ export function announce(art,draw,extra=[],after=()=>{}){
  d.addEventListener('close',after,{once:true});d.showModal();
  const timer=setInterval(()=>{if(!d.open){clearInterval(timer);return}for(const [c,,n] of items)if(n>=20)paintCard(c.getContext('2d'),art,n,0,0,c.width,c.height,performance.now()/1000)},60)
 }
-export function albumTab(art,summary){
+export function albumTab(art,summary,demo=false){
  const book=readBook(),tasks=el('div');tasks.append(el('h3','오늘의 의뢰 · 달성하면 카드 한 장 더!'));
  tracks.forEach(([title],i)=>{const row=el('div');row.className='card-task';row.append(el('strong',title+' · '+book.quests[i].step+'/5'),el('p',currentGoal(book,i)));tasks.append(row)});
  
  const page=el('li'),heading=el('h3'),binder=el('div'),nav=el('div'),info=el('p'),select=el('select');binder.className='binder';nav.className='card-nav';
  let index=0,lastFoil=0;
+ if(!demo){
+  binder.style.touchAction='pan-y pinch-zoom';
+  let drag=null,ignoreClick=false;
+  binder.addEventListener('pointerdown',e=>{
+   ignoreClick=false;
+   if(!e.isPrimary||binder.inert||e.button!==0){drag=null;return}
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+  },true);
+  binder.addEventListener('pointercancel',()=>drag=null,true);
+  binder.addEventListener('pointerup',e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag=null;
+   if(Math.abs(dx)<Math.min(68,Math.max(32,binder.clientWidth*.09))||Math.abs(dx)<Math.abs(dy)*1.4)return;
+   ignoreClick=true;e.preventDefault();open(index+(dx<0?1:-1));
+  },true);
+  binder.addEventListener('click',e=>{if(ignoreClick&&e.detail){e.preventDefault();e.stopImmediatePropagation();ignoreClick=false}},true);
+  binder.addEventListener('dragstart',e=>e.preventDefault());
+ }
  function refresh(t){
  if(!binder.isConnected)return;
  requestAnimationFrame(refresh);
@@ -134,7 +152,7 @@ export function albumTab(art,summary){
   const left=el('section'),right=el('section');binder.replaceChildren(left,right);binder.dataset.spread=index;
  for(const [j,s] of [left,right].entries()){s.dataset.page=String(index*2+j+1);}
   for(const n of pageSlots(index)){
-   const known=whole?completeSets.includes(n):book.cards.includes(n),b=btn('',()=>inspect(art,n,whole,b));
+   const known=demo||(whole?completeSets.includes(n):book.cards.includes(n)),b=btn('',()=>inspect(art,n,whole,b));
    if(known){b.dataset.number=n;b.append(n<24?art.images.get("sample-"+n).cloneNode():picture(art,n,whole),el('span','No. '+String(whole?(n-84)/4+1:n+1).padStart(3,'0')));b.setAttribute('aria-label',card(n).name)}
    else{b.disabled=true;const back=el('canvas');back.width=n>=84?432:300;back.height=n>=84?270:432;paintCard(back.getContext('2d'),art,n,0,0,back.width,back.height,0,true);b.append(back,el('span','No. '+String(whole?(n-84)/4+1:n+1).padStart(3,'0')))
    }(left.children.length<(index>=7?4:6)?left:right).append(b);
@@ -177,6 +195,8 @@ export function albumTab(art,summary){
  }
  select.add(new Option("앞표지",-1));for(let i=0;i<13;i++)select.add(new Option((2*i+1)+' - '+(2*i+2)+'쪽',i));
  select.add(new Option("뒷표지",13));select.onchange=()=>open(+select.value);nav.append(btn('이전',()=>open(index-1)),select,btn('다음',()=>open(index+1)));
- page.append(heading,el('p','승리하면 난이도 1·2 일반, 3 레어, 4 슈퍼레어, 5 울트라레어를 뽑아요. 풍경과 초필살기 조각은 모든 난이도에서 추가로 한 장! 모은 카드는 다시 나오지 않아요.'),info,nav,binder);open(-1);return page
+ page.append(heading,el('p','승리하면 난이도 1·2 일반, 3 레어, 4 슈퍼레어, 5 울트라레어를 뽑아요. 풍경과 초필살기 조각은 모든 난이도에서 추가로 한 장! 모은 카드는 다시 나오지 않아요.'),info,nav,binder);open(demo?6:-1);
+ if(demo){heading.textContent='진주 카드북';nav.replaceChildren(el('strong','울트라레어 · 13 – 14쪽'));binder.style.pointerEvents='none';for(const b of binder.querySelectorAll('button'))b.tabIndex=-1}
+ return page
 }
 

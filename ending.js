@@ -101,7 +101,16 @@ export class VictoryEnding{
    }
    if(section.kind==='places'){
     const group=make('div','');group.className='ending-roll-places';
-    for(const [i,stage] of stages.entries())group.append(picture('assets/courts/stage-'+(i+1)+'.webp',stage.court));
+    const renderer=Object.create(this.art);
+    for(const [i,stage] of stages.entries()){
+     const figure=make('figure',''),canvas=document.createElement('canvas');
+     canvas.width=960;canvas.height=540;canvas.style.cssText='display:block;width:min(95%,650px);height:auto;margin:auto';
+     const ctx=canvas.getContext('2d');
+     renderer.backdrop(ctx,i,960,540,3.5);
+     renderer.court(ctx,960,540);
+     renderer.foreground(ctx,i,960,540,3.5);
+     figure.append(canvas,make('figcaption',stage.court));group.append(figure);
+    }
     block.append(group);
    }
    for(const text of section.lines||[])block.append(make('p',text));
