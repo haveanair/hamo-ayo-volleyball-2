@@ -163,21 +163,25 @@ export function complete(book,{hero,track,stage,level,superUsed=false,finish=fal
  const key='ur'+level+':'+track+':'+hero;
  let full=false;
  if((track===0||track===3)&&hero){
-  for(const other of [4,5])if(other!==level)book.runs['ur'+other+':'+track+':'+hero]=0;
-  if(level<4)book.runs[key]=0;
-  else if(stage===0)book.runs[key]=1;
+  for(const other of [1,2,3,4,5])if(other!==level)book.runs['ur'+other+':'+track+':'+hero]=0;
+  
+  if(stage===0)book.runs[key]=1;
   else if(book.runs[key]===stage)book.runs[key]=stage+1;
   if(book.runs[key]===5){full=true;book.runs[key]=0}
  }
  const tier=level>=4?(full?3:2):Math.max(0,Math.min(2,level-2));
- if(finish&&(level<4||full)&&['hamo','ayo'].includes(hero)&&!book.first[hero]){
+ if(full&&level>=4&&finish&&['hamo','ayo'].includes(hero)&&!book.first[hero]){
   const pool=[72,78].map(n=>n+cast.indexOf(hero)).filter(n=>!book.cards.includes(n));
   if(pool.length){const n=pool[Math.floor(rng()*pool.length)];ids.push(n);book.cards.push(n)}
   book.first[hero]=true
  }
  if(!ids.length){
   const character=()=>pick(bounds[tier],bounds[tier+1]);
-  if(!full&&rng()<44/128){if(!pick(84,128))character()}
+  if(full&&level===1)pick(84,128);
+  else if(full&&level===2)pick(24,48);
+  else if(full&&level===3)pick(48,72);
+  else if(level<=2)pick(0,24);
+  else if(!full&&rng()<44/128){if(!pick(84,128))character()}
   else if(!character())pick(84,128);
  }
  let goal='';
