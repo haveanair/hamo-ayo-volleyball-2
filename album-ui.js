@@ -61,7 +61,7 @@ dialog.view .zoom-nav button{margin:0;padding:.25em .55em;font-size:clamp(14px,3
 dialog.view .zoom-nav .arrow{font-size:clamp(21px,5vmin,31px);min-width:42px;background:none;color:#ffdf85;padding:0;border:0;text-shadow:0 2px 4px #131938}
 dialog.view .arrow:disabled{opacity:.32}
 dialog.view .skill-actions{display:flex;gap:1vw}
-@media(max-width:600px){dialog.view .skill-actions{order:2;flex-basis:100%;justify-content:center}}
+@media(max-width:600px),(min-height:500px){dialog.view .skill-actions{order:2;flex-basis:100%;justify-content:center}}
 `;
 function inspect(art,n,whole=false,source,locate,book){
  const d=modal(),c=picture(art,n,whole),ctx=c.getContext('2d');c.className='inspect';c.style.width='min(94vw,'+(70*c.width/c.height)+'dvh)';
