@@ -463,7 +463,7 @@ const layers=this.layers[stage],im=this.images.get(layers.court),frame=this.scen
    const routes=[[3.65,3.15],[3.3,3.85],[4.15,3.35],[3.85,4.1],[3.25,3.05],[4.25,3.75]];
    this.bounceIndex=((this.bounceIndex??Math.floor(Math.random()*6))+1+Math.floor(Math.random()*5))%6;
    const [across,high]=routes[this.bounceIndex];
-   this.bounceVX=(owner?1:-1)*(w-2*radius)*across/112.5;
+   this.bounceVX=(owner?-1:1)*(w-2*radius)*across/112.5;
    this.bounceVY=-(floor-radius)*high/112.5;
   }
   if(impact){
