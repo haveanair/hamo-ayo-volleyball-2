@@ -391,7 +391,7 @@ function clearMatchNotices(){
  clearTimeout(counterBannerTimer);
  $('counter-multiplier').hidden=true;
  for(const id of ['counter-multiplier','message','stage-label','live'])$(id).textContent='';
- $('hud').classList.remove('super');
+ $('hud').classList.remove('super','super-cutin');
 }
 function show(next){
  if(next==='title'||next==='story'||next==='demo')clearMatchNotices();
@@ -431,8 +431,36 @@ function updateSelection(){
  const roster=$('roster');roster.replaceChildren();Object.entries(characters).forEach(([id,data],i)=>{const b=document.createElement('button');b.className='character-card'+(id===ids[0]?' active':'')+(id===ids[1]?' opponent':'');b.dataset.character=id;b.setAttribute('aria-label',data.name+' 선택');b.setAttribute('aria-pressed',String(id===ids[side]));const locked=!available(saved,id,mode==='story');b.classList.toggle('locked',locked);b.setAttribute('aria-disabled',String(locked));if(locked)b.setAttribute('aria-label',data.name+' 잠김 · 스토리 '+heroes.indexOf(id)+'스테이지 클리어로 해금');const canvas=document.createElement('canvas');canvas.width=200;canvas.height=200;const label=document.createElement('b');label.textContent=(locked?'🔒 ':'')+data.name;b.append(canvas,label);if(ids.includes(id)){const tag=document.createElement('small');tag.textContent=id===ids[0]?'1P':mode==='local'?'2P':'컴퓨터';b.append(tag)}art.icon(canvas,id);b.onclick=()=>{sound.unlock();sound.tone(580,.045);buzz();cursor=i;if(locked){$('selection-status').textContent=data.name+' 해금 조건: 스토리 '+heroes.indexOf(id)+'스테이지 승리';sound.tone(220,.08);return}if(mode==='story'){storyHero=id;stage=deathRun?(webQuests().runs[id]||0):storyResumeStage(saved,id)}else chosen[side]=id;updateSelection();roster.children[i]?.focus({preventScroll:true})};roster.append(b)});
  const map=$('stage-map');map.replaceChildren();stages.forEach((s,i)=>{const b=document.createElement('button');b.className='stage-stop'+(stage===i?' active':'');b.disabled=!deathRun&&i>saved.routes[storyHero];const num=document.createElement('b');num.textContent=i<saved.routes[storyHero]?'✓':String(i+1);const text=document.createElement('span');text.textContent=characters[opponentFor(storyHero,s.opponent)].name;const small=document.createElement('small');small.textContent=s.court;text.append(small);b.append(num,text);b.onclick=()=>{stage=i;updateSelection();sound.tone(640,.06);buzz()};map.append(b)});
 }
-// Decode only the upcoming opponents. Never queue work after leaving dialogue.
 let warmSequence=0;
+// Prime the same filtered draw path used by the shop, without replacing source images.
+async function prepareShop(){
+ if(!art.layers?.[3]||document.hidden)return;
+ const w=1280,h=Math.round(w*innerHeight/innerWidth);
+ const canvas=document.createElement('canvas');
+ canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext('2d');
+ const renderer=Object.create(art);
+ renderer.softParts=art.softParts??=new WeakMap();
+ try{
+  if(!ctx)return;
+  renderer.backdrop(ctx,3,w,h,0);
+  renderer.court(ctx,w,h);
+  renderer.actor(ctx,'hamo',w*.24,h*.6,h*.32,0,{dim:true});
+  renderer.actor(ctx,'powerduk',w*.76,h*.6,h*.32,0,{facing:-1});
+  await new Promise(resolve=>setTimeout(resolve,0));
+  renderer.foreground(ctx,3,w,h,0);
+  if(h>w){
+   // Isolate the tall match viewport from live input, sound and progression.
+   const sample=art.movieCore();
+   sample.demo(4);
+   renderer.camera={x:0,y:0};
+   renderer.match(ctx,sample,['hamo','powerduk'],3,.5,{w,h,effects:new CombatEffects()});
+  }
+  // Finish queued raster work before releasing the temporary canvas.
+  ctx.getImageData(0,0,1,1);
+ }finally{canvas.width=canvas.height=0}
+}
+// Decode only the upcoming opponents during dialogue.
 function warmMatchArt(ids){
  const token=++warmSequence;
  const pending=ids.map((id,i)=>art.images.get('assets/cutins/'+(i===1&&id==='powerduk'?'powerduk-left':id)+'.webp')).filter(Boolean);
@@ -1406,7 +1434,7 @@ async function animateLoading() {
  requestAnimationFrame(draw);
 }
 animateLoading().catch(()=>{});
-try{const result=await Promise.all([fetch('public/game.wasm?v=book128').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;art.movieCore=()=>new WebAssembly.Instance(result[0].module).exports;$('loading-progress').value=100;await new Promise(r=>setTimeout(r,250));document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame);
+try{const result=await Promise.all([fetch('public/game.wasm?v=book128').then(r=>{if(!r.ok)throw Error('경기 코어를 불러오지 못했어요');return r.arrayBuffer()}).then(b=>WebAssembly.instantiate(b)),art.load(v=>$('loading-progress').value=Math.round(5+v*90)),Promise.all([document.fonts.load('20px Jua'),document.fonts.load('22px Gamja')])]);core=result[0].instance.exports;art.movieCore=()=>new WebAssembly.Instance(result[0].module).exports;$('loading-progress').value=96;await Promise.all([new Promise(r=>setTimeout(r,250)),prepareShop().catch(e=>console.warn('Shop warmup skipped',e))]);$('loading-progress').value=100;document.body.dataset.mode=mode;if(finalPreview)ending('final');else if(endingPreview)home();else sponsors();requestAnimationFrame(frame);
  const promo=new URLSearchParams(location.search).get('intro-demo');
  if(window.parent!==window&&(promo==='normal'||promo==='gold')){
   sound.musicEnabled=false;
