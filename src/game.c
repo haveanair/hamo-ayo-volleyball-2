@@ -176,6 +176,11 @@ void game_init(Game* game, GameMode mode, uint8_t cpu_level, uint8_t match_win_s
     game->super_ticks = 0;
     game->score_power[0]=game->score_power[1]=game->score_base[0]=game->score_base[1]=0;game->scores[0] = 0;
     game->scores[1] = 0;
+    game->deathmatch = 0;
+    game->health[0] = game->health[1] = 100;
+    game->roulette[0] = game->roulette[1] = 0;
+    game->roulette_velocity[0] = game->roulette_velocity[1] = 0;
+    game->shield_hits[0] = game->shield_hits[1] = 0;
     game->server = 0;
     game->rally_state = RALLY_GAME_START;
     game->point_winner = 0;

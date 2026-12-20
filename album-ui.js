@@ -2,15 +2,27 @@ import {album,tracks,currentGoal,complete,route,sets,card,paintCard,pageSlots,bo
 
 const key='hamo-ayo.album.3',all=document.documentElement.hasAttribute('data-all-practice');
 export function readBook(){
- let raw;try{raw=JSON.parse(localStorage.getItem(key))}catch{}
- return album(raw,all)
+ for(const source of [key,key+'.backup']){
+  try{
+   const raw=JSON.parse(localStorage.getItem(source));
+   if(!Array.isArray(raw?.cards))continue;
+   const book=album(raw,all);
+   if(source!==key&&!all)try{localStorage.setItem(key,JSON.stringify(book))}catch{}
+   return book;
+  }catch{}
+ }
+ return album({},all)
 }
-export function resetBook(){localStorage.removeItem(key)}
+export function resetBook(){localStorage.removeItem(key+'.backup');localStorage.removeItem(key)}
 export function reward(event){
  const book=readBook();
  if(event.route)event.finish=route(book,event.route,event.stage);
  const draw=complete(book,event);
- try{localStorage.setItem(key,JSON.stringify(book))}catch{draw.error=true}
+ try{
+  const data=JSON.stringify(book);
+  localStorage.setItem(key,data);
+  try{localStorage.setItem(key+'.backup',data)}catch{console.warn('카드 백업 실패')}
+ }catch{draw.error=true}
  return {...draw,ending:event.finish,book}
 }
 const el=(tag,text='')=>{const e=document.createElement(tag);e.textContent=text;return e};
@@ -88,7 +100,8 @@ export function announce(art,draw,extra=[],after=()=>{}){
  for(const first of sets(draw.book))if(draw.ids.some(n=>n>=first&&n<first+4))d.append(btn('그림 완성! '+card(first).name,()=>inspect(art,first,true)));
  d.append(el('p',draw.error?'저장 실패 · 브라우저 저장 공간을 확인하세요':'카드북  '+draw.book.cards.length+' / 128'),btn('확인',()=>d.close()));
  d.addEventListener('close',after,{once:true});d.showModal();
- const timer=setInterval(()=>{if(!d.open){clearInterval(timer);return}for(const [c,,n] of items)if(n>=20)paintCard(c.getContext('2d'),art,n,0,0,c.width,c.height,performance.now()/1000)},60)
+ d.addEventListener('close',()=>clearInterval(timer),{once:true});
+ const timer=setInterval(()=>{if(!d.open){clearInterval(timer);return}for(const [c,,n] of items)if(n>=24)paintCard(c.getContext('2d'),art,n,0,0,c.width,c.height,performance.now()/1000)},60)
 }
 export function albumTab(art,summary,demo=false){
  const book=readBook(),tasks=el('div');tasks.append(el('h3','오늘의 의뢰 · 달성하면 카드 한 장 더!'));
