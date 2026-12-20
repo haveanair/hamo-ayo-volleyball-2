@@ -165,7 +165,12 @@ export function complete(book,{hero,track,stage,level,superUsed=false,finish=fal
  if(pool.length){let n=pool[Math.floor(rng()*pool.length)];ids.push(n);book.cards.push(n)}
  book.first[hero]=true
  }
- pick(bounds[tier],bounds[tier+1]);pick(84,128);
+ if(!ids.length){
+  const piece=rng()<44/128;
+  const character=()=>pick(bounds[tier],bounds[tier+1]);
+  if(piece){if(!pick(84,128))character()}
+  else if(!character())pick(84,128);
+ }
  let goal='';
  if(step<5){
   const distinct=step===1||step===2&&(track===0||track===2);
@@ -174,7 +179,7 @@ export function complete(book,{hero,track,stage,level,superUsed=false,finish=fal
    if(distinct){q.mask|=1<<stage;q.value=q.mask.toString(2).split('1').length-1}else q.value++;
    if(q.value>=[1,3,distinct?5:1,3,track===2?1:5][step]){
     goal=tracks[track][1][step];q.step++;q.mask=q.value=0;
-    if(!pick(bounds[tier],bounds[tier+1]))pick(84,128);
+
    }
   }
  }

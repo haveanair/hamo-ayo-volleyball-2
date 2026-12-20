@@ -1,4 +1,4 @@
-import {album,tracks,currentGoal,complete,route,sets,card,paintCard,pageSlots,bounds,grades} from './album.js?v=ur154';
+import {album,tracks,currentGoal,complete,route,sets,card,paintCard,pageSlots,bounds,grades} from './album.js?v=loot171';
 
 const key='hamo-ayo.album.3',all=document.documentElement.hasAttribute('data-all-practice');
 export function readBook(){
@@ -88,23 +88,45 @@ function inspect(art,n,whole=false,source){
   ctx.clearRect(0,0,c.width,c.height);paintCard(ctx,art,n,0,0,c.width,c.height,t/1000,rotation<0,whole);requestAnimationFrame(frame)
  }frame(performance.now())
 }
+banner.textContent+=`
+dialog.card-popup.prizes{box-sizing:border-box;width:min(96vw,1060px);height:min(94dvh,760px);max-width:96vw;max-height:94dvh;margin:auto;padding:1.5vmin 2vmin;overflow:hidden;display:grid;grid-template-rows:11% minmax(0,1fr) 10% 12%;align-items:center;background:radial-gradient(ellipse at 50% 44%,#486aa8,#162646 72%);isolation:isolate}
+dialog.prizes:not([open]){display:none}.prizes h2,.prizes p{margin:0;line-height:1.05;color:#ffe8ab;font-size:clamp(13px,4vmin,30px)}.prizes p{font-size:clamp(10px,2.9vmin,20px);color:#fff}.prizes button{justify-self:center;max-height:100%;margin:0;padding:.25em 1.6em;font-size:clamp(14px,4vmin,26px)}
+.prizes main{display:grid;width:100%;height:100%;min-height:0;gap:1vmin}.prizes figure{margin:0;display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0;place-items:center;animation:unwrap .55s ease-out both}.prizes figure>*:first-child,.prizes figure img{position:static!important;display:block!important;width:100%!important;height:100%!important;max-height:100%!important;max-width:100%!important;min-height:0;min-width:0;object-fit:contain;transform:none!important}.prizes figure .gold-stage-medal{background:none;border:0;box-shadow:none}.prizes figcaption{font-size:clamp(11px,3vmin,21px);line-height:1.1;color:#fff2bd;overflow-wrap:anywhere}.prizes main.single figcaption{font-size:clamp(16px,5vmin,34px)}.prizes main.single:before{content:"";position:absolute;inset:11% 10% 30%;z-index:-1;background:repeating-conic-gradient(#ffeb9e26 0deg 8deg,transparent 9deg 21deg);mask-image:radial-gradient(closest-side,#000,transparent);animation:shineSpin 10s linear infinite}
+@keyframes shineSpin{to{transform:rotate(360deg)}}@keyframes unwrap{0%{transform:perspective(700px) rotateY(90deg) scale(.5);filter:brightness(4)}67%{transform:scale(1.03);filter:brightness(1.35)}100%{transform:none;filter:none}}
+`;
 export function announce(art,draw,extra=[],after=()=>{}){
- if(!draw.ids.length&&!draw.goal&&!extra.length&&!draw.error){after();return}
- const d=modal(),row=el('div');row.className='card-loot';
- d.append(el('h2',draw.goal?'의뢰 달성! '+draw.goal:'축하합니다! 새 보상 획득'),row);
- const items=draw.ids.map(n=>[picture(art,n),grades[card(n).tier]+' · '+card(n).name+(n>=84?' '+(card(n).part+1)+'/4':''),n]);
- for(const [im,name,n] of [...items,...extra]){
-  const f=el('figure');f.append(im,el('figcaption',name));row.append(f);
-  if(n!==undefined){im.onclick=()=>inspect(art,n);im.style.cursor='zoom-in'}
+ const prizes=[...extra,...draw.ids.map(n=>[null,grades[card(n).tier]+' · '+card(n).name+(n>=84?' '+(card(n).part+1)+'/4':''),n])];
+ if(!prizes.length&&!draw.goal&&!draw.error){after();return}
+ const d=modal(),title=el('h2'),row=el('main'),info=el('p'),next=btn('',advance);
+ d.classList.add('prizes');d.id='prize-show';d.append(title,row,info,next);
+ let index=0,ready=Infinity,shown=[],timer;
+ function fit(){
+  const count=shown.length||1,w=row.clientWidth,h=row.clientHeight;
+  let best=0,cols=1;
+  for(let i=1;i<=count;i++){const size=Math.min(w/i,(h/Math.ceil(count/i)-28)*.82);if(size>best){best=size;cols=i}}
+  row.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';row.style.gridTemplateRows='repeat('+Math.ceil(count/cols)+',minmax(0,1fr))'
  }
- for(const first of sets(draw.book))if(draw.ids.some(n=>n>=first&&n<first+4))d.append(btn('그림 완성! '+card(first).name,()=>inspect(art,first,true)));
- d.append(el('p',draw.error?'저장 실패 · 브라우저 저장 공간을 확인하세요':'카드북  '+draw.book.cards.length+' / 128'),btn('확인',()=>d.close()));
- d.addEventListener('close',after,{once:true});d.showModal();
- d.addEventListener('close',()=>clearInterval(timer),{once:true});
- const timer=setInterval(()=>{if(!d.open){clearInterval(timer);return}for(const [c,,n] of items)if(n>=24)paintCard(c.getContext('2d'),art,n,0,0,c.width,c.height,performance.now()/1000)},60)
+ function display(){
+  const all=index===prizes.length;
+  shown=all?prizes:[prizes[index]];row.className=all?'':'single';row.replaceChildren();
+  title.textContent=all?'획득 보상 모아 보기':'새 보상 획득!   '+(index+1)+' / '+prizes.length;
+  for(const item of shown){
+   const n=item[2],f=el('figure');
+   if(!item[0])item[0]=picture(art,n);
+   f.append(item[0],el('figcaption',item[1]));row.append(f)
+  }
+  fit();info.textContent=draw.error?'저장 실패 · 저장 공간을 확인하세요':all?(draw.goal||'카드북   '+draw.book.cards.length+' / 128'):'축하합니다!';
+  next.textContent=all?'확인':index===prizes.length-1?'모아 보기':'다음 보상';next.focus({preventScroll:true});ready=performance.now()+420
+ }
+ function advance(){if(performance.now()<ready)return;if(index===prizes.length)d.close();else{index++;display()}}
+ function key(e){if(!d.open)return;e.stopImmediatePropagation();if(['Space','Enter','Escape'].includes(e.code)){e.preventDefault();if(!e.repeat)advance()}}
+ d.oncancel=e=>e.preventDefault();window.addEventListener('keydown',key,true);window.addEventListener('resize',fit);
+ d.addEventListener('close',()=>{clearInterval(timer);window.removeEventListener('resize',fit);window.removeEventListener('keydown',key,true);after()},{once:true});
+ d.showModal();display();
+ timer=setInterval(()=>{for(const [c,,n] of shown)if(n>=24)paintCard(c.getContext('2d'),art,n,0,0,c.width,c.height,performance.now()/1000)},80)
 }
 export function albumTab(art,summary,demo=false){
- const book=readBook(),tasks=el('div');tasks.append(el('h3','오늘의 의뢰 · 달성하면 카드 한 장 더!'));
+ const book=readBook(),tasks=el('div');tasks.append(el('h3','오늘의 의뢰 · 다음 목표에 도전하세요!'));
  tracks.forEach(([title],i)=>{const row=el('div');row.className='card-task';row.append(el('strong',title+' · '+book.quests[i].step+'/5'),el('p',currentGoal(book,i)));tasks.append(row)});
  
  const page=el('li'),heading=el('h3'),binder=el('div'),nav=el('div'),info=el('p'),select=el('select');binder.className='binder';nav.className='card-nav';
@@ -208,7 +230,7 @@ export function albumTab(art,summary,demo=false){
  }
  select.add(new Option("앞표지",-1));for(let i=0;i<13;i++)select.add(new Option((2*i+1)+' - '+(2*i+2)+'쪽',i));
  select.add(new Option("뒷표지",13));select.onchange=()=>open(+select.value);nav.append(btn('이전',()=>open(index-1)),select,btn('다음',()=>open(index+1)));
- page.append(heading,el('p','승리하면 난이도 1·2 일반, 3 레어, 4 슈퍼레어, 5 울트라레어를 뽑아요. 풍경과 초필살기 조각은 모든 난이도에서 추가로 한 장! 모은 카드는 다시 나오지 않아요.'),info,nav,binder);open(demo?6:-1);
+ page.append(heading,el('p','한 번에 최대 한 장! 난이도 1·2 일반, 3 레어, 4 슈퍼레어, 5 울트라레어 또는 풍경·초필살기 조각을 뽑아요. 모은 카드는 다시 나오지 않아요.'),info,nav,binder);open(demo?6:-1);
  if(demo){heading.textContent='진주 카드북';nav.replaceChildren(el('strong','울트라레어 · 13 – 14쪽'));binder.style.pointerEvents='none';for(const b of binder.querySelectorAll('button'))b.tabIndex=-1}
  return page
 }

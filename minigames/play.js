@@ -1,3 +1,14 @@
+import {reward,announce} from '../album-ui.js?v=loot171';
+async function miniLoot(event){
+ const session=g,draw=reward(event);
+ if(!draw.ids.length&&!draw.goal&&!draw.error)return;
+ const artCopy={images:new Map(art.images)};
+ await Promise.allSettled(draw.ids.map(async n=>{
+ const key=n<84?n<72?'sample-'+n:'ur-'+n:n<104?'cards/court-'+(1+Math.floor((n-84)/4))+'.webp':'assets/cutins/'+['hamo','ayo','nongae','oso','powerduk','kimsimin'][Math.floor((n-104)/4)]+'.webp';
+ const img=new Image();img.src=new URL(n<84?'cards/'+n+(n<24?'.png':'.webp'):key,artBase);await img.decode();artCopy.images.set(key,img)
+ }));
+ if(session===g&&g?.done&&!result.hidden)announce(artCopy,draw)
+}
 import {webProgress} from '../quests.js?v=quest41';
 import {chainSeeds,chainMultipliers,compareRecords,settleChain,counterHud} from './counter-score.js?v=chain139';
 import {CombatEffects} from '../effects.js?v=arc161';
@@ -544,6 +555,7 @@ function finishGame(message,outcome='clear'){
  const quest=webProgress({track:2,stage:mode,level:g.endless?5:g.hard?4:2,clear:outcome==='clear'||g.chainGame&&g.bestChain>=5,endless:g.endless&&(g.round>5||g.chainGame&&g.bestChain>=5)});
  result.dataset.outcome=outcome;
  byId('result-title').textContent={over:'게임 오버',clear:'축하합니다! 클리어!',finish:'경기 종료'}[outcome];
+ if(outcome==='clear'||g.chainGame&&g.bestChain>=5||g.endless&&g.round>5)void miniLoot({track:2,stage:mode,level:g.endless?5:g.hard?4:2,endless:g.endless&&g.round>5});
  byId('result-message').textContent=g.chainGame&&g.tossPair?'2인 협동 · 합계 '+g.score+'점':g.chainGame?'1P  '+g.board.join(' : ')+'  '+(g.tossPair?'2P':'컴퓨터'):message;
  if(quest.notice)byId('result-message').textContent+=' · '+quest.notice;
  byId('result-score').textContent=g.score.toLocaleString()+'점'+(g.chainGame?' · 최고 '+(g.bestChain||0)+'연쇄':mode!==1?' · 최대 '+(g.bestCombo||0)+'콤보':'');
