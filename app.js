@@ -1,5 +1,5 @@
 import {rewardChime} from './reward-sound.js';
-import {albumTab,readBook,reward,announce,resetBook} from './album-ui.js?v=run180';
+import {albumTab,readBook,reward,announce,resetBook} from './album-ui.js?v=nav181';
 let releaseBook=null;
 function stopBookAudio(){art.stopPaper?.();releaseBook?.();releaseBook=null}
 async function cardLoad(ids){

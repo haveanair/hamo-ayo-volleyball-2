@@ -1,5 +1,5 @@
 import {rewardChime} from '../reward-sound.js';
-import {reward,announce} from '../album-ui.js?v=run180';
+import {reward,announce} from '../album-ui.js?v=nav181';
 async function miniLoot(event){
  const session=g,draw=reward(event);
  if(!draw.ids.length&&!draw.goal&&!draw.error)return;

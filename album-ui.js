@@ -54,14 +54,40 @@ function picture(art,n,whole=false){
  const paint=t=>paintCard(c.getContext('2d'),art,n,0,0,c.width,c.height,t,false,whole);
  paint(performance.now()/1000);return c
 }
-function inspect(art,n,whole=false,source){
+banner.textContent+=`
+dialog.view h2{margin:1dvh 0;font-size:clamp(14px,4vmin,26px)}
+dialog.view .zoom-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1vw;margin:1dvh auto}
+dialog.view .zoom-nav button{margin:0;padding:.25em .55em;font-size:clamp(14px,3.7vmin,22px);white-space:nowrap;min-height:min(40px,10dvh)}
+dialog.view .zoom-nav .arrow{font-size:clamp(21px,5vmin,31px);min-width:42px;background:none;color:#ffdf85;padding:0;border:0;text-shadow:0 2px 4px #131938}
+dialog.view .arrow:disabled{opacity:.32}
+dialog.view .skill-actions{display:flex;gap:1vw}
+@media(max-width:600px){dialog.view .skill-actions{order:2;flex-basis:100%;justify-content:center}}
+`;
+function inspect(art,n,whole=false,source,locate,book){
  const d=modal(),c=picture(art,n,whole),ctx=c.getContext('2d');c.className='inspect';c.style.width='min(94vw,'+(70*c.width/c.height)+'dvh)';
  let angle=0,target=0,drag=null,front=true;if(source)art.paper?.('out');
  d.append(el('h2',card(n).name),c,btn('앞뒤 돌리기',()=>target+=Math.PI),btn('돌아가기',()=>putBack()));
- if(whole&&n>=104&&source){
- const controls=el('div');controls.className='skill-actions'
- const [flip,back]=d.querySelectorAll('button')
- controls.append(flip,btn('일반 필살기',()=>art.replaySkill(card(n).id,false)),btn('황금 필살기',()=>art.replaySkill(card(n).id,true)),back);d.append(controls)
+ const pool=(whole?sets(book):book.cards.slice()).sort((a,b)=>a-b);
+ const controls=el('div'),skills=el('div'),[flip,back]=d.querySelectorAll('button');
+ controls.className='zoom-nav';skills.className='skill-actions';
+ const prev=btn('◀',()=>browse(-1)),next=btn('▶',()=>browse(1));
+ prev.className=next.className='arrow';
+ prev.setAttribute('aria-label','이전 카드');next.setAttribute('aria-label','다음 카드');
+ skills.append(btn('일반 필살기',()=>art.replaySkill(card(n).id,false)),btn('황금 필살기',()=>art.replaySkill(card(n).id,true)));
+ controls.append(prev,flip,back,next);d.append(controls);
+ function sync(){
+  const i=pool.indexOf(n);prev.disabled=i<=0;next.disabled=i<0||i===pool.length-1;
+  if(whole&&n>=104)back.before(skills);else skills.remove();
+  d.querySelector('h2').textContent=card(n).name;d.dataset.number=n;
+ }
+ sync();
+ function browse(step){
+  const id=pool[pool.indexOf(n)+step];
+  if(id==null||closing||art.replaying||drag)return;
+  flight?.cancel();source.style.opacity=1;n=id;source=locate(n);
+  c.width=n<84?600:648;c.height=n<84?864:405;c.style.width='min(94vw,'+(70*c.width/c.height)+'dvh)';
+  sync();paintCard(ctx,art,n,0,0,c.width,c.height,performance.now()/1000,!front,whole);
+  prepareFlight();flight.finish();art.paper?.('flip')
  }
  c.onpointerdown=e=>{drag=[e.clientX,target];c.setPointerCapture(e.pointerId)};
  c.onpointermove=e=>{if(drag)target=drag[1]+(e.clientX-drag[0])*.018};
@@ -76,10 +102,11 @@ function inspect(art,n,whole=false,source){
  d.close();if(source)source.style.opacity=1
  }
  d.oncancel=e=>{e.preventDefault();putBack()};
- if(source){
+ if(source)prepareFlight();
+ function prepareFlight(){
  d.classList.add("view");const a=source.querySelector('canvas,img').getBoundingClientRect(),b=c.getBoundingClientRect(),x=a.left+a.width/2-b.left-b.width/2,y=a.top+a.height/2-b.top-b.height/2,s=a.height/b.height;
  const frames=[{transform:'translate('+x+'px,'+y+'px) scale('+s+')'},{transform:'translate('+x+'px,'+(y-a.height*.62)+'px) scale('+s+') rotate(-5deg)',offset:.37},{transform:'translate(0,0) scale(1)'}];
- source.style.opacity=0;flight=c.animate(frames,{fill:'backwards',duration:620,easing:'cubic-bezier(.22,.65,.25,1)'});d.addEventListener('close',()=>source.style.opacity=1)
+ source.style.opacity=0;flight=c.animate(frames,{fill:'backwards',duration:620,easing:'cubic-bezier(.22,.65,.25,1)'})
  }
  function frame(t){
   if(!d.open)return;if(art.replaying){requestAnimationFrame(frame);return}
@@ -160,9 +187,13 @@ export function albumTab(art,summary,demo=false){
  }
  }
  requestAnimationFrame(refresh);
- function open(i){
+ function locate(n){
+  open(n<84?Math.floor(n/12):7+Math.floor((n-84)/8),true);
+  return binder.querySelector('[data-number="'+n+'"]')
+ }
+ function open(i,quiet=false){
   if(binder.inert){select.value=index;return}
- const prev=[...binder.children],forward=i>index;if(i< -1||i>13||prev.length&&index===i)return;if(prev.length&&index!==i)art.paper?.('page');const wasClosed=index===-1||index===13;index=i;nav.firstElementChild.disabled=index===-1;nav.lastElementChild.disabled=index===13;select.value=index;const whole=false,completeSets=sets(book);
+ const prev=[...binder.children],forward=i>index;if(i< -1||i>13||prev.length&&index===i)return;if(!quiet&&prev.length&&index!==i)art.paper?.('page');const wasClosed=index===-1||index===13;index=i;nav.firstElementChild.disabled=index===-1;nav.lastElementChild.disabled=index===13;select.value=index;const whole=false,completeSets=sets(book);
   heading.textContent='진주 카드북   '+book.cards.length+' / 128   ·   그림 '+completeSets.length+' / 11';
   const closed=i===-1||i===13;
  binder.classList.toggle('shut',closed)
@@ -187,7 +218,7 @@ export function albumTab(art,summary,demo=false){
   const left=el('section'),right=el('section');binder.replaceChildren(left,right);binder.dataset.spread=index;
  for(const [j,s] of [left,right].entries()){s.dataset.page=String(index*2+j+1);}
   for(const n of pageSlots(index)){
-   const known=demo||(whole?completeSets.includes(n):book.cards.includes(n)),b=btn('',()=>inspect(art,n,whole,b));
+   const known=demo||(whole?completeSets.includes(n):book.cards.includes(n)),b=btn('',()=>inspect(art,n,whole,b,locate,book));
    if(known){b.dataset.number=n;b.append(n<24?art.images.get("sample-"+n).cloneNode():picture(art,n,whole),el('span','No. '+String(whole?(n-84)/4+1:n+1).padStart(3,'0')));b.setAttribute('aria-label',card(n).name)}
    else{b.disabled=true;const back=el('canvas');back.width=n>=84?432:300;back.height=n>=84?270:432;paintCard(back.getContext('2d'),art,n,0,0,back.width,back.height,0,true);b.append(back,el('span','No. '+String(whole?(n-84)/4+1:n+1).padStart(3,'0')))
    }(left.children.length<(index>=7?4:6)?left:right).append(b);
@@ -196,9 +227,9 @@ export function albumTab(art,summary,demo=false){
  if(index>=7)for(const [j,leaf] of [left,right].entries()){
  leaf.className='pieces';const first=84+8*(index-7)+4*j;
  if(first>=128){leaf.className='endleaf';leaf.textContent='진주 카드북  ·  '+completeSets.length+' / 11';continue}
- if(completeSets.includes(first)){let join=btn('합쳐 보기',()=>inspect(art,first,true,leaf.firstChild));join.className='join';leaf.append(join)}
+ if(completeSets.includes(first)){let join=btn('합쳐 보기',()=>inspect(art,first,true,leaf.firstChild,locate,book));join.className='join';leaf.append(join)}
  }
- if(!prev.length||matchMedia('(prefers-reduced-motion:reduce)').matches)return
+ if(quiet||!prev.length||matchMedia('(prefers-reduced-motion:reduce)').matches)return
  if(wasClosed){
  const cover=prev[0],dir=forward?1:-1
  Object.assign(cover.style,{position:'absolute',left:'50%',top:'0',transformOrigin:forward?'left':'right',zIndex:4})
