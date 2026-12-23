@@ -30,7 +30,8 @@ export const minigameCharacterSelectUnlocked=(save,index)=>save.hardRoutes[minig
 export const deathmatchUnlocked=save=>heroes.filter(id=>save.finishes[id]>=3).length>=2;
 export const masterRewardsUnlocked=(save,id)=>save.finishes[id]>=5;
 export const masterTitleUnlocked=save=>heroes.every(id=>masterRewardsUnlocked(save,id));
-export const storySpeed=difficulty=>difficulty===5?2:difficulty===4?1.5:1;
+// One shared real-time match clock for story, CPU, deathmatch and card adventure.
+export const storySpeed=difficulty=>difficulty===5?1.5:difficulty===4?1.2:1;
 export const endingUnlocked=(save,id)=>save.finishes[id]>=3||save.endingStages[id]===FULL_STORY;
 export function storyResumeStage(save,id,death=false){return save.runs[(death?'d':'s')+id]?.next??0}
 export function assessWin(save,id,stage,difficulty,target,story,death){

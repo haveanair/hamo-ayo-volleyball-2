@@ -1,0 +1,15 @@
+ko	en	ja	zh-Hans	zh-Hant
+첫 기본점수 보너스 ×{amount}	First Base Score Bonus ×{amount}	最初の基本点ボーナス ×{amount}	首个基础分数奖励 ×{amount}	首個基礎分數獎勵 ×{amount}
+연속 득점마다 배수 +{amount}	Multiplier +{amount} per Consecutive Score	連続得点ごとに倍率 +{amount}	每次连续得分倍率 +{amount}	每次連續得分倍率 +{amount}
+카드 코인 +{amount}% (올림)	Card Coins +{amount}% (Rounded Up)	カードコイン +{amount}%（切り上げ）	卡牌金币 +{amount}%（向上取整）	卡牌金幣 +{amount}%（向上取整）
+상점 첫 갱신 무료	First Shop Refresh Free	ショップ初回更新無料	商店首次刷新免费	商店首次重新整理免費
+카드 3종 발동 ×{amount}	3 Card Types Trigger ×{amount}	カード3種類発動 ×{amount}	3种卡牌发动 ×{amount}	3種卡牌發動 ×{amount}
+마지막 기회 ×{amount}	Final Chance ×{amount}	最後のチャンス ×{amount}	最后机会 ×{amount}	最後機會 ×{amount}
+첫 실점 뒤 득점 ×{amount}	First Score After Conceding ×{amount}	初失点後の得点 ×{amount}	首次失分后得分 ×{amount}	首次失分後得分 ×{amount}
+첫 실점 보호	First Point Conceded Protected	初失点保護	首次失分保护	首次失分保護
+파워슛 득점 ×{amount}	Power Shot Score ×{amount}	パワーショット得点 ×{amount}	强力球得分 ×{amount}	強力球得分 ×{amount}
+하트 1개로 득점 ×{amount}	Score With 1 Heart ×{amount}	ハート1つで得点 ×{amount}	剩1颗爱心得分 ×{amount}	剩1顆愛心得分 ×{amount}
+하트 +1	Heart +1	ハート +1	爱心 +1	愛心 +1
+다이빙·강타 수비 후 +{amount}	After Dive / Power Hit Defense +{amount}	ダイブ・強打守備後 +{amount}	鱼跃 / 重扣防守后 +{amount}	魚躍 / 重扣防守後 +{amount}
+카드 4종 발동 ×{amount}	4 Card Types Trigger ×{amount}	カード4種類発動 ×{amount}	4种卡牌发动 ×{amount}	4種卡牌發動 ×{amount}
+반격 득점 ×{amount}	Counter Score ×{amount}	カウンター得点 ×{amount}	反击得分 ×{amount}	反擊得分 ×{amount}

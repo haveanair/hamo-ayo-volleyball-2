@@ -34,14 +34,15 @@ typedef struct CpuProfile {
     uint8_t mistake_percent;
 } CpuProfile;
 
-/* CPU settings for the three standard difficulty tiers. */
+/* CPU settings for five difficulty tiers. Keep the original card-opening profile separate. */
 static const CpuProfile CPU_PROFILES[CPU_STAGE_COUNT] = {
  {17,99,32,21,94,52,15,3,55},
  {14,86,28,26,101,63,23,4,42},
  {9,53,20,36,122,89,44,5,23},
- {2,4,4,60,170,156,94,7,0},
- {1,0,3,64,178,168,100,7,0}
+ {4,12,7,52,158,136,82,6,4},
+ {2,7,5,58,170,152,92,7,1}
 };
+static const CpuProfile CARD_OPENING_PROFILE={2,4,4,60,170,156,94,7,0};
 
 static int iabs(int value)
 {
@@ -84,8 +85,13 @@ static uint16_t game_rand(Game* game)
     return (uint16_t)((game->rng_state >> 16) & 0x7FFFu);
 }
 
+static int card_opening(const Game* game){
+    return (game->skills&16u) && game->cpu_level<=2 && game->contacts[1] < (game->cpu_level==1?3:2);
+}
 static const CpuProfile* cpu_profile(const Game* game)
 {
+    /* In card runs keep the ball playable, without increasing spike frequency. */
+    if(card_opening(game)) return &CARD_OPENING_PROFILE;
     return &CPU_PROFILES[clamp_level(game->cpu_level) - 1u];
 }
 
@@ -163,7 +169,7 @@ void game_init(Game* game, GameMode mode, uint8_t cpu_level, uint8_t match_win_s
     game->super_owner = 0; game->super_target = 1;
     game->impact_x = game->impact_y = 0;
     game->impact_serial = game->counter_serial = game->impact_beat = 0;
-    game->impact_pulse = 0;
+    game->skills=game->lit=game->direction=0;game->impact_pulse = 0;
     game->gold_drop=0; game->counter_chain = 0;
     game->voice_serial[0] = game->voice_serial[1] = 0;
     game->voice_cue[0] = game->voice_cue[1] = 0;
@@ -383,6 +389,7 @@ static PlayerInput computer_input(Game* game, Player* player, const Player* othe
     PlayerInput input = {0, 0, 0};
     int left_boundary = player->is_right ? WORLD_HALF_WIDTH : 0;
     int right_boundary = left_boundary + WORLD_HALF_WIDTH;
+    const int defense = card_opening(game) ? 4 : game->cpu_level;
     int landing = game->ball.expected_landing_x;
     int ball_dx = game->ball.x - player->x;
     int landing_dx = landing - player->x;
@@ -412,16 +419,16 @@ static PlayerInput computer_input(Game* game, Player* player, const Player* othe
                 target = (target + center_position) / 2;
             }
             if(game->ball.y > 150 && x_in_player_half(player, game->ball.x) &&
-               game->cpu_level < 4u && !player->ai_mistake) {
+               defense < 4u && !player->ai_mistake) {
                 /* Easier opponents overreact to the current ball position.
                  * Expert and maximum levels keep tracking the true landing. */
-                int weight = 4 - (int)game->cpu_level;
+                int weight = 4 - (int)defense;
                 target = (target * (4 - weight) + game->ball.x * weight) / 4;
             }
         } else {
             int net_position = player->is_right ? WORLD_HALF_WIDTH + 54 : WORLD_HALF_WIDTH - 54;
             int center_position = left_boundary + WORLD_HALF_WIDTH / 2;
-            target = (game->cpu_level >= 4u || player->standby_near_net) ?
+            target = (defense >= 4u || player->standby_near_net) ?
                      net_position : center_position + clamp_int(game->ball.x - (other->is_right ? 324 : 108), -72, 72) / 2;
         }
         if(!landing_on_side && player->is_right){
@@ -444,38 +451,42 @@ static PlayerInput computer_input(Game* game, Player* player, const Player* othe
     input.x_direction = player->ai_cached_x;
 
     if(player->state == PLAYER_NORMAL) {
-        int jump_start_y = 125 - (int)game->cpu_level * 7;
+        int jump_start_y = 125 - (int)defense * 7;
         uint8_t can_attempt = (uint8_t)(landing_on_side && game->ball.y_velocity > 0 &&
                                        game->ball.y > jump_start_y &&
                                        game->ball.y < profile->jump_ceiling);
         int dynamic_range = (int)profile->jump_range + iabs(game->ball.x_velocity) * 2;
-        int intercept_distance = game->cpu_level >= 4u ? abs_landing_dx :
-                                 (abs_landing_dx < abs_dx ? abs_landing_dx : abs_dx);
+        int intercept_distance = abs_landing_dx;
+        if(defense < 4u || (game->cpu_level >= 4u && x_in_player_half(player, game->ball.x))) {
+            int live_distance = abs_dx + (defense >= 4u ? 12 : 0);
+            if(live_distance < intercept_distance) intercept_distance = live_distance;
+        }
 
         if(can_attempt && intercept_distance <= dynamic_range && !player->ai_mistake) {
             input.y_direction = -1;
         }
 
-        if(landing_on_side && game->ball.y > (220 - (int)game->cpu_level * 12) &&
+        if(landing_on_side && game->ball.y > (220 - (int)defense * 12) &&
            abs_landing_dx > (int)profile->jump_range &&
            abs_landing_dx < (int)profile->dive_reach &&
-           player->ai_dive_cooldown == 0u && game->cpu_level >= 2u && !player->ai_mistake) {
+           player->ai_dive_cooldown == 0u && defense >= 2u && !player->ai_mistake) {
             input.action_pressed = 1;
             input.x_direction = (int8_t)(landing_dx < 0 ? -1 : 1);
             input.y_direction = 0;
             player->ai_dive_cooldown = game->cpu_style==3?9:12;
         }
     } else if(player->state == PLAYER_JUMPING || player->state == PLAYER_POWER_HIT) {
-        int steering_dx = (game->cpu_level >= 4u && landing_on_side) ?
+        int steering_dx = (defense >= 4u && landing_on_side) ?
                           landing_dx : ball_dx;
         if(iabs(steering_dx) > profile->move_deadzone / 2) {
             input.x_direction = (int8_t)(steering_dx < 0 ? -1 : 1);
         }
 
         if(abs_dx < 56 && iabs(game->ball.y - player->y) < 56) {
-            uint8_t attack = (uint8_t)(profile->attack_chance >= 100u ||
-                                      remainder_u16(game_rand(game), 100u) < profile->attack_chance);
-            if(attack) {
+            const CpuProfile* offense = &CPU_PROFILES[clamp_level(game->cpu_level)-1u];
+            uint8_t attack = (uint8_t)(offense->attack_chance >= 100u ||
+                                      remainder_u16(game_rand(game), 100u) < offense->attack_chance);
+            if(attack && !card_opening(game)) {
                 int distance_to_net = player->is_right ?
                                       game->ball.x - WORLD_HALF_WIDTH :
                                       WORLD_HALF_WIDTH - game->ball.x;
@@ -531,6 +542,10 @@ static void move_player(Game* game, Player* player, PlayerInput input)
     int future_x;
     int future_y;
     int move_speed = 6;
+    if(!player->is_right && input.x_direction && player->state<PLAYER_DIVING && (game->skills&1)){
+        if(game->tick%10)++move_speed;
+        game->lit|=1;
+    }
 
     if(player->computer) move_speed = cpu_profile(game)->move_speed;
 
@@ -545,6 +560,13 @@ static void move_player(Game* game, Player* player, PlayerInput input)
 
     if(player->state < PLAYER_DIVING) velocity_x = input.x_direction * move_speed;
     else if(player->state == PLAYER_DIVING) velocity_x = player->diving_direction * 8;
+
+    /* A 1.5x movement buff must not advance gravity, jump or attack timers twice. */
+    if((roulette & 64) && !(roulette & 2)) {
+        int magnitude = iabs(velocity_x);
+        int extra = (magnitude + ((game->tick + player->is_right) & 1u)) / 2;
+        velocity_x += velocity_x < 0 ? -extra : extra;
+    }
 
     if((roulette & 8) && player->state < PLAYER_DIVING) {
         const int previous = game->roulette_velocity[player->is_right];
@@ -566,6 +588,7 @@ static void move_player(Game* game, Player* player, PlayerInput input)
     if(player->state < PLAYER_DIVING && input.y_direction == -1 &&
        player->y == PLAYER_GROUND_Y) {
         player->y_velocity = -16;
+        if(!player->is_right && (game->skills&2)){player->y_velocity=-17;game->lit|=2;}
         player->state = PLAYER_JUMPING;
         game->sound_events |= GAME_SOUND_CHU;
     }
@@ -580,6 +603,7 @@ static void move_player(Game* game, Player* player, PlayerInput input)
         if(player->state == PLAYER_DIVING) {
             player->state = PLAYER_LYING;
             player->lying_ticks = 3;
+            if(!player->is_right && (game->skills&4)){player->lying_ticks=1;game->lit|=4;}
         } else {
             player->state = PLAYER_NORMAL;
         }
@@ -612,8 +636,8 @@ static void move_player(Game* game, Player* player, PlayerInput input)
 static uint8_t player_ball_overlap(const Game* game, const Player* player, const Ball* ball)
 {
     const int reach = player->computer && game->mode != GAME_MODE_CPU_DEMO
-        ? PLAYER_HALF_LENGTH - (game->retry_narrow ? 5 : 0) - (game->cpu_level == 1u ? 7 : game->cpu_level == 2u ? 5 : 3)
-        : PLAYER_HALF_LENGTH;
+        ? PLAYER_HALF_LENGTH - (game->retry_narrow ? 5 : 0) - ((game->skills & 16u) ? 3 : game->cpu_level == 1u ? 7 : game->cpu_level == 2u ? 5 : 3)
+        : PLAYER_HALF_LENGTH + (!player->is_right && (game->skills&8) && player->state!=PLAYER_POWER_HIT ? 3 : 0);
     if(!player->computer && player->state == PLAYER_DIVING &&
        (ball->x - player->x)*player->diving_direction > reach &&
        (ball->x - player->x)*player->diving_direction <= reach + 6 &&
@@ -681,6 +705,10 @@ static void collide_ball_with_player(Game* game, Player* player, PlayerInput inp
     }
     uint8_t upper_shot = (uint8_t)(player->state == PLAYER_POWER_HIT && (player->power_upward || input.y_direction == -1));
     uint8_t super_hit = (uint8_t)(upper_shot && game->charge[side] == 10);
+    if(!side){
+        game->direction=upper_shot?4:input.y_direction>0?8:input.x_direction<0?1:input.x_direction>0?2:0;
+        if((game->skills&8)&&player->state!=PLAYER_POWER_HIT&&iabs(difference)>PLAYER_HALF_LENGTH)game->lit|=8;
+    }
     ++game->contacts[side];
     game->contact_kind[side] = player->state == PLAYER_POWER_HIT ? 3 :
         input.toss_direction ? 1 : player->state == PLAYER_DIVING ? 2 :
@@ -768,6 +796,7 @@ static void award_point(Game* game)
 
     unsigned power=(game->counter_chain?game->counter_chain-1:0)+(game->roulette[winner]&1);
     // Store a match-ending award exactly as a base and power of two.
+    if(game->skills)power=0;
     unsigned multiplier=power<31?(1u<<power):game->match_win_score;
     if(game->deathmatch) {
         unsigned damage = (game->super_phase == SUPER_GROGGY ? 28u : 12u) * (power>=7?100:multiplier);
@@ -1023,7 +1052,7 @@ void game_tick(Game* game, PlayerInput player_one_input, PlayerInput player_two_
             player->dive_buffer=0;
         }
         const uint8_t boost = game->roulette[index];
-        if((boost & 2) || ((boost & 64) && ((game->tick + index) & 1u) == 0)) {
+        if(boost & 2) {
             motion.action_pressed = 0;
             move_player(game, player, motion);
             player->x_velocity = (int8_t)(player->x - previous_x);
@@ -1043,7 +1072,16 @@ void game_tick(Game* game, PlayerInput player_one_input, PlayerInput player_two_
             if(!player->collision_latched) {
                 collide_ball_with_player(game, player, inputs[index]);
                 // Recover from a repeating CPU self-pass without changing contact reach.
-                if(!player->computer || game->mode==GAME_MODE_CPU_DEMO ||
+                if(player->computer && player->is_right && game->mode!=GAME_MODE_CPU_DEMO &&
+                   (game->skills&16u) && game->cpu_level<=2 && !game->super_phase &&
+                   game->contacts[1]<=(game->cpu_level==1?3:2)){
+                    int aim=clamp_int(game->players[0].x,64,150);
+                    int ticks=game->ball.y>150?33:38;
+                    game->ball.x_velocity=(int16_t)clamp_int((aim-game->ball.x-ticks/2)/ticks,-10,-3);
+                    game->ball.y_velocity=-16;
+                    game->ball.expected_landing_x=(int16_t)calculate_expected_landing_x(&game->ball);
+                    game->cpu_rebounds=0;
+                } else if(!player->computer || game->mode==GAME_MODE_CPU_DEMO ||
                    player->state==PLAYER_POWER_HIT || game->super_phase) game->cpu_rebounds=0;
                 else if(++game->cpu_rebounds>=3){
                     game->cpu_rebounds=0;

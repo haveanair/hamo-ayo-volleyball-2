@@ -160,7 +160,7 @@ typedef struct Game {
     uint8_t point_winner;
     uint8_t mode;
     uint8_t cpu_level, cpu_style, retry_narrow;
-    uint8_t match_win_score;
+    unsigned skills,lit; int direction; uint8_t match_win_score;
     uint16_t state_ticks;
     uint16_t sound_events;
     uint32_t tick;

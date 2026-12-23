@@ -1,3 +1,5 @@
+import {t,getDocumentLocale,localeFont} from './i18n.js';
+import {fittedCardText,paintLocalizedSampleCaptions} from './card-typography.js';
 import {face} from './foil-preview.js?v=133';
 import {characters,stages} from './story.js';
 const cast=['hamo','ayo','nongae','oso','powerduk','kimsimin'];
@@ -139,6 +141,14 @@ export function card(n){
  const id=cast[n<84?n%6:Math.max(0,set-5)],pose=Math.floor(n/6),actor=characters[id];
  return {line:lines[n],tier,id,pose,set,part:k%4,stage:pose<10?pose%5:[0,0,1,2,3,4][n%6],name:tier===3?actor.name+' / '+['남강의 달빛 진주','가을빛 서브','벚꽃 리시브','과일 가게의 랠리','코인 잭팟','진주성의 불꽃','달밤의 산책','별을 잡아라','소원의 유등','야시장의 간식','픽셀 은하수','새벽의 출정'][n-72]:n<84?actor.name+' · '+titles[pose]:(set<5?stages[set].court:actor.skill),num:grades[tier]+'  '+String(k+1).padStart(2,'0')+' / '+(bounds[tier+1]-bounds[tier])};
 }
+// Display-only copy. card(n) remains the invariant original data API.
+export function cardCopy(n,locale='ko'){
+ const original=card(n);if(locale==='ko')return original;
+ const ui=s=>t(s,locale,{strict:true});
+ if(n<84)return {...original,name:ui(original.name),num:ui(original.num),line:ui(original.line)};
+ const split=original.num.indexOf('  ');
+ return {...original,name:ui(original.name),line:ui(original.line),num:ui(original.num.slice(0,split))+original.num.slice(split)};
+}
 export const tracks=[
  ['진주 한 바퀴',['첫 코트 승리','서로 다른 코트 3곳 승리','다섯 코트 승리','난이도 4 이상으로 3승','난이도 5로 5승']],
  ['컴퓨터 대전',['첫 승리','서로 다른 코트 3곳 승리','초필살기를 쓰고 승리','난이도 4 이상으로 3승','난이도 5로 5승']],
@@ -149,9 +159,9 @@ export function album(raw={},all=false){
  const cards=all?Array.from({length:128},(_,i)=>i):[...new Set((raw?.cards||[]).filter(i=>Number.isInteger(i)&&i>=0&&i<128))];
  return {first:raw?.first||{},cards,quests:tracks.map((_,i)=>all?{step:5}:{step:0,value:0,mask:0,...raw?.quests?.[i]}),endings:all?cast.slice():raw?.endings||[],runs:raw?.runs||{}};
 }
-export function currentGoal(book,i){
+export function currentGoal(book,i,locale='ko'){
  const q=book.quests[i],target=[1,3,i===0||i===2?5:1,3,i===2?1:5][q.step];
- return target?tracks[i][1][q.step]+'   '+q.value+' / '+target:'모든 의뢰 완료';
+ return target?t(tracks[i][1][q.step],locale,{strict:true})+'   '+q.value+' / '+target:t('모든 의뢰 완료',locale,{strict:true});
 }
 export function complete(book,{hero,track,stage,level,runFull,superUsed=false,finish=false,endless=false},rng=Math.random){
  const ids=[],q=book.quests[track],step=q.step;
@@ -254,12 +264,13 @@ function liveCourt(c,art,set,time,part){
  c.drawImage(v.canvas,sx,sy,part<0?816:408,part<0?388:194,12,36,408,194)
 }
 export function paintCard(c,art,n,x,y,width,height,time=0,back=false,whole=false){
- const {tier,id,pose,set,part,stage,name,num}=card(n),hero=characters[id],wide=n>=84;
+ const locale=getDocumentLocale(),ui=s=>t(s,locale,{strict:true});
+ const display=cardCopy(n,locale),{tier,id,pose,set,part,stage,name,num}=display,hero=locale==='ko'?characters[id]:{...characters[id],name:ui(characters[id].name),skill:ui(characters[id].skill)},wide=n>=84;
  const w=wide?432:300,h=wide?270:432;
  const z=Math.min(width/w,height/h),color=tier===5?hero.color:['#995732','#186887','#493394','#602058','#185b59','#8c344d'][tier];
  c.save();c.translate(x+(width-w*z)/2,y+(height-h*z)/2);c.scale(z,z);
  const rect=(x,y,w,h,col,r=0)=>{c.beginPath();if(r)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);c.fillStyle=col;c.fill()};
- const label=(s,x,y,size,col,align='center')=>{c.font=size+'px Jua, sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillStyle=col;c.fillText(s,x,y)};
+ const label=(s,x,y,size,col,align='center',maxWidth)=>{if(locale!=='ko'&&maxWidth)return fittedCardText(c,s,x,y,size,maxWidth,col,locale,align);c.font=size+'px '+localeFont(locale);c.textAlign=align;c.textBaseline='middle';c.fillStyle=col;c.fillText(s,x,y)};
  const img=(key,x,y,w,h,fit=false,part=-1)=>{
   const im=art.images.get(key);if(!im)return;
   const sw=im.width/(part<0?1:2),sh=im.height/(part<0?1:2),k=(fit?Math.min:Math.max)(w/sw,h/sh);
@@ -278,18 +289,18 @@ export function paintCard(c,art,n,x,y,width,height,time=0,back=false,whole=false
  if(back){
   c.save();c.beginPath();c.roundRect(9,9,w-18,h-18,12);c.clip();
   for(let i=-10;i<20;i++){c.beginPath();c.ellipse(w*.5,h*.52,102+i*4,80+i*3,i*.19,0,Math.PI*2);c.strokeStyle='#8ddced42';c.lineWidth=1.8;c.stroke()}
-  img('assets/brand/card-logo.png',w*.12,h*.29,w*.76,h*.42,true);
-  label('J I N J U    /    V O L L E Y',w/2,h*.16,15,'#ffe2a4');label('하모 VS 아요   /   배구배틀 2',w/2,h*.85,15,'#fef3c6');c.restore();
+  img(locale!=='ko'&&art.images.has('assets/brand/title-logo-en.png')?'assets/brand/title-logo-en.png':'assets/brand/card-logo.png',w*.12,h*.29,w*.76,h*.42,true);
+  label('J I N J U    /    V O L L E Y',w/2,h*.16,15,'#ffe2a4');label(ui('하모 VS 아요   /   배구배틀 2'),w/2,h*.85,15,'#fef3c6');c.restore();
  }else if(wide){
   const key=set<5?'cards/court-'+(set+1)+'.webp':'assets/cutins/'+id+'.webp';
   rect(12,36,w-24,h-76,'#243964');
   if(set<5&&art.layers?.[set])liveCourt(c,art,set,time,whole?-1:part)
   else img(key,12,36,w-24,h-76,false,whole?-1:part);
-  label(name,18,21,19,'#fff8da','left');label(whole?'완성':(part+1)+' / 4',w-18,21,16,'#fff','right');
-  label(whole?name+'  ·  완성':num+'   '+['왼쪽 위','오른쪽 위','왼쪽 아래','오른쪽 아래'][part],15,h-21,12,'#fff4d5','left');
-  label(whole?['성문을 여는 첫 서브','꽃비가 내리는 나루터','한 줄 더 주세요!','동전 한 닢의 모험','남강에 피어난 불꽃','진주에서 태어난 파도','코트를 가르는 불씨','고요를 깨는 옥빛','온 장터를 울린 외침','잭팟의 순간','흔들리지 않는 성벽'][set]:lines[n],w-15,h-21,16,'#fff4d5','right');
+  label(name,18,21,19,'#fff8da','left',264);label(whole?ui('완성'):(part+1)+' / 4',w-18,21,16,'#fff','right');
+  label(whole?name+'  ·  '+ui('완성'):num+'   '+ui(['왼쪽 위','오른쪽 위','왼쪽 아래','오른쪽 아래'][part]),15,h-21,12,'#fff4d5','left',w*.48);
+  label(whole?ui(['성문을 여는 첫 서브','꽃비가 내리는 나루터','한 줄 더 주세요!','동전 한 닢의 모험','남강에 피어난 불꽃','진주에서 태어난 파도','코트를 가르는 불씨','고요를 깨는 옥빛','온 장터를 울린 외침','잭팟의 순간','흔들리지 않는 성벽'][set]):display.line,w-15,h-21,16,'#fff4d5','right',w*.46);
  }else{
-  if(tier===3&&art.images.has('ur-'+n)){rect(0,0,w,h,grad,16);c.save();c.beginPath();c.roundRect(5,5,w-10,h-10,12);c.clip();img('ur-'+n,5,5,290,422);prism(c,time);rect(5,372,290,55,'#091a42b0');c.save();c.font=hero.name.length>=4?'20px Jua':'30px Jua';c.lineJoin='round';c.lineWidth=6;c.strokeStyle='#311850';c.strokeText(hero.name,18,49);c.lineWidth=2;c.strokeStyle='#e99322';c.strokeText(hero.name,18,49);let gold=c.createLinearGradient(0,17,0,54);['#ffca49','#fffad9','#fff','#ffa927','#ffe787'].forEach((v,i)=>gold.addColorStop(i/4,v));c.fillStyle=gold;c.fillText(hero.name,18,49);c.restore();label(name.split('/').pop().trim(),150,391,22,'#fff5bc');label(lines[n],150,413,14,'white');rect(91,347,118,20,'#091a42c0',8);label(num,150,357,12,'white');c.restore()}else if(art.images.has('sample-'+n))img('sample-'+n,0,0,300,432);else face(c,art,card(n),hero,titles[pose],time,prism);
+  if(tier===3&&art.images.has('ur-'+n)){rect(0,0,w,h,grad,16);c.save();c.beginPath();c.roundRect(5,5,w-10,h-10,12);c.clip();img('ur-'+n,5,5,290,422);prism(c,time);rect(5,372,290,55,'#091a42b0');c.save();c.font=locale==='ko'?(hero.name.length>=4?'20px Jua':'30px Jua'):(hero.name.length>=4?'20px ':'30px ')+localeFont(locale);if(locale!=='ko'){const size=hero.name.length>=4?20:30;const fit=Math.min(size,size*264/Math.max(1,c.measureText(hero.name).width));c.font=fit+'px '+localeFont(locale)}c.lineJoin='round';c.lineWidth=6;c.strokeStyle='#311850';c.strokeText(hero.name,18,49);c.lineWidth=2;c.strokeStyle='#e99322';c.strokeText(hero.name,18,49);let gold=c.createLinearGradient(0,17,0,54);['#ffca49','#fffad9','#fff','#ffa927','#ffe787'].forEach((v,i)=>gold.addColorStop(i/4,v));c.fillStyle=gold;c.fillText(hero.name,18,49);c.restore();label(name.split('/').pop().trim(),150,391,22,'#fff5bc','center',260);label(display.line,150,413,14,'white','center',258);rect(91,347,118,20,'#091a42c0',8);label(num,150,357,12,'white');c.restore()}else if(art.images.has('sample-'+n)){img('sample-'+n,0,0,300,432);paintLocalizedSampleCaptions(c,display,hero,ui(titles[pose]),locale,art.images.get('sample-'+n))}else face(c,art,display,hero,ui(titles[pose]),time,prism,locale);
  }
  if(!back&&!art.noMark&&(wide||tier>0)){
   c.save();c.beginPath();c.roundRect(5,5,w-10,h-10,13);c.clip();

@@ -1,3 +1,5 @@
+import {t,message,getDocumentLocale,localizeStatic} from './i18n.js';
+const locale=()=>getDocumentLocale(document),ui=source=>t(source,locale(),{strict:true}),fmt=(source,params)=>message(source,params,locale(),{strict:true});
 const defaults=['KeyA','KeyD','KeyW','KeyS','Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter'];
 const storage='hamo.input24',names=['왼쪽','오른쪽','점프','아래','공격'];
 const fresh=()=>({keys:[...defaults],swap:false,dead:35,rumble:70,buttons:[[0,2],[0,2]],solo:0});
@@ -10,30 +12,30 @@ const el=id=>document.getElementById(id);
 const pads=()=>Array.from(navigator.getGamepads?.()||[]).filter(p=>p&&p.connected!==false);
 const label=k=>k.replace(/^Key|^Digit/,'').replace('ArrowLeft','←').replace('ArrowRight','→').replace('ArrowUp','↑').replace('ArrowDown','↓');
 const btn=['A / ×','B / ○','X / □','Y / △','LB / L1','RB / R1'];
-const notice=t=>el('io-note').textContent=t;
+const notice=source=>el('io-note').textContent=ui(source);
 const isToss=()=>document.body.dataset.autoToss==='true';
 function guide(){
  const g=el('device-guide');if(!g)return;
  const selection=document.querySelector('.selection-keys');
- if(selection)selection.textContent=device==='패드'?'좌우 캐릭터 · 상하 메뉴 · A 선택 · Start 시작':device==='터치'?'캐릭터와 경기 조건을 터치하세요':'방향키 이동 · Enter 선택 · Esc 뒤로';
+ if(selection)selection.textContent=ui(device==='패드'?'좌우 캐릭터 · 상하 메뉴 · A 선택 · Start 시작':device==='터치'?'캐릭터와 경기 조건을 터치하세요':'방향키 이동 · Enter 선택 · Esc 뒤로');
  const toss=isToss(),race=document.body.dataset.runner==='true';
  const arr=[0,1].map(i=>{
  const [l,r,u,d,a]=cfg.keys.slice(5*i,5*i+5).map(label),[jump,hit]=cfg.buttons[i];
- return (i+1)+'P  '+(device==='패드'?'스틱 · 십자키'+(toss?'':'  점프 '+btn[jump]+'  공격 '+btn[hit]):l+' '+r+(toss?'':'  점프 '+u+'  아래 '+d+'  공격 '+a))});
- g.textContent=device+'  ·  '+(device==='터치'?'스틱으로 이동'+(toss?'':race?' · 아래 점프 · 위 공격':' · 위로 점프 · 공격 버튼'):arr.join('  /  '))+(toss?' · 공 아래로 이동하면 자동 토스':'')+(device==='패드'?' · 메뉴 A 결정 / B 뒤로 / Start 일시정지':'');
+ return (i+1)+'P  '+(device==='패드'?ui('스틱 · 십자키')+(toss?'':'  '+ui('점프')+' '+btn[jump]+'  '+ui('공격')+' '+btn[hit]):l+' '+r+(toss?'':'  '+ui('점프')+' '+u+'  '+ui('아래')+' '+d+'  '+ui('공격')+' '+a))});
+ g.textContent=ui(device)+'  ·  '+(device==='터치'?ui('스틱으로 이동')+(toss?'':' · '+ui(race?'아래 점프 · 위 공격':'위로 점프 · 공격 버튼')):arr.join('  /  '))+(toss?' · '+ui('공 아래로 이동하면 자동 토스'):'')+(device==='패드'?' · '+ui('메뉴 A 결정 / B 뒤로 / Start 일시정지'):'');
 }
 function change(d){if(d!==device){device=d;document.body.dataset.input=d==='패드'?'pad':'other';guide()}}
 function status(){
  const p=pads();if(!el('io-status'))return;
- el('io-status').textContent=p.length?p.slice(0,2).map((v,i)=>((p.length===1?cfg.solo:cfg.swap?1-i:i)+1)+'P · '+v.id.slice(0,32)+(v.mapping==='standard'?'':' (호환 모드)')).join(' / '):'패드 연결 후 버튼을 눌러 주세요. 키보드만으로도 두 명이 함께할 수 있어요.';
+ el('io-status').textContent=p.length?p.slice(0,2).map((v,i)=>((p.length===1?cfg.solo:cfg.swap?1-i:i)+1)+'P · '+v.id.slice(0,32)+(v.mapping==='standard'?'':' ('+ui('호환 모드')+')')).join(' / '):ui('패드 연결 후 버튼을 눌러 주세요. 키보드만으로도 두 명이 함께할 수 있어요.');
 }
 function render(){
  capture=-1;
  const grid=el('io-keys');grid.replaceChildren();
  for(let i=0;i<5;i++){
-  const n=document.createElement('span');n.textContent=names[i];grid.append(n);
+  const n=document.createElement('span');n.textContent=ui(names[i]);grid.append(n);
   for(const k of [i,i+5]){
-   const b=document.createElement('button');b.textContent=label(cfg.keys[k]);b.onclick=()=>{capture=k;notice((k<5?'1P':'2P')+' '+names[i]+' 키를 누르세요. Esc 취소')};grid.append(b)
+   const b=document.createElement('button');b.textContent=label(cfg.keys[k]);b.onclick=()=>{capture=k;el('io-note').textContent=fmt('{player} {action} 키를 누르세요. Esc 취소',{player:k<5?'1P':'2P',action:ui(names[i])})};grid.append(b)
   }
  }
  el('io-swap').checked=cfg.swap;el('io-solo').value=cfg.solo;
@@ -56,7 +58,7 @@ export function setupInput(active){
  dialog=document.createElement('dialog');dialog.id='io-panel';
  dialog.innerHTML=`<h2>조작 설정</h2><p id="io-note" role="status"></p>
  <div class="columns"><b>키보드</b><b>1P</b><b>2P</b></div><div class="columns" id="io-keys"></div>
- <p id="io-status"></p><div class="columns"><b>패드</b><b>점프</b><b>공격</b>${[0,1].map(i=>'<span>'+(i+1)+'P</span>'+[0,1].map(j=>'<select aria-label="'+(i+1)+'P '+(j?'공격':'점프')+'" id="io-b'+(2*i+j)+'">'+btn.map((b,k)=>'<option value="'+k+'">'+b+'</option>').join('')+'</select>').join('')).join('')}</div>
+ <p id="io-status"></p><div class="columns"><b>패드</b><b>점프</b><b>공격</b>${[0,1].map(i=>'<span>'+(i+1)+'P</span>'+[0,1].map(j=>'<select aria-label="'+(i+1)+'P '+ui(j?'공격':'점프')+'" id="io-b'+(2*i+j)+'">'+btn.map((b,k)=>'<option value="'+k+'">'+b+'</option>').join('')+'</select>').join('')).join('')}</div>
  <label>패드 한 대 · 2인전 <select id="io-solo"><option value="0">1P</option><option value="1">2P</option></select></label>
  <label><input type="checkbox" id="io-swap">패드 두 대 · 1P와 2P 바꾸기</label>
  <label>스틱 무반응 범위<input id="io-dead" type="range" min="10" max="65" step="5"><output id="io-dead-out"></output></label>
@@ -64,9 +66,10 @@ export function setupInput(active){
  <p>패드 메뉴 · A 결정 / B 뒤로 / Start 일시정지 / Y 조작 설정</p>
  <footer><button id="io-reset">기본값</button><button id="io-test">진동 테스트</button><button id="io-close">완료</button></footer>`;
  document.body.append(dialog);
+ if(locale()!=='ko')localizeStatic(dialog,locale(),{strict:true});
  const open=()=>{if(!dialog.open){render();dialog.showModal();dialog.scrollTop=0}};
  for(const [id,target] of [['io-open',el('show-sound-test')||el('show-help')],['io-pause',el('resume')||el('practice-resume')]]){
-  const b=document.createElement('button');b.id=id;b.textContent='조작 설정';b.onclick=open;target.after(b)
+  const b=document.createElement('button');b.id=id;b.textContent=ui('조작 설정');b.onclick=open;target.after(b)
  }
  const g=document.createElement('p');g.id='device-guide';el('help-dialog').querySelector('h2').after(g);
  const table=el('help-dialog').querySelector('table');if(table)table.remove();
@@ -111,7 +114,8 @@ export function rumble(pattern){
 }
 function navigate(root,k){
  if(!root)return;
- const list=[...root.querySelectorAll('button:not(:disabled),a[href],select,input,[tabindex="0"]')].filter(b=>b.getClientRects().length&&!b.closest('[hidden]')&&b.tabIndex>=0);
+ const outside=root.id==='result'?[...document.querySelectorAll('#game-select,#leave-practice,#fullscreen')]:[];
+ const list=[...root.querySelectorAll('button:not(:disabled),a[href],select,input,[tabindex="0"]'),...outside].filter(b=>b.getClientRects().length&&!b.closest('[hidden]')&&b.tabIndex>=0);
  const a=document.activeElement,i=list.indexOf(a);
  if(k&16){const target=list[i]||list[0];if(target?.matches('select')){target.selectedIndex=(target.selectedIndex+1)%target.options.length;target.dispatchEvent(new Event('change',{bubbles:true}))}else if(target?.matches('.arcade-row'))target.querySelectorAll('button')[1]?.click();else target?.click();return}
  const dir=k&5?-1:1;

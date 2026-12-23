@@ -1,0 +1,8 @@
+ko	en	ja	zh-Hans	zh-Hant
+{name} · 예상 {score}	{name} · Est. {score}	{name}・予測 {score}	{name} · 预计 {score}	{name} · 預估 {score}
+예상 {label}	Est. {label}	予測 {label}	预计 {label}	預估 {label}
+{court} · {round}/3경기	{court} · Match {round}/3	{court}・第{round}/3試合	{court} · 第{round}/3场	{court} · 第{round}/3場
+목표 돌파!	Target reached!	目標達成！	突破目标！	突破目標！
+랠리 정산!	Rally settlement!	ラリー集計！	回合结算！	回合結算！
+누적점수에 추가	Added to total score	累計スコアに加算	计入累计分数	計入累計分數
+족보 {base}  +  행동 {actions}	Combo {base}  +  Action {actions}	役 {base}  +  行動 {actions}	组合 {base}  +  动作 {actions}	組合 {base}  +  動作 {actions}

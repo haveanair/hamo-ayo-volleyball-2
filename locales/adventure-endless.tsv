@@ -1,0 +1,33 @@
+ko	en	ja	zh-Hans	zh-Hant
+카드 대모험 난이도 3 이상 완주	Complete Card Adventure on difficulty 3 or higher	カード大冒険を難易度3以上で完走	以难度3以上完成卡牌大冒险	以難度3以上完成卡牌大冒險
+무한 도전 계속하기 →	Continue to Endless Challenge →	無限挑戦を続ける →	继续无尽挑战 →	繼續無盡挑戰 →
+무한 도전 종료	End Endless Challenge	無限挑戦終了	结束无尽挑战	結束無盡挑戰
+무한 도전 {stage}스테이지	Endless Challenge · Stage {stage}	無限挑戦・第{stage}ステージ	无尽挑战 · 第{stage}关	無盡挑戰 · 第{stage}關
+무한 도전 {stage}스테이지 {round}/3 · 기회 {tries}　{hearts}　코인 {coins}	Endless Stage {stage} · Match {round}/3 · Chances {tries}　{hearts}　Coins {coins}	無限挑戦 第{stage}ステージ {round}/3・チャンス {tries}　{hearts}　コイン {coins}	无尽第{stage}关 第{round}/3场 · 机会{tries}　{hearts}　金币{coins}	無盡第{stage}關 第{round}/3場 · 機會{tries}　{hearts}　金幣{coins}
+무한 도전 {stage}스테이지 클리어	Endless Stage {stage} cleared	無限挑戦 第{stage}ステージクリア	无尽挑战第{stage}关通关	無盡挑戰第{stage}關通關
+최고 도달 {stage}스테이지	Highest stage reached: {stage}	最高到達 第{stage}ステージ	最高到达第{stage}关	最高到達第{stage}關
+최고 클리어 {stage}스테이지	Highest stage cleared: {stage}	最高クリア 第{stage}ステージ	最高通关第{stage}关	最高通關第{stage}關
+누적 {score}점	Total {score} pts	累計{score}点	累计{score}分	累計{score}分
+승리 {count}경기	Victories: {count}	勝利 {count}試合	胜利{count}场	勝利{count}場
+최대 반격 {chain}연쇄	Best counter chain: {chain}	最大反撃 {chain}連鎖	最大反击{chain}连锁	最大反擊{chain}連鎖
+{count} / 6명 완주 · 난이도 3 이상 완주 시 스태프롤	{count} / 6 characters completed · Credits unlock at difficulty 3+	{count} / 6人完走・難易度3以上の完走でスタッフロール	{count} / 6名角色完成 · 难度3以上完成解锁制作名单	{count} / 6名角色完成 · 難度3以上完成解鎖製作名單
+★ 전원 완주 달성	★ All characters completed	★ 全員完走達成	★ 全角色完成	★ 全角色完成
+나의 배구 비급	My Volleyball Chronicle	わたしのバレー秘伝書	我的排球秘笈	我的排球秘笈
+최종 장착 카드	Final equipped cards	最終装備カード	最终装备卡牌	最終裝備卡牌
+최고 랠리 조합	Best rally deck	最高ラリー編成	最高回合牌组	最高回合牌組
+이번 모험에서 습득한 족보	New forms mastered this adventure	今回の大冒険で習得した技	本次冒险习得的招式	本次冒險習得的招式
+새로 습득한 초식 없음	No new forms mastered	新たな技の習得なし	未习得新招式	未習得新招式
+5스테이지 완주 후 무한 도전에 진입하면 덱과 모든 누적 자원을 이어받고, 목표점수는 스테이지마다 약 1.8배 상승합니다.	After clearing stage 5, choose Endless Challenge to carry over your deck and accumulated resources. Score targets rise by about 1.8× per stage.	第5ステージ完走後に無限挑戦へ進むと、デッキと蓄積資源を引き継ぎ、目標点はステージごとに約1.8倍になります。	通关第5关后进入无尽挑战，将继承牌组与累计资源，目标分数每关约提升至1.8倍。	通關第5關後進入無盡挑戰，將繼承牌組與累計資源，目標分數每關約提升至1.8倍。
+무한 도전에서도 세 경기마다 보스전이 열리고 다섯 코트마다 보스 규칙을 다시 섞습니다.	Endless Challenge also has a boss every third match, with boss rules reshuffled every five courts.	無限挑戦でも3試合目はボス戦となり、5コートごとにボスルールを再抽選します。	无尽挑战每三场设一场首领战，每五个球场重新随机排列首领规则。	無盡挑戰每三場設一場首領戰，每五個球場重新隨機排列首領規則。
+난이도와 공의 속도는 유지됩니다.	Difficulty and ball speed stay the same.	難易度とボールの速度は維持されます。	难度和球速保持不变。	難度和球速保持不變。
+무한 도전 기록은 정식 완주와 별도로 기록됩니다.	Endless records are saved separately from regular completions.	無限挑戦の記録は通常の完走記録とは別に保存されます。	无尽挑战纪录与普通通关纪录分开保存。	無盡挑戰紀錄與普通通關紀錄分開保存。
+난이도 3 이상 완주 시 스태프롤이 열립니다.	Complete the tour on difficulty 3 or higher to unlock credits.	難易度3以上で完走するとスタッフロールが解放されます。	以难度3以上完成全程即可解锁制作人员名单。	以難度3以上完成全程即可解鎖製作人員名單。
+최종 도달 {stage}스테이지	Final stage reached: {stage}	最終到達 第{stage}ステージ	最终到达第{stage}关	最終到達第{stage}關
+미도달	Not reached	未到達	未到达	未到達
+정식 완주	Regular tour completed	通常完走	普通全程完成	普通全程完成
+완주 기록 · 최종 도달 스테이지	Tour Records · Final Stage Reached	完走記録・最終到達ステージ	全程纪录 · 最终到达关卡	全程紀錄 · 最終到達關卡
+정식 완주 {count}/30	Regular tours completed {count}/30	通常完走 {count}/30	普通全程完成 {count}/30	普通全程完成 {count}/30
+기록을 선택하면 해당 모험의 최종 도달 기록을 확인합니다.	Select a record to see the final stage reached in that adventure.	記録を選ぶとその冒険の最終到達記録を確認できます。	选择纪录即可查看该冒险最终到达的关卡成绩。	選擇紀錄即可查看該冒險最終到達的關卡成績。
+정식 완주는 엔딩을 다시 볼 수 있습니다.	Regular completions allow you to replay their endings.	通常完走ではエンディングを再鑑賞できます。	普通全程通关后可重看结局。	普通全程通關後可重看結局。
+직접 장착은 연습용입니다.	Direct Equip is for practice.	直接装備は練習用です。	直接装备仅供练习。	直接裝備僅供練習。
+현재 도전을 종료하시겠습니까?	End the current challenge?	現在の挑戦を終了しますか？	确定结束当前挑战吗？	確定結束目前的挑戰嗎？

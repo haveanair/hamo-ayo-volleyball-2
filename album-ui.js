@@ -1,4 +1,14 @@
-import {album,tracks,currentGoal,complete,route,sets,card,paintCard,pageSlots,bounds,grades} from './album.js?v=run180';
+import {bindBookSwipe} from './book-interactions.js';
+import {t,message,getDocumentLocale} from './i18n.js';
+import {abilityCopy,destructionCopy,boostDetailsCopy} from './card-copy.js';
+const locale=()=>getDocumentLocale(document);
+const ui=source=>t(source,locale(),{strict:true});
+const fmt=(source,params)=>message(source,params,locale(),{strict:true});
+import {formatDescriptionParagraphs} from './description-lines.js?v=20261223-r77';
+import {boostCardDetails} from './boost-cards.js?v=20261223-r94';
+import {destructionSpec} from './destruction.js?v=20261223-r30'
+import {cards as abilities} from './abilities.js?v=20261223-r22'
+import {album,tracks,currentGoal,complete,route,sets,card,cardCopy,paintCard,pageSlots,bounds,grades} from './album.js?v=run180';
 
 const key='hamo-ayo.album.3',all=document.documentElement.hasAttribute('data-all-practice');
 export function readBook(){
@@ -25,11 +35,11 @@ export function reward(event){
  }catch{draw.error=true}
  return {...draw,ending:event.finish,book}
 }
-const el=(tag,text='')=>{const e=document.createElement(tag);e.textContent=text;return e};
+const el=(tag,text='')=>{const e=document.createElement(tag);e.textContent=ui(text);return e};
 const btn=(s,fn)=>{const e=el('button',s);e.type='button';e.onclick=fn;return e};
 const banner=document.createElement('style');
 banner.textContent=`
-dialog.card-popup{color:#fff8d8;background:radial-gradient(ellipse at top,#376198,#162349 70%);border:3px solid #ffe199;border-radius:26px;width:min(94vw,820px);padding:1em;text-align:center;max-height:95dvh;overflow:auto;font:clamp(16px,3vmin,24px) Jua,sans-serif}
+dialog.card-popup{color:#fff8d8;background:radial-gradient(ellipse at top,#376198,#162349 70%);border:3px solid #ffe199;border-radius:26px;width:min(94vw,820px);padding:1em;text-align:center;max-height:95dvh;overflow:auto;font:clamp(16px,3vmin,24px) var(--i18n-primary,Jua),sans-serif}
 dialog.card-popup::backdrop{background:#09112bca}.card-popup h2{color:#ffe077;font-size:1.6em;margin:.3em auto}.card-popup button,.binder button{font:inherit;border:0;color:#fff;background:#275876;border-radius:22px;padding:.5em 1em;cursor:pointer}.card-popup button{background:#ffe496;color:#493151;margin:.3em}.card-popup button:focus-visible,.binder button:focus-visible{outline:3px solid coral}
 .card-loot{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.card-loot figure{margin:0;max-width:45%;animation:revealCard .52s ease-out}.card-loot canvas,.card-loot img{display:block;width:min(35vw,225px);height:min(38dvh,300px);object-fit:contain;margin:auto}.card-loot figcaption{color:#fff4c4;font-size:.88em;overflow-wrap:anywhere}
 @keyframes revealCard{from{transform:translateY(36px) scale(.55);opacity:0}to{transform:none;opacity:1}}
@@ -61,24 +71,56 @@ dialog.view .zoom-nav button{margin:0;padding:.25em .55em;font-size:clamp(14px,3
 dialog.view .zoom-nav .arrow{font-size:clamp(21px,5vmin,31px);min-width:42px;background:none;color:#ffdf85;padding:0;border:0;text-shadow:0 2px 4px #131938}
 dialog.view .arrow:disabled{opacity:.32}
 dialog.view .skill-actions{display:flex;gap:1vw}
+.boostBookLevels{margin-top:.35em;display:grid;gap:.15em}.boostBookLevels .boostBookLevel{margin:0;padding:.24em .36em;border-bottom:1px solid #a5dfe32d;display:grid;grid-template-columns:5.2em 1fr;gap:.4em;align-items:start;font-size:.83em}.boostBookLevel.current{border-radius:.45em;background:#47785890;color:#fff6cd}.boostBookLevel small{color:#fff4a1;font-size:.8em}
 @media(max-width:600px),(min-height:500px){dialog.view .skill-actions{order:2;flex-basis:100%;justify-content:center}}
 `;
-function inspect(art,n,whole=false,source,locate,book){
+export function inspect(art,n,whole=false,source,locate,book,browseIds=null,{fullscreenSource=null,onManage=null,onReturn=null,manageLabel='카드 관리'}={}){
  const d=modal(),c=picture(art,n,whole),ctx=c.getContext('2d');c.className='inspect';c.style.width='min(94vw,'+(70*c.width/c.height)+'dvh)';
- let angle=0,target=0,drag=null,front=true;if(source)art.paper?.('out');
- d.append(el('h2',card(n).name),c,btn('앞뒤 돌리기',()=>target+=Math.PI),btn('돌아가기',()=>putBack()));
- const pool=(whole?sets(book):book.cards.slice()).sort((a,b)=>a-b);
+ const playExtraction=()=>art.extractCard?.(whole?'UR':card(n).tier);
+ let angle=0,target=0,drag=null,front=true;if(source)playExtraction()
+ d.append(el('h2',cardCopy(n,locale()).name),c,btn('앞뒤 돌리기',()=>target+=Math.PI),btn('돌아가기',()=>putBack()));
+ // The parent cardbook's fullscreen button is below the modal top layer.
+ // Mirror the control inside the card viewer, using the same toggle.
+ const bookFull=fullscreenSource||document.getElementById('book-full')||document.getElementById('jokbo-full');
+ if(bookFull&&!bookFull.hidden){
+  const full=bookFull.cloneNode(true);full.id='inspect-full';
+  full.onclick=()=>{if(!closing)bookFull.click()};
+  const syncFull=()=>{
+   const label=bookFull.title;
+   full.title=label;full.setAttribute('aria-label',label);full.querySelector('path').setAttribute('d',bookFull.querySelector('path').getAttribute('d'));
+   if(!closing&&d.open&&source&&flight){flight.cancel();prepareFlight();flight.finish()}
+  };
+  d.append(full);
+  document.addEventListener('fullscreenchange',syncFull);
+  d.addEventListener('close',()=>document.removeEventListener('fullscreenchange',syncFull),{once:true});
+ }
+ const pool=browseIds?browseIds.slice():(whole?sets(book):book.cards.slice()).sort((a,b)=>a-b);
  const controls=el('div'),skills=el('div'),[flip,back]=d.querySelectorAll('button');
  controls.className='zoom-nav';skills.className='skill-actions';
  const prev=btn('◀',()=>browse(-1)),next=btn('▶',()=>browse(1));
  prev.className=next.className='arrow';
- prev.setAttribute('aria-label','이전 카드');next.setAttribute('aria-label','다음 카드');
+ prev.setAttribute('aria-label',ui('이전 카드'));next.setAttribute('aria-label',ui('다음 카드'));
  skills.append(btn('일반 필살기',()=>art.replaySkill(card(n).id,false)),btn('황금 필살기',()=>art.replaySkill(card(n).id,true)));
- controls.append(prev,flip,back,next);d.append(controls);
+ const more=btn('능력·상성',()=>{if(closing)return;flight?.finish();d.classList.toggle('ability-open');sync()})
+ const info=el('aside');info.className='ability-info'
+ controls.append(prev,flip,more,back,next);
+ if(onManage)controls.append(btn(manageLabel,()=>putBack(true)));
+ d.append(info,controls);
+ info.onclick=e=>{const t=e.target.closest('[data-jump]');if(t)browse(pool.indexOf(+t.dataset.jump)-pool.indexOf(n))}
+
  function sync(){
+  const a=abilityCopy(abilities[n+1],locale()),boost=boostDetailsCopy(boostCardDetails(n,book.cards),locale());
+  if(!a&&!boost){more.remove();d.classList.remove('ability-open')}
+  else{
+   back.before(more);more.textContent=ui(d.classList.contains('ability-open')?(boost?'효과 닫기':'능력 닫기'):boost?'효과 보기':'능력·상성');
+   more.setAttribute('aria-expanded',String(d.classList.contains('ability-open')));
+   if(boost)info.innerHTML='<b>'+boost.kind+' · '+boost.name+'</b><p>'+boost.condition+'</p><strong>'+fmt('현재 {count}/4장 · {effect}',{count:boost.count,effect:boost.current})+'</strong><p>'+boost.timing+' · '+fmt('{cost}코인',{cost:boost.cost})+'</p><div class="boostBookLevels" aria-label="'+ui('조각 수별 효과')+'">'+boost.levels.map(level=>'<p class="boostBookLevel'+(level.count===boost.count?' current':'')+'"><b>'+fmt('{count}장 · {percent}%',{count:level.count,percent:level.percent})+'</b><span>'+level.effect+(level.count===boost.count?' <small>'+ui('현재')+'</small>':'')+'</span></p>').join('')+'</div>';
+   else info.innerHTML='<b>#'+(n+1)+' · '+a.group+'</b><p>'+a.when+'</p><strong>'+a.effect+'</strong><p><b>'+ui('카드 대모험 파괴·흡수')+'</b> · '+destructionCopy(n+1,locale()).label+'</p><p>'+a.why+'</p>'+a.friends.map(j=>pool.includes(j-1)?'<button data-jump="'+(j-1)+'">#'+j+' '+abilityCopy(abilities[j],locale()).name+'</button>':'<small> #'+j+' '+(book.cards.includes(j-1)?abilityCopy(abilities[j],locale()).name:ui('미수집'))+' </small>').join('')+'<p>'+a.warn+'</p>'
+  }
+  formatDescriptionParagraphs(info);
   const i=pool.indexOf(n);prev.disabled=i<=0;next.disabled=i<0||i===pool.length-1;
   if(whole&&n>=104)back.before(skills);else skills.remove();
-  d.querySelector('h2').textContent=card(n).name;d.dataset.number=n;
+  d.querySelector('h2').textContent=cardCopy(n,locale()).name;d.dataset.number=n;
  }
  sync();
  function browse(step){
@@ -87,7 +129,7 @@ function inspect(art,n,whole=false,source,locate,book){
   flight?.cancel();source.style.opacity=1;n=id;source=locate(n);
   c.width=n<84?600:648;c.height=n<84?864:405;c.style.width='min(94vw,'+(70*c.width/c.height)+'dvh)';
   sync();paintCard(ctx,art,n,0,0,c.width,c.height,performance.now()/1000,!front,whole);
-  prepareFlight();flight.finish();art.paper?.('flip')
+  prepareFlight();flight.finish();playExtraction()
  }
  c.onpointerdown=e=>{drag=[e.clientX,target];c.setPointerCapture(e.pointerId)};
  c.onpointermove=e=>{if(drag)target=drag[1]+(e.clientX-drag[0])*.018};
@@ -95,11 +137,12 @@ function inspect(art,n,whole=false,source,locate,book){
  c.onpointercancel=()=>{drag=null;target=Math.round(target/Math.PI)*Math.PI};
  d.showModal();
  let closing=false,flight;
- async function putBack(){
- if(closing)return;closing=true;art.stopPaper?.();drag=null;target=Math.round(angle/(2*Math.PI))*2*Math.PI;
+ async function putBack(manage=false){
+ if(closing)return;closing=true;d.classList.remove('ability-open');art.stopPaper?.();art.stopCardReward?.();drag=null;target=Math.round(angle/(2*Math.PI))*2*Math.PI;
  d.style.pointerEvents='none';
  if(flight){while(Math.abs(angle-target)>.025)await new Promise(requestAnimationFrame);art.paper?.('insert');flight.reverse();await flight.finished;}
- d.close();if(source)source.style.opacity=1
+ d.close();if(source)source.style.opacity=1;
+ if(manage)onManage?.(n);else onReturn?.(n);
  }
  d.oncancel=e=>{e.preventDefault();putBack()};
  if(source)prepareFlight();
@@ -111,7 +154,7 @@ function inspect(art,n,whole=false,source,locate,book){
  function frame(t){
   if(!d.open)return;if(art.replaying){requestAnimationFrame(frame);return}
   angle+=(target-angle)*.21;
-  const rotation=Math.cos(angle);if(front!==(rotation>=0)){front=rotation>=0;if(!closing)art.paper?.('flip')}c.style.transform=Math.abs(Math.sin(angle))<.0001?'none':'perspective(1000px) rotateY('+Math.asin(Math.sin(angle))+'rad)';
+  const rotation=Math.cos(angle);if(front!==(rotation>=0)){front=rotation>=0;if(!closing){art.stopCardReward?.();art.paper?.('flip')}}c.style.transform=Math.abs(Math.sin(angle))<.0001?'none':'perspective(1000px) rotateY('+Math.asin(Math.sin(angle))+'rad)';
   ctx.clearRect(0,0,c.width,c.height);paintCard(ctx,art,n,0,0,c.width,c.height,t/1000,rotation<0,whole);requestAnimationFrame(frame)
  }frame(performance.now())
 }
@@ -122,7 +165,7 @@ dialog.prizes:not([open]){display:none}.prizes h2,.prizes p{margin:0;line-height
 @keyframes shineSpin{to{transform:rotate(360deg)}}@keyframes unwrap{0%{transform:perspective(700px) rotateY(90deg) scale(.5);filter:brightness(4)}67%{transform:scale(1.03);filter:brightness(1.35)}100%{transform:none;filter:none}}
 `;
 export function announce(art,draw,extra=[],after=()=>{},onReveal=()=>{}){
- const prizes=[...extra,...draw.ids.map(n=>[null,grades[card(n).tier]+' · '+card(n).name+(n>=84?' '+(card(n).part+1)+'/4':''),n])];
+ const prizes=[...extra,...draw.ids.map(n=>[null,ui(grades[card(n).tier])+' · '+cardCopy(n,locale()).name+(n>=84?' '+(card(n).part+1)+'/4':''),n])];
  if(!prizes.length&&!draw.goal&&!draw.error){after();return}
  const d=modal(),title=el('h2'),row=el('main'),info=el('p'),next=btn('',advance);
  d.classList.add('prizes');d.id='prize-show';d.append(title,row,info,next);
@@ -134,16 +177,16 @@ export function announce(art,draw,extra=[],after=()=>{},onReveal=()=>{}){
   row.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';row.style.gridTemplateRows='repeat('+Math.ceil(count/cols)+',minmax(0,1fr))'
  }
  function display(){
-  const all=index===prizes.length;if(!all)onReveal();
+  const all=index===prizes.length;if(!all)onReveal(prizes[index][2]);
   shown=all?prizes:[prizes[index]];row.className=all?'':'single';row.replaceChildren();
-  title.textContent=all?'획득 보상 모아 보기':'새 보상 획득!   '+(index+1)+' / '+prizes.length;
+  title.textContent=all?ui('획득 보상 모아 보기'):fmt('새 보상 획득!   {index} / {total}',{index:index+1,total:prizes.length});
   for(const item of shown){
    const n=item[2],f=el('figure');
    if(!item[0])item[0]=picture(art,n);
    f.append(item[0],el('figcaption',item[1]));row.append(f)
   }
-  fit();info.textContent=draw.error?'저장 실패 · 저장 공간을 확인하세요':all?(draw.goal||'카드북   '+draw.book.cards.length+' / 128'):'축하합니다!';
-  next.textContent=all?'확인':index===prizes.length-1?'모아 보기':'다음 보상';next.focus({preventScroll:true});ready=performance.now()+420
+  fit();info.textContent=draw.error?ui('저장 실패 · 저장 공간을 확인하세요'):all?(draw.goal?ui(draw.goal):fmt('카드북   {count} / 128',{count:draw.book.cards.length})):ui('축하합니다!');
+  next.textContent=ui(all?'확인':index===prizes.length-1?'모아 보기':'다음 보상');next.focus({preventScroll:true});ready=performance.now()+420
  }
  function advance(){if(performance.now()<ready)return;if(index===prizes.length)d.close();else{index++;display()}}
  function key(e){if(!d.open)return;e.stopImmediatePropagation();if(['Space','Enter','Escape'].includes(e.code)){e.preventDefault();if(!e.repeat)advance()}}
@@ -152,30 +195,21 @@ export function announce(art,draw,extra=[],after=()=>{},onReveal=()=>{}){
  d.showModal();display();
  timer=setInterval(()=>{for(const [c,,n] of shown)if(n>=24)paintCard(c.getContext('2d'),art,n,0,0,c.width,c.height,performance.now()/1000)},80)
 }
+export function albumCover(art,front,action){
+ const cover=btn('',action);cover.className='cover';cover.setAttribute('aria-label',ui(front?'앞표지 열기':'뒷표지 열기'));
+ cover.classList.toggle('back-cover',!front);
+ const emblem=el('div');emblem.className='emblem';
+ if(front){const logo=(art.images.get(locale()==='ko'?'assets/brand/card-logo.png':'assets/brand/title-logo-en.png')||art.images.get('assets/brand/card-logo.png'))?.cloneNode()||el('img');if(!logo.src)logo.src=locale()==='ko'?'assets/brand/card-logo.png':'assets/brand/title-logo-en.png';logo.alt=ui('하모 VS 아요 배구배틀 2');emblem.append(logo)}
+ else emblem.textContent=ui('파워덕질');
+ cover.append(el('strong',front?'진주 카드북':''),emblem,el('small',front?'COLLECTOR  /  01':'JINJU  2026'));return cover;
+}
 export function albumTab(art,summary,demo=false){
  const book=readBook(),tasks=el('div');tasks.append(el('h3','오늘의 의뢰 · 다음 목표에 도전하세요!'));
- tracks.forEach(([title],i)=>{const row=el('div');row.className='card-task';row.append(el('strong',title+' · '+book.quests[i].step+'/5'),el('p',currentGoal(book,i)));tasks.append(row)});
+ tracks.forEach(([title],i)=>{const row=el('div');row.className='card-task';row.append(el('strong',ui(title)+' · '+book.quests[i].step+'/5'),el('p',currentGoal(book,i,locale())));tasks.append(row)});
  
  const page=el('li'),heading=el('h3'),binder=el('div'),nav=el('div'),info=el('p'),select=el('select');binder.className='binder';nav.className='card-nav';
  let index=0,lastFoil=0;
- if(!demo){
-  binder.style.touchAction='pan-y pinch-zoom';
-  let drag=null,ignoreClick=false;
-  binder.addEventListener('pointerdown',e=>{
-   ignoreClick=false;
-   if(!e.isPrimary||binder.inert||e.button!==0){drag=null;return}
-   drag={id:e.pointerId,x:e.clientX,y:e.clientY};
-  },true);
-  binder.addEventListener('pointercancel',()=>drag=null,true);
-  binder.addEventListener('pointerup',e=>{
-   if(!drag||drag.id!==e.pointerId)return;
-   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag=null;
-   if(Math.abs(dx)<Math.min(68,Math.max(32,binder.clientWidth*.09))||Math.abs(dx)<Math.abs(dy)*1.4)return;
-   ignoreClick=true;e.preventDefault();open(index+(dx<0?1:-1));
-  },true);
-  binder.addEventListener('click',e=>{if(ignoreClick&&e.detail){e.preventDefault();e.stopImmediatePropagation();ignoreClick=false}},true);
-  binder.addEventListener('dragstart',e=>e.preventDefault());
- }
+ if(!demo)bindBookSwipe(binder,step=>open(index+step));
  function refresh(t){
  if(!binder.isConnected)return;
  requestAnimationFrame(refresh);
@@ -194,17 +228,11 @@ export function albumTab(art,summary,demo=false){
  function open(i,quiet=false){
   if(binder.inert){select.value=index;return}
  const prev=[...binder.children],forward=i>index;if(i< -1||i>13||prev.length&&index===i)return;if(!quiet&&prev.length&&index!==i)art.paper?.('page');const wasClosed=index===-1||index===13;index=i;nav.firstElementChild.disabled=index===-1;nav.lastElementChild.disabled=index===13;select.value=index;const whole=false,completeSets=sets(book);
-  heading.textContent='진주 카드북   '+book.cards.length+' / 128   ·   그림 '+completeSets.length+' / 11';
+  heading.textContent=fmt('진주 카드북   {count} / 128   ·   그림 {sets} / 11',{count:book.cards.length,sets:completeSets.length});
   const closed=i===-1||i===13;
  binder.classList.toggle('shut',closed)
  if(closed){
- const cover=btn('',()=>open(i===-1?0:12));cover.className='cover';cover.setAttribute('aria-label',i===-1?'앞표지 열기':'뒷표지 열기')
- const front=i===-1;
- cover.classList.toggle('back-cover',!front);
- const emblem=el('div');emblem.className='emblem';
- if(front){const logo=art.images.get('assets/brand/card-logo.png').cloneNode();logo.alt='하모 VS 아요 배구배틀 2';emblem.append(logo)}
- else emblem.textContent='파워덕질';
- cover.append(el('strong',front?'진주 카드북':''),emblem,el('small',front?'COLLECTOR  /  01':'JINJU  2026'));binder.replaceChildren(cover);binder.dataset.spread=i
+ const cover=albumCover(art,i===-1,()=>open(i===-1?0:12));binder.replaceChildren(cover);binder.dataset.spread=i
  if(prev.length&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
  const dir=i===13?-1:1
  const ghost=el('div');ghost.className='binder';ghost.append(...prev);Object.assign(ghost.style,{position:'absolute',top:'0',left:'0',right:'0',pointerEvents:'none'});binder.prepend(ghost)
@@ -219,14 +247,14 @@ export function albumTab(art,summary,demo=false){
  for(const [j,s] of [left,right].entries()){s.dataset.page=String(index*2+j+1);}
   for(const n of pageSlots(index)){
    const known=demo||(whole?completeSets.includes(n):book.cards.includes(n)),b=btn('',()=>inspect(art,n,whole,b,locate,book));
-   if(known){b.dataset.number=n;b.append(n<24?art.images.get("sample-"+n).cloneNode():picture(art,n,whole),el('span','No. '+String(whole?(n-84)/4+1:n+1).padStart(3,'0')));b.setAttribute('aria-label',card(n).name)}
+   if(known){b.dataset.number=n;b.append(n<24&&locale()==='ko'?art.images.get("sample-"+n).cloneNode():picture(art,n,whole),el('span','No. '+String(whole?(n-84)/4+1:n+1).padStart(3,'0')));b.setAttribute('aria-label',cardCopy(n,locale()).name)}
    else{b.disabled=true;const back=el('canvas');back.width=n>=84?432:300;back.height=n>=84?270:432;paintCard(back.getContext('2d'),art,n,0,0,back.width,back.height,0,true);b.append(back,el('span','No. '+String(whole?(n-84)/4+1:n+1).padStart(3,'0')))
    }(left.children.length<(index>=7?4:6)?left:right).append(b);
   }
   info.textContent=''
  if(index>=7)for(const [j,leaf] of [left,right].entries()){
  leaf.className='pieces';const first=84+8*(index-7)+4*j;
- if(first>=128){leaf.className='endleaf';leaf.textContent='진주 카드북  ·  '+completeSets.length+' / 11';continue}
+ if(first>=128){leaf.className='endleaf';leaf.textContent=fmt('진주 카드북  ·  {sets} / 11',{sets:completeSets.length});continue}
  if(completeSets.includes(first)){let join=btn('합쳐 보기',()=>inspect(art,first,true,leaf.firstChild,locate,book));join.className='join';leaf.append(join)}
  }
  if(quiet||!prev.length||matchMedia('(prefers-reduced-motion:reduce)').matches)return
@@ -241,9 +269,9 @@ export function albumTab(art,summary,demo=false){
  }
  const front=prev[forward?1:0],under=prev[forward?0:1],rear=forward?left:right,sign=forward?-1:1
  binder.inert=true;nav.inert=true
- const wrap=el('div');Object.assign(wrap.style,{position:'absolute',inset:'8px',display:'grid',gridTemplateColumns:'1fr 1fr',pointerEvents:'none',perspective:'1450px'})
+ const wrap=el('div');Object.assign(wrap.style,{position:'absolute',inset:'0',display:'grid',gridTemplateColumns:'1fr 1fr',pointerEvents:'none',perspective:'1450px'})
  wrap.append(...prev);binder.append(wrap)
- const turn=el('div');Object.assign(turn.style,{position:'absolute',inset:'8px',display:'grid',gridTemplateColumns:'1fr 1fr',perspective:'1450px',pointerEvents:'none'})
+ const turn=el('div');Object.assign(turn.style,{position:'absolute',inset:'0',display:'grid',gridTemplateColumns:'1fr 1fr',perspective:'1450px',pointerEvents:'none'})
  binder.append(turn);let spacer=el('div');spacer.style.gridColumn=forward?'1':'2';spacer.style.gridRow=1;rear.replaceWith(spacer)
  turn.append(rear);rear.style.gridColumn=forward?'1':'2';rear.style.background=getComputedStyle(under).background;rear.style.transformOrigin=forward?'right':'left'
  const start=performance.now()
@@ -259,10 +287,10 @@ export function albumTab(art,summary,demo=false){
  rear.removeAttribute('style');spacer.replaceWith(rear);wrap.remove();turn.remove();binder.inert=nav.inert=false
  }tick(start)
  }
- select.add(new Option("앞표지",-1));for(let i=0;i<13;i++)select.add(new Option((2*i+1)+' - '+(2*i+2)+'쪽',i));
- select.add(new Option("뒷표지",13));select.onchange=()=>open(+select.value);nav.append(btn('이전',()=>open(index-1)),select,btn('다음',()=>open(index+1)));
+ select.add(new Option(ui("앞표지"),-1));for(let i=0;i<13;i++)select.add(new Option(fmt('{first} - {last}쪽',{first:2*i+1,last:2*i+2}),i));
+ select.add(new Option(ui("뒷표지"),13));select.onchange=()=>open(+select.value);nav.append(btn('이전',()=>open(index-1)),select,btn('다음',()=>open(index+1)));
  page.append(heading,el('p','일반 경기 1·2 일반, 3 레어, 4·5 슈퍼레어. 조각은 3 이상에서만 등장해요. 5점 경기와 이를 포함한 완주는 보상 제외. 회차 최저 난이도별 완주 보상 1 조각, 2 레어, 3 슈퍼레어, 4·5 UR. 중복 없이 최대 한 장!'),info,nav,binder);open(demo?6:-1);
- if(demo){heading.textContent='진주 카드북';nav.replaceChildren(el('strong','울트라레어 · 13 – 14쪽'));binder.style.pointerEvents='none';for(const b of binder.querySelectorAll('button'))b.tabIndex=-1}
+ if(demo){heading.textContent=ui('진주 카드북');nav.replaceChildren(el('strong','울트라레어 · 13 – 14쪽'));binder.style.pointerEvents='none';for(const b of binder.querySelectorAll('button'))b.tabIndex=-1}
  return page
 }
 

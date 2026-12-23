@@ -1,0 +1,32 @@
+{
+  "ja": {
+    "glyphs": 1138,
+    "catalog_coverage": 1138,
+    "bytes": 461128,
+    "bundled_symbols": [
+      "U+25B8",
+      "U+2726"
+    ],
+    "missing_symbols": []
+  },
+  "zh-Hans": {
+    "glyphs": 1455,
+    "catalog_coverage": 1455,
+    "bytes": 473256,
+    "bundled_symbols": [
+      "U+25B8",
+      "U+2726"
+    ],
+    "missing_symbols": []
+  },
+  "zh-Hant": {
+    "glyphs": 1473,
+    "catalog_coverage": 1473,
+    "bytes": 646312,
+    "bundled_symbols": [
+      "U+25B8",
+      "U+2726"
+    ],
+    "missing_symbols": []
+  }
+}

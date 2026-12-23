@@ -9,7 +9,7 @@ body {
   margin:0;
   color:#204753;
   background:#f6f2df;
-  font:clamp(.85rem,2.1vmin,1.15rem) Jua,sans-serif;
+  font:clamp(.85rem,2.1vmin,1.15rem) var(--i18n-primary,Jua),var(--i18n-font,sans-serif);
 }
 main {position:relative;width:100%;height:100dvh;display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);overflow:hidden;background:#102337;}
 button,input {font:inherit;}
@@ -189,3 +189,15 @@ body.show-result main {display:grid;background:#102337;overflow:auto;}
 #result-rank{font-size:clamp(.85rem,3.6vmin,1.6rem);word-break:keep-all}
 
 body.playing[data-auto-toss=true] #touch-controls button[data-action]{display:none}
+
+/* Attract mode is a full-screen, read-only demonstration on every device. */
+body.practice-demo :is(#touch-controls,#fullscreen,#leave-practice,#pause-practice,#setup,#result){display:none!important}
+body.practice-demo{touch-action:none}
+
+/* Match main game viewport anchor (including embedded fullscreen). */
+#fullscreen:not([hidden]){position:fixed!important;left:max(4px,env(safe-area-inset-left,0px))!important;right:auto!important;top:max(4px,env(safe-area-inset-top,0px))!important;width:40px!important;height:40px!important;padding:6px!important;box-sizing:border-box!important;color:#fff9e6!important;filter:drop-shadow(0 1px 2px #21374e) drop-shadow(0 0 1px #21374e)!important}
+#fullscreen svg{width:26px!important;height:26px!important;stroke-width:2!important}
+.playing #leave-practice{left:auto!important;right:max(8px,env(safe-area-inset-right,0px))!important}
+/* Clear screen has no footer exit; keep the deliberate upper exit affordance. */
+body.show-result #leave-practice{display:grid;place-items:center;position:fixed;top:max(4px,env(safe-area-inset-top,0px));right:max(8px,env(safe-area-inset-right,0px));left:auto;z-index:8;width:32px;height:32px;padding:4px;background:transparent;border:0;color:#fff9e6;filter:drop-shadow(0 1px 2px #21374e)}
+body.show-result #result-menu[hidden]{display:none!important}

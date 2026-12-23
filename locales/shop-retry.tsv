@@ -1,0 +1,50 @@
+ko	en	ja	zh-Hans	zh-Hant
+이 카드는 {position}번 자리에 두어 보시오.	Try this card in slot {position}.	このカードを{position}番目に置いてみよ。	试试把这张牌放在第{position}位。	試試把這張牌放在第{position}位。
+초식에 한 걸음 가까워졌소. 전광판을 보시오.	You're one step closer to a form. Check the display.	技に一歩近づいたぞ。電光掲示板を見よ。	离招式又近一步了，看看电子屏。	離招式又近一步了，看看電子屏。
+오호, 조합이 갖춰졌소! 실전에서 써 보시오.	Oh, the combination is ready! Try it in a match.	おお、組み合わせが整ったぞ！実戦で試してみよ。	哦，组合已经就绪！去实战试试。	哦，組合已經就緒！去實戰試試。
+훨씬 좋은 배치요! 전광판을 보시오.	Much better arrangement! Check the display.	ずっといい配置だ！電光掲示板を見よ。	摆放好多了！看看电子屏。	擺放好多了！看看電子屏。
+점수 말고도 이득이 있소. 전광판을 보시오.	There are benefits besides score. Check the display.	得点以外にも利点があるぞ。電光掲示板を見よ。	分数之外也有好处，看看电子屏。	分數之外也有好處，看看電子屏。
+분석이 끝났소. 추천 순서는 전광판에 적어 뒀소!	Analysis complete. The recommended order is on the display!	分析完了だ。おすすめの順番は電光掲示板に書いたぞ！	分析完成！推荐顺序在电子屏上。	分析完成！推薦順序在電子屏上。
+지금 조합이 가장 낫구려. 이번 분석은 무료요!	Your current combination is best. This analysis is free!	今の組み合わせが一番だな。今回の分析は無料だ！	当前组合最佳，这次分析免费！	目前組合最佳，這次分析免費！
+다시, 한 점부터	One Point at a Time, Again	もう一度、一点から	重新开始，一分一分来	重新開始，一分一分來
+이번 도전 돌아보기 →	Review This Run →	今回の挑戦を振り返る →	回顾本次冒险 →	回顧本次冒險 →
+같은 난이도로 다시 도전 →	Retry at the Same Difficulty →	同じ難易度で再挑戦 →	以相同难度再次挑战 →	以相同難度再次挑戰 →
+거의 다 왔소! 이번에 익힌 조합이라면 다음엔 한 걸음 더 갈 수 있겠지.	You nearly made it! With what you learned, you can go a step further next time.	あと少しだったぞ！今回覚えた組み合わせなら、次はもう一歩進めるはずだ。	就差一点！学会了这次的组合，下次一定能更进一步。	就差一點！學會了這次的組合，下次一定能更進一步。
+하트가 다했구려. 다음엔 회복과 실점 보호 카드도 챙겨 보시오.	You're out of hearts. Try cards for healing and loss protection next time.	ハートが尽きたな。次は回復や失点保護のカードも揃えてみよ。	爱心用完了。下次试试恢复和失分保护卡。	愛心用完了。下次試試恢復和失分保護卡。
+득점 기회가 아쉬웠소. 다음엔 배수와 기본점수를 함께 챙겨 보시오.	You ran out of scoring chances. Next time, combine multipliers and base-score cards.	得点機会が惜しかったな。次は倍率と基本点を一緒に揃えてみよ。	得分机会不够了。下次同时搭配倍率和基础分卡牌。	得分機會不夠了。下次同時搭配倍率和基礎分卡牌。
+오늘 익힌 한 수는 다음 도전의 밑거름이오. 다시 한 점부터 이어 보시오.	What you learned today will help on your next run. Start again, one point at a time.	今日覚えた一手は次の挑戦の糧だ。もう一度、一点から始めよう。	今天学到的一招是下次挑战的基础。重新从一分开始吧。	今天學到的一招是下次挑戰的基礎。重新從一分開始吧。
+최종 도달	Final Stage Reached	最終到達	最终到达	最終到達
+승리 경기	Matches Won	勝利試合	获胜场次	獲勝場次
+누적 점수	Total Score	累計得点	累计得分	累計得分
+최대 반격	Best Counter Chain	最大反撃連鎖	最高反击连锁	最高反擊連鎖
+점	pts	点	分	分
+{stage}스테이지 · {round}/3경기	Stage {stage} · Match {round}/3	ステージ{stage}・{round}/3試合	第{stage}关 · {round}/3场	第{stage}關 · {round}/3場
+{count}연쇄	{count} chains	{count}連鎖	{count}连锁	{count}連鎖
+마지막 경기 · {score} / {target}점	Last Match · {score} / {target} pts	最後の試合・{score} / {target}点	最后一场 · {score} / {target}分	最後一場 · {score} / {target}分
+연습 기록은 정식 족보에 반영되지 않습니다.	Practice records do not count toward official forms.	練習記録は正式な技の習得に反映されません。	练习记录不计入正式招式。	練習記錄不計入正式招式。
+습득한 족보와 수집한 카드북은 남습니다. 코인과 장착 카드는 새 도전에서 초기화됩니다.	Learned forms and the card collection are retained. Coins and equipped cards reset for a new run.	習得した技とカードブックは残ります。コインと装備カードは新しい挑戦で初期化されます。	保留已习得招式和卡册。新冒险重置金币和装备卡牌。	保留已習得招式和卡冊。新冒險重置金幣和裝備卡牌。
+{round}/3경기 · 목표 {goal}	Match {round}/3 · Target {goal}	第{round}/3試合・目標 {goal}	第{round}/3场 · 目标{goal}	第{round}/3場 · 目標{goal}
+경기 결과로 돌아가기	Back to Match Results	試合結果に戻る	返回比赛结果	返回比賽結果
+카드 관리	Manage Card	カード管理	卡牌管理	卡牌管理
+마지막 덱	Final Deck	最後のデッキ	最终牌组	最終牌組
+잘한 점	What Went Well	良かった点	做得好的地方	做得好的地方
+아쉬운 점	What Could Improve	惜しかった点	不足之处	不足之處
+다음 도전	Next Run	次の挑戦	下次冒险	下次冒險
+{card}, 점수 계산 중 +{score}점을 올렸소! 잘 골랐구려.	{card} added +{score} points during scoring! A fine choice.	{card}が計算中に+{score}点も増やしたぞ！よい選択だ。	{card}在计分过程中增加了+{score}分！选得好。	{card}在計分過程中增加了+{score}分！選得好。
+{card}, {count}번의 랠리에서 효과를 발휘했소!	{card} triggered in {count} rallies!	{card}は{count}回のラリーで力を発揮したぞ！	{card}在{count}次回合中发挥了效果！	{card}在{count}次回合中發揮了效果！
+{count}번이나 득점을 해냈구려. 그 감각을 잊지 마시오!	You scored {count} times. Keep that feeling!	{count}回も得点できたな。その感覚を忘れるな！	你得了{count}次分。记住这个感觉！	你得了{count}次分。記住這個感覺！
+오늘의 한 수가 다음 승부의 밑거름이오. 다시 시작해 봅시다!	Today's effort lays the groundwork for your next match. Let's try again!	今日の一手が次の勝負の糧になる。また始めよう！	今天的尝试为下一场打下基础。再来一次吧！	今天的嘗試為下一場打下基礎。再來一次吧！
+이번 경기에서는 득점까지 이어가지 못했구려.	You couldn't turn your play into points this match.	今回は得点までつなげられなかったな。	这场没能将发挥转化为得分。	這場沒能將發揮轉化為得分。
+보스 감점이 {count}번 기록되었소. 점수가 깎인 게 아쉽구려.	The boss penalty was recorded {count} times. Those lost points hurt.	ボスの減点が{count}回記録されたぞ。惜しかったな。	记录了{count}次首领扣分，可惜了。	記錄了{count}次首領扣分，可惜了。
+{card}, 득점 랠리에서 발동 기록이 없었소.	{card} had no recorded trigger in scoring rallies.	{card}は得点ラリーで発動記録がなかったぞ。	{card}在得分回合没有发动记录。	{card}在得分回合沒有發動記錄。
+하트가 다했구려. 한 번 더 버틸 여유가 아쉬웠소.	You ran out of hearts. One more chance to withstand a loss would have helped.	ハートが尽きたな。もう一度耐える余裕が惜しかった。	爱心用完了。可惜少了一次承受失分的余地。	愛心用完了。可惜少了一次承受失分的餘地。
+득점 기회를 다 썼구려. 더 큰 한 방이 필요했소.	You used all your scoring chances. A bigger hit was needed.	得点機会を使い切ったな。もっと大きな一撃が必要だったぞ。	得分机会用完了。还需要更强的一击。	得分機會用完了。還需要更強的一擊。
+조합은 잘 버텼소. 마지막 고비를 조금 더 연습해 봅시다.	Your combination held up. Let's practice that final hurdle a little more.	組み合わせはよく持ちこたえたぞ。最後の難所をもう少し練習しよう。	组合表现不错，再练一练最后的难关吧。	組合表現不錯，再練一練最後的難關吧。
+다음에는 기본점수 카드와 배수 카드를 함께 모아 보시오!	Next time, collect base-score and multiplier cards together!	次は基本点カードと倍率カードを一緒に集めてみよ！	下次试试同时收集基础分和倍率卡牌！	下次試試同時收集基礎分和倍率卡牌！
+다음엔 회복 또는 실점 보호 카드가 나오면 눈여겨보시오.	Next time, keep an eye out for healing or loss-protection cards.	次は回復や失点保護のカードが出たら注目せよ。	下次如果出现恢复或失分保护卡，请多留意。	下次如果出現恢復或失分保護卡，請多留意。
+다음 보스전 직전 전광판에서 발동 조건과 감점 규칙을 확인해 보시오.	Check the display for trigger and penalty rules just before the next boss fight.	次のボス戦直前に電光掲示板で発動条件と減点ルールを確認せよ。	下次首领战前，查看电子屏上的发动和扣分规则。	下次首領戰前，查看電子屏上的發動和扣分規則。
+{card}의 발동 조건을 노려 보시오. {condition}	Try meeting {card}'s trigger condition: {condition}	{card}の発動条件を狙ってみよ。{condition}	试试达成{card}的发动条件：{condition}	試試達成{card}的發動條件：{condition}
+배수에 기본점수 카드도 더해 보시오. 둘을 함께 키워야 힘이 나지!	Add base-score cards to your multipliers. Grow both for real power!	倍率に基本点カードも加えてみよ。両方伸ばせば力になるぞ！	倍率之外再加基础分卡，两者一起增长才有威力！	倍率之外再加基礎分卡，兩者一起增長才有威力！
+기본점수가 있다면 배수 카드도 노려 보시오. 큰 점수를 만들 기회요!	With base score secured, aim for multiplier cards too. That's a chance for bigger points!	基本点があるなら倍率カードも狙え。大きな得点の機会だ！	有了基础分，也试着找倍率卡，这是获得高分的机会！	有了基礎分，也試著找倍率卡，這是獲得高分的機會！
+자주 성공하는 동작에 맞는 카드를 모아, 한 랠리에서 여러 효과를 함께 노려 보시오.	Collect cards that match your strongest moves and try triggering several effects in one rally.	得意な動きに合うカードを集め、一度のラリーで複数の効果を狙ってみよ。	收集适合自己擅长动作的卡牌，在一回合中争取发动多种效果。	收集適合自己擅長動作的卡牌，在一回合中爭取發動多種效果。
+카드 확대	View Card Enlarged	カード拡大	放大卡牌	放大卡牌

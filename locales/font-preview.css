@@ -1,0 +1,118 @@
+/* Regional, bundled subset fallback. Keep the original Latin/Korean fonts,
+   including the shop's speech and LED typefaces, wherever they have a glyph. */
+@font-face {font-family:HamoSansJP;src:url('../assets/fonts/HamoSans-JP.woff2') format('woff2');font-style:normal;font-weight:400 900;font-display:swap}
+@font-face {font-family:HamoSansSC;src:url('../assets/fonts/HamoSans-SC.woff2') format('woff2');font-style:normal;font-weight:400 900;font-display:swap}
+@font-face {font-family:HamoSansTC;src:url('../assets/fonts/HamoSans-TC.woff2') format('woff2');font-style:normal;font-weight:400 900;font-display:swap}
+@font-face{font-family:HamoSymbols;src:url('../assets/fonts/HamoSymbols.woff2') format('woff2');font-style:normal;font-weight:400 900;font-display:swap;unicode-range:U+25B8,U+2726}
+html:lang(en){--i18n-font:HamoSymbols,sans-serif}
+html:lang(ja){--i18n-font:HamoSansJP,HamoSymbols,"Noto Sans CJK JP","Noto Sans JP",Meiryo,sans-serif}
+html:lang(zh-Hans){--i18n-primary:HamoSansSC,HamoSymbols; font-synthesis:none;--i18n-font:HamoSansSC,HamoSymbols,"Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+html:lang(zh-Hant){--i18n-primary:HamoSansTC,HamoSymbols; font-synthesis:none;--i18n-font:HamoSansTC,HamoSymbols,"Noto Sans CJK TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+html:not(:lang(ko)) .semantic-description .description-line {
+ min-width:0;max-width:100%;white-space:normal;word-break:normal;overflow-wrap:anywhere
+}
+@media (orientation:portrait) {
+ html:not(:lang(ko)) .semantic-description .description-line {display:block;text-wrap:balance}
+}
+/* The supplied English logo is taller at its upper edge. Reserve a separate
+   text lane above it instead of overlaying the localized slogan on artwork. */
+html:not(:lang(ko)) #title .title-copy .eyebrow {
+ position:relative;z-index:2;line-height:1.2;max-width:100%;white-space:normal;
+ margin-bottom:clamp(8px,1.4vmin,14px);text-align:center;overflow-wrap:break-word
+}
+html:not(:lang(ko)) #title .title-copy h1#title-logo-wrap {margin-top:clamp(8px,1.4vmin,14px)}
+html:not(:lang(ko)) .reward-entry,html:not(:lang(ko)) .reward-overview,
+html:not(:lang(ko)) .character-reward-group,html:not(:lang(ko)) .reward-tabs {
+ min-width:0;max-width:100%;overflow-wrap:anywhere
+}
+html:not(:lang(ko)) .reward-tabs button,html:not(:lang(ko)) .reward-entry button {white-space:normal;min-width:0;line-height:1.2}
+@media (orientation:portrait) and (max-width:650px) {
+ html:not(:lang(ko)) body[data-screen="title"] > header .wordmark {white-space:normal;overflow-wrap:anywhere;line-height:1.1;font-size:clamp(10px,3vw,14px)}
+ html:not(:lang(ko)) body[data-screen="title"] > header .settings button {max-width:30vw;white-space:normal;line-height:1.08}
+ html:not(:lang(ko)) #title .title-copy .eyebrow {font-size:clamp(10px,3vw,14px)}
+}
+@media (min-width:751px) and (min-height:591px) {
+ html:not(:lang(ko)) #title .title-copy h1#title-logo-wrap {position:relative;top:12px}
+}
+@media (orientation:portrait) and (max-width:650px) {
+ html:lang(en) #title .title-actions button:not(.primary) {font-size:clamp(16px,5.4vw,23px);white-space:normal;overflow-wrap:normal;line-height:1.12}
+}
+/* Selection labels belong to their own card, never to the neighboring card. */
+html:not(:lang(ko)) #roster .character-card{min-width:0;max-width:100%}
+html:not(:lang(ko)) #roster .character-card b{display:block;min-width:0;max-width:100%;white-space:normal;overflow-wrap:break-word;text-align:center;line-height:1.1;font-size:clamp(11px,1.3vw,17px);padding-inline:2px}
+html:not(:lang(ko)) #stage-map button{min-width:0;white-space:normal;overflow-wrap:break-word;line-height:1.1}
+html:not(:lang(ko)) #selection-status{min-width:0;max-width:100%;white-space:normal}
+@media (orientation:portrait) and (max-width:650px) {
+ html:not(:lang(ko)) #roster .character-card b{font-size:clamp(9px,2.65vw,13px)}
+ html:not(:lang(ko)) .versus-preview h2{white-space:normal;overflow-wrap:break-word;line-height:1.1}
+}
+/* The shop uses three distinct lanes: speech, balance, and the LED ticker.
+   Localized names stay under their own held cards. Keep the original art and
+   board positions, and preserve single-line scrolling for LED copy. */
+html:not(:lang(ko)) #labPanel.store .rack button{min-width:0;max-width:100%;display:grid;justify-items:center;align-content:start;text-align:center;gap:2px}
+html:not(:lang(ko)) #labPanel.store .rack button>span{display:block;min-width:0;max-width:100%;white-space:normal;line-height:1.06}
+html:not(:lang(ko)) #labPanel.store .rack .rackCardName{display:block;white-space:normal;overflow-wrap:break-word;line-height:1.06;font-size:clamp(9px,1.5vmin,14px)}
+html:not(:lang(ko)) #labPanel.store .offer{min-width:0}
+html:not(:lang(ko)) #labPanel.store .offer .offerCardName{white-space:normal;overflow-wrap:break-word;line-height:1.1}
+html:not(:lang(ko)) #labPanel.store .vendor aside b{max-width:88%;white-space:normal;text-align:center;line-height:1.1}
+html:not(:lang(ko)) #labPanel.store .wallet>span{white-space:normal;line-height:1.12}
+@media (orientation:landscape) and (min-height:501px) {
+ html:not(:lang(ko)) #labPanel.store header{max-width:30%;right:2%!important;width:30%}
+ html:not(:lang(ko)) #labPanel.store header h1{font-size:clamp(14px,2.25vmin,24px);line-height:1.1;overflow-wrap:break-word}
+ html:not(:lang(ko)) #labPanel.store section .vendor aside,html:not(:lang(ko)) #labPanel.store section:has(.shopBossNotice) .vendor aside{left:35%;width:30%;font-size:clamp(13px,2.25vmin,22px)}
+ html:not(:lang(ko)) #labPanel.store .wallet{font-size:clamp(12px,2vmin,20px)}
+ html:not(:lang(ko)) #labPanel.store .rack{top:77%;gap:.5vw}
+ html:not(:lang(ko)) #labPanel.store .rack .liveCard{height:8.5dvh}
+}
+@media (orientation:landscape) and (max-height:500px) {
+ html:not(:lang(ko)) #labPanel.store header{max-width:30%;right:2%!important;width:30%}
+ html:not(:lang(ko)) #labPanel.store header h1{font-size:clamp(10px,2.7dvh,15px);line-height:1.1}
+ html:not(:lang(ko)) #labPanel.store .wallet{font-size:2.3dvh}
+ html:not(:lang(ko)) #labPanel.store section .vendor aside,html:not(:lang(ko)) #labPanel.store section:has(.shopBossNotice) .vendor aside{width:30%;font-size:clamp(9px,2.35vmin,14px)}
+ html:not(:lang(ko)) #labPanel.store .rack .liveCard{height:8dvh}
+}
+.game-language-select{display:flex;align-items:center;justify-content:space-between;gap:.6em;flex-wrap:wrap;min-width:0}
+.game-language-select select{min-width:0;max-width:100%;flex:1 1 10em}
+@media (orientation:landscape) and (max-height:500px){
+ html:not(:lang(ko)) #labPanel.store .rack .liveCard{height:10dvh}
+ html:not(:lang(ko)) #labPanel.store footer button{font-size:clamp(10px,3.1dvh,14px)}
+}
+@media (orientation:portrait) and (max-width:650px){
+ html:not(:lang(ko)) #labPanel:not(.store) header h1{font-size:clamp(16px,4.7vw,25px);line-height:1.16;text-wrap:balance;max-width:100%;margin:.3em auto;padding-inline:30px;overflow-wrap:break-word}
+ html:not(:lang(ko)) #labPanel:has(.settlementReport) header .wallet{min-height:1.8em;gap:.4em}
+ html:not(:lang(ko)) #labPanel:has(.settlementReport) .settlementCoinPop{left:83%;font-size:clamp(12px,4.2vw,18px);bottom:0}
+ html:not(:lang(ko)) #labPanel .settlementEffect{display:block;line-height:1.32;overflow-wrap:anywhere}
+ html:not(:lang(ko)) #labPanel .settlementRow .log small{display:block;margin-top:.2em}
+}
+/* Keep adventure deck names inside the same five card slots in every locale. */
+html:not(:lang(ko)) #runHud,html:not(:lang(ko)) #runCards button{font-family:var(--i18n-primary,Jua),var(--i18n-font,sans-serif)}
+html:not(:lang(ko)) #runCards button>span{display:block;min-height:2.1em;max-width:100%;white-space:normal;overflow-wrap:break-word;text-align:center;line-height:1.05;font-size:clamp(9px,1.44vmin,15px)}
+html:not(:lang(ko)) #runCards .upgradeMark{min-height:0;font-size:.86em;line-height:1}
+html:not(:lang(ko)) #runLife,html:not(:lang(ko)) #runHand{white-space:normal;overflow-wrap:break-word}
+html:not(:lang(ko)) #hud .meter-label{color:#fff;text-shadow:0 1px 2px #111,0 1px 3px #111}
+/* Maintain the original Korean cover and the approved English logo on non-Korean covers. */
+html:not(:lang(ko)) .binder .cover .emblem img[src*="title-logo-en"]{object-fit:contain;max-width:100%;height:auto}
+/* A readable compact phone ability sheet; retain the close and navigation row. */
+@media (orientation:portrait) and (max-width:650px) {
+ html:not(:lang(ko)) dialog.card-popup.view .ability-info{
+  font-size:clamp(14px,4.15vw,17px);line-height:1.35;
+  scrollbar-width:thin;scrollbar-color:#89aabb80 #15364b;overflow-wrap:break-word
+ }
+ html:not(:lang(ko)) dialog.card-popup.view .ability-info p{
+  font-size:inherit;line-height:1.35;margin:.45em 0
+ }
+ html:not(:lang(ko)) dialog.card-popup.view .ability-info button{
+  font-size:clamp(11px,3.5vw,14px);white-space:normal;line-height:1.2
+ }
+}
+html:not(:lang(ko)) #hud :is(#name1,#name2){display:block;white-space:normal;max-width:100%;line-height:1.07;overflow-wrap:break-word;text-wrap:balance;font-size:clamp(15px,3.15vmin,35px)}
+html:not(:lang(ko)) #hud .meter-caption span{color:#fff;text-shadow:0 1px 2px #101a32,0 1px 3px #101a32}
+@media (orientation:landscape) and (max-height:500px) {
+ html:not(:lang(ko)) #hud :is(#name1,#name2){font-size:clamp(12px,4.2dvh,22px)}
+}
+@media (orientation:portrait) and (max-width:650px) {
+ html:not(:lang(ko)) #hud :is(#name1,#name2){font-size:clamp(11px,3.1vw,17px)}
+}
+
+/* Chinese: regional family is primary for all text and numerals, including LED and speech. */
+html:lang(zh-Hans),html:lang(zh-Hant){font-family:var(--i18n-primary),sans-serif}

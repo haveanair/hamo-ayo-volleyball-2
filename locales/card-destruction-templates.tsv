@@ -1,0 +1,29 @@
+ko	en	ja	zh-Hans	zh-Hant
+모든 득점	Every Score	すべての得点	所有得分	所有得分
+내 서브	Own Serve	自分のサーブ	自身发球	自身發球
+수신 성공	Successful Receive	レシーブ成功	接球成功	接球成功
+다이빙 수신	Dive Receive	ダイブレシーブ	鱼跃接球	魚躍接球
+점프 수신	Jump Receive	ジャンプレシーブ	跳跃接球	跳躍接球
+파워슛 마무리	Power Shot Finish	パワーショット決め	强力球终结	強力球終結
+양측 6회 이상 접촉	6+ Total Contacts	両者6回以上接触	双方总触球至少6次	雙方總觸球至少6次
+하트 1개	1 Heart	ハート1つ	1颗爱心	1顆愛心
+연속 득점	Consecutive Scores	連続得点	连续得分	連續得分
+새 족보	New Combo Pattern	新しいコンボ	新组合	新組合
+마지막 기회	Final Chance	最後のチャンス	最后机会	最後機會
+아이템 획득	Collect Item	アイテム獲得	收集道具	收集道具
+파워슛 방향 2종 이상	2+ Power Shot Directions	パワーショット方向2種類以上	至少2种强力球方向	至少2種強力球方向
+공중 공격·강타	Aerial Attack / Power Hit	空中攻撃・強打	空中攻击 / 重扣	空中攻擊 / 重扣
+직전 실점	Previous Point Conceded	直前の失点	上次失分	上次失分
+대모험 희생 · {condition} 시 {stat} +{amount}	Adventure Sacrifice · {condition}: {stat} +{amount}	大冒険犠牲・{condition}時 {stat} +{amount}	大冒险牺牲 · {condition}时{stat} +{amount}	大冒險犧牲 · {condition}時{stat} +{amount}
+상점 희생 · 다음 경기 첫 도전 하트 +1 (최대 4개)	Shop Sacrifice · Next match first attempt heart +1 (max 4)	ショップ犠牲・次の試合初挑戦ハート +1（最大4つ）	商店牺牲 · 下一场首次挑战爱心 +1（最多4颗）	商店犧牲 · 下一場首次挑戰愛心 +1（最多4顆）
+패배 시 희생 · 무료 부활 (대모험 전체 1회)	Sacrifice on Defeat · Free Revival (1 per Adventure run)	敗北時犠牲・無料復活（大冒険全体1回）	失败时牺牲 · 免费复活（大冒险共1次）	失敗時犧牲 · 免費復活（大冒險共1次）
+시작 하트 +1	Starting Heart +1	初期ハート +1	初始爱心 +1	初始愛心 +1
+득점 기회 +1	Scoring Chance +1	得点チャンス +1	得分机会 +1	得分機會 +1
+희생 · {amount}코인	Sacrifice · {amount} Coins	犠牲・{amount}コイン	牺牲 · {amount}金币	犧牲 · {amount}金幣
+희생 · 다음 경기 득점 기회 +{amount}	Sacrifice · Next Match Scoring Chances +{amount}	犠牲・次の試合の得点チャンス +{amount}	牺牲 · 下一场得分机会 +{amount}	犧牲 · 下一場得分機會 +{amount}
+코인 +{amount}	Coins +{amount}	コイン +{amount}	金币 +{amount}	金幣 +{amount}
+왼쪽	Left	左	左侧	左側
+오른쪽	Right	右	右侧	右側
+{direction} 인접 카드 흡수 · {condition} 시 {stat} +{amounts} (희생 대상 N/R/SR/UR)	Absorb Adjacent {direction} Card · {condition}: {stat} +{amounts} (sacrificed N/R/SR/UR)	{direction}の隣接カード吸収・{condition}時 {stat} +{amounts}（犠牲対象 N/R/SR/UR）	吸收{direction}相邻卡牌 · {condition}时{stat} +{amounts}（牺牲对象 N/R/SR/UR）	吸收{direction}相鄰卡牌 · {condition}時{stat} +{amounts}（犧牲對象 N/R/SR/UR）
+희생 · 해당 보스 특성 {amount}% 봉인	Sacrifice · Seal {amount}% of This Boss Trait	犠牲・対象ボス特性を{amount}%封印	牺牲 · 封印该首领特性{amount}%	犧牲 · 封印該首領特性{amount}%
+흡수 성장 · {condition} 시 {stat} +{amount}	Absorption Growth · {condition}: {stat} +{amount}	吸収成長・{condition}時 {stat} +{amount}	吸收成长 · {condition}时{stat} +{amount}	吸收成長 · {condition}時{stat} +{amount}

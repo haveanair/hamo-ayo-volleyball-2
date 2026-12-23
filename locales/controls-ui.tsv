@@ -1,0 +1,31 @@
+ko	en	ja	zh-Hans	zh-Hant
+조작 설정	Control Settings	操作設定	操作设置	操作設定
+아래	Down	下	下	下
+키보드	Keyboard	キーボード	键盘	鍵盤
+패드	Gamepad	ゲームパッド	手柄	控制器
+터치	Touch	タッチ	触摸	觸控
+저장 공간을 사용할 수 없어 이번 실행에만 적용됩니다.	Storage is unavailable. Changes apply for this session only.	保存領域を利用できないため、今回の起動中のみ適用されます。	无法使用存储空间，仅在本次运行中生效。	無法使用儲存空間，僅在本次執行中生效。
+좌우 캐릭터 · 상하 메뉴 · A 선택 · Start 시작	Left/Right: character · Up/Down: menu · A: select · Start: begin	左右でキャラ・上下でメニュー・Aで選択・Startで開始	左右选择角色 · 上下选择菜单 · A确认 · Start开始	左右選擇角色 · 上下選擇選單 · A確認 · Start開始
+캐릭터와 경기 조건을 터치하세요	Tap a character and match options.	キャラクターと試合条件をタッチしてください。	点击角色和比赛条件。	點選角色與比賽條件。
+방향키 이동 · Enter 선택 · Esc 뒤로	Arrow keys: move · Enter: select · Esc: back	方向キーで移動・Enterで選択・Escで戻る	方向键移动 · Enter选择 · Esc返回	方向鍵移動 · Enter選擇 · Esc返回
+스틱 · 십자키	Stick · D-pad	スティック・十字キー	摇杆 · 方向键	搖桿 · 方向鍵
+스틱으로 이동	Move with stick	スティックで移動	摇杆移动	搖桿移動
+아래 점프 · 위 공격	Down: jump · Up: attack	下でジャンプ・上で攻撃	向下跳跃 · 向上攻击	向下跳躍 · 向上攻擊
+위로 점프 · 공격 버튼	Up: jump · Attack button	上でジャンプ・攻撃ボタン	向上跳跃 · 攻击按钮	向上跳躍 · 攻擊按鈕
+공 아래로 이동하면 자동 토스	Move under the ball for automatic toss	ボールの下に移動すると自動トス	移到球下方自动托球	移到球下方自動托球
+메뉴 A 결정 / B 뒤로 / Start 일시정지	Menu: A confirm / B back / Start pause	メニュー：A決定 / B戻る / Start一時停止	菜单：A确认 / B返回 / Start暂停	選單：A確認 / B返回 / Start暫停
+호환 모드	Compatibility mode	互換モード	兼容模式	相容模式
+패드 연결 후 버튼을 눌러 주세요. 키보드만으로도 두 명이 함께할 수 있어요.	Connect a gamepad and press a button. Two players can also share one keyboard.	ゲームパッドを接続してボタンを押してください。キーボードだけで2人でも遊べます。	连接手柄后按下按钮。两人也可以共用键盘游玩。	連接控制器後按下按鈕。兩人也可共用鍵盤遊玩。
+{player} {action} 키를 누르세요. Esc 취소	Press {player}'s {action} key. Esc to cancel.	{player}の{action}キーを押してください。Escでキャンセル。	按{player}的{action}键。Esc取消。	按{player}的{action}鍵。Esc取消。
+키를 선택해 변경하세요. 이미 쓰는 키를 선택하면 서로 바뀝니다.	Select a key to change it. Choosing an assigned key swaps the two.	変更するキーを選択してください。割り当て済みのキーを選ぶと入れ替わります。	选择按键进行更改。选择已分配的按键会互换。	選擇按鍵進行變更。選擇已分配的按鍵會互換。
+패드 한 대 · 2인전	One gamepad · Two players	パッド1台・2人対戦	单手柄 · 双人对战	單控制器 · 雙人對戰
+패드 두 대 · 1P와 2P 바꾸기	Two gamepads · Swap 1P & 2P	パッド2台・1Pと2Pを入れ替え	双手柄 · 交换1P和2P	雙控制器 · 交換1P與2P
+스틱 무반응 범위	Stick dead zone	スティックのデッドゾーン	摇杆死区	搖桿死區
+진동 세기	Vibration intensity	振動の強さ	振动强度	震動強度
+패드 메뉴 · A 결정 / B 뒤로 / Start 일시정지 / Y 조작 설정	Gamepad menu · A confirm / B back / Start pause / Y control settings	パッドメニュー・A決定 / B戻る / Start一時停止 / Y操作設定	手柄菜单 · A确认 / B返回 / Start暂停 / Y操作设置	控制器選單 · A確認 / B返回 / Start暫停 / Y操作設定
+기본값	Defaults	初期値	默认值	預設值
+진동 테스트	Test vibration	振動テスト	振动测试	震動測試
+진동 요청을 보냈습니다.	Vibration requested.	振動をリクエストしました。	已发送振动请求。	已送出震動請求。
+진동이 꺼져 있거나 지원 장치가 없습니다.	Vibration is off or no supported device is connected.	振動がオフか、対応機器が接続されていません。	振动已关闭或未连接支持设备。	震動已關閉或未連接支援裝置。
+다른 키를 선택하세요. F와 Esc는 메뉴 전용입니다.	Choose another key. F and Esc are reserved for menus.	別のキーを選んでください。FとEscはメニュー専用です。	请选择其他按键。F和Esc仅用于菜单。	請選擇其他按鍵。F與Esc僅供選單使用。
+저장했습니다.	Saved.	保存しました。	已保存。	已儲存。

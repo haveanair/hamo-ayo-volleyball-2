@@ -1,0 +1,61 @@
+ko	en	ja	zh-Hans	zh-Hant
+앞뒤 돌리기	Flip Card	表裏を回転	翻转卡牌	翻轉卡牌
+돌아가기	Go Back	戻る	返回	返回
+이전 카드	Previous Card	前のカード	上一张卡牌	上一張卡牌
+다음 카드	Next Card	次のカード	下一张卡牌	下一張卡牌
+일반 필살기	Standard Special Move	通常必殺技	普通必杀技	普通必殺技
+황금 필살기	Golden Special Move	黄金必殺技	黄金必杀技	黃金必殺技
+능력·상성	Ability & Synergy	能力・相性	能力与相性	能力與相性
+효과 닫기	Close Effects	効果を閉じる	关闭效果	關閉效果
+능력 닫기	Close Ability	能力を閉じる	关闭能力	關閉能力
+효과 보기	View Effects	効果を見る	查看效果	查看效果
+카드 대모험 파괴·흡수	Card Adventure Destruction & Absorption	カード大冒険・破壊と吸収	卡牌大冒险破坏与吸收	卡牌大冒險破壞與吸收
+미수집	Not Collected	未収集	未收集	未收集
+현재	Current	現在	当前	目前
+조각 수별 효과	Effects by Fragment Count	ピース数別効果	按碎片数量的效果	依碎片數量的效果
+현재 {count}/4장 · {effect}	Current: {count}/4 cards · {effect}	現在 {count}/4枚・{effect}	当前 {count}/4张 · {effect}	目前 {count}/4張 · {effect}
+{cost}코인	{cost} coins	{cost}コイン	{cost}金币	{cost}金幣
+{count}장 · {percent}%	Fragments: {count} · {percent}%	{count}枚・{percent}%	{count}张 · {percent}%	{count}張 · {percent}%
+획득 보상 모아 보기	View All Rewards	獲得報酬をまとめて見る	汇总查看奖励	彙總查看獎勵
+새 보상 획득!   {index} / {total}	New Reward!   {index} / {total}	新報酬獲得！   {index} / {total}	获得新奖励！   {index} / {total}	獲得新獎勵！   {index} / {total}
+저장 실패 · 저장 공간을 확인하세요	Save failed · Check storage space	保存失敗・空き容量を確認してください	保存失败 · 请检查存储空间	儲存失敗 · 請檢查儲存空間
+카드북   {count} / 128	Card Album   {count} / 128	カードアルバム   {count} / 128	卡册   {count} / 128	卡冊   {count} / 128
+축하합니다!	Congratulations!	おめでとう！	恭喜！	恭喜！
+모아 보기	View All	まとめて見る	汇总查看	彙總查看
+다음 보상	Next Reward	次の報酬	下一奖励	下一獎勵
+오늘의 의뢰 · 다음 목표에 도전하세요!	Today's Requests · Challenge the Next Goal!	今日の依頼・次の目標に挑戦しよう！	今日委托 · 挑战下一个目标！	今日委託 · 挑戰下一個目標！
+진주 카드북   {count} / 128   ·   그림 {sets} / 11	Jinju Card Album   {count} / 128   ·   Art {sets} / 11	晋州カードアルバム   {count} / 128・絵柄 {sets} / 11	晋州卡册   {count} / 128   ·   图画 {sets} / 11	晉州卡冊   {count} / 128   ·   圖畫 {sets} / 11
+앞표지 열기	Open Front Cover	表紙を開く	打开封面	開啟封面
+뒷표지 열기	Open Back Cover	裏表紙を開く	打开封底	開啟封底
+하모 VS 아요 배구배틀 2	Hamo vs Ayo Volleyball Battle 2	ハモVSアヨ バレーボールバトル2	哈莫VS阿约排球大战2	哈莫VS阿約排球大戰2
+진주 카드북  ·  {sets} / 11	Jinju Card Album  ·  {sets} / 11	晋州カードアルバム・{sets} / 11	晋州卡册 · {sets} / 11	晉州卡冊 · {sets} / 11
+합쳐 보기	Assemble	合成して見る	合成查看	合成查看
+앞표지	Front Cover	表紙	封面	封面
+뒷표지	Back Cover	裏表紙	封底	封底
+{first} - {last}쪽	Pages {first} - {last}	{first} - {last}ページ	第{first} - {last}页	第{first} - {last}頁
+이전	Previous	前へ	上一页	上一頁
+다음	Next	次へ	下一页	下一頁
+울트라레어 · 13 – 14쪽	Ultra Rare · Pages 13 – 14	ウルトラレア・13 – 14ページ	究极稀有 · 第13 – 14页	究極稀有 · 第13 – 14頁
+일반 경기 1·2 일반, 3 레어, 4·5 슈퍼레어. 조각은 3 이상에서만 등장해요. 5점 경기와 이를 포함한 완주는 보상 제외. 회차 최저 난이도별 완주 보상 1 조각, 2 레어, 3 슈퍼레어, 4·5 UR. 중복 없이 최대 한 장!	Standard matches: 1–2 Normal, 3 Rare, 4–5 Super Rare. Fragments appear only from 3. 5-point matches and tours containing them exclude rewards. Tour rewards by lowest difficulty: 1 fragment, 2 Rare, 3 Super Rare, 4–5 UR. At most one card, no duplicates!	通常試合：1・2ノーマル、3レア、4・5スーパーレア。ピースは3以上のみ出現。5点制試合とそれを含む完走は報酬対象外。周回の最低難易度別完走報酬：1ピース、2レア、3スーパーレア、4・5 UR。重複なしで最大1枚！	普通比赛：1、2普通，3稀有，4、5超级稀有。碎片仅在3以上出现。5分制比赛及包含该比赛的全程无奖励。全程奖励按最低难度：1碎片、2稀有、3超级稀有、4、5 UR。最多一张，无重复！	普通比賽：1、2普通，3稀有，4、5超級稀有。碎片僅在3以上出現。5分制比賽及包含該比賽的全程無獎勵。全程獎勵按最低難度：1碎片、2稀有、3超級稀有、4、5 UR。最多一張，無重複！
+하모 VS 아요   /   배구배틀 2	Hamo VS Ayo   /   Volleyball Battle 2	ハモVSアヨ   /   バレーボールバトル2	哈莫VS阿约   /   排球大战2	哈莫VS阿約   /   排球大戰2
+완성	Complete	完成	完整	完整
+왼쪽 위	Top Left	左上	左上	左上
+오른쪽 위	Top Right	右上	右上	右上
+왼쪽 아래	Bottom Left	左下	左下	左下
+오른쪽 아래	Bottom Right	右下	右下	右下
+모든 의뢰 완료	All Requests Completed	すべての依頼完了	所有委托完成	所有委託完成
+첫 코트 승리	Win First Court	最初のコートで勝利	首个球场获胜	首個球場獲勝
+서로 다른 코트 3곳 승리	Win 3 Different Courts	異なる3コートで勝利	在3个不同球场获胜	在3個不同球場獲勝
+다섯 코트 승리	Win Five Courts	5つのコートで勝利	在五个球场获胜	在五個球場獲勝
+난이도 4 이상으로 3승	3 Wins on Difficulty 4+	難易度4以上で3勝	难度4以上获胜3次	難度4以上獲勝3次
+난이도 5로 5승	5 Wins on Difficulty 5	難易度5で5勝	难度5获胜5次	難度5獲勝5次
+첫 승리	First Victory	初勝利	首次胜利	首次勝利
+초필살기를 쓰고 승리	Win Using a Super Move	超必殺技を使って勝利	使用超必杀技获胜	使用超必殺技獲勝
+한 종목 클리어	Clear One Event	1種目クリア	通关一个项目	通關一個項目
+세 종목 클리어	Clear Three Events	3種目クリア	通关三个项目	通關三個項目
+다섯 종목 클리어	Clear Five Events	5種目クリア	通关五个项目	通關五個項目
+어려움으로 3회 클리어	Clear Hard 3 Times	ハードで3回クリア	困难模式通关3次	困難模式通關3次
+엔들리스 5단계 돌파	Clear 5 Endless Levels	エンドレス5ステップ突破	无尽模式突破5阶段	無盡模式突破5階段
+진주 한 바퀴 완주	Complete Jinju Tour	晋州めぐり完走	完成晋州之旅	完成晉州之旅
+컴퓨터 대전	CPU Battle	CPU対戦	电脑对战	電腦對戰
+카드 백업 실패	Card Backup Failed	カードバックアップ失敗	卡牌备份失败	卡牌備份失敗

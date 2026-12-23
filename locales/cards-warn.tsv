@@ -1,0 +1,20 @@
+ko	en	ja	zh-Hans	zh-Hant
+득점하지 못하면 랠리 점수는 사라진다. 이미 적용된 조작 효과는 되돌리지 않는다.	Rally score is lost if you fail to score. Applied control effects are not undone.	得点できなければラリー点数は消失します。適用済みの操作効果は取り消しません。	未得分则该回合分数消失，已生效的操作效果不会撤销。	未得分則該回合分數消失，已生效的操作效果不會撤銷。
+에이스로 끝나면 수비·긴 랠리 조건은 달성할 수 없다.	An ace prevents meeting defense or long-rally conditions.	エースで終わると守備・長いラリーの条件は達成できません。	发球直接得分结束时，无法满足防守或长回合条件。	發球直接得分結束時，無法滿足防守或長回合條件。
+코인은 회차 전용이다. 이번 정산으로 얻은 코인은 다음 랠리부터 #82에 반영한다.	Coins are run-only. Coins earned this settlement count toward #82 from the next rally.	コインは周回専用。今回の精算で得たコインは次のラリーから#82に反映されます。	金币仅限本轮。此次结算金币从下回合起计入#82。	金幣僅限本輪。此次結算金幣從下回合起計入#82。
+기력 상한은 10칸이다. 넘치는 충전량은 이월되지 않는다.	Energy is capped at 10 bars. Excess charge does not carry over.	気力上限は10本。超過した充電量は持ち越しません。	能量上限10格，超出部分不会保留。	能量上限10格，超出部分不會保留。
+제자리 수비와 상충한다. 판정은 스틱 입력이 아닌 공에 닿은 위치로 한다.	Conflicts with stationary defense. Judge by contact position, not stick input.	その場守備と相反します。スティック入力ではなく接触位置で判定します。	与原地防守冲突。按触球位置而非摇杆输入判定。	與原地防守衝突。按觸球位置而非搖桿輸入判定。
+룰렛이 꺼지면 무용해진다. 대모험은 아이템을 항상 켜 두는 전제다.	Useless when roulette is off. Adventure assumes items are always on.	ルーレットをオフにすると無効。大冒険ではアイテムが常時オンです。	关闭轮盘时无用；大冒险默认始终开启道具。	關閉輪盤時無用；大冒險預設始終開啟道具。
+공중에서 닿은 한 번의 접촉은 수신과 공격 중 하나만 인정한다.	One airborne contact counts as either receive or attack, not both.	空中での1回の接触はレシーブか攻撃の片方だけとして認めます。	一次空中触球只计接球或攻击之一。	一次空中觸球只計接球或攻擊之一。
+일찍 끝내면 긴 랠리 배수를 받기 어렵다.	Ending early makes long-rally multipliers difficult to earn.	早く終わると長いラリー倍率を獲得しにくくなります。	过早结束回合会难以获得长回合倍率。	過早結束回合會難以獲得長回合倍率。
+하트 1개 조건을 먼저 판정하고 회복은 나중에 처리한다. 하트 상한은 3개다.	Check the 1-heart condition first and process healing later. Hearts cap at 3.	ハート1つの条件を先に判定し、回復は後。ハート上限は3つです。	先判定1颗爱心条件，再处理恢复。爱心上限3颗。	先判定1顆愛心條件，再處理恢復。愛心上限3顆。
+실점은 연승을 끊는다. 하트 차감을 막아도 무실점 기록은 끝난다.	Conceding breaks the scoring streak. Even preventing heart loss ends a shutout.	失点で連続得点が途切れます。ハート減少を防いでも無失点記録は終了します。	失分会中断连胜。即使防止扣除爱心，无失分纪录也会结束。	失分會中斷連勝。即使防止扣除愛心，無失分紀錄也會結束。
+추가 기회는 두 효과를 합쳐 경기 최대 2회. 목표 달성 뒤에는 새 랠리가 없다.	Extra chances: max 2 per match across both effects. No new rally after the target is met.	追加チャンスは両効果合計で1試合最大2回。目標達成後に新ラリーはありません。	两项效果合计每场最多2次额外机会。达到目标后不再开始新回合。	兩項效果合計每場最多2次額外機會。達到目標後不再開始新回合。
+이름이 다른 대표 족보만 구분한다. 보조 태그는 새 족보로 세지 않는다.	Only differently named main combo patterns count. Secondary tags do not count as new patterns.	名前が異なる主役コンボだけを区別。補助タグは新コンボに数えません。	仅区分名称不同的主要组合。辅助标签不计为新组合。	僅區分名稱不同的主要組合。輔助標籤不計為新組合。
+도중에 강타로 랠리를 끝내면 다음 방향을 추가할 수 없다.	A power hit that ends a rally prevents adding further directions.	強打でラリーが終わると次の方向は追加できません。	重扣导致回合结束后，无法增加新的方向。	重扣導致回合結束後，無法增加新的方向。
+서브 에이스는 긴 랠리와 양립하지 않는다.	Service aces are incompatible with long rallies.	サービスエースと長いラリーは両立しません。	发球直接得分与长回合不相容。	發球直接得分與長回合不相容。
+상대가 초필살기를 시도해야 한다. 반격 없는 랠리에서는 발동하지 않는다.	The opponent must attempt a Super Move. Does not trigger in rallies without counters.	相手が超必殺技を試みる必要があります。カウンターなしのラリーでは発動しません。	对手必须尝试超必杀技。无反击的回合不会发动。	對手必須嘗試超必殺技。無反擊的回合不會發動。
+추가 기회로 잔여 횟수가 늘면 마지막 기회 조건은 다음에 다시 판정한다.	If extra chances increase the remaining count, the final-chance condition is checked again later.	追加チャンスで残り回数が増えると、最後のチャンス条件は後で再判定します。	额外机会增加剩余次数后，会在之后重新判定最后机会条件。	額外機會增加剩餘次數後，會在之後重新判定最後機會條件。
+장착 순서가 중요하다. 복사 효과는 캐릭터 얼굴이나 실제 자리 수를 늘리지 않는다.	Equip order matters. Copy effects do not increase character faces or actual slot count.	装備順が重要です。コピー効果でキャラクターや実際のスロット数は増えません。	装备顺序很重要。复制效果不会增加角色或实际槽位数量。	裝備順序很重要。複製效果不會增加角色或實際槽位數量。
+#69의 같은 캐릭터 3장과 #72의 서로 다른 5장은 동시에 만족할 수 없다.	#69's 3 identical characters and #72's 5 distinct characters cannot both be fulfilled.	#69の同一キャラクター3枚と#72の異なる5枚は同時に成立しません。	#69的3张相同角色和#72的5张不同角色不能同时满足。	#69的3張相同角色和#72的5張不同角色不能同時滿足。
+오른쪽이 비어 있거나 재발동·자원·UR 카드면 복사할 수 없다.	Cannot copy if the right slot is empty or contains a retrigger, resource or UR card.	右が空欄、または再発動・資源・URカードならコピーできません。	右侧为空或是再发动、资源、UR卡时无法复制。	右側為空或是再發動、資源、UR卡時無法複製。

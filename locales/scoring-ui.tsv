@@ -1,0 +1,38 @@
+ko	en	ja	zh-Hans	zh-Hant
+가볍게 한 점	Easy Point	軽く1点	轻松一分	輕鬆一分
+강력한 한 방	Powerful Strike	強烈な一撃	强力一击	強力一擊
+찰떡 호흡	Perfect Harmony	息ぴったり	完美默契	完美默契
+몸을 날려라	Dive In!	体を投げ出せ	飞身救球	飛身救球
+공중의 지배자	Master of the Air	空中の支配者	空中统治者	空中統治者
+철벽 수비	Iron Wall Defense	鉄壁守備	铁壁防守	鐵壁防守
+변화무쌍	Ever-changing	変幻自在	变化无穷	變化無窮
+끈질긴 승부	Relentless Match	粘り強い勝負	顽强对决	頑強對決
+필살의 일격	Finishing Strike	必殺の一撃	必杀一击	必殺一擊
+사방팔방	All Directions	四方八方	四面八方	四面八方
+역전의 반격	Comeback Counter	逆転のカウンター	逆转反击	逆轉反擊
+황금의 일격	Golden Strike	黄金の一撃	黄金一击	黃金一擊
+연쇄 반격	Chain Counter	連鎖カウンター	连锁反击	連鎖反擊
+완벽한 배구	Perfect Volleyball	完璧なバレー	完美排球	完美排球
+방향	Direction	方向	方向	方向
+필살	Special	必殺	必杀	必殺
+반격	Counter	カウンター	反击	反擊
+기본 +{amount}	Base +{amount}	基本 +{amount}	基础 +{amount}	基礎 +{amount}
+기회 +1	Chance +1	チャンス +1	机会 +1	機會 +1
+#{id} 복제 {effect}	#{id} Copy {effect}	#{id} コピー {effect}	#{id} 复制 {effect}	#{id} 複製 {effect}
+흡수 성장	Absorption Growth	吸収成長	吸收成长	吸收成長
+희생 성장 #{id}	Sacrifice Growth #{id}	犠牲成長 #{id}	牺牲成长 #{id}	犧牲成長 #{id}
+강화 +{amount}	Upgrade +{amount}	強化 +{amount}	强化 +{amount}	強化 +{amount}
+축복	Blessing	祝福	祝福	祝福
+축복 · {name} · 기본 +{amount}	Blessing · {name} · Base +{amount}	祝福・{name}・基本 +{amount}	祝福 · {name} · 基础 +{amount}	祝福 · {name} · 基礎 +{amount}
+축복 · {name} · 배수 +{amount}	Blessing · {name} · Multiplier +{amount}	祝福・{name}・倍率 +{amount}	祝福 · {name} · 倍率 +{amount}	祝福 · {name} · 倍率 +{amount}
+축복 · {name} · 코인 +{amount}	Blessing · {name} · Coins +{amount}	祝福・{name}・コイン +{amount}	祝福 · {name} · 金币 +{amount}	祝福 · {name} · 金幣 +{amount}
+축복 · {name} ×{amount}	Blessing · {name} ×{amount}	祝福・{name} ×{amount}	祝福 · {name} ×{amount}	祝福 · {name} ×{amount}
+시장	Market	市場	市场	市場
+{name} 각성 {effect}	{name} Awakening {effect}	{name} 覚醒 {effect}	{name} 觉醒 {effect}	{name} 覺醒 {effect}
+보스 공략 +100	Boss Strategy +100	ボス攻略 +100	首领攻略 +100	首領攻略 +100
+보스 특성 ×{amount}	Boss Trait ×{amount}	ボス特性 ×{amount}	首领特性 ×{amount}	首領特性 ×{amount}
+룰렛 ×2	Roulette ×2	ルーレット ×2	轮盘 ×2	輪盤 ×2
+난이도 보상 상한 · 코인 +{amount}	Difficulty Reward Cap · Coins +{amount}	難易度報酬上限・コイン +{amount}	难度奖励上限 · 金币 +{amount}	難度獎勵上限 · 金幣 +{amount}
+실점	Point Conceded	失点	失分	失分
+하모 · 첫 실점 보호	Hamo · First Point Conceded Protected	ハモ・初失点保護	哈莫 · 首次失分保护	哈莫 · 首次失分保護
+하트 보호	Heart Protection	ハート保護	爱心保护	愛心保護

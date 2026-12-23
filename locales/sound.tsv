@@ -1,0 +1,104 @@
+ko	en	ja	zh-Hans	zh-Hant
+나뭇잎 획득	Collect Leaf	葉っぱ獲得	拾取树叶	拾取樹葉
+벚꽃잎 획득	Collect Cherry Blossom	桜の花びら獲得	拾取樱花瓣	拾取櫻花瓣
+간식 획득	Collect Snack	おやつ獲得	拾取零食	拾取零食
+동전 획득	Collect Coin	コイン獲得	拾取金币	拾取金幣
+반딧불 획득	Collect Firefly	ホタル獲得	拾取萤火虫	拾取螢火蟲
+룰렛 회전	Roulette Spin	ルーレット回転	轮盘旋转	輪盤旋轉
+룰렛 결과 확정	Roulette Result	ルーレット結果確定	轮盘结果确认	輪盤結果確認
+UR 카드 공개	UR Card Reveal	URカード公開	UR卡牌揭晓	UR卡牌揭曉
+{grade} 카드 획득	Acquire {grade} Card	{grade}カード獲得	获得{grade}卡牌	獲得{grade}卡牌
+일반 서브 / 리시브	Normal Serve / Receive	通常サーブ / レシーブ	普通发球 / 接球	普通發球 / 接球
+파워샷	Power Shot	パワーショット	强力球	強力球
+공이 바닥에 닿는 소리	Ball Hitting the Floor	ボールの床着地音	球触地声	球觸地聲
+다이빙	Dive	ダイブ	鱼跃	魚躍
+게이지 충전 완료	Gauge Fully Charged	ゲージ満タン	能量条蓄满	能量條蓄滿
+반격 성공	Counterattack Success	カウンター成功	反击成功	反擊成功
+초필살기 발사	Super Move Launch	超必殺技発射	超必杀技发射	超必殺技發射
+초필살기 충돌	Super Move Impact	超必殺技衝突	超必杀技碰撞	超必殺技碰撞
+타이틀 환경음	Title Ambience	タイトル環境音	标题环境音	標題環境音
+카드·보상	Cards & Rewards	カード・報酬	卡牌与奖励	卡牌與獎勵
+파워덕질 샵·카드 능력	POWER OTAKING Shop & Card Abilities	POWER OTAKING ショップ・カード能力	POWER OTAKING商店与卡牌能力	POWER OTAKING商店與卡牌能力
+점수·코인 집계	Score & Coin Tally	スコア・コイン集計	分数与金币结算	分數與金幣結算
+초필살기·반격	Super Moves & Counters	超必殺技・カウンター	超必杀技与反击	超必殺技與反擊
+캐릭터 음성	Character Voices	キャラクターボイス	角色语音	角色語音
+경기 효과음	Match Sound Effects	試合効果音	比赛音效	比賽音效
+메뉴·게임 진행	Menu & Progress	メニュー・ゲーム進行	菜单与游戏进度	選單與遊戲進度
+클리어로 해금	Unlock by clearing	クリアで解放	通关解锁	通關解鎖
+파워덕질 샵	POWER OTAKING Shop	POWER OTAKING ショップ	POWER OTAKING商店	POWER OTAKING商店
+진주 카드북	Jinju Card Album	晋州カードアルバム	晋州卡册	晉州卡冊
+기본 엔딩	Standard Ending	通常エンディング	普通结局	普通結局
+다 같이 진주 한 바퀴	Everyone's Jinju Tour	みんなで晋州めぐり	大家一起游晋州	大家一起遊晉州
+타이틀 환경음 · 남강 물결	Title Ambience · Nam River Waves	タイトル環境音・南江の波	标题环境音 · 南江水波	標題環境音 · 南江水波
+타이틀 환경음 · 빗소리	Title Ambience · Rain	タイトル環境音・雨音	标题环境音 · 雨声	標題環境音 · 雨聲
+타이틀 환경음 · 새소리	Title Ambience · Birdsong	タイトル環境音・鳥の声	标题环境音 · 鸟鸣	標題環境音 · 鳥鳴
+배경 카드 조각 획득	Acquire Background Card Fragment	背景カードのピース獲得	获得背景卡牌碎片	獲得背景卡牌碎片
+초필살기 카드 조각 획득	Acquire Super Move Card Fragment	超必殺技カードのピース獲得	获得超必杀技卡牌碎片	獲得超必殺技卡牌碎片
+배경·초필살기 합쳐 보기 (UR)	Combine Background / Super Move Cards (UR)	背景・超必殺技カード合成（UR）	合成背景 / 超必杀技卡牌（UR）	合成背景 / 超必殺技卡牌（UR）
+메달·트로피 보상	Medal & Trophy Rewards	メダル・トロフィー報酬	奖牌与奖杯奖励	獎牌與獎盃獎勵
+책장 넘기기	Turn Page	ページをめくる	翻页	翻頁
+카드 꺼내기	Take Out Card	カードを取り出す	取出卡牌	取出卡牌
+카드 뒤집기	Flip Card	カードを裏返す	翻转卡牌	翻轉卡牌
+카드 넣기	Insert Card	カードを戻す	插入卡牌	插入卡牌
+초필살기 · 화면 정지	Super Move · Screen Freeze	超必殺技・画面停止	超必杀技 · 画面冻结	超必殺技 · 畫面凍結
+초필살기 · 컷인	Super Move · Cut-in	超必殺技・カットイン	超必杀技 · 插入演出	超必殺技 · 插入演出
+초필살기 · 발화	Super Move · Ignition	超必殺技・発火	超必杀技 · 点燃	超必殺技 · 點燃
+초필살기 · 반격 충돌	Super Move · Counter Impact	超必殺技・カウンター衝突	超必杀技 · 反击碰撞	超必殺技 · 反擊碰撞
+초필살기 · 튕겨나감	Super Move · Knockback	超必殺技・吹き飛び	超必杀技 · 击飞	超必殺技 · 擊飛
+초필살기 · 쓰러짐	Super Move · Knockdown	超必殺技・ダウン	超必杀技 · 击倒	超必殺技 · 擊倒
+황금 필살기 · 균열	Golden Special Move · Crack	黄金必殺技・ひび割れ	黄金必杀技 · 裂纹	黃金必殺技 · 裂紋
+카드 파괴·황금 필살기 · 큰 파편	Card Destruction / Golden Special Move · Large Shards	カード破壊・黄金必殺技・大きな破片	破坏卡牌 / 黄金必杀技 · 大碎片	破壞卡牌 / 黃金必殺技 · 大碎片
+황금 필살기 · 충격파 {index}	Golden Special Move · Shockwave {index}	黄金必殺技・衝撃波{index}	黄金必杀技 · 冲击波{index}	黃金必殺技 · 衝擊波{index}
+{name} · 황금 필살기 음성	{name} · Golden Special Move Voice	{name}・黄金必殺技ボイス	{name} · 黄金必杀技语音	{name} · 黃金必殺技語音
+{name} · 대사음	{name} · Dialogue Voice	{name}・会話ボイス	{name} · 对话音	{name} · 對話音
+파워덕질 샵 · 주인장 대사음	POWER OTAKING Shop · Shopkeeper Voice	POWER OTAKING ショップ・店主ボイス	POWER OTAKING商店 · 店主对话音	POWER OTAKING商店 · 店主對話音
+카드 강화 · 충전	Card Upgrade · Charge	カード強化・チャージ	卡牌强化 · 蓄能	卡牌強化 · 蓄能
+카드 강화 · 성공	Card Upgrade · Success	カード強化・成功	卡牌强化 · 成功	卡牌強化 · 成功
+카드 파괴 · 균열	Card Destruction · Crack	カード破壊・ひび割れ	破坏卡牌 · 裂纹	破壞卡牌 · 裂紋
+카드 파괴 · 산산조각	Card Destruction · Shatter	カード破壊・粉砕	破坏卡牌 · 粉碎	破壞卡牌 · 粉碎
+카드 희생 · 하모 · 기본점수	Card Sacrifice · Hamo · Base Score	カード犠牲・ハモ・基本点数	牺牲卡牌 · 哈莫 · 基础分数	犧牲卡牌 · 哈莫 · 基礎分數
+카드 희생 · 아요 · 배수	Card Sacrifice · Ayo · Multiplier	カード犠牲・アヨ・倍率	牺牲卡牌 · 阿约 · 倍率	犧牲卡牌 · 阿約 · 倍率
+카드 희생 · 오소 · 코인	Card Sacrifice · Oso · Coins	カード犠牲・オソ・コイン	牺牲卡牌 · 奥索 · 金币	犧牲卡牌 · 奧索 · 金幣
+카드 희생 · 오소 · 기회	Card Sacrifice · Oso · Chances	カード犠牲・オソ・チャンス	牺牲卡牌 · 奥索 · 机会	犧牲卡牌 · 奧索 · 機會
+카드 희생 · 김시민 · 봉인	Card Sacrifice · Kim Si-min · Seal	カード犠牲・キム・シミン・封印	牺牲卡牌 · 金时敏 · 封印	犧牲卡牌 · 金時敏 · 封印
+파워덕질 흡수 · 시작	POWER OTAKING Absorption · Start	POWER OTAKING 吸収・開始	POWER OTAKING吸收 · 开始	POWER OTAKING吸收 · 開始
+파워덕질 흡수 · 이동	POWER OTAKING Absorption · Transfer	POWER OTAKING 吸収・移動	POWER OTAKING吸收 · 转移	POWER OTAKING吸收 · 轉移
+파워덕질 흡수 · 완료	POWER OTAKING Absorption · Complete	POWER OTAKING 吸収・完了	POWER OTAKING吸收 · 完成	POWER OTAKING吸收 · 完成
+논개 생명 에너지 · 시작	Nongae Life Energy · Start	ノンゲ生命エネルギー・開始	论介生命能量 · 开始	論介生命能量 · 開始
+논개 생명 에너지 · 이동	Nongae Life Energy · Transfer	ノンゲ生命エネルギー・移動	论介生命能量 · 转移	論介生命能量 · 轉移
+논개 생명 에너지 · 완료	Nongae Life Energy · Complete	ノンゲ生命エネルギー・完了	论介生命能量 · 完成	論介生命能量 · 完成
+코인 가산	Coin Tally	コイン加算	金币累加	金幣累加
+연쇄 점수 가속	Chain Score Acceleration	連鎖スコア加速	连锁分数加速	連鎖分數加速
+연쇄 점수 최종 확정	Chain Score Finalized	連鎖スコア確定	连锁分数最终确认	連鎖分數最終確認
+경기 집계 · 점수 한 단계	Match Tally · Score Step	試合集計・スコア加算	比赛结算 · 分数递增	比賽結算 · 分數遞增
+경기 집계 · 승리	Match Tally · Victory	試合集計・勝利	比赛结算 · 胜利	比賽結算 · 勝利
+경기 집계 · 패배	Match Tally · Defeat	試合集計・敗北	比赛结算 · 失败	比賽結算 · 失敗
+룰렛 얼음 해제	Roulette Ice Break	ルーレット氷解除	轮盘破冰	輪盤破冰
+타이틀 로고 등장	Title Logo Entrance	タイトルロゴ登場	标题标志登场	標題標誌登場
+타이틀 로고 · 하모 목소리	Title Logo · Hamo's Voice	タイトルロゴ・ハモの声	标题标志 · 哈莫语音	標題標誌 · 哈莫語音
+메뉴 선택	Menu Select	メニュー選択	菜单选择	選單選擇
+메뉴 확인	Menu Confirm	メニュー決定	菜单确认	選單確認
+잠긴 캐릭터	Locked Character	未解放キャラクター	未解锁角色	未解鎖角色
+코트 선택	Select Court	コート選択	选择球场	選擇球場
+상점 선택	Shop Select	ショップ選択	商店选择	商店選擇
+카드 순서 변경	Reorder Cards	カードの並べ替え	调整卡牌顺序	調整卡牌順序
+대화 다음 장 · 하모	Next Dialogue · Hamo	会話の次へ・ハモ	下一句对话 · 哈莫	下一句對話 · 哈莫
+대화 다음 장 · 다른 캐릭터	Next Dialogue · Other Character	会話の次へ・他キャラクター	下一句对话 · 其他角色	下一句對話 · 其他角色
+경기 시작	Match Start	試合開始	比赛开始	比賽開始
+일반 경기 승리	Standard Match Victory	通常試合勝利	普通比赛胜利	普通比賽勝利
+일반 경기 패배	Standard Match Defeat	通常試合敗北	普通比赛失败	普通比賽失敗
+카드 효과 발동	Card Effect Trigger	カード効果発動	卡牌效果发动	卡牌效果發動
+경기 집계 · 실점	Match Tally · Point Conceded	試合集計・失点	比赛结算 · 失分	比賽結算 · 失分
+미니게임 · 성공	Minigame · Success	ミニゲーム・成功	小游戏 · 成功	小遊戲 · 成功
+미니게임 · 실패	Minigame · Failure	ミニゲーム・失敗	小游戏 · 失败	小遊戲 · 失敗
+미니게임 · 점프	Minigame · Jump	ミニゲーム・ジャンプ	小游戏 · 跳跃	小遊戲 · 跳躍
+미니게임 · 룰렛	Minigame · Roulette	ミニゲーム・ルーレット	小游戏 · 轮盘	小遊戲 · 輪盤
+미니게임 · 공 받아치기	Minigame · Return Ball	ミニゲーム・返球	小游戏 · 回击球	小遊戲 · 回擊球
+미니게임 · 공격 빗나감	Minigame · Missed Attack	ミニゲーム・攻撃ミス	小游戏 · 攻击落空	小遊戲 · 攻擊落空
+미니게임 · 물 획득	Minigame · Collect Water	ミニゲーム・水獲得	小游戏 · 拾取水	小遊戲 · 拾取水
+미니게임 · 카운트다운	Minigame · Countdown	ミニゲーム・カウントダウン	小游戏 · 倒计时	小遊戲 · 倒數計時
+미니게임 · GO	Minigame · GO	ミニゲーム・GO	小游戏 · GO	小遊戲 · GO
+미니게임 · 레이스 충돌	Minigame · Race Collision	ミニゲーム・レース衝突	小游戏 · 竞速碰撞	小遊戲 · 競速碰撞
+파워덕질 매장 1	POWER OTAKING Shop 1	POWER OTAKING ショップ 1	POWER OTAKING店铺 1	POWER OTAKING店鋪 1
+파워덕질 매장 2	POWER OTAKING Shop 2	POWER OTAKING ショップ 2	POWER OTAKING店铺 2	POWER OTAKING店鋪 2
+족보보감 · 가야금	Book of Forms · Gayageum	技譜宝鑑・カヤグム	招式宝鉴 · 伽倻琴	招式寶鑑 · 伽倻琴

@@ -1,0 +1,28 @@
+ko	en	ja	zh-Hans	zh-Hant
+카드 희생 · {name}	Card Sacrifice · {name}	カード犠牲・{name}	牺牲卡牌 · {name}	犧牲卡牌 · {name}
+카드에 금이 가고 있어요…	The card is cracking…	カードにひびが入っています…	卡牌正在开裂…	卡牌正在龜裂…
+{name} 카드가 깨져 사라지는 연출	{name} card shatters and disappears	{name}カードが割れて消える演出	{name}卡牌碎裂并消失的演出	{name}卡牌碎裂並消失的演出
+카드가 파괴되었습니다	Card destroyed	カードが破壊されました	卡牌已破坏	卡牌已破壞
+희생 효과 발동	Sacrifice Effect Triggered	犠牲効果発動	牺牲效果发动	犧牲效果發動
+픽셀 흡수 · {name}	Pixel Absorption · {name}	ピクセル吸収・{name}	像素吸收 · {name}	像素吸收 · {name}
+희생 카드가 픽셀로 분해되어 파워덕질 카드로 흡수되는 연출	Sacrificed card breaks into pixels and is absorbed by POWER OTAKING	犠牲カードがピクセルに分解されPOWER OTAKINGカードに吸収される演出	牺牲卡牌分解为像素并被POWER OTAKING卡牌吸收的演出	犧牲卡牌分解為像素並被POWER OTAKING卡牌吸收的演出
+배수 +{amount}	Multiplier +{amount}	倍率 +{amount}	倍率 +{amount}	倍率 +{amount}
+기본점수 +{amount}	Base Score +{amount}	基本点数 +{amount}	基础分数 +{amount}	基礎分數 +{amount}
+카드 데이터를 픽셀로 변환 중…	Converting card data to pixels…	カードデータをピクセルに変換中…	正在将卡牌数据转换为像素…	正在將卡牌資料轉換為像素…
+논개의 빛 · 부활	Nongae's Light · Revival	ノンゲの光・復活	论介之光 · 复活	論介之光 · 復活
+논개의 빛 · 하트 선물	Nongae's Light · Heart Gift	ノンゲの光・ハートの贈り物	论介之光 · 爱心赠礼	論介之光 · 愛心贈禮
+{name} 카드가 따뜻한 빛으로 변합니다	The {name} card transforms into warm light	{name}カードが温かな光に変わります	{name}卡牌化为温暖光芒	{name}卡牌化為溫暖光芒
+논개 카드가 빛의 에너지로 바뀌어 하트에 스며드는 연출	Nongae's card becomes light energy flowing into a heart	ノンゲカードが光のエネルギーとなってハートに溶け込む演出	论介卡牌化为光能并融入爱心的演出	論介卡牌化為光能並融入愛心的演出
+논개의 마음이 생명의 빛으로…	Nongae's spirit becomes the light of life…	ノンゲの心が命の光へ…	论介的心意化为生命之光…	論介的心意化為生命之光…
+득점 기회 +{amount}	Scoring Chances +{amount}	得点チャンス +{amount}	得分机会 +{amount}	得分機會 +{amount}
+보스 감점 {amount}% 봉인	Seal {amount}% of Boss Score Penalty	ボス減点を{amount}%封印	封印首领扣分效果{amount}%	封印首領扣分效果{amount}%
+카드 강화 · {name}	Card Upgrade · {name}	カード強化・{name}	卡牌强化 · {name}	卡牌強化 · {name}
+강화 +{old} → +{new}	Upgrade +{old} → +{new}	強化 +{old} → +{new}	强化 +{old} → +{new}	強化 +{old} → +{new}
+{name} 카드 강화 단계가 상승하는 연출	{name} card upgrade level increases	{name}カードの強化段階が上がる演出	{name}卡牌强化等级提升的演出	{name}卡牌強化等級提升的演出
+강화 +{level} · 발동할 때마다 기본점수 +{amount}	Upgrade +{level} · Base Score +{amount} per trigger	強化 +{level}・発動ごとに基本点数 +{amount}	强化 +{level} · 每次发动基础分数 +{amount}	強化 +{level} · 每次發動基礎分數 +{amount}
+강화 +{level}	Upgrade +{level}	強化 +{level}	强化 +{level}	強化 +{level}
+기본점수 +50	Base Score +50	基本点数 +50	基础分数 +50	基礎分數 +50
+부활!	Revived!	復活！	复活！	復活！
+부활! 하트 +1	Revived! Heart +1	復活！ ハート +1	复活！爱心 +1	復活！愛心 +1
+부활! 하트 +1 · 기회 +1	Revived! Heart +1 · Chance +1	復活！ ハート +1・チャンス +1	复活！爱心 +1 · 机会 +1	復活！愛心 +1 · 機會 +1
+다음 경기 하트 +1	Next Match Heart +1	次の試合ハート +1	下一场爱心 +1	下一場愛心 +1

@@ -1,8 +1,9 @@
-export function face(c,art,d,hero,title,t,prism){
+import {localeFont,t as localize} from './i18n.js';
+export function face(c,art,d,hero,title,t,prism,locale='ko'){
 const {tier:k,id,pose,stage,num}=d,F=k>=2,U=k===3,ink=['#14496a','#74301c','#471549','#191844'][k],gold=['#a25a22','#fff4a1','#f3ab45','#fff9d4','#ae5c18'],silver=['#23528a','#faffff','#7cbaff','#ffefff','#335997']
 const grad=(a,x=0,y=0,X=300,Y=432)=>{let g=c.createLinearGradient(x,y,X,Y);a.forEach((v,i)=>g.addColorStop(i/(a.length-1),v));return g}
 const box=(x,y,w,h,f,r=0,b,l=1)=>{c.beginPath();c.roundRect(x,y,w,h,r);if(f){c.fillStyle=f;c.fill()}if(b){c.strokeStyle=b;c.lineWidth=l;c.stroke()}}
-const txt=(s,x,y,z,f,a='left',b,l=3)=>{c.font=z+'px Jua';c.textBaseline='middle';c.textAlign=a;c.lineJoin='round';if(b){c.strokeStyle=b;c.lineWidth=l;c.strokeText(s,x,y)}c.fillStyle=f;c.fillText(s,x,y)}
+const txt=(s,x,y,z,f,a='left',b,l=3)=>{c.font=z+'px '+(locale==='ko'?'Jua':localeFont(locale));if(locale!=='ko'){const width=a==='left'&&y===34?134:a==='right'&&y===406?130:264;z*=Math.min(1,width/Math.max(1,c.measureText(s).width));c.font=z+'px '+localeFont(locale)}c.textBaseline='middle';c.textAlign=a;c.lineJoin='round';if(b){c.strokeStyle=b;c.lineWidth=l;c.strokeText(s,x,y)}c.fillStyle=f;c.fillText(s,x,y)}
 function star(x,y,r,f,m=4){c.beginPath();for(let i=0;i<2*m;i++){let a=i*Math.PI/m-1.57,v=i%2?r*(m===4?.19:.5):r;c.lineTo(x+v*Math.cos(a),y+v*Math.sin(a))}c.fillStyle=f;c.fill()}
 let rim=grad(U?gold:k?silver:['#ffc450','#ffe9a0','#dc8925'],0,0,100,230)
 box(0,0,300,432,rim,16);box(6,6,288,420,grad(k?['#fff4b3','#ff8b38','#fffad6','#ffbf61']:['#a1e4fa','#fffce6','#a7dfea']),11,ink,1.5)
@@ -26,10 +27,10 @@ txt(hero.name,20,34,29,fg,'left',F?ink:'#fff9dd',4)
 if(!k)box(232,18,49,29,ink,14,rim,2);if(!k)txt(['N','R','SR','UR'][k],256,33,19,'#fff5b1','center')
 for(let i=0;i<=k;i++)star(195-i*15,33,7,F?'#ffdf77':ink,5)
 if(F){box(11,11,278,410,null,8,rim,1.1);for(let x of [14,286])for(let y of [16,416])star(x,y,10,'#ffe9a4')}
-else{box(15,258,270,22,ink,4);txt(['공북문','남강','진주중앙시장','파워덕질','진주성'][stage],150,269,13,'white','center')}
+else{box(15,258,270,22,ink,4);txt(localize(['공북문','남강','진주중앙시장','파워덕질','진주성'][stage],locale,{strict:true}),150,269,13,'white','center')}
 txt(title,150,F?332:307,F?32:24,F?grad(gold,0,315,0,355):ink,'center',F?ink:'#fff9dc',4)
 box(29,F?354:326,242,1.5,rim)
-c.font='16px Jua'
+c.font='16px '+(locale==='ko'?'Jua':localeFont(locale))
 txt(d.line,150,F?373:349,Math.min(16,16*264/c.measureText(d.line).width),fg,'center')
 if(!F)txt(hero.skill,150,374,15,ink,'center')
 box(22,391,256,1,fg);txt('JINJU   /   VOLLEY  02',22,406,11,fg);txt(num,278,406,12,fg,'right')

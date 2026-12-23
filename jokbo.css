@@ -1,0 +1,482 @@
+/* Traditional right-bound seonjang manuscript. */
+#jokbo-book{--paper:#efe0b7;--ink:#3e2c20;--seal:#a53225;position:fixed;inset:0;box-sizing:border-box;width:min(96vw,1100px);height:min(93dvh,730px);max-width:none;max-height:none;margin:auto;padding:0;border:2px solid #b79565;border-radius:5px;color:var(--ink);background:#33261b;box-shadow:0 16px 55px #140e0dcc;overflow:hidden;font-family:var(--i18n-primary,PoorStory),var(--i18n-font,sans-serif);font-size:clamp(14px,1.75vw,20px);line-height:1.35;isolation:isolate}
+#jokbo-book::backdrop{background:#1a130ee6;background-image:radial-gradient(ellipse at 45% 33%,#694e31b3,#120b08dd 77%)}
+#jokbo-book:open{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#jokbo-book *{box-sizing:border-box;min-width:0;overflow-wrap:anywhere;word-break:keep-all}
+#jokbo-book .jokboHeader,#jokbo-book .jokboFooter{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.2vw,14px);background:#33261b;color:#ffe9b8;padding:6px 12px;min-height:42px;position:relative;z-index:2}
+#jokbo-book .jokboHeader h2{margin:0;flex:1;text-align:center;letter-spacing:.08em;font-size:clamp(20px,3vw,31px);font-family:var(--i18n-primary,Jua),var(--i18n-font,sans-serif);color:#ffe9ba}
+#jokbo-book .jokboProgress{font-size:clamp(12px,1.7vw,17px);white-space:nowrap}#jokbo-book .jokboFull{position:relative;inset:auto;width:31px;height:31px;padding:4px;display:grid;place-items:center;background:#554032;color:#ffecca;border:1px solid #a4865e;border-radius:4px}#jokbo-book .jokboFull svg{width:20px;height:20px}
+#jokbo-book button:not(.jokboFull){border:1px solid #9c7750;border-radius:4px;background:#dfc99a;color:#382821;font:inherit;padding:5px 9px;cursor:pointer;line-height:1.25;text-shadow:none;box-shadow:0 1px 0 #a88b59;white-space:normal}
+#jokbo-book button:focus-visible{outline:2px solid #a53225;outline-offset:2px}#jokbo-book button[disabled]{opacity:.45;cursor:default}#jokbo-book button[aria-pressed=true]{color:#ffedc3;background:#933e2b;border-color:#b38455}
+#jokbo-book .jokboPrimary{background:#a53225!important;color:#fff0cc!important;min-width:140px;font-size:1.15em!important;box-shadow:0 2px 0 #652319!important}
+#jokbo-book .jokboSpread{padding:8px 12px;background:linear-gradient(90deg,#32261d,#6b4b33 50%,#32261d);margin:0;display:grid;grid-template-columns:1fr 1fr;gap:3px;overflow:hidden;position:relative;min-height:0;width:100%;max-width:none;height:100%}
+#jokbo-book .jokboLeaf,#jokbo-book .jokboCoverText{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#b29667 transparent;padding:clamp(11px,2vw,24px);background-color:var(--paper);background-image:repeating-linear-gradient(0deg,#8b69370a 0 1px,transparent 1px 5px),radial-gradient(ellipse at 59% 38%,#fff5d7 5%,#f2e1b9 60%,#ccb07b 100%);box-shadow:inset 2px 0 10px #724d3133;border:1px solid #b99a65;border-radius:2px 6px 6px 2px;position:relative;text-align:left}
+#jokbo-book .jokboIndex{box-shadow:inset -9px 0 13px #654b2835}#jokbo-book .jokboTechnique{box-shadow:inset 9px 0 13px #654b2835}
+#jokbo-book .jokboLeaf h3{margin:3px 0 8px;color:#5b3425;font-family:var(--i18n-primary,PoorStory),var(--i18n-font,sans-serif);font-size:clamp(19px,2.7vw,31px);font-weight:bold}
+#jokbo-book .jokboEyebrow{color:#93543d;letter-spacing:.09em}#jokbo-book .jokboChapters{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 10px}#jokbo-book .jokboChapters button{font-size:.82em;flex:1 1 auto;padding:5px 6px}
+#jokbo-book .jokboIndexList{display:grid;grid-template-columns:1fr;gap:5px}#jokbo-book .jokboEntry{text-align:left;display:flex;justify-content:space-between;align-items:center;background:#f4e5bd!important;box-shadow:none!important;border:0!important;border-bottom:1px dashed #92744888!important;font-size:.91em}#jokbo-book .jokboEntry[data-known=false]{color:#937c5d}#jokbo-book .jokboEntry[aria-current=true]{background:#d8bc83!important;border-left:3px solid #a53225!important;color:#4f2e1b}
+#jokbo-book .jokboTinySeal{font-style:normal;border:1px solid #a53225;color:#a53225;padding:1px 4px;border-radius:1px}#jokbo-book .jokboPageTop{display:flex;align-items:center;justify-content:space-between;font-size:.85em;color:#936b40}#jokbo-book .jokboStamp{border:2px double #a53225;color:#a53225;padding:3px 8px;transform:rotate(-4deg);letter-spacing:.1em;font-weight:bold}#jokbo-book .jokboTechnique[data-known=false] .jokboStamp{color:#907b60;border-color:#907b60}#jokbo-book .jokboFormName{font-size:clamp(22px,3.4vw,38px)!important;text-align:center;margin:3px 0!important}
+#jokbo-book .jokboInk{display:block;width:min(35%,120px);height:auto;max-height:90px;margin:0 auto 5px;overflow:visible}#jokbo-book .jokboInk path{fill:none;stroke:#533b28;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:400;animation:jokboInkIn .75s ease-out both}#jokbo-book .jokboTechnique[data-known=false] .jokboInk{opacity:.24;filter:blur(1.1px)}
+#jokbo-book .jokboHint{margin:5px 0 8px;font-style:normal;text-align:center;color:#745038;line-height:1.35}#jokbo-book .jokboDetail,#jokbo-book .jokboLockedText{margin:6px 0;padding:8px;border-block:1px solid #9f7f4c66;color:#4a3022;font-size:.92em;white-space:normal}#jokbo-book .jokboStats{display:flex;flex-wrap:wrap;gap:3px 9px;justify-content:center;margin:6px 0;font-size:.83em}#jokbo-book .jokboStats span{padding:2px 4px;border-bottom:1px solid #b58e57}#jokbo-book .jokboDate{display:block;text-align:center;font-size:.72em;color:#866542}
+#jokbo-book .jokboRecipe{margin:8px 0;text-align:center;font-size:.76em}#jokbo-book .jokboCards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-top:4px}#jokbo-book .jokboCard{border:1px solid #9c7750;border-radius:3px;background:#efdcb1;padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50px;line-height:1.12;word-break:keep-all}#jokbo-book .jokboCard[data-grade=UR]{border-color:#bd8c29;background:#ffe6a2}#jokbo-book .jokboCard[data-grade=SR]{border-color:#9773ac;background:#e4d4e8}#jokbo-book .jokboCard[data-grade=R]{border-color:#588f9f;background:#d0e3db}#jokbo-book .jokboCompare{display:block;text-align:center;color:#80542d}#jokbo-book .jokboFavorite{display:block;margin:8px auto 2px;font-size:.8em!important}
+#jokbo-book .jokboCover{display:grid;place-items:center;position:relative;background:repeating-linear-gradient(90deg,#242f311c 0 1px,transparent 1px 5px),linear-gradient(120deg,#213f46,#2f6266 70%,#17383c);border:1px solid #183437;border-radius:3px 7px 7px 3px;box-shadow:inset -12px 0 0 #ddd0a76b,inset -16px 0 12px #0005;color:#6c3022;overflow:hidden}
+#jokbo-book .jokboBinding{position:absolute;left:3%;top:10%;height:80%;display:flex;flex-direction:column;justify-content:space-between}#jokbo-book .jokboBinding i{width:clamp(15px,3.2vw,36px);height:4px;background:#ebd4a2;border-radius:2px;box-shadow:2px 1px 2px #0005;transform:rotate(-7deg)}#jokbo-book .jokboCoverPlate{background:linear-gradient(145deg,#f5e6bf,#d4b27b);border:2px double #6d4931;margin-left:10%;padding:clamp(9px,2vw,24px);display:grid;justify-items:center;width:72%;gap:10px;box-shadow:4px 5px 0 #142d3166;text-align:center}#jokbo-book .jokboCoverPlate strong{font-family:var(--i18n-primary,PoorStory),var(--i18n-font,sans-serif);font-size:clamp(24px,5vw,52px);line-height:1.15}html:lang(ko) #jokbo-book .jokboCoverPlate strong{writing-mode:vertical-rl;letter-spacing:.09em;max-height:55dvh}#jokbo-book .jokboCoverSeal{border:2px double #a53225;color:#a53225;padding:3px 5px;transform:rotate(-5deg)}#jokbo-book .jokboCoverText{display:grid;align-content:center;text-align:center}#jokbo-book .jokboCoverText h3{font-size:1.55em;margin:0 0 12px}#jokbo-book .jokboCoverText p{margin:6px 0}.jokboMilestone{color:#a53225;font-weight:bold}#jokbo-book[data-complete=true] .jokboCover{background:linear-gradient(140deg,#55281a,#8b5931 65%,#422214)}
+#jokbo-book .jokboFooter{justify-content:center}#jokbo-book .jokboFooter span{font-size:.84em;white-space:nowrap}
+#labPanel .jokboAccess{background:#63412d;color:#fbe2ab;border:1px solid #cfa46b;white-space:normal;line-height:1.1;max-width:130px;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:clamp(11px,1.35vw,16px);padding:4px 6px}
+#labPanel .jokboAccess:before{content:'▤';color:#ffdd94}#labPanel .jokboAccess[hidden]{display:none!important}#labPanel .wallet .jokboAccess{margin-top:3px;align-self:center}
+.jokboAcquisition{z-index:1000;position:fixed;top:clamp(40px,10dvh,90px);left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;pointer-events:none;max-width:min(86vw,470px);min-width:200px;padding:10px 16px;background:linear-gradient(100deg,#f9edcd,#dfbd78);border:3px double #834c2e;border-radius:4px;box-shadow:0 5px 18px #0009;color:#5b3925;font-family:var(--i18n-primary,PoorStory),var(--i18n-font,sans-serif);animation:jokboFloat 2.25s ease both;line-height:1.16;overflow-wrap:anywhere;word-break:keep-all}.jokboAcquisition.grand{border-color:#c6933d;box-shadow:0 0 20px #ffda687d,0 5px 18px #0009}.jokboAcqSeal{flex:none;color:#a53225;font-weight:bold;font-size:clamp(18px,3vw,28px);border:3px double #a53225;padding:6px;animation:jokboStamp .42s cubic-bezier(.15,.8,.25,1) both;transform:rotate(-7deg)}.jokboAcqCopy{display:flex;flex-direction:column;gap:3px}.jokboAcqCopy small{color:#92552e}.jokboAcqCopy strong{font-size:clamp(17px,3.2vw,26px)}.jokboAcqCopy span{font-size:.85em}.jokboHintTicker{color:#f5d38e!important}
+@keyframes jokboInkIn{from{stroke-dashoffset:400}to{stroke-dashoffset:0}}@keyframes jokboStamp{from{opacity:0;transform:scale(2.5) rotate(-20deg)}65%{opacity:1;transform:scale(.9) rotate(-7deg)}to{opacity:1;transform:scale(1) rotate(-7deg)}}@keyframes jokboFloat{0%{opacity:0;translate:0 -10px}12%,80%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -10px}}
+@media(orientation:portrait){#jokbo-book{width:96vw;height:93dvh}#jokbo-book .jokboSpread{grid-template-columns:1fr;grid-template-rows:minmax(125px,33%) minmax(0,1fr);padding:5px 8px;gap:2px}#jokbo-book[data-cover=true] .jokboSpread{grid-template-rows:minmax(0,63%) minmax(0,1fr)}#jokbo-book .jokboIndex{padding:8px 10px}#jokbo-book .jokboIndex h3{font-size:1.14em;display:inline;margin-left:5px}#jokbo-book .jokboIndexList{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}#jokbo-book .jokboEntry{font-size:.78em;padding:3px 4px}#jokbo-book .jokboTechnique{padding:9px 11px}#jokbo-book .jokboInk{max-height:75px}#jokbo-book .jokboChapters{margin:3px 0 4px}#jokbo-book .jokboChapters button{font-size:.77em;padding:3px 4px}#jokbo-book .jokboCards{grid-template-columns:repeat(5,minmax(0,1fr))}#jokbo-book .jokboCard{font-size:.82em}.jokboAcquisition{max-width:92vw}}
+@media(orientation:landscape) and (max-height:500px){#jokbo-book{height:96dvh;font-size:clamp(11px,2.8vh,15px)}#jokbo-book .jokboHeader,#jokbo-book .jokboFooter{padding:3px 7px;min-height:30px}#jokbo-book .jokboHeader h2{font-size:19px}#jokbo-book .jokboSpread{padding:4px 8px}#jokbo-book .jokboLeaf{padding:7px 12px}#jokbo-book .jokboInk{max-height:42px}#jokbo-book .jokboTechnique h3{font-size:21px!important}#jokbo-book .jokboCard{min-height:35px}#jokbo-book .jokboChapters button{padding:3px 4px}#jokbo-book .jokboEntry{padding:3px 5px}.jokboAcquisition{top:8px;padding:6px 9px}}
+@media(prefers-reduced-motion:reduce){#jokbo-book .jokboInk path,.jokboAcquisition,.jokboAcqSeal{animation:none!important}}
+
+#jokbo-book .jokboBookmark{color:#9b6128;font-style:normal;margin-left:2px}#jokbo-book .jokboChapterProgress{display:block;color:#775431;margin:2px 0 6px}#jokbo-book .jokboMedal{border:1px solid #99592f;border-radius:14px;background:#c48b53;color:#442a1d;padding:1px 6px}#jokbo-book .jokboMedal[data-rank="2"]{background:#d7d8d6;border-color:#888;color:#424949}#jokbo-book .jokboMedal[data-rank="3"]{background:#ecd07b;border-color:#aa7824;color:#643d19}#jokbo-book[data-mastery="1"] .jokboCoverPlate{border-color:#a53225}#jokbo-book[data-mastery="2"] .jokboCoverPlate,#jokbo-book[data-mastery="3"] .jokboCoverPlate{border:4px double #bd8537}#jokbo-book[data-mastery="3"] .jokboCoverSeal{background:#a53225;color:#ffeac5}#title-jokbo[data-mastery="3"],#title-jokbo[data-mastery="4"]{box-shadow:0 0 6px #f9cd64,inset 0 0 4px #f4d36d!important}.jokboAcquisition:before{content:"";position:absolute;left:12%;right:12%;bottom:3px;height:2px;background:linear-gradient(90deg,transparent,#7c3e25 25%,#9c3523 70%,transparent);transform-origin:left;animation:jokboDrawStroke .65s both}@keyframes jokboDrawStroke{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:.8}}@media(prefers-reduced-motion:reduce){.jokboAcquisition:before{animation:none!important}}
+
+#jokbo-book .jokboHeader{width:100%;max-width:none;justify-self:stretch;justify-content:flex-end;min-height:44px;padding-left:8px;padding-right:8px}#jokbo-book .jokboHeader .jokboClose{position:absolute;left:8px;top:50%;transform:translateY(-50%)}#jokbo-book .jokboHeader h2{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:48%;white-space:normal;pointer-events:none}#jokbo-book .jokboHeader .jokboProgress{margin-left:auto}#jokbo-book .jokboCardArt{display:block;width:100%;aspect-ratio:150/216;height:auto;max-height:92px;object-fit:contain;margin-bottom:2px}#jokbo-book .jokboCard{justify-content:flex-start}#jokbo-book .jokboInk{width:min(48%,175px);max-height:94px}#jokbo-book .jokboInk .jokboInkGround{opacity:.25;stroke-width:1.4}#jokbo-book .jokboFirstDeck{margin:5px 0;font-size:.85em;color:#806344}#jokbo-book .jokboCoverPlate strong{font-weight:bold;color:#582d20;text-shadow:1px 1px #8b543b44}#jokbo-book .jokboCoverPlate{transform:rotate(-.7deg);border-color:#6d432c;background-image:repeating-linear-gradient(2deg,#7b5a2c08 0 1px,transparent 1px 4px),linear-gradient(145deg,#f5e6bf,#d4b27b)}
+@media(orientation:portrait){#jokbo-book .jokboHeader .jokboProgress{font-size:11px}#jokbo-book .jokboHeader h2{font-size:clamp(16px,4.7vw,21px);max-width:38%}#jokbo-book .jokboHeader .jokboFull{width:28px;height:28px}#jokbo-book .jokboHeader{gap:5px;}#jokbo-book .jokboCardArt{max-height:72px}}@media(orientation:landscape) and (max-height:500px){#jokbo-book .jokboInk{max-height:43px}#jokbo-book .jokboCardArt{max-height:45px}#jokbo-book .jokboHeader{min-height:33px}}
+/* Same arcade title menu styling as the existing navigation; no isolated box. */
+#title .bookMenuRow #title-cardbook{padding-inline:18px!important}#title .bookMenuRow #title-jokbo{padding-inline:7px!important;color:#945139!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important;text-shadow:inherit!important}#title .bookMenuRow #title-jokbo.menu-lit,#title .bookMenuRow #title-jokbo:hover,#title .bookMenuRow #title-jokbo:focus-visible{color:#b64d2c!important}#title .bookMenuRow #title-jokbo[data-mastery="3"],#title .bookMenuRow #title-jokbo[data-mastery="4"]{text-shadow:0 0 7px #f7cd66!important}
+#jokbo-book .jokboLeaf,#jokbo-book .jokboCoverText{scrollbar-width:none}#jokbo-book .jokboLeaf::-webkit-scrollbar,#jokbo-book .jokboCoverText::-webkit-scrollbar{display:none}#jokbo-book .jokboCardArt{max-height:82px}#jokbo-book .jokboTechnique .jokboRecipe{margin:6px 0}#jokbo-book .jokboFavorite{margin-top:5px}
+@media(orientation:portrait){#title .bookMenuRow #title-cardbook{padding-inline:11px!important}#jokbo-book .jokboCardArt{max-height:62px}}@media(orientation:landscape) and (max-height:500px){#jokbo-book .jokboCardArt{max-height:45px}#title .bookMenuRow #title-cardbook{padding-inline:10px!important}}
+/* The global portrait header rules use a grid; pin these book controls to the
+   same top-left/top-right anchors at every viewport instead of inheriting it. */
+#jokbo-book .jokboHeader{display:block!important;position:relative!important;box-sizing:border-box!important;width:100%!important;max-width:none!important;height:44px!important;min-height:44px!important;padding:0!important;margin:0!important}
+#jokbo-book .jokboHeader .jokboClose{position:absolute!important;left:8px!important;top:50%!important;right:auto!important;transform:translateY(-50%)!important;margin:0!important}
+#jokbo-book .jokboHeader h2{position:absolute!important;top:50%!important;left:50%!important;right:auto!important;transform:translate(-50%,-50%)!important;line-height:1.1;margin:0!important}
+#jokbo-book .jokboHeader .jokboFull{position:absolute!important;right:8px!important;top:50%!important;left:auto!important;bottom:auto!important;transform:translateY(-50%)!important;margin:0!important}
+#jokbo-book .jokboHeader .jokboProgress{position:absolute!important;right:46px!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important}
+@media(orientation:portrait){#jokbo-book .jokboHeader .jokboProgress{right:40px!important;font-size:clamp(9px,2.7vw,12px)}#jokbo-book .jokboHeader h2{max-width:36%;font-size:clamp(15px,4.5vw,21px)}#jokbo-book .jokboHeader .jokboClose{font-size:13px;padding:4px 6px}#jokbo-book .jokboSpread{grid-template-rows:minmax(125px,31%) minmax(0,1fr)}#jokbo-book[data-cover=true] .jokboSpread{grid-template-rows:minmax(0,62%) minmax(0,1fr)}}
+@media(orientation:landscape) and (max-height:500px){#jokbo-book .jokboHeader{height:32px!important;min-height:32px!important}#jokbo-book .jokboHeader .jokboFull{height:26px;width:26px}#jokbo-book .jokboHeader .jokboClose{padding:3px 5px}}
+
+#jokbo-book .jokboPageTop{gap:5px;justify-content:space-between;flex-wrap:wrap}#jokbo-book .jokboPageTop .jokboFavorite{margin:0!important;max-width:52%;font-size:.76em!important;padding:4px 6px;white-space:normal;line-height:1.1}#jokbo-book .jokboPageTop .jokboStamp{margin-left:auto;font-size:.87em;white-space:nowrap}#jokbo-book .jokboPageTop>span{white-space:nowrap}
+
+#labPanel .jokboAccess{min-height:28px;padding:5px 8px;max-width:140px}#labPanel .jokboFirstHint{font-size:.72em;line-height:1.2;color:#ffedb2;text-align:center;white-space:normal}#jokbo-save-warning{position:fixed;z-index:1002;bottom:8px;left:50%;transform:translateX(-50%);background:#5e251e;color:#ffecc9;border-radius:4px;padding:6px 12px;max-width:92vw;text-align:center;font-size:13px}
+@media(orientation:landscape) and (max-height:500px){#jokbo-book .jokboIndexList{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}#jokbo-book .jokboPageTop .jokboFavorite{min-height:25px;padding:3px 6px}#jokbo-book .jokboTechnique .jokboHint{font-size:.94em!important;margin:3px 0!important;line-height:1.22}#jokbo-book .jokboTechnique .jokboDetail{font-size:.88em!important;margin:3px 0;padding:4px;line-height:1.17}#jokbo-book .jokboTechnique .jokboStats{margin:3px 0;gap:1px 5px;font-size:.8em}#jokbo-book .jokboTechnique .jokboStats span{padding:1px 3px}#jokbo-book .jokboTechnique .jokboFormName{font-size:19px!important;line-height:1.08}#jokbo-book .jokboInk{max-height:35px!important;margin-bottom:2px}#jokbo-book .jokboRecipe{margin:3px 0!important}#jokbo-book .jokboCardArt{max-height:40px!important}#jokbo-book .jokboCard{padding:2px}#labPanel.store .jokboAccess{min-height:24px;font-size:clamp(10px,2.5vh,13px);padding:3px 5px}}
+@media (pointer:coarse) and (orientation:portrait){#labPanel .jokboAccess{min-height:32px}}
+
+/* Calligraphy and paper: only the traditional manual changes typeface. */
+@font-face{font-family:JokboBrush;src:url('assets/fonts/JokboBrush-KO.woff2') format('woff2');font-display:swap}
+@font-face{font-family:JokboSerifKO;src:url('assets/fonts/JokboSerif-ko.woff2') format('woff2');font-display:swap}
+@font-face{font-family:JokboSerifJP;src:url('assets/fonts/JokboSerif-jp.woff2') format('woff2');font-display:swap}
+@font-face{font-family:JokboSerifSC;src:url('assets/fonts/JokboSerif-sc.woff2') format('woff2');font-display:swap}
+@font-face{font-family:JokboSerifTC;src:url('assets/fonts/JokboSerif-tc.woff2') format('woff2');font-display:swap}
+:root{--jokbo-serif:JokboSerifKO,serif;--jokbo-brush:JokboBrush,JokboSerifKO,serif}
+html:lang(ja){--jokbo-serif:JokboSerifJP,serif;--jokbo-brush:JokboSerifJP,serif}
+html:lang(zh-Hans){--jokbo-serif:JokboSerifSC,serif;--jokbo-brush:JokboSerifSC,serif}
+html:lang(zh-Hant){--jokbo-serif:JokboSerifTC,serif;--jokbo-brush:JokboSerifTC,serif}
+html:lang(en){--jokbo-serif:Georgia,serif;--jokbo-brush:Georgia,serif}
+#jokbo-book{font-family:var(--jokbo-serif);background:#3b3023;border:0;border-radius:0;width:100vw;height:100dvh}
+#jokbo-book .jokboHeader{background:transparent;color:#ead9b0}
+#jokbo-book .jokboHeader h2{color:#ead9b0;font-family:var(--jokbo-brush);font-size:clamp(22px,5vmin,38px)}
+#jokbo-book .jokboHeader .jokboClose{left:auto!important;right:8px!important}
+#jokbo-book .jokboHeader .jokboProgress{right:85px!important;color:#ead9b0}
+#jokbo-book .jokboSpread{grid-template-areas:"tech index";position:relative;max-width:min(96vw,1200px);width:100%;justify-self:center;background:none;perspective:1500px;overflow:hidden}
+#jokbo-book .jokboIndex{grid-area:index;border-radius:0 2px 2px 0;box-shadow:inset 12px 0 14px #76563845}
+#jokbo-book .jokboTechnique{grid-area:tech;border-radius:2px 0 0 2px;box-shadow:inset -12px 0 14px #76563845}
+#jokbo-book .jokboLeaf{background-color:#eee2c4;background-image:url("assets/brand/hanji-grain.svg"),linear-gradient(90deg,#c6ac7770,transparent 8%,#fff4d948 42%,transparent 87%,#bd9d6666);border:1px solid #a28a63;color:#32271c}
+#jokbo-book .jokboLeaf h3,#jokbo-book .jokboFormName{font-family:var(--jokbo-brush)!important;font-weight:400!important;font-size:clamp(27px,5vmin,45px)!important;color:#21180e!important;line-height:1.1}
+#jokbo-book .jokboInk path{stroke:#3d3329;stroke-width:2.9}
+#jokbo-book[data-cover=true] .jokboSpread{display:flex;align-items:center;justify-content:center}
+#jokbo-book .jokboTurnGhost{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"tech index";pointer-events:none;z-index:7;perspective:1500px}
+#jokbo-book .jokboTurnGhost:has(>.jokboCover){display:flex;align-items:center;justify-content:center}
+.jokboCover,#jokbo-book .jokboCover,.collection-choice .jokboCover{
+ position:relative!important;display:block!important;aspect-ratio: .68;max-height:100%;width:auto;min-width:0;min-height:0;height:min(76dvh,620px);border:1px solid #8b602e!important;border-radius:1px 2px 2px 1px!important;padding:0!important;overflow:hidden;
+ background-image:url("assets/brand/hanji-grain.svg"),radial-gradient(ellipse at 40% 35%,#d8ae69,#bf8947 73%,#906137)!important;
+ box-shadow:inset 0 0 17px #78432278,4px 2px #cfb68a,7px 4px #a38a60,10px 6px #7e5732,0 17px 30px #0007!important;color:#20190c!important;cursor:pointer
+}
+.jokboCover::after{content:'';position:absolute;inset:2% 2% 2% 2%;border:1px solid #85582444;pointer-events:none}
+.jokboCover .jokboBinding,#jokbo-book .jokboBinding{position:absolute;left:auto!important;right:4%!important;top:2%!important;height:96%!important;width:8%;border-left:1px solid #663a23;display:flex;justify-content:space-between;flex-direction:column;box-shadow:-1px 0 1px #fff3}
+.jokboCover .jokboBinding i,#jokbo-book .jokboBinding i{display:block;width:160%!important;max-width:32px;height:2px;background:#683a2a!important;border-radius:1px;box-shadow:0 1px #f1cd89;transform:none!important;margin-left:-3px}
+.jokboCover .jokboCoverPlate,#jokbo-book .jokboCoverPlate{
+ position:absolute;left:9%;top:8%;width:28%;height:64%;margin:0;padding:6% 2%;box-sizing:border-box;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+ background:url("assets/brand/hanji-grain.svg"),linear-gradient(105deg,#e6d5b4,#fff2cc,#dbca9d)!important;
+ border:1px solid #66533c!important;outline:1px solid #e7d3ae;box-shadow:none!important;text-shadow:none;transform:rotate(-1deg)!important
+}
+.jokboCover .jokboCoverPlate strong,#jokbo-book .jokboCoverPlate strong{
+ color:#20160e!important;font:400 clamp(29px,7vmin,66px)/.98 var(--jokbo-brush)!important;
+ writing-mode:vertical-rl;letter-spacing:.04em;text-shadow:.35px .25px #513c20!important;max-height:100%;white-space:nowrap
+}
+.jokboCover .jokboCoverPlate small{writing-mode:vertical-rl;font:400 clamp(8px,1.6vmin,16px)/1 var(--jokbo-serif)}
+html:lang(en) .jokboCover .jokboCoverPlate strong{writing-mode:vertical-rl;font-size:clamp(14px,3.3vmin,31px)!important;letter-spacing:0}
+.jokboCover .jokboCoverSeal,#jokbo-book .jokboCoverSeal,.jokboBackSeal{position:absolute;bottom:9%;left:12%;font:400 clamp(14px,3vmin,28px)/1.2 var(--jokbo-serif);border:2px double #9e362a;color:#9e362a;padding:5px;background:none;transform:rotate(-5deg)}
+.jokboBackSeal{left:auto;right:12%;bottom:10%}
+#jokbo-book .jokboCard{cursor:pointer;padding:3px;color:#38271e;border-radius:3px;text-align:center;min-width:0;font:inherit;font-size:.85em}
+#jokbo-book .jokboCard:hover,#jokbo-book .jokboCard:focus-visible{outline:2px solid #b04224;outline-offset:1px}
+#jokbo-book .jokboFooter{background:#423421;color:#fff1ce}
+#jokbo-book .jokboPageSelect{background:#f1e2bd;color:#4c3825;border:1px solid #9d7b4b;border-radius:3px;padding:4px 9px;font:inherit;max-width:55%}
+/* One bookshelf menu, two iconic book silhouettes in the same proportions. */
+dialog.collection-choice{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;box-sizing:border-box;margin:0;border:0;border-radius:0;padding:48px 16px 18px;background:radial-gradient(ellipse at 48% 25%,#456279,#182a3c 78%);overflow:hidden}
+.collection-choice h2{position:absolute;top:4px;left:50%;transform:translateX(-50%);margin:0;color:#fff1c7}
+.collection-choice .collectionClose{position:absolute;right:6px;top:4px;margin:0}
+.collection-choice .bookShelf{height:100%;display:flex;align-items:center;justify-content:center;gap:clamp(14px,7vw,86px)}
+.collection-choice .bookShelf>button{height:min(76dvh,58vw,580px);width:auto;aspect-ratio:.68;max-width:43vw;margin:0}
+.collection-choice .bookShelf>.cover{position:relative;display:grid;grid-template-rows:22% 60% 18%;place-items:center;container-type:size;background:radial-gradient(ellipse at 48% 44%,#23608b,#112f54 65%,#081c39);color:#ffe6a3;border:3px solid #deb972;border-radius:5% 6% 6% 5%;box-shadow:0 6px #dabf86,0 9px #50382a,0 17px 30px #0007;padding:0;text-shadow:0 2px 3px #051631}
+.collection-choice .cover .emblem{position:relative;width:100%;height:100%;display:grid;place-items:center}
+.collection-choice .cover .emblem img{width:86%;height:85%;object-fit:contain}
+.collection-choice .cover strong{font-size:clamp(10px,5.6cqw,32px)}.collection-choice .cover small{font-size:clamp(8px,5cqw,18px)}
+.collection-choice .jokboCoverPlate strong{font-size:clamp(21px,8cqh,60px)!important}
+.collection-choice .jokboCover{container-type:size}
+@media(orientation:portrait){
+ #jokbo-book .jokboSpread{grid-template-areas:"index" "tech";grid-template-columns:1fr;grid-template-rows:minmax(115px,29%) minmax(0,1fr)}
+ #jokbo-book[data-cover=true] .jokboSpread{display:flex}
+ #jokbo-book .jokboTurnGhost{grid-template-columns:1fr;grid-template-areas:"index" "tech";grid-template-rows:minmax(115px,29%) minmax(0,1fr)}
+ #jokbo-book .jokboCover{height:min(70dvh,86vw * 1.47);max-width:86vw}
+ #jokbo-book .jokboHeader .jokboProgress{right:66px!important;font-size:10px}
+ #jokbo-book .jokboLeaf h3{font-size:24px!important}
+ .collection-choice .bookShelf{gap:5vw}
+ .collection-choice .bookShelf>button{height:62vw;max-width:43vw}
+ .collection-choice .collectionClose{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #jokbo-book .jokboHeader h2{font-size:26px!important}
+ #jokbo-book .jokboLeaf h3,#jokbo-book .jokboFormName{font-size:26px!important}
+ #jokbo-book .jokboCover{height:72dvh}
+ .collection-choice .bookShelf>button{height:72dvh}
+}
+.jokboCover .jokboCoverPlate small{white-space:nowrap;flex:none;line-height:1;margin-top:4px}
+.jokboCover.backCover .jokboBinding,#jokbo-book .jokboCover.backCover .jokboBinding{right:auto!important;left:4%!important;border-left:0;border-right:1px solid #663a23;align-items:flex-end}
+#jokbo-book .jokboLeaf{position:relative;outline:1px solid #7f664a66;outline-offset:-9px}
+#jokbo-book .jokboTechnique .jokboCards{justify-content:center;grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+#jokbo-book .jokboCardArt{max-height:clamp(82px,15dvh,170px)}
+#jokbo-book .jokboCard{max-width:145px;margin:auto;width:100%;align-self:start}
+@media(orientation:portrait){#jokbo-book .jokboCardArt{max-height:90px}#jokbo-book .jokboCards{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}}
+@media(orientation:landscape) and (max-height:500px){#jokbo-book .jokboCardArt{max-height:42px!important}}
+@media(orientation:portrait){
+ #jokbo-book .jokboSpread,#jokbo-book .jokboTurnGhost{grid-template-rows:minmax(140px,32%) minmax(0,1fr)}
+ #jokbo-book .jokboIndexList{gap:3px}
+ #jokbo-book .jokboEntry{font-size:clamp(11px,3.2vw,14px);line-height:1.15;min-height:26px;padding:3px 5px}
+ #jokbo-book .jokboChapters button{font-size:11px;padding:3px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #jokbo-book .jokboTechnique .jokboFormName{font-size:29px!important}
+ #jokbo-book .jokboTechnique .jokboHint{font-size:14px!important;line-height:1.25!important}
+ #jokbo-book .jokboTechnique .jokboDetail{font-size:13px!important;line-height:1.3!important}
+ #jokbo-book .jokboCardArt{max-height:68px!important}
+ #jokbo-book .jokboCard{font-size:11px;line-height:1.12}
+ #jokbo-book .jokboIndexList .jokboEntry{font-size:14px;line-height:1.1;min-height:25px}
+}
+
+/* One physical book, one immutable page rectangle.
+   Closed covers occupy one grid column's width and the identical row height.
+   Covers, old sheets and new sheets all use the same grid, including at
+   mobile portrait sizes; the separate shelf chooser keeps its own aspect. */
+#jokbo-book .jokboSpread,#jokbo-book[data-cover=true] .jokboSpread{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ grid-template-rows:minmax(0,1fr)!important;grid-template-areas:"tech index"!important;
+ gap:0!important;padding:0!important;width:min(96vw,1200px)!important;
+ max-width:none!important;height:calc(100% - 12px)!important;max-height:100%;
+ align-self:center;align-items:stretch;justify-items:stretch;overflow:visible!important;position:relative!important
+}
+#jokbo-book .jokboTurnGhost,#jokbo-book .jokboTurnGhost:has(>.jokboCover){
+ display:grid!important;inset:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ grid-template-rows:minmax(0,1fr)!important;grid-template-areas:"tech index"!important;
+ gap:0!important;padding:0!important;align-items:stretch
+}
+#jokbo-book .jokboLeaf{
+ width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ margin:0!important;min-height:0!important;box-sizing:border-box!important
+}
+#jokbo-book .jokboCover{
+ grid-column:1/-1;grid-row:1;justify-self:center;align-self:stretch;
+ width:50%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ aspect-ratio:auto!important;margin:0!important;box-sizing:border-box!important
+}
+#jokbo-book .jokboSpread>.jokboCover,#jokbo-book .jokboTurnGhost>.jokboCover{container-type:size}
+#jokbo-book .jokboCoverPlate strong{font-size:min(18cqw,12cqh,66px)!important}
+html:lang(en) #jokbo-book .jokboCoverPlate strong{font-size:min(12cqw,6cqh,31px)!important}
+#jokbo-book .jokboCoverPlate small{font-size:min(5cqw,3cqh,16px)!important}
+@media(orientation:portrait){
+ /* Same side-by-side physical pages as the existing binder. Preserve legible
+    type and let each narrow page scroll vertically without horizontal overflow. */
+ #jokbo-book .jokboSpread,#jokbo-book[data-cover=true] .jokboSpread{height:min(calc(100% - 12px),140vw)!important}
+ #jokbo-book .jokboLeaf{padding:12px 8px!important;overflow-y:auto;overflow-x:hidden}
+ #jokbo-book .jokboLeaf h3,#jokbo-book .jokboFormName{font-size:24px!important;overflow-wrap:anywhere}
+ #jokbo-book .jokboIndex h3{display:block}
+ #jokbo-book .jokboChapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+ #jokbo-book .jokboIndexList{grid-template-columns:1fr;gap:3px}
+ #jokbo-book .jokboEntry{font-size:13px;line-height:1.18;min-height:28px}
+ #jokbo-book .jokboTechnique .jokboCards{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ #jokbo-book .jokboCardArt{max-height:90px}
+ #jokbo-book .jokboHint,#jokbo-book .jokboDetail{font-size:13px!important;line-height:1.4!important}
+ #jokbo-book .jokboPageTop{gap:2px}
+}
+
+/* Korean seonjang ink on hanji: real Gungseo for all body text; only titles
+   retain brush script. Original collectible card illustrations keep their art.
+   No coloured UI chips, rectangular card backgrounds, boxed descriptions,
+   or browser drag/text selection artifacts on a physical sheet. */
+@font-face{font-family:JokboGungseo;src:url('assets/fonts/HyeanGungseo-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+html:lang(ko){--jokbo-serif:JokboGungseo,JokboSerifKO,serif}
+#jokbo-book,#jokbo-book :is(.jokboSpread,.jokboTurnGhost,.jokboLeaf,.jokboCover,.jokboLeaf *,.jokboCover *){
+ user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important;-webkit-user-drag:none!important
+}
+#jokbo-book .jokboSpread ::selection{background:transparent;color:inherit}
+#jokbo-book .jokboLeaf{outline:0!important;box-shadow:inset 0 0 18px #6e55262a!important;color:#241c10!important}
+#jokbo-book .jokboIndex{box-shadow:inset 8px 0 14px #6e552637!important}
+#jokbo-book .jokboTechnique{box-shadow:inset -8px 0 14px #6e552637!important}
+#jokbo-book .jokboLeaf :is(button,p,b,small,span,div,i),#jokbo-book .jokboPageSelect{
+ font-family:var(--jokbo-serif)!important;color:#241c10!important;text-shadow:none!important
+}
+#jokbo-book .jokboLeaf button,#jokbo-book .jokboClose,#jokbo-book .jokboFooter button,#jokbo-book .jokboPageSelect{
+ background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-shadow:none!important
+}
+#jokbo-book .jokboLeaf .jokboEntry{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 6px}
+#jokbo-book .jokboLeaf .jokboEntry[data-known=false]{opacity:.55}
+#jokbo-book .jokboLeaf .jokboEntry[aria-current=true],#jokbo-book .jokboChapters button[aria-pressed=true]{background:none!important;border:0!important;text-decoration:underline;text-underline-offset:4px;font-weight:400}
+#jokbo-book .jokboLeaf :is(.jokboStamp,.jokboTinySeal,.jokboMedal,.jokboCard,.jokboStats span,.jokboDetail,.jokboLockedText){
+ border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important
+}
+#jokbo-book .jokboLeaf .jokboStamp{transform:none;letter-spacing:0;padding:2px}
+#jokbo-book .jokboLeaf .jokboTinySeal{padding:0 2px}
+#jokbo-book .jokboLeaf .jokboDetail,#jokbo-book .jokboLeaf .jokboLockedText{padding:3px 0}
+#jokbo-book .jokboInk path{stroke:#241c10}
+#jokbo-book .jokboFooter button,#jokbo-book .jokboHeader .jokboClose,#jokbo-book .jokboPageSelect{font-family:var(--jokbo-serif)!important;color:#e7d5ad!important}
+#jokbo-book .jokboPageSelect option{background:#eadbbd;color:#241c10}
+#jokbo-book .jokboFooter,#jokbo-book .jokboHeader{background:transparent!important}
+#jokbo-book .jokboLeaf button:hover,#jokbo-book .jokboLeaf button:focus-visible{outline:none!important;text-decoration:underline;text-underline-offset:3px}
+#jokbo-book .jokboCard:focus-visible,#jokbo-book .jokboCard:hover{outline:0!important;text-decoration:underline}
+#jokbo-book .jokboLeaf .jokboCard{padding:2px}
+#jokbo-book .jokboCoverSeal,#jokbo-book .jokboBackSeal,.collection-choice .jokboCoverSeal{border:0!important;background:none!important;color:#3d2b1f!important;transform:none!important}
+/* Only page labels and actual headings use the calligraphic face. */
+#jokbo-book .jokboFormName,#jokbo-book .jokboLeaf h3,#jokbo-book .jokboHeader h2{font-family:var(--jokbo-brush)!important}
+/* Page contents are split into consecutive physical sheets, never scrolled. */
+#jokbo-book .jokboLeaf{overflow:hidden!important;padding-bottom:24px!important;position:relative!important}
+#jokbo-book .jokboLeaf[data-side=right]{grid-area:index!important;box-shadow:inset 8px 0 14px #6e552637!important;border-radius:0 2px 2px 0}
+#jokbo-book .jokboLeaf[data-side=left]{grid-area:tech!important;box-shadow:inset -8px 0 14px #6e552637!important;border-radius:2px 0 0 2px}
+#jokbo-book .jokboMeasure{position:absolute!important;inset:0 auto auto 0!important;width:50%!important;height:100%!important;visibility:hidden!important;pointer-events:none!important;grid-area:auto!important;z-index:-1!important}
+#jokbo-book .jokboFolio{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-size:12px;color:#38291a}
+#jokbo-book .jokboIndexList{margin-bottom:3px}
+#jokbo-book .jokboTechnique .jokboCards{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(orientation:portrait){#jokbo-book .jokboTechnique .jokboCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:root{
+ --collection-spread-w:min(94vw,1200px);
+ --collection-leaf-w:calc(var(--collection-spread-w) / 2);
+ --collection-leaf-h:calc(100dvh - 104px)
+}
+@media(orientation:portrait){
+ :root{--collection-leaf-h:min(calc(100dvh - 176px),140vw)}
+}
+#jokbo-book .jokboSpread,#jokbo-book[data-cover=true] .jokboSpread,
+#card-library .binder{
+ position:absolute!important;top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important;
+ width:var(--collection-spread-w)!important;height:var(--collection-leaf-h)!important;
+ max-height:none!important;margin:0!important;box-sizing:border-box!important
+}
+#card-library .binder{padding:0!important;border:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:100%!important;gap:0!important}
+#card-library .binder section{width:100%!important;height:100%!important;margin:0!important}
+#card-library .binder>.cover{width:50%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;aspect-ratio:auto!important;box-sizing:border-box!important}
+.collection-choice .bookShelf{
+ position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+ width:100vw;height:var(--collection-leaf-h);padding:0!important;gap:clamp(5px,2vw,24px);
+ align-items:center;justify-content:center;box-sizing:border-box
+}
+.collection-choice .bookShelf>button,
+.collection-choice .bookShelf>.jokboCover{
+ width:var(--collection-leaf-w)!important;height:var(--collection-leaf-h)!important;
+ max-width:none!important;max-height:none!important;min-width:0!important;aspect-ratio:auto!important;
+ flex:0 0 var(--collection-leaf-w);box-sizing:border-box!important;margin:0!important
+}
+.collection-choice .bookShelf>.jokboCover .jokboCoverPlate strong{font-size:min(18cqw,12cqh,66px)!important}
+html:lang(en) .collection-choice .bookShelf>.jokboCover .jokboCoverPlate strong{font-size:min(12cqw,6cqh,31px)!important}
+.collection-choice .bookShelf>.jokboCover .jokboCoverPlate small{font-size:min(5cqw,3cqh,16px)!important}
+/* Fixed footer lane remains outside the paper even though book now uses a
+   shared absolute viewport center. No native scrollbar on the shelf. */
+#jokbo-book .jokboHeader{grid-row:1!important}
+#jokbo-book .jokboFooter{grid-row:3!important;align-self:end;min-height:42px!important;height:auto!important;padding:2px 8px!important;z-index:2}
+#jokbo-book .jokboFooter button,#jokbo-book .jokboClose{min-height:34px;min-width:42px;font-size:clamp(14px,3.4vmin,19px)}
+#jokbo-book .jokboPageSelect{font-size:clamp(14px,3.4vmin,19px)}
+#jokbo-book .jokboLeaf .jokboChapters button{font-size:clamp(11px,2.6vmin,16px);min-height:24px}
+dialog.collection-choice{
+ border:0!important;overflow:hidden!important;scrollbar-width:none!important;box-shadow:none!important;box-sizing:border-box!important;
+ background:radial-gradient(ellipse at 48% 28%,#32617b,#111d38 86%)!important
+}
+dialog.collection-choice::-webkit-scrollbar{display:none}
+.collection-choice .bookShelf{z-index:2}
+.collection-choice .shelfTransition{position:absolute;inset:0;background:#3b3023;pointer-events:none;z-index:1}
+@media(orientation:portrait){:root{--collection-leaf-h:min(calc(100dvh - 176px),111vw)}}
+/* Extra measured space for loaded foil art, long card names and page number,
+   so the physical paper remains non-scrolling after asynchronous art loads. */
+#jokbo-book .jokboMeasure{padding-bottom:44px!important}
+@media(orientation:portrait){#jokbo-book .jokboMeasure{padding-bottom:80px!important}}
+#jokbo-book button:focus-visible,#jokbo-book select:focus-visible{
+ outline:none!important;text-decoration:underline;text-underline-offset:4px
+}
+#jokbo-book .jokboCover:focus-visible{outline:0!important;filter:brightness(1.045)}
+/* Actual historical Jinju place name: 晉州, never 珍州. */
+.jokboCover .jokboCoverSeal,#jokbo-book .jokboCoverSeal{font-family:JokboSerifKO,serif!important}
+/* An authentic red-ink seal is the sole coloured ornament of the cover.
+   No coloured boxes are introduced on the text pages. */
+.jokboCover .jokboCoverSeal,#jokbo-book .jokboCoverSeal,.collection-choice .jokboCoverSeal{
+ color:#a33428!important;border:2px solid #a33428!important;background:transparent!important;
+ border-radius:1px!important;box-shadow:inset 0 0 0 1px #a3342855!important;
+ display:grid;place-items:center;width:min(18cqw,60px);aspect-ratio:1;
+ padding:2px;font-size:min(6.5cqw,22px)!important;line-height:1.1!important;letter-spacing:.05em;
+ writing-mode:vertical-rl;text-shadow:.2px .2px #873324;transform:rotate(-4deg)!important;
+ opacity:.92
+}
+#jokbo-book .jokboBackSeal{
+ color:#a33428!important;border:2px solid #a33428!important;background:none!important;
+ padding:4px 6px;transform:rotate(-4deg)!important;font-size:min(5.2cqw,23px)!important;opacity:.92
+}
+
+/* The cover's single title stays inside the paper label; the separate
+   vertical subtitle is on the hanji to its left, never in the same box. */
+.jokboCover .jokboCoverPlate,#jokbo-book .jokboCoverPlate{left:16%!important;width:28%!important;padding:3% 1%!important;overflow:hidden!important}
+.jokboCover .jokboCoverPlate strong,#jokbo-book .jokboCoverPlate strong,.collection-choice .jokboCover .jokboCoverPlate strong{
+ font-size:min(17cqw,12cqh,66px)!important;max-height:94%!important;line-height:1.1!important;letter-spacing:.03em;white-space:nowrap!important;margin:0!important
+}
+html:lang(en) .jokboCover .jokboCoverPlate strong,html:lang(en) #jokbo-book .jokboCoverPlate strong{font-size:min(10cqw,5cqh,27px)!important}
+.jokboCoverSubtitle{position:absolute;left:6%!important;top:10%!important;max-height:72%;writing-mode:vertical-rl;white-space:nowrap;font:400 min(5cqw,3cqh,18px)/1.15 var(--jokbo-serif);color:#271e13;text-shadow:none}
+@font-face{font-family:JokboClassicGungseo;src:url('assets/fonts/ChosunGs.TTF') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+html:lang(ko){--jokbo-serif:JokboClassicGungseo,JokboSerifKO,serif}
+#jokbo-book .jokboHeader{
+ position:relative!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ gap:9px!important;padding:0 72px 0 52px!important;height:44px!important;min-height:44px!important;
+}
+#jokbo-book .jokboHeader h2{
+ position:static!important;transform:none!important;flex:0 1 auto!important;max-width:35%!important;width:auto!important;
+ text-align:left!important;white-space:nowrap!important;letter-spacing:0!important;font-size:clamp(21px,3.1vmin,32px)!important
+}
+#jokbo-book .jokboHeader .jokboProgress{position:static!important;transform:none!important;margin:0!important;font:400 clamp(11px,1.7vmin,17px)/1 var(--jokbo-serif)!important}
+#jokbo-book .jokboFooter{
+ position:absolute!important;top:0!important;bottom:auto!important;left:65%!important;right:auto!important;transform:translateX(-50%)!important;
+ display:flex!important;justify-content:center!important;align-items:center!important;gap:clamp(4px,1vw,12px)!important;
+ width:max-content!important;max-width:48vw!important;height:42px!important;min-height:42px!important;
+ margin:0!important;padding:0!important;z-index:3!important;white-space:nowrap!important
+}
+#jokbo-book .jokboFooter button,#jokbo-book .jokboPageSelect{font-size:clamp(13px,2.2vmin,19px)!important;min-height:30px}
+#jokbo-book .jokboPageSelect{max-width:59%!important}
+#jokbo-book .jokboLeaf{padding:clamp(10px,1.8vmin,22px)!important;padding-bottom:24px!important}
+#jokbo-book .jokboLeaf .jokboSynergyScene,#jokbo-book .jokboLeaf .jokboSynergyTotal,#jokbo-book .jokboLeaf .jokboSynergyRatio,#jokbo-book .jokboLeaf .jokboSynergyResource,#jokbo-book .jokboLeaf .jokboSynergyNote{
+ margin:6px 0;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;color:#241c10
+}
+#jokbo-book .jokboSynergyTotal{font-weight:400;font-size:1.03em}
+#jokbo-book .jokboSynergyRatio{font-size:1.05em;text-decoration:underline;text-underline-offset:3px}
+#jokbo-book .jokboSynergyNote{font-size:.89em}
+#jokbo-book .jokboRecipeLeaf{--recipe-art-height:clamp(92px,18dvh,170px);text-align:center}
+#jokbo-book .jokboRecipeLeaf .jokboRecipe{margin:0 0 10px!important;display:block}
+#jokbo-book .jokboRecipeTitle{display:block!important;margin:0 0 9px;font-size:1.03em;font-weight:400}
+#jokbo-book .jokboRecipeLeaf .jokboCards{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;align-items:start!important;justify-items:center!important}
+#jokbo-book .jokboRecipeLeaf .jokboCard{
+ display:grid!important;grid-template-rows:var(--recipe-art-height) minmax(1.3em,auto) minmax(2.65em,auto)!important;
+ align-content:start!important;align-items:start!important;justify-items:center!important;
+ margin:0!important;padding:1px!important;width:100%!important;max-width:145px!important;min-width:0!important
+}
+#jokbo-book .jokboRecipeLeaf .jokboCardArt{display:block!important;width:100%!important;height:var(--recipe-art-height)!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;margin:0!important}
+#jokbo-book .jokboRecipeLeaf .jokboCardName{font-size:clamp(10px,1.6vmin,16px);line-height:1.23;word-break:keep-all;overflow-wrap:anywhere;text-align:center}
+#jokbo-book .jokboRecipeLeaf .jokboCardNumber{font-size:clamp(10px,1.5vmin,14px);line-height:1.25}
+#jokbo-book .jokboEffectHeading{display:block;margin:8px 0 3px;font-weight:400;text-align:left}
+#jokbo-book .jokboEffectLine{text-align:left;margin:3px 0;font-size:.92em;line-height:1.27}
+#jokbo-book .jokboIndex .jokboIndexList{grid-template-columns:1fr!important;margin:2px 0}
+#jokbo-book .jokboIndex .jokboEntry{font-size:clamp(13px,2.4vmin,20px);padding:5px 6px;line-height:1.22}
+@media(max-width:670px){
+ #jokbo-book .jokboFooter{top:39px!important;left:50%!important;max-width:92vw!important;min-height:34px!important;height:34px!important}
+ #jokbo-book .jokboHeader{padding-left:48px!important}
+ #jokbo-book .jokboHeader h2{max-width:50%!important;font-size:clamp(18px,4.7vw,26px)!important}
+ #jokbo-book .jokboHeader .jokboProgress{font-size:12px!important}
+}
+@media(orientation:portrait){
+ #jokbo-book .jokboRecipeLeaf{--recipe-art-height:80px}
+ #jokbo-book .jokboRecipeLeaf .jokboCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+ #jokbo-book .jokboRecipeLeaf .jokboCardName{font-size:12px!important}
+ #jokbo-book .jokboRecipeLeaf .jokboCardNumber{font-size:11px!important}
+ #jokbo-book .jokboSynergyScene,#jokbo-book .jokboSynergyTotal,#jokbo-book .jokboSynergyRatio,#jokbo-book .jokboSynergyResource,#jokbo-book .jokboSynergyNote{font-size:13px!important}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #jokbo-book .jokboRecipeLeaf{--recipe-art-height:70px}
+ #jokbo-book .jokboRecipeLeaf .jokboCardName{font-size:11px!important}
+ #jokbo-book .jokboLeaf{padding-top:9px!important}
+ #jokbo-book .jokboSynergyScene,#jokbo-book .jokboSynergyTotal,#jokbo-book .jokboSynergyRatio,#jokbo-book .jokboSynergyResource,#jokbo-book .jokboSynergyNote{font-size:13px!important;margin:3px 0}
+}
+#jokbo-book .jokboMeasure{padding-bottom:40px!important}
+@media(orientation:portrait){#jokbo-book .jokboMeasure{padding-bottom:72px!important}}
+/* Absolute grid children otherwise inherit their former third-row containing
+   block; pin the controls to the viewport like the original card album. */
+#jokbo-book .jokboFooter{position:fixed!important;grid-row:auto!important;grid-column:auto!important;top:max(0px,env(safe-area-inset-top,0px))!important}
+@media(max-width:670px){#jokbo-book .jokboFooter{top:calc(39px + env(safe-area-inset-top,0px))!important}}
+#jokbo-book .jokboSpread,#jokbo-book[data-cover=true] .jokboSpread{overflow:clip!important}
+/* Fixed-size compact photos keep five cards on a portrait page whenever it
+   physically fits. Text and effects still move to their own next leaf. */
+#jokbo-book .jokboMeasure{padding-bottom:30px!important}
+@media(orientation:portrait){
+ #jokbo-book .jokboRecipeLeaf{--recipe-art-height:68px}
+ #jokbo-book .jokboRecipeLeaf .jokboCard{grid-template-rows:var(--recipe-art-height) 14px minmax(2.6em,auto)!important;gap:0;padding:1px!important}
+ #jokbo-book .jokboRecipeLeaf .jokboCardName{font-size:11px!important;line-height:1.16}
+ #jokbo-book .jokboRecipeLeaf .jokboCardNumber{font-size:11px!important}
+ #jokbo-book .jokboRecipeLeaf .jokboCards{gap:4px}
+}
+#jokbo-book .jokboSynergySummary{text-align:center;margin:6px 0;line-height:1.2}
+#jokbo-book .jokboSynergySummary p{margin:2px 0!important}
+
+/* R87: one real chapter divider and one spread per technique; no blank
+   continuation leaves, duplicated headings, or scrolling paper. */
+#jokbo-book .jokboLeaf{padding:clamp(7px,1.45vmin,17px)!important}
+#jokbo-book .jokboLeafContent{font-size:var(--leaf-font,16px)!important;line-height:1.21;display:flow-root;width:100%;min-height:0}
+#jokbo-book .jokboChapterTitle{display:grid!important;place-items:center!important;text-align:center}
+#jokbo-book .jokboChapterTitle .jokboChapterHeading{font-family:var(--jokbo-brush)!important;font-size:clamp(31px,8vmin,80px)!important;line-height:1.19!important;font-weight:400!important;margin:0!important;word-break:keep-all;overflow-wrap:anywhere}
+#jokbo-book .jokboIndex .jokboChapterProgress{margin:0 0 .8em;font-size:1em;text-align:center}
+#jokbo-book .jokboIndex .jokboIndexList{display:flex!important;flex-direction:column;gap:.22em;margin:0!important}
+#jokbo-book .jokboIndex .jokboEntry{font-size:1.06em!important;line-height:1.22!important;min-height:0!important;padding:.35em 0!important;flex:0 0 auto;text-align:left}
+#jokbo-book .jokboLeafContent .jokboPageTop{font-size:.86em;line-height:1.17;margin:0}
+#jokbo-book .jokboLeafContent .jokboFormName{font-size:1.76em!important;margin:.08em 0 .22em!important;line-height:1.09!important}
+#jokbo-book .jokboLeafContent .jokboInk{width:28%;height:2.5em;max-height:48px!important;float:right;margin:0 0 .1em .3em}
+#jokbo-book .jokboLeafContent .jokboHint,#jokbo-book .jokboLeafContent .jokboDetail,#jokbo-book .jokboLeafContent .jokboLockedText{font-size:1em!important;line-height:1.23!important;text-align:left!important;margin:.25em 0!important;padding:0!important}
+#jokbo-book .jokboLeafContent .jokboSynergySummary{margin:.28em 0!important;text-align:center;line-height:1.17}
+#jokbo-book .jokboLeafContent :is(.jokboSynergyScene,.jokboSynergyTotal,.jokboSynergyRatio,.jokboSynergyResource,.jokboSynergyNote,.jokboFirstDeck,.jokboCompare){
+ font-size:1em!important;line-height:1.2!important;margin:.24em 0!important
+}
+#jokbo-book .jokboLeafContent .jokboSynergyTotal{font-size:1.1em!important}
+#jokbo-book .jokboLeafContent .jokboSynergyRatio{font-size:1.12em!important;font-weight:400!important}
+#jokbo-book .jokboLeafContent .jokboSynergyNote{font-size:.83em!important;text-align:left;line-height:1.2!important;opacity:.83}
+#jokbo-book .jokboLeafContent .jokboStats{margin:.3em 0;gap:.12em .4em;font-size:.86em;line-height:1.2}
+#jokbo-book .jokboLeafContent .jokboStats span{padding:0!important}
+#jokbo-book .jokboLeafContent .jokboDate{font-size:.8em;line-height:1.17}
+#jokbo-book .jokboRecipeLeaf .jokboRecipe{margin:0 0 .35em!important;font-size:1em!important}
+#jokbo-book .jokboRecipeLeaf .jokboRecipeTitle{margin:0 0 .25em!important;font-size:1.1em!important}
+#jokbo-book .jokboRecipeLeaf .jokboCards{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:clamp(2px,.5vmin,5px);margin:0!important}
+#jokbo-book .jokboRecipeLeaf .jokboCard{grid-template-rows:var(--leaf-art,70px) auto auto!important;min-height:0!important;padding:0!important;gap:1px}
+#jokbo-book .jokboRecipeLeaf .jokboCardArt{height:var(--leaf-art,70px)!important;max-height:none!important;margin:0!important}
+#jokbo-book .jokboRecipeLeaf .jokboCardNumber,#jokbo-book .jokboRecipeLeaf .jokboCardName{font-size:.78em!important;line-height:1.12!important;margin:0!important;word-break:keep-all;overflow-wrap:anywhere}
+#jokbo-book .jokboEffectHeading{font-size:1em!important;margin:.3em 0 .15em!important}
+#jokbo-book .jokboEffectLine{font-size:.93em!important;line-height:1.18!important;margin:.18em 0!important;text-align:left}
+#jokbo-book .jokboRecordDeck{display:flex;flex-wrap:wrap;gap:.16em .3em;align-items:baseline;justify-content:center;margin:.3em 0}
+#jokbo-book .jokboRecordDeck small{font-size:.82em;line-height:1.15}
+#jokbo-book .jokboRecordLinks{display:flex;gap:.26em;flex-wrap:wrap;justify-content:center}
+#jokbo-book .jokboRecordCard{font-size:.85em!important;line-height:1.16!important;padding:0!important;text-decoration:underline}
+@media(orientation:portrait){
+ #jokbo-book .jokboRecipeLeaf .jokboCards{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #jokbo-book .jokboRecipeLeaf .jokboCards[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #jokbo-book .jokboChapterTitle .jokboChapterHeading{font-size:clamp(31px,10vmin,55px)!important}
+}
+/* Strategic utility is first-class ink text, not a colored extra box. */
+#jokbo-book .jokboLeafContent .jokboBenefit{margin:.38em 0;text-align:left;line-height:1.2}
+#jokbo-book .jokboLeafContent .jokboBenefitTitle{display:block;font-size:1.05em;font-weight:400;text-decoration:underline;text-underline-offset:2px;margin:0 0 .15em}
+#jokbo-book .jokboLeafContent .jokboBenefitWhy,#jokbo-book .jokboLeafContent .jokboBenefitActual{font-size:.94em!important;line-height:1.21!important;margin:.18em 0!important;word-break:keep-all;overflow-wrap:anywhere}
+#jokbo-book .jokboReadingNote{margin:.7em 0 0;font-size:.92em;line-height:1.18}
+#jokbo-book .jokboReadingNote b{font-weight:400;text-decoration:underline;text-underline-offset:2px}
+/* R90: chapter type and its measured ordering are printed once per index.
+   Rank values are ink, never status boxes; only known entries reveal values. */
+#jokbo-book .jokboChapterRule{font-size:.89em!important;line-height:1.2;margin:.25em 0 .55em!important;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
+#jokbo-book .jokboIndex .jokboEntry{gap:.2em;align-items:baseline}
+#jokbo-book .jokboIndexTitle{flex:1 1 auto;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
+#jokbo-book .jokboLeafContent .jokboBenchmark,#jokbo-book .jokboLeafContent .jokboBenchmarkSecret{font-size:.85em!important;line-height:1.2;margin:.32em 0!important;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
+#jokbo-book .jokboLeafContent .jokboBenchmarkSecret{text-decoration:underline;text-underline-offset:2px}
+
+/* R91: generous, unified chapter index typography. Score and multiplier live
+   on each form's detail pages; the chapter list is a clean table of contents. */
+#jokbo-book .jokboIndex .jokboChapterProgress{margin:0 0 .3em!important;font-size:.88em!important}
+#jokbo-book .jokboIndex .jokboChapterRule{margin:.15em 0 .35em!important;font-size:.84em!important;text-align:center!important}
+#jokbo-book .jokboIndex .jokboIndexList{gap:.12em!important}
+#jokbo-book .jokboIndex .jokboEntry{display:grid!important;grid-template-columns:minmax(0,1fr) 1em;gap:.26em;align-items:start;font-size:1.03em!important;line-height:1.19!important;padding:.18em 0!important}
+#jokbo-book .jokboIndex .jokboEntry .jokboTinySeal{text-align:center;padding:0!important;font-size:.9em;line-height:1.32}
+#jokbo-book .jokboIndex .jokboReadingNote{margin:.45em 0 0;font-size:.92em;line-height:1.18}
+#jokbo-book .jokboIndex .jokboReadingNote .jokboSynergyNote{margin:.15em 0!important}
+/* The paper acquisition toast is a light surface inside both the dark
+   score HUD and the settlement dialog. Override their yellow/cyan text. */
+#jokbo-acquisition{box-sizing:border-box;color:#382319!important;text-shadow:none!important}
+#jokbo-acquisition .jokboAcqCopy{min-width:0;color:#382319!important;text-shadow:none!important}
+#jokbo-acquisition .jokboAcqCopy :is(small,strong,span){color:#382319!important;text-shadow:none!important;letter-spacing:normal;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+#jokbo-acquisition .jokboAcqCopy small{font-size:clamp(13px,2.8vmin,17px)}
+#jokbo-acquisition .jokboAcqCopy strong{font-weight:700}
+#jokbo-acquisition .jokboAcqSeal{color:#a30015!important;border-color:#a30015;text-shadow:none!important}

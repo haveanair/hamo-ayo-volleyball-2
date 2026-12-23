@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="ko">
-<head>
+<html translate="no" lang="ko">
+<head><meta name="google" content="notranslate">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="하모VS아요 배구배틀 2. 진주의 다섯 코트에서 즐기는 스토리 배구, 한 기기 2인 대전, 초필살기 반격과 미니게임.">
@@ -10,10 +10,10 @@
 <title>하모VS아요 배구배틀 2 · 게임 소개</title>
 <style>
 @font-face{font-family:Jua;src:url('../assets/fonts/Jua-Regular.woff2') format('woff2');font-display:swap}
-*{box-sizing:border-box}body{margin:0;background:#fff9eb;color:#203e45;font:1rem/1.75 system-ui,sans-serif;word-break:keep-all}
-a{color:#195b61}a:focus-visible{outline:3px solid #bd6b1d;outline-offset:4px}h1,h2,h3,.actions{font-family:Jua,sans-serif;font-weight:400;line-height:1.2}h1{font-size:clamp(2rem,6vw,3.8rem);margin:.25em 0}h2{font-size:clamp(1.7rem,4vw,2.65rem);margin:0 0 .6em}h3{font-size:1.4rem;margin:0 0 .35em}p{margin:.55rem 0 1rem}
+*{box-sizing:border-box}body{margin:0;background:#fff9eb;color:#203e45;font:1rem/1.75 var(--i18n-font,system-ui,sans-serif);word-break:keep-all}
+a{color:#195b61}a:focus-visible{outline:3px solid #bd6b1d;outline-offset:4px}h1,h2,h3,.actions{font-family:var(--i18n-primary,Jua),var(--i18n-font,sans-serif);font-weight:400;line-height:1.2}h1{font-size:clamp(2rem,6vw,3.8rem);margin:.25em 0}h2{font-size:clamp(1.7rem,4vw,2.65rem);margin:0 0 .6em}h3{font-size:1.4rem;margin:0 0 .35em}p{margin:.55rem 0 1rem}
 .hero{padding:clamp(2rem,7vw,5rem) 1rem;text-align:center;background:linear-gradient(180deg,#fff9ed66,#fff9eb),url('../assets/brand/title-background.png') center/cover}
-.logo{width:min(100%,580px);height:auto;display:block;margin:0 auto 1rem}.hero p{max-width:600px;margin:0 auto 1.1rem}
+.logo[role="button"]{cursor:pointer}.logo[role="button"]:focus-visible{outline:3px solid #bd6b1d;outline-offset:4px}.logo{width:min(100%,580px);height:auto;display:block;margin:0 auto 1rem}.hero p{max-width:600px;margin:0 auto 1.1rem}
 .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.65rem;font-size:1.2rem}.actions a{display:inline-block;border-radius:999px;border:1px solid #287278;padding:.65em 1.15em;text-decoration:none;background:#fff9ed}.actions .play{background:#195b61;color:white}
 main{max-width:1040px;margin:auto;padding:0 clamp(1rem,4vw,3rem)}section{padding:clamp(1.8rem,5vw,3rem) 0;border-bottom:1px solid #ded7c3}
 figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:.8rem}figcaption{padding:.5rem 0;color:#435e62} .courts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.courts figure:first-child{grid-column:1/-1}
@@ -26,23 +26,23 @@ figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:.8
 .reward-gallery img{object-fit:contain}
 .reward-gallery .reward-trophy{aspect-ratio:2/1}
 .reward-gallery .reward-medal{width:42%;margin:.35rem auto}
-.reward-gallery figcaption{font-family:Jua,sans-serif;font-size:clamp(1rem,2.8vw,1.35rem)}
+.reward-gallery figcaption{font-family:var(--i18n-primary,Jua),var(--i18n-font,sans-serif);font-size:clamp(1rem,2.8vw,1.35rem)}
 @media(max-width:550px){.reward-gallery{grid-template-columns:1fr}.reward-gallery .reward-medal{width:28%}}
 
 .media-art-preview{position:relative;margin:1rem 0}
 .media-art-preview canvas[hidden]{display:none}.media-art-preview canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:.8rem}
-.media-art-preview button{display:block;margin:0 0 .65rem;border:1px solid #287278;border-radius:1rem;padding:.45rem .85rem;background:#fff9ed;color:#195b61;font:1.1rem Jua,sans-serif;cursor:pointer}
-#race-demo iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:.8rem}.media-art-preview [hidden]{display:none}#super-demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}#super-demo iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:.8rem}#super-demo figcaption{font-family:Jua,sans-serif} .reward-collection-heading{margin-top:1.6rem}
+.media-art-preview button{display:block;margin:0 0 .65rem;border:1px solid #287278;border-radius:1rem;padding:.45rem .85rem;background:#fff9ed;color:#195b61;font:1.1rem var(--i18n-primary,Jua),var(--i18n-font,sans-serif);cursor:pointer}
+#race-demo iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:.8rem}.media-art-preview [hidden]{display:none}#super-demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}#super-demo iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:.8rem}#super-demo figcaption{font-family:var(--i18n-primary,Jua),var(--i18n-font,sans-serif)} .reward-collection-heading{margin-top:1.6rem}
 .reward-metal-2 img{filter:sepia(1) saturate(1.65) hue-rotate(350deg) brightness(.76)}
 .reward-metal-3 img{filter:grayscale(1) brightness(1.12)}
 </style>
-<style>.album135{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),1fr));gap:16px;margin:20px auto}.album135 figure{margin:0;text-align:center;word-break:keep-all}.album135 img{display:block;width:100%;height:auto;border-radius:16px;margin-bottom:10px}#collection135~p{word-break:keep-all}</style></head>
+<style>.album135{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),1fr));gap:16px;margin:20px auto}.album135 figure{margin:0;text-align:center;word-break:keep-all}.album135 img{display:block;width:100%;height:auto;border-radius:16px;margin-bottom:10px}#collection135~p{word-break:keep-all}</style><link rel="stylesheet" href="../locales/font-preview.css"></head>
 <body>
 <header class="hero">
 <img class="logo" src="../assets/brand/title-logo-2.png" alt="하모VS아요 배구배틀 2">
 <h1>진주 한 바퀴,<br>배구 한 판</h1>
 <p class="intro-copy"><span>하모와 아요의 첫 승부부터</span><span>진주성의 마지막 랠리까지!</span><span>공을 받아 넘기고,<br>방향을 바꿔 스파이크를 꽂고,<br>상대의 초필살기까지 받아쳐 보세요.</span></p>
-<nav class="actions" aria-label="게임 실행"><a class="play" href="../">웹에서 바로 플레이</a></nav>
+<nav class="actions" aria-label="게임 실행"><a class="play" href="https://haveanair.github.io/hamo-ayo-volleyball-2/">일반판 플레이</a><a href="https://hamo-ayo-volley-private-test.aromaticaura17.chatgpt.site/">전체해금판 플레이</a></nav>
 </header>
 <main>
 <section aria-labelledby="courts"><h2 id="courts">진주의 다섯 코트</h2>
@@ -65,6 +65,12 @@ figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:.8
 <article><h3>아이템 룰렛과 데스매치</h3><p class="intro-copy"><span>코트 아이템을 모아 룰렛을 돌리고,<br>공격 버튼으로 멈춰 가속이나 결빙 같은 효과를 노리세요. 일반 배구에서는 룰렛을 켜고 끌 수 있습니다.</span><span>데스매치는 체력으로 승부하는 해금 모드입니다.</span></p></article>
 <article><h3>클리어하고 모으는 보상</h3><p>난이도 3부터 메달과 트로피를 모으고,<br>획득한 트로피를 코트마다 골라 전시하세요.</p><p class="intro-copy"><span>난이도 3·4·5에서 승리하면 상대의 동·은·금 메달을 얻습니다. 다섯 코트를 완주하면 내 메달이 추가됩니다.</span><span>여섯 캐릭터로 각각 다섯 스테이지를 모두 이기면 단체 보상도 열립니다.</span><span>난이도 3 이상은 옥, 4 이상은 사파이어, 5는 다이아몬드 메달과 트로피를 받습니다.</span><span>캐릭터별 후일담 일러스트는 난이도 3 이상 완주 후 PNG로 저장할 수 있습니다.</span><span>여섯 캐릭터로 난이도 5를 완주하면 특별 타이틀 테마도 열립니다.</span></p></article>
 </div></section>
+<section aria-labelledby="card-adventure"><h2 id="card-adventure">카드대모험 · 37억 가지의 덱 배치</h2>
+<p class="intro-copy"><span>일반 배구에서 모은 카드 20장으로 카드대모험을 해금하세요.</span><span>84종 중 서로 다른 카드 5장의 순서까지 고려하면 3,704,641,920가지 배치가 가능합니다. 카드의 위치와 연쇄, 강화, 희생 및 흡수 효과가 서로 영향을 줍니다.</span></p>
+<div class="features"><article><h3>나만의 덱으로 도전</h3><p>무료 카드 뽑기, 축복·각성 카드, 코인으로 구매·강화·판매하는 파워덕질 상점. 세 경기마다 보스의 무작위 특성과 목표 점수에 맞춰 전략을 세우세요.</p></article>
+<article><h3>족보보감 · 무공을 익히듯</h3><p>45가지 초식을 실제 플레이로 습득하고 전통 서책에 기록합니다. 카드 조합, 배열과 경기 기술을 함께 연구하며 나만의 강력한 연쇄를 찾아보세요.</p></article>
+<article><h3>끝없는 승부</h3><p>다섯 스테이지를 완주한 뒤에도 무한도전에 이어 도전하고 최고 도달 기록을 남길 수 있습니다. 파워덕질 주인장의 조언으로 다음 덱을 구상하세요.</p></article>
+<article><h3>카드북과 소리</h3><p>등급별 획득 효과음, 배경과 초필살기 카드의 실제 연출 감상, 상점과 족보보감 전용 음악을 즐기세요. 한국어·영어·일본어·중국어 간체·번체를 지원합니다.</p></article></div></section>
 <section aria-labelledby="super-reel"><h2 id="super-reel">일반 초필살기와 황금 초필살기</h2><p class="intro-copy"><span>같은 공북문 코트에서 하모의 초필살기를 비교해 보세요.</span><span>두 버전 모두 랠리 후 발동합니다.</span><span>일반 초필살기가 네트를 가르면 그물이 찢어집니다.<br>황금 초필살기는 공중에서 발사한 공이 세 번의 소닉붐과 함께 상대의 머리 위로 떨어집니다.<br>룰렛에서 황금 초필살기를 뽑으면 무지개 게이지가 가득 차고 다음 한 번을 바로 쓸 수 있어요.</span></p><figure class="media-art-preview"><button id="super-play" type="button">초필살기 비교 데모 재생</button><div id="super-demo"></div></figure></section><section aria-labelledby="reward-gallery"><h2 id="reward-gallery">코트에 빛나는 완주 보상</h2>
 <h3>스테이지를 이겨 모으는 동·은·금</h3>
 <p class="intro-copy"><span>스토리에서 스테이지를 이기면 선택한 캐릭터와 코트의 클리어 기록이 쌓입니다.</span><span>상대 메달 5개 아래에는 내 완주 메달이 표시됩니다.<br>다섯 코트의 최고 기록이 모두 난이도 3 이상이면 동, 4 이상이면 은, 5면 금입니다.</span><span>맨 위에는 획득한 단체 메달 중 최고 등급 하나가 표시됩니다.</span><span>아래는 아요 보상 예시입니다. 획득한 트로피는 코트마다 선택해 전시할 수 있습니다.</span></p>
@@ -91,4 +97,4 @@ figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:.8
 <div class="share"><img loading="lazy" src="../qr/game-intro-qr.png" width="136" height="136" alt="이 게임 소개 페이지로 연결되는 QR 코드"><div><p>휴대폰에서 QR을 스캔하거나 주소를 공유하세요.</p><nav class="actions" aria-label="실행 및 공유"><a class="play" href="../">게임 시작</a><a href="../qr/">공유용 QR</a></nav></div></div></section>
 </main>
 <footer>2026 파워덕질 · <a href="https://github.com/haveanair/hamo-ayo-volleyball-2">GitHub</a></footer>
-<script type="module" src="./media-art.js?v=court177"></script></body></html>
+<script type="module" src="./media-art.js?v=court177"></script><script type="module" src="./logo-voice.js?v=20261223-r79"></script></body></html>

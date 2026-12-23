@@ -1,0 +1,67 @@
+ko	en	ja	zh-Hans	zh-Hant
+경기 진행	Match Progress	試合進行	比赛流程	比賽流程
+한 코트에서 세 경기를 치릅니다.	Play three matches per court.	1つのコートで3試合を行います。	每个球场进行三场比赛。	每個球場進行三場比賽。
+처음에 6코인을 받습니다. 난이도 1~5 승리 보상은 1~5코인, 카드 보상 상한은 경기당 2·3·5·7·9코인입니다. 기본 득점 기회는 5회, 하트는 3개입니다.	You start with 6 coins. Victory rewards at difficulties 1–5 are 1–5 coins; card reward caps per match are 2, 3, 5, 7 and 9 coins. You start with 5 scoring chances and 3 hearts.	最初に6コインを受け取ります。難易度1～5の勝利報酬は1～5コイン、カード報酬の上限は1試合につき2・3・5・7・9コインです。基本の得点チャンスは5回、ハートは3つです。	初始获得6金币。难度1至5胜利奖励为1至5金币，卡牌奖励每场上限为2、3、5、7、9金币。基础得分机会5次，爱心3颗。	初始獲得6金幣。難度1至5勝利獎勵為1至5金幣，卡牌獎勵每場上限為2、3、5、7、9金幣。基礎得分機會5次，愛心3顆。
+상점에서 2코인으로 다음 경기 기회를 1회 늘릴 수 있습니다.	Spend 2 coins at the shop to gain 1 extra chance next match.	ショップで2コインを使うと次の試合のチャンスが1回増えます。	在商店花费2金币，可使下一场比赛增加1次机会。	在商店花費2金幣，可使下一場比賽增加1次機會。
+상점에서 카드를 여러 번 강화할 수 있습니다. 가격은 3, 5, 7…코인, 강화 1회당 발동 시 기본점수 +50입니다.	Upgrade cards multiple times at the shop. Costs are 3, 5, 7… coins; each upgrade adds +50 base score on activation.	ショップでカードを何度も強化できます。価格は3、5、7…コインで、強化1回につき発動時の基本点数 +50です。	可在商店多次强化卡牌。价格为3、5、7……金币，每强化1次，发动时基础分数 +50。	可在商店多次強化卡牌。價格為3、5、7……金幣，每強化1次，發動時基礎分數 +50。
+재도전은 처음 2코인, 같은 경기에서 실패할 때마다 +1코인.	Retries initially cost 2 coins and increase by +1 coin after every failed attempt in the same match.	再挑戦は最初2コイン、同じ試合で失敗するたびに +1コイン。	重试初始2金币，同一场比赛每失败一次增加 +1金币。	重試初始2金幣，同一場比賽每失敗一次增加 +1金幣。
+부족하면 도전 기록을 돌아본 뒤 1코트 첫 경기부터 새 대모험을 시작합니다.	If you cannot afford a retry, review your run before restarting from the first match of the first court.	再挑戦費用が足りない場合は記録を振り返り、第1コートの第1試合から始めます。	金币不足时先回顾冒险记录，再从第1球场的第1场重新开始。	金幣不足時先回顧冒險記錄，再從第1球場的第1場重新開始。
+논개 N 희생은 다음 경기 첫 도전 하트 +1(최대 4개), 모든 논개 R·SR·UR 카드의 희생은 패배 시 대모험당 합쳐 한 번 무료 부활입니다.	Sacrificing Nongae N grants +1 starting heart for the next match's first attempt (max 4). All Nongae R/SR/UR cards share one free revival on defeat per Adventure run.	ノンゲNの犠牲で次の試合初挑戦のハート +1（最大4つ）、ノンゲR・SR・UR全カードの犠牲による敗北時無料復活は大冒険ごとに合計1回です。	牺牲论介N卡，下一场首次挑战爱心 +1（最多4颗）。所有论介R、SR、UR卡在失败时牺牲免费复活，每次大冒险共一次。	犧牲論介N卡，下一場首次挑戰愛心 +1（最多4顆）。所有論介R、SR、UR卡在失敗時犧牲免費復活，每次大冒險共一次。
+R은 무료 재도전, SR은 추가 하트 +1, UR은 추가 하트 +1과 득점 기회 +1입니다.	R grants a free retry; SR additionally grants heart +1; UR additionally grants heart +1 and scoring chance +1.	Rは無料再挑戦、SRは追加ハート +1、URは追加ハート +1と得点チャンス +1です。	R免费重试；SR额外获得爱心 +1；UR额外获得爱心 +1及得分机会 +1。	R免費重試；SR額外獲得愛心 +1；UR額外獲得愛心 +1及得分機會 +1。
+모든 카드 후보는 일반 게임에서 직접 수집한 카드북 보유 카드만 무작위 추첨합니다.	All card offers are drawn randomly from cards personally collected in the standard game's Card Album.	カード候補はすべて通常ゲームで自ら収集したカードアルバム所持カードのみからランダム抽選します。	所有候选卡牌仅从普通游戏直接收集的卡册持有卡牌中随机抽取。	所有候選卡牌僅從普通遊戲直接收集的卡冊持有卡牌中隨機抽取。
+코트 입장 무료 선물은 카드 뒷면만 보이는 후보 중 한 장을 뽑고, 뽑은 카드만 공개됩니다.	For the free court-entry gift, draw one face-down offer; only the chosen card is revealed.	コート入場の無料ギフトは裏向きの候補から1枚を引き、選んだカードだけが公開されます。	球场入场免费礼物从仅显示背面的候选中抽一张，只有选中的卡牌揭晓。	球場入場免費禮物從僅顯示背面的候選中抽一張，只有選中的卡牌揭曉。
+다시 뽑을 수 없으며 원하지 않으면 기존 조합으로 시작할 수 있습니다.	You cannot draw again. If you don't want the gift, start with the existing deck.	引き直しはできません。不要なら現在のデッキで開始できます。	无法重新抽取。不想要礼物可使用现有牌组开始。	無法重新抽取。不想要禮物可使用現有牌組開始。
+부활 카드도 일반 후보와 동일하게 추첨하며 확정 등장이나 대여는 없습니다.	Revival cards are drawn just like other offers, with no guaranteed appearance or loan cards.	復活カードも通常候補と同様に抽選し、確定出現やレンタルはありません。	复活卡与普通候选相同方式抽取，不保证出现，也不提供借用。	復活卡與普通候選相同方式抽取，不保證出現，也不提供借用。
+이미 장착·희생한 카드는 다시 등장하지 않습니다.	Already equipped or sacrificed cards will not reappear.	すでに装備・犠牲にしたカードは再出現しません。	已经装备或牺牲的卡牌不会再出现。	已經裝備或犧牲的卡牌不會再出現。
+카드 84장 모두 파괴 또는 흡수 효과가 있습니다.	All 84 cards have destruction or absorption effects.	84枚すべてのカードに破壊または吸収効果があります。	全部84张卡牌均有破坏或吸收效果。	全部84張卡牌均有破壞或吸收效果。
+하모는 조건부 기본점수 성장, 아요는 조건부 배수 성장, 논개는 추가 하트와 등급별 부활, 오소는 코인 또는 경기 기회, 김시민 장군은 보스 감점 봉인, 파워덕질은 왼쪽 또는 오른쪽 카드 흡수 성장입니다.	Hamo offers conditional base-score growth, Ayo conditional multiplier growth, Nongae extra hearts and grade-based revival, Oso coins or match chances, General Kim Si-min boss penalty sealing, and POWER OTAKING growth by absorbing the left or right card.	ハモは条件付き基本点成長、アヨは条件付き倍率成長、ノンゲは追加ハートとランク別復活、オソはコインまたは試合チャンス、キム・シミン将軍はボス減点封印、POWER OTAKINGは左右のカード吸収成長です。	哈莫为条件基础分成长，阿约为条件倍率成长，论介提供额外爱心与等级复活，奥索提供金币或比赛机会，金时敏将军封印首领扣分，POWER OTAKING吸收左右卡牌成长。	哈莫為條件基礎分成長，阿約為條件倍率成長，論介提供額外愛心與等級復活，奧索提供金幣或比賽機會，金時敏將軍封印首領扣分，POWER OTAKING吸收左右卡牌成長。
+같은 캐릭터라도 카드 종류·등급에 따라 발동 조건과 수치가 다릅니다.	Even for the same character, trigger conditions and values vary by card type and grade.	同じキャラクターでもカードの種類・ランクによって発動条件と数値が異なります。	即使同一角色，卡牌类型和等级不同也有不同发动条件与数值。	即使同一角色，卡牌類型和等級不同也有不同發動條件與數值。
+희생·흡수 성장의 합산 상한은 랠리당 기본 +600, 가산 배수 +24입니다.	Combined sacrifice/absorption growth caps per rally are base +600 and additive multiplier +24.	犠牲・吸収成長の合計上限は1ラリーにつき基本 +600、加算倍率 +24です。	每回合牺牲与吸收成长合计上限为基础 +600、加算倍率 +24。	每回合犧牲與吸收成長合計上限為基礎 +600、加算倍率 +24。
+카드 상세에서 각 효과와 사용 가능 조건을 확인할 수 있습니다.	Check each card's effects and usage conditions in its details.	カード詳細で各効果と使用条件を確認できます。	可在卡牌详情中查看各效果和可用条件。	可在卡牌詳情中查看各效果和可用條件。
+보스 봉인은 보스 직전 상점에서 보스당 한 번, 흡수는 상점당 한 번, 흡수 카드 자체를 잃으면 그 카드의 성장 효과도 사라집니다.	Boss sealing is allowed once per boss at the preceding shop; absorption once per shop. Losing the absorbing card removes its growth.	ボス封印はボス直前ショップでボスごとに1回、吸収はショップごとに1回。吸収カード自体を失うと、その成長効果も消えます。	首领封印只能在战前商店每个首领一次，吸收每次商店一次。失去吸收卡牌时，其成长效果也消失。	首領封印只能在戰前商店每個首領一次，吸收每次商店一次。失去吸收卡牌時，其成長效果也消失。
+오소 #70의 빈 슬롯 곱배수는 그대로입니다.	Oso #70's empty-slot multiplicative multiplier is unchanged.	オソ #70の空きスロット乗算倍率はそのままです。	奥索#70的空槽乘算倍率保持不变。	奧索#70的空槽乘算倍率保持不變。
+희생한 카드는 해당 대모험에서는 다시 등장하지 않으며 새 대모험에서만 돌아옵니다.	Sacrificed cards cannot reappear within that Adventure; they return only in a new Adventure.	犠牲にしたカードは今回の大冒険に再出現せず、新しい大冒険でのみ戻ります。	牺牲的卡牌本次大冒险中不会再出现，仅在新的大冒险返回。	犧牲的卡牌本次大冒險中不會再出現，僅在新的大冒險返回。
+각 코트의 세 번째 경기는 보스전입니다.	The third match on each court is a boss battle.	各コートの第3試合はボス戦です。	每个球场第三场比赛是首领战。	每個球場第三場比賽是首領戰。
+새 대모험마다 보스 규칙 5종을 무작위로 중복 없이 배치하고, 보스전 직전 상점에서만 예고합니다.	Each new Adventure randomly distributes 5 distinct boss rules, revealed only in the shop immediately before the boss.	新しい大冒険ごとにボスルール5種類を重複なしでランダムに配置し、ボス戦直前ショップだけで予告します。	每次新大冒险随机分配5种不重复的首领规则，仅在首领战前商店预告。	每次新大冒險隨機分配5種不重複的首領規則，僅在首領戰前商店預告。
+같은 경기 재도전 시 규칙은 유지됩니다.	Rules remain unchanged when retrying the same match.	同じ試合の再挑戦ではルールを維持します。	重试同一场比赛时规则不变。	重試同一場比賽時規則不變。
+조건을 만족하면 기본점수 +100, 미달 시 난이도별 감점이 적용됩니다.	Meet the condition for base score +100; failing it incurs a difficulty-based penalty.	条件達成で基本点数 +100、未達成の場合は難易度ごとの減点が適用されます。	满足条件基础分数 +100，未满足时按难度扣分。	滿足條件基礎分數 +100，未滿足時按難度扣分。
+첫 번째와 두 번째 경기에서 승리하면 파워덕질 상점이 열립니다.	Win the first and second matches to open the POWER OTAKING Shop.	第1・第2試合に勝つとPOWER OTAKINGショップが開きます。	赢下第一、第二场比赛后开放POWER OTAKING商店。	贏下第一、第二場比賽後開放POWER OTAKING商店。
+득점과 실점	Scoring and Conceding	得点と失点	得分与失分	得分與失分
+득점하면 기회 1회를 사용하고 랠리 점수를 얻습니다.	Scoring consumes 1 chance and earns the rally score.	得点するとチャンス1回を消費し、ラリー点数を獲得します。	得分消耗1次机会并获得回合分数。	得分消耗1次機會並獲得回合分數。
+실점하면 그 랠리의 점수는 사라지고 하트가 1개 줄어듭니다.	Conceding erases that rally's score and costs 1 heart.	失点するとそのラリー点数が消え、ハートが1つ減ります。	失分时该回合分数消失，并减少1颗爱心。	失分時該回合分數消失，並減少1顆愛心。
+카드와 배수	Cards and Multipliers	カードと倍率	卡牌与倍率	卡牌與倍率
+행동 점수에 가장 높은 족보의 기본점수를 더합니다.	Add the base score of the highest-value combo pattern to the action score.	行動点に最高価値のコンボの基本点数を加えます。	将最高价值组合的基础分数加到动作分数。	將最高價值組合的基礎分數加到動作分數。
+장착한 카드는 왼쪽부터 차례로 효과를 적용합니다.	Equipped cards apply effects in order from left to right.	装備カードの効果は左から順番に適用します。	已装备卡牌从左至右依次应用效果。	已裝備卡牌從左至右依次套用效果。
+배수를 더하는 카드를 곱하는 카드보다 앞에 놓아 보세요.	Try placing multiplier-addition cards before multiplier-multiplication cards.	倍率を加算するカードを乗算カードより前に配置しましょう。	试试把加算倍率卡放在乘算倍率卡之前。	試試把加算倍率卡放在乘算倍率卡之前。
+승리와 패배	Victory and Defeat	勝利と敗北	胜利与失败	勝利與失敗
+목표점수에 도달하면 즉시 승리합니다.	Reach the target score to win immediately.	目標点数に達すると即座に勝利します。	达到目标分数立即获胜。	達到目標分數立即獲勝。
+목표에 도달하기 전에 득점 기회나 하트가 바닥나면 패배합니다.	If scoring chances or hearts run out before reaching the target, you lose.	目標達成前に得点チャンスやハートが尽きると敗北します。	达到目标前得分机会或爱心耗尽即失败。	達到目標前得分機會或愛心耗盡即失敗。
+행동점수 · 한 번에 한 동작만 인정	Action Score · One action counted at a time	行動点・一度に一動作のみ認定	动作分数 · 每次仅计一种动作	動作分數 · 每次僅計一種動作
+일반 수신 5점 · 점프 수신 10점 · 다이빙 20점	Standard Receive 5 pts · Jump Receive 10 pts · Dive 20 pts	通常レシーブ5点・ジャンプレシーブ10点・ダイブ20点	普通接球5分 · 跳跃接球10分 · 鱼跃20分	普通接球5分 · 跳躍接球10分 · 魚躍20分
+토스 10점 · 일반 공격 10점	Toss 10 pts · Standard Attack 10 pts	トス10点・通常攻撃10点	传球10分 · 普通攻击10分	傳球10分 · 普通攻擊10分
+전방·상단 파워슛 20점 · 후방·하단 파워슛 25점	Forward/High Power Shot 20 pts · Backward/Low Power Shot 25 pts	前方・上段パワーショット20点・後方・下段パワーショット25点	前向、高位强力球20分 · 后向、低位强力球25分	前向、高位強力球20分 · 後向、低位強力球25分
+초필살기 40점 · 반격 60점	Super Move 40 pts · Counter 60 pts	超必殺技40点・カウンター60点	超必杀技40分 · 反击60分	超必殺技40分 · 反擊60分
+황금초필살기 80점 · 황금 반격 100점	Golden Super Move 80 pts · Golden Counter 100 pts	黄金超必殺技80点・黄金カウンター100点	黄金超必杀技80分 · 黄金反击100分	黃金超必殺技80分 · 黃金反擊100分
+대표 족보 15종 · 기본점수 × 배수	15 Main Combo Patterns · Base Score × Multiplier	主役コンボ15種類・基本点数 × 倍率	15种主要组合 · 基础分数 × 倍率	15種主要組合 · 基礎分數 × 倍率
+카드 적용 전 점수가 가장 높은 족보 하나를 사용합니다.	Use the single highest-value combo pattern before applying card effects.	カード適用前の点数が最も高いコンボ1つを使用します。	应用卡牌效果前使用分数最高的一种组合。	套用卡牌效果前使用分數最高的一種組合。
+점수가 같으면 아래 목록에서 뒤에 있는 족보가 우선입니다.	If tied, the pattern listed later below takes priority.	同点なら下のリストで後にあるコンボが優先です。	分数相同时，以下列表位置靠后的组合优先。	分數相同時，以下列表位置靠後的組合優先。
+일반 득점 20×1	Standard Score 20×1	通常得点 20×1	普通得分 20×1	普通得分 20×1
+에이스 30×2	Ace 30×2	エース 30×2	发球直接得分 30×2	發球直接得分 30×2
+파워슛 마무리 40×2	Power Shot Finish 40×2	パワーショット決め 40×2	强力球终结 40×2	強力球終結 40×2
+토스 후 공격 50×2	Attack After Toss 50×2	トス後攻撃 50×2	传球后攻击 50×2	傳球後攻擊 50×2
+다이빙 후 득점 60×3	Score After Dive 60×3	ダイブ後得点 60×3	鱼跃后得分 60×3	魚躍後得分 60×3
+공중 공격 2회 70×3	2 Aerial Attacks 70×3	空中攻撃2回 70×3	空中攻击2次 70×3	空中攻擊2次 70×3
+수신 3회 80×3	3 Receives 80×3	レシーブ3回 80×3	接球3次 80×3	接球3次 80×3
+방향 2종 90×4	2 Directions 90×4	方向2種類 90×4	2种方向 90×4	2種方向 90×4
+양측 10회 접촉 100×4	10 Combined Contacts 100×4	両者10回接触 100×4	双方10次触球 100×4	雙方10次觸球 100×4
+초필살기 득점 120×4	Super Move Score 120×4	超必殺技得点 120×4	超必杀技得分 120×4	超必殺技得分 120×4
+방향 3종 150×5	3 Directions 150×5	方向3種類 150×5	3种方向 150×5	3種方向 150×5
+반격 득점 180×5	Counter Score 180×5	カウンター得点 180×5	反击得分 180×5	反擊得分 180×5
+황금초필살기 득점 200×6	Golden Super Move Score 200×6	黄金超必殺技得点 200×6	黄金超必杀技得分 200×6	黃金超必殺技得分 200×6
+반격 2연쇄 250×8	2 Counter Chain 250×8	カウンター2連鎖 250×8	反击2连锁 250×8	反擊2連鎖 250×8
+방향 4종 300×10.	4 Directions 300×10.	方向4種類 300×10。	4种方向 300×10。	4種方向 300×10。
+회복과 추가 기회	Recovery and Extra Chances	回復と追加チャンス	恢复与额外机会	恢復與額外機會
+일반 회복 한도는 하트 3개이며, 논개 희생으로 첫 도전 시 4개까지 시작할 수 있습니다. 기력은 최대 10칸까지 채울 수 있습니다.	Normal recovery caps at 3 hearts; Nongae sacrifice can start the first attempt with up to 4. Energy maxes at 10 bars.	通常の回復上限はハート3つで、ノンゲの犠牲で初挑戦は最大4つで開始できます。気力は最大10本です。	普通恢复上限3颗爱心，牺牲论介可在首次挑战时最多以4颗开始。能量最多10格。	普通恢復上限3顆愛心，犧牲論介可在首次挑戰時最多以4顆開始。能量最多10格。
+추가 득점 기회는 경기마다 최대 2회입니다.	Extra scoring chances are limited to 2 per match.	追加得点チャンスは1試合につき最大2回です。	每场额外得分机会最多2次。	每場額外得分機會最多2次。
+반격 연쇄도 득점 기회는 1회만 씁니다.	A counter chain consumes only 1 scoring chance.	カウンター連鎖も得点チャンスを1回だけ使います。	反击连锁也仅消耗1次得分机会。	反擊連鎖也僅消耗1次得分機會。
+누적점수에는 승리한 경기만 포함됩니다.	Only victories count toward cumulative score.	累計スコアには勝利した試合のみ含まれます。	累计分数仅计入获胜比赛。	累計分數僅計入獲勝比賽。

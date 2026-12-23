@@ -1,3 +1,11 @@
+import {localizeStatic,releaseLocale,t,message} from '../i18n.js';
+import {applyBrandLogos} from '../brand-logo.js';
+import {applyEntryLocale} from '../locale-entry.js';
+const uiLocale=applyEntryLocale(document);
+applyBrandLogos(document,uiLocale);
+const ui=source=>t(source,uiLocale,{strict:true});
+const fmt=(source,params)=>message(source,params,uiLocale,{strict:true});
+
 import {Artwork,courtSurfaces} from '../art.js?v=court177';
 
 const button=document.getElementById('media-art-play');
@@ -23,7 +31,7 @@ async function prepare(){
 }
 function stop(){
  cancelAnimationFrame(frame);frame=0;
- button.textContent='불꽃놀이와 드론쇼 재생';
+ button.textContent=ui('불꽃놀이와 드론쇼 재생');
 }
 function draw(now){
  const elapsed=(now-start)/1000;
@@ -39,9 +47,9 @@ button.onclick=async()=>{
  try{
   if(!ready){await prepare();ready=true}
   poster.hidden=true;canvas.hidden=false;
-  button.textContent='미리보기 멈추기';
+  button.textContent=ui('미리보기 멈추기');
   start=performance.now();frame=requestAnimationFrame(draw);
- }catch{button.textContent='미리보기 다시 불러오기'}
+ }catch{button.textContent=ui('미리보기 다시 불러오기')}
  finally{button.disabled=false}
 };
 
@@ -50,24 +58,24 @@ const racePoster=document.getElementById('race-poster');
 const raceDemo=document.getElementById('race-demo');
 raceButton.onclick=()=>{
  if(raceDemo.firstChild){
-  raceDemo.replaceChildren();racePoster.hidden=false;raceButton.textContent='남강 레이스 데모 재생';return;
+  raceDemo.replaceChildren();racePoster.hidden=false;raceButton.textContent=ui('남강 레이스 데모 재생');return;
  }
  const iframe=document.createElement('iframe');
- iframe.title='남강 레이스 다중 스크롤 실시간 데모';
+ iframe.title=ui('남강 레이스 다중 스크롤 실시간 데모');
  iframe.src='../minigames/?demo=1&rev=race-ridge-seam';
- raceDemo.append(iframe);racePoster.hidden=true;raceButton.textContent='남강 레이스 데모 멈추기';
+ raceDemo.append(iframe);racePoster.hidden=true;raceButton.textContent=ui('남강 레이스 데모 멈추기');
 };
 
 const superButton=document.getElementById('super-play');
 const superDemo=document.getElementById('super-demo');
 superButton.onclick=()=>{
  if(superDemo.firstChild){
-  superDemo.replaceChildren();superButton.textContent='초필살기 비교 데모 재생';return;
+  superDemo.replaceChildren();superButton.textContent=ui('초필살기 비교 데모 재생');return;
  }
  for(const [mode,title] of [['normal','일반 초필살기'],['gold','황금 초필살기']]){
   const figure=document.createElement('figure'),caption=document.createElement('figcaption'),iframe=document.createElement('iframe');
-  caption.textContent=title;iframe.title=title+' 실시간 데모';iframe.src='../?intro-demo='+mode;
+  caption.textContent=ui(title);iframe.title=fmt('{move} 실시간 데모',{move:ui(title)});iframe.src='../?intro-demo='+mode;
   figure.append(caption,iframe);superDemo.append(figure);
  }
- superButton.textContent='비교 데모 멈추기';
+ superButton.textContent=ui('비교 데모 멈추기');
 };

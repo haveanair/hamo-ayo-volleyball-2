@@ -1,0 +1,56 @@
+ko	en	ja	zh-Hans	zh-Hant
+준비됐나요?	Ready?	準備はいい？	准备好了吗？	準備好了嗎？
+다음 서브 · {name}	Next serve · {name}	次のサーブ・{name}	下一发球 · {name}	下一發球 · {name}
+멋진 랠리!	Great rally!	ナイスラリー！	精彩回合！	精彩回合！
+전설의 랠리! {n}회	Legendary rally! {n} hits	伝説のラリー！ {n}回	传奇回合！{n}次	傳奇回合！{n}次
+멋진 랠리! {n}회	Great rally! {n} hits	ナイスラリー！ {n}回	精彩回合！{n}次	精彩回合！{n}次
+랠리 {n}회	Rally: {n} hits	ラリー {n}回	回合 {n}次	回合 {n}次
+{p1} {score1}점, {p2} {score2}점	{p1} {score1} points, {p2} {score2} points	{p1} {score1}点、{p2} {score2}点	{p1} {score1}分，{p2} {score2}分	{p1} {score1}分，{p2} {score2}分
+2인 대전	2-player Match	2人対戦	双人对战	雙人對戰
+데스매치	Deathmatch	デスマッチ	死亡赛	死亡賽
+컴퓨터 대전	CPU Battle	CPU対戦	电脑对战	電腦對戰
+데스매치 데모	Deathmatch Demo	デスマッチデモ	死斗演示	死鬥示範
+데모	Demo	デモ	演示	示範
+멋진 경기!	Great match!	ナイスゲーム！	精彩的比赛！	精彩的比賽！
+한 번 더 도전!	Try again!	もう一度挑戦！	再挑战一次！	再挑戰一次！
+{name} 승리!	{name} wins!	{name}の勝利！	{name}获胜！	{name}獲勝！
+승리! 멋진 승부였어요!	Victory! What a great match!	勝利！ すてきな勝負でした！	胜利！真是一场精彩的比赛！	勝利！真是一場精彩的比賽！
+다시 이어 받을 수 있어요!	You can get back in the rally!	もう一度つなげられますよ！	你还能再次接续回合！	你還能再次接續回合！
+최장 랠리 {rally}회  ·  최대 반격 {chain}연쇄	Longest rally: {rally} hits  ·  Best counter chain: {chain}	最長ラリー {rally}回  ・  最大反撃 {chain}連鎖	最长回合 {rally}次 · 最大反击 {chain}连锁	最長回合 {rally}次 · 最大反擊 {chain}連鎖
+최고 {rally}회 / {chain}연쇄	Record: {rally} hits / {chain} chain	最高 {rally}回 / {chain}連鎖	最高 {rally}次 / {chain}连锁	最高 {rally}次 / {chain}連鎖
+진주 한 바퀴를 완주했어요!	You completed the Jinju tour!	晋州一周を完走しました！	你完成了晋州之旅！	你完成了晉州之旅！
+난이도 3 이상으로 다섯 코트를 순서대로 이기면 엔딩을 볼 수 있어요.	Win all five courts in order on difficulty 3 or higher to see the ending.	難易度3以上で五つのコートを順に勝つとエンディングが見られます。	在难度3及以上依次赢下五个球场，即可观看结局。	在難度3及以上依次贏下五個球場，即可觀看結局。
+난이도 3 이상, 10점 이상으로 다섯 코트를 순서대로 이겨 보세요!	Win all five courts in order on difficulty 3 or higher, with a target of at least 10 points!	難易度3以上、10点以上の設定で五つのコートを順に勝ちましょう！	在难度3及以上、目标10分及以上的设置下，依次赢下五个球场吧！	在難度3及以上、目標10分及以上的設定下，依次贏下五個球場吧！
+다음 만남이 기다리고 있어요.	Your next encounter awaits.	次の出会いが待っています。	下一次相遇在等着你。	下一次相遇在等著你。
+놓친 공보다, 다음에 받을 공을 생각해요!	Think about the next ball, not the one you missed!	取り損ねたボールより、次に受けるボールを考えましょう！	别惦记错过的球，想想下一球吧！	別惦記錯過的球，想想下一球吧！
+함께한 한 판, 고마워요!	Thanks for sharing a match!	一緒に対戦してくれてありがとう！	谢谢你一起打了这场比赛！	謝謝你一起打了這場比賽！
+함께한 이야기 →	Our Story →	共にした物語 →	共同的故事 →	共同的故事 →
+타이틀로 →	To Title →	タイトルへ →	返回标题 →	返回標題 →
+다음 만남으로 →	Next Encounter →	次の出会いへ →	前往下一次相遇 →	前往下一次相遇 →
+다시 한 판 →	Play Again →	もう一戦 →	再打一场 →	再打一場 →
+5점 경기는 보상이 없으며 이번 회차의 완주 보상도 제외됩니다.	5-point matches have no rewards and disqualify this run from completion rewards.	5点試合には報酬がなく、今回の完走報酬も対象外になります。	5分比赛没有奖励，本次旅程的通关奖励也不计入。	5分比賽沒有獎勵，本次旅程的通關獎勵也不計入。
+재도전 룰렛	Retry Roulette	再挑戦ルーレット	再挑战转盘	再挑戰輪盤
+공격으로 정지	Attack to stop	攻撃で停止	按攻击停止	按攻擊停止
+Space로 정지	Space to stop	Spaceで停止	按空格停止	按空白鍵停止
+상대 리시브 판정 축소	Smaller opponent receive window	相手のレシーブ判定縮小	缩小对手接球判定	縮小對手接球判定
+2점 먼저 시작	Start with 2 points	2点先取で開始	开局领先2分	開局領先2分
+필살기 게이지 MAX	Special gauge MAX	必殺技ゲージMAX	必杀技能量槽MAX	必殺技能量槽MAX
+1분 이동 가속 1.5배	1.5× movement speed for 1 minute	1分間移動速度1.5倍	1分钟内移动速度1.5倍	1分鐘內移動速度1.5倍
+5점 먼저 시작	Start with 5 points	5点先取で開始	开局领先5分	開局領先5分
+득점 2배	2× score	得点2倍	得分2倍	得分2倍
+상대 감속	Slow opponent	相手減速	对手减速	對手減速
+상대 코트 결빙	Freeze opponent's court	相手コート凍結	冻结对手球场	凍結對手球場
+상대 점수 −1	Opponent score −1	相手得点−1	对手分数−1	對手分數−1
+이동 가속 1.5배	1.5× movement speed	移動速度1.5倍	移动速度1.5倍	移動速度1.5倍
+공격력 2배	2× attack power	攻撃力2倍	攻击力2倍	攻擊力2倍
+체력 20 회복	Restore 20 health	体力20回復	恢复20体力	恢復20體力
+피해 무효 1회	Negate damage once	ダメージ無効1回	免除伤害1次	免除傷害1次
+피해 절반	Half damage	ダメージ半減	伤害减半	傷害減半
+황금 초필살기	Golden Super Move	黄金超必殺技	黄金超必杀技	黃金超必殺技
+{n}연쇄! 반격 성공!	{n} chain! Counter successful!	{n}連鎖！ 反撃成功！	{n}连锁！反击成功！	{n}連鎖！反擊成功！
+점수 ×{factor}! 멋진 연속 반격!	Score ×{factor}! Great counter chain!	得点 ×{factor}！ 見事な連続反撃！	分数 ×{factor}！精彩连续反击！	分數 ×{factor}！精彩連續反擊！
+{n}연쇄! 피해 ×{factor}	{n} chain! Damage ×{factor}	{n}連鎖！ ダメージ ×{factor}	{n}连锁！伤害 ×{factor}	{n}連鎖！傷害 ×{factor}
+{n}연쇄! 점수 ×{factor}	{n} chain! Score ×{factor}	{n}連鎖！ 得点 ×{factor}	{n}连锁！分数 ×{factor}	{n}連鎖！分數 ×{factor}
+랜덤 주사위!	Random dice!	ランダムダイス！	随机骰子！	隨機骰子！
+Enter로 정지	Enter to stop	Enterで停止	按回车停止	按 Enter 停止
+피해 차단!	Damage blocked!	ダメージを防いだ！	伤害已阻挡！	傷害已阻擋！

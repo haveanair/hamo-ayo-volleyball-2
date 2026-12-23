@@ -1,0 +1,279 @@
+ko	en	ja	zh-Hans	zh-Hant
+직접 장착 · 연습	Direct Equip · Practice	直接装備・練習	直接装备 · 练习	直接裝備 · 練習
+직접 장착 연습 · 완주 기록에 반영되지 않음	Direct Equip Practice · Completion not recorded	直接装備練習・完走記録に反映されません	直接装备练习 · 不计入完成纪录	直接裝備練習 · 不計入完成紀錄
+완주 기록 미반영	No Completion Record	完走記録に反映なし	不计入完成纪录	不計入完成紀錄
+완주 기록	Tour Records	完走記録	全程纪录	全程紀錄
+{court}　{round}/3경기 · 목표 {goal}	{court} · Match {round}/3 · Target {goal}	{court}・第{round}/3試合・目標 {goal}	{court} · 第{round}/3场 · 目标{goal}	{court} · 第{round}/3場 · 目標{goal}
+보유 {coins} 코인	Balance {coins} Coins	所持 {coins}コイン	持有{coins}金币	持有{coins}金幣
+이번 경기 +{gain}　(승리 {win} · 카드 {card})	This Match +{gain} (Victory {win} · Cards {card})	今回の試合 +{gain}（勝利 {win}・カード {card}）	本场 +{gain}（胜利 {win} · 卡牌 {card}）	本場 +{gain}（勝利 {win} · 卡牌 {card}）
+흡수 누적:	Absorbed:	吸収累積：	吸收累计：	吸收累計：
+누적 배수 +{amount}	Accumulated Multiplier +{amount}	累積倍率 +{amount}	累积倍率 +{amount}	累積倍率 +{amount}
+{hero} 카드, {title}! {quip}	{hero} card: {title}! {quip}	{hero}カード、{title}！ {quip}	{hero}卡牌，{title}！{quip}	{hero}卡牌，{title}！{quip}
+발동	Trigger	発動	发动	發動
+효과	Effect	効果	效果	效果
+강화 기본 +{amount}	Upgrade Base +{amount}	強化基本 +{amount}	强化基础 +{amount}	強化基礎 +{amount}
+파괴·흡수	Destruction & Absorption	破壊・吸収	破坏与吸收	破壞與吸收
+{direction} 카드 흡수	Absorb {direction} Card	{direction}カード吸収	吸收{direction}卡牌	吸收{direction}卡牌
+패배 시 희생 부활	Sacrifice to Revive on Defeat	敗北時犠牲で復活	失败时牺牲复活	失敗時犧牲復活
+희생 · 감점 {amount}% 봉인	Sacrifice · Seal {amount}% Penalty	犠牲・減点{amount}%封印	牺牲 · 封印扣分效果{amount}%	犧牲 · 封印扣分效果{amount}%
+카드 희생	Card Sacrifice	カード犠牲	牺牲卡牌	犧牲卡牌
++{amount}코인	+{amount} Coins	+{amount}コイン	+{amount}金币	+{amount}金幣
+기회 +{amount}	Chances +{amount}	チャンス +{amount}	机会 +{amount}	機會 +{amount}
+이번 대모험 희생 효과	This Adventure's Sacrifice Effects	今回の大冒険犠牲効果	本次大冒险牺牲效果	本次大冒險犧牲效果
+다음 경기 첫 도전 하트 +1	Next Match First Attempt Heart +1	次の試合初挑戦ハート +1	下一场首次挑战爱心 +1	下一場首次挑戰愛心 +1
+다음 경기 득점 기회 +{amount}	Next Match Scoring Chances +{amount}	次の試合の得点チャンス +{amount}	下一场得分机会 +{amount}	下一場得分機會 +{amount}
+카드 로딩 실패 · 다시 선택해 주세요	Card Loading Failed · Select Again	カード読み込み失敗・再選択してください	卡牌加载失败 · 请重新选择	卡牌載入失敗 · 請重新選擇
+추천 #{id} {hero}	Recommended #{id} {hero}	おすすめ #{id} {hero}	推荐 #{id} {hero}	推薦 #{id} {hero}
+주의 · 같은 얼굴 3장과 다른 얼굴 5장은 동시 달성 불가	Note · 3 same-character cards and 5 different-character cards cannot both trigger	注意・同じキャラ3枚と異なるキャラ5枚は同時成立不可	注意 · 3张相同角色与5张不同角色不能同时达成	注意 · 3張相同角色與5張不同角色不能同時達成
+순서 확인 · {detail}	Check Order · {detail}	順番を確認・{detail}	检查顺序 · {detail}	檢查順序 · {detail}
+오른쪽 복사	Copy Right	右コピー	复制右侧	複製右側
+왼쪽 재발동	Retrigger Left	左再発動	再发动左侧	再發動左側
+각성	Awakening	覚醒	觉醒	覺醒
+발동 완료	Triggered	発動済み	已发动	已發動
+초필살기 카드 · 각성 (3코인)	Super Move Card · Awakening (3 Coins)	超必殺技カード・覚醒（3コイン）	超必杀技卡牌 · 觉醒（3金币）	超必殺技卡牌 · 覺醒（3金幣）
+배경 카드 · 축복 (2코인)	Background Card · Blessing (2 Coins)	背景カード・祝福（2コイン）	背景卡牌 · 祝福（2金币）	背景卡牌 · 祝福（2金幣）
+선택하기 →	Select →	選択 →	选择 →	選擇 →
+배경 카드와 초필살기 카드 장착	Equip Background and Super Move Cards	背景・超必殺技カードを装備	装备背景与超必杀技卡牌	裝備背景與超必殺技卡牌
+스테이지당 축복 2코인, 각성 3코인. 선택한 버프는 보스전까지 3경기 유지됩니다. 미선택 시 코인을 카드 구매에 쓸 수 있으며 장착 완료 전 해제하면 환불됩니다.	Per stage: Blessing 2 coins, Awakening 3. They last all three matches through the boss. Skip them to save coins for cards. Unequipping before confirming refunds the cost.	1ステージにつき祝福2コイン、覚醒3コイン。ボス戦まで3試合持続。選ばなければカード購入に使え、装備確定前なら取り消して返金できます。	每关祝福2金币、觉醒3金币。效果持续至首领战，共3场。可不选以保留金币购卡；确认装备前取消可退款。	每關祝福2金幣、覺醒3金幣。效果持續至首領戰，共3場。可不選以保留金幣購卡；確認裝備前取消可退款。
+조각 1 / 2 / 3 / 4장 → 효과 20 / 40 / 60 / 100%	Fragments 1 / 2 / 3 / 4 → Effect 20 / 40 / 60 / 100%	ピース1 / 2 / 3 / 4枚 → 効果20 / 40 / 60 / 100%	碎片1 / 2 / 3 / 4张 → 效果20 / 40 / 60 / 100%	碎片1 / 2 / 3 / 4張 → 效果20 / 40 / 60 / 100%
+선수와 관계없이 경기당 한 번 자동 발동 · 재도전 시 유지 · 다음 스테이지에서 새로 장착	Once per match with any player · Retained on retry · Equip again next stage	選手を問わず1試合に1回自動発動・再挑戦時維持・次のステージで再装備	不限角色每场自动发动一次 · 重试时保留 · 下一关重新装备	不限角色每場自動發動一次 · 重試時保留 · 下一關重新裝備
+장착 없이 계속 →	Continue Without Equipping →	装備せず続ける →	不装备继续 →	不裝備繼續 →
+장착 완료 →	Finish Equipping →	装備完了 →	装备完成 →	裝備完成 →
+서브 에이스	Service Ace	サービスエース	发球直接得分	發球直接得分
+양측 합계 4타	4 Combined Hits	両者合計4打	双方合计4次击球	雙方合計4次擊球
+다이빙 수비	Dive Defense	ダイブ守備	鱼跃防守	魚躍防守
+강타·카드 연쇄	Power Hit & Card Chain	強打・カード連鎖	重扣与卡牌连锁	重扣與卡牌連鎖
+필살기·반격	Special Move & Counter	必殺技・カウンター	必杀技与反击	必殺技與反擊
+{boss} 시험	{boss} Challenge	{boss}試練	{boss}考验	{boss}考驗
+서브 에이스 득점	Score a Service Ace	サービスエースで得点	发球直接得分	發球直接得分
+첫 랠리에서 에이스 없이 득점	Score in first rally without an ace	最初のラリーでエース以外で得点	首回合未发球直接得分而得分	首回合未發球直接得分而得分
+내 서브를 상대가 못 받아 득점 (서브 에이스)	Score when opponent fails to receive your serve (ace)	相手が自分のサーブを受けられず得点（サービスエース）	对手未能接住自身发球而得分（发球直接得分）	對手未能接住自身發球而得分（發球直接得分）
+양측 합계 4타 이상	At Least 4 Combined Hits	両者合計4打以上	双方合计至少4次击球	雙方合計至少4次擊球
+양쪽이 공을 합쳐 3번 이하로 친 뒤 득점	Score after 3 or fewer total contacts by both sides	両者合計3回以下の接触で得点	双方总触球不超过3次后得分	雙方總觸球不超過3次後得分
+양쪽이 공을 합쳐 4번 이상 친 뒤 득점	Score after at least 4 total contacts by both sides	両者合計4回以上の接触で得点	双方总触球至少4次后得分	雙方總觸球至少4次後得分
+다이빙 수신 후 득점	Score After Dive Receive	ダイブレシーブ後に得点	鱼跃接球后得分	魚躍接球後得分
+내가 다이빙 수신 없이 득점	Score without a dive receive	自分がダイブレシーブせず得点	自身未鱼跃接球而得分	自身未魚躍接球而得分
+내가 다이빙 수신한 뒤 득점	Score after your dive receive	自分がダイブレシーブ後に得点	自身鱼跃接球后得分	自身魚躍接球後得分
+파워슛 또는 카드 3종	Power Shot or 3 Card Types	パワーショットまたはカード3種類	强力球或3种卡牌	強力球或3種卡牌
+파워슛 마무리도, 서로 다른 카드 3종 발동도 없이 득점	Score without a Power Shot finish or 3 different card types triggering	パワーショットで締めず、異なるカード3種類の発動もなく得点	未以强力球终结且未发动3种不同卡牌而得分	未以強力球終結且未發動3種不同卡牌而得分
+파워슛으로 득점하거나 서로 다른 카드 3종 이상 발동	Score with a Power Shot or trigger at least 3 different card types	パワーショットで得点、または異なるカード3種類以上発動	以强力球得分或发动至少3种不同卡牌	以強力球得分或發動至少3種不同卡牌
+필살기·반격 마무리	Special Move / Counter Finish	必殺技・カウンターで決める	必杀技或反击终结	必殺技或反擊終結
+마지막 득점 기회에 필살기·반격 없이 득점	Score on the final chance without a Special Move or counter	最後の得点チャンスで必殺技・カウンターなしに得点	最后得分机会未使用必杀技或反击而得分	最後得分機會未使用必殺技或反擊而得分
+필살기 또는 반격으로 득점	Score with a Special Move or counter	必殺技またはカウンターで得点	使用必杀技或反击得分	使用必殺技或反擊得分
+배수 {loss}% 감소	Multiplier reduced by {loss}%	倍率 {loss}%減少	倍率降低{loss}%	倍率降低{loss}%
+감점 {amount}% 봉인	Seal {amount}% of Penalty	減点{amount}%封印	封印扣分效果{amount}%	封印扣分效果{amount}%
+감점 없음 (봉인 완료)	No Penalty (Fully Sealed)	減点なし（封印完了）	无扣分（封印完成）	無扣分（封印完成）
+보스 특성	Boss Trait	ボス特性	首领特性	首領特性
+감점	Penalty	減点	扣分	扣分
+공략	Strategy	攻略	攻略	攻略
+기본점수 +100	Base Score +100	基本点数 +100	基础分数 +100	基礎分數 +100
+점수 조합	Score Combinations	スコアコンボ	分数组合	分數組合
+카드 발동 조건을 함께 맞추면 연쇄 보너스가 커집니다.	Meet multiple card trigger conditions together to grow chain bonuses.	カードの発動条件を同時に満たすと連鎖ボーナスが大きくなります。	同时满足多张卡牌发动条件，会增加连锁奖励。	同時滿足多張卡牌發動條件，會增加連鎖獎勵。
+기본점수 카드와 배수 카드를 함께 장착해 보세요.	Try equipping base score cards together with multiplier cards.	基本点数カードと倍率カードを一緒に装備しましょう。	试试同时装备基础分数卡与倍率卡。	試試同時裝備基礎分數卡與倍率卡。
+카드 순서	Card Order	カード順	卡牌顺序	卡牌順序
+장착 카드는 왼쪽부터 계산됩니다.	Equipped cards resolve from left to right.	装備カードは左から計算されます。	装备卡牌从左向右计算。	裝備卡牌從左向右計算。
+기본점수를 올린 뒤 배수를 곱하는 조합을 노려 보세요.	Aim to raise the base score before multiplying it.	基本点数を上げてから倍率を掛けるコンボを狙いましょう。	争取先提高基础分数，再乘以倍率。	爭取先提高基礎分數，再乘以倍率。
+코인 관리	Coin Management	コイン管理	金币管理	金幣管理
+축복은 코인을 소모합니다.	Blessings consume coins.	祝福はコインを消費します。	祝福会消耗金币。	祝福會消耗金幣。
+스테이지에 맞는 효과를 고르고 남은 코인으로 카드나 강화를 준비하세요.	Choose effects for the stage and save the rest for cards or upgrades.	ステージに合う効果を選び、残りのコインでカードを購入・強化しましょう。	选择适合本关的效果，用剩余金币购买或强化卡牌。	選擇適合本關的效果，用剩餘金幣購買或強化卡牌。
+카드 강화	Card Upgrade	カード強化	卡牌强化	卡牌強化
+같은 카드를 여러 번 강화할 수 있습니다.	You can upgrade the same card multiple times.	同じカードを何度も強化できます。	同一卡牌可多次强化。	同一卡牌可多次強化。
+자주 발동하는 카드에 투자하면 모든 발동에서 기본점수가 올라갑니다.	Invest in frequently activated cards to increase base score on every trigger.	頻繁に発動するカードに投資すると発動のたびに基本点数が上がります。	投资经常发动的卡牌，可让每次发动的基础分数增加。	投資經常發動的卡牌，可讓每次發動的基礎分數增加。
+파괴한 카드는 이번 대모험에서 다시 등장하지 않습니다.	Destroyed cards cannot reappear in this Adventure run.	破壊したカードは今回の大冒険に再出現しません。	被破坏的卡牌本次大冒险中不会再出现。	被破壞的卡牌本次大冒險中不會再出現。
+지금 필요한 효과와 남은 경기의 카드 조합을 비교하세요.	Balance the benefit you need now against card combinations for remaining matches.	今必要な効果と残り試合のカードコンボを比較しましょう。	比较当前所需效果与剩余比赛的卡牌组合。	比較目前所需效果與剩餘比賽的卡牌組合。
+경기 조언	Match Advice	試合アドバイス	比赛建议	比賽建議
+난이도 {level} · {court}　{round}/3경기 · 목표 {goal}	Difficulty {level} · {court} · Match {round}/3 · Target {goal}	難易度{level}・{court}・第{round}/3試合・目標 {goal}	难度{level} · {court} · 第{round}/3场 · 目标{goal}	難度{level} · {court} · 第{round}/3場 · 目標{goal}
+{index}번 무료 선물 카드 뽑기	Draw Free Gift Card {index}	{index}番の無料ギフトカードを引く	抽取免费礼物卡牌{index}	抽取免費禮物卡牌{index}
+{index}번 카드	Card {index}	{index}番カード	第{index}张卡牌	第{index}張卡牌
+코트 입장 선물 · 카드 {count}장 중 한 장을 뽑으세요.	Court Entry Gift · Draw one of {count} cards.	コート入場ギフト・{count}枚のうち1枚を引いてください。	球场入场礼物 · 从{count}张卡牌中抽一张。	球場入場禮物 · 從{count}張卡牌中抽一張。
+뽑을 수 있는 보유 카드가 없습니다.	No available collected cards to draw.	引ける所持カードがありません。	没有可抽取的已收集卡牌。	沒有可抽取的已收集卡牌。
+점수 규칙	Scoring Rules	スコアルール	计分规则	計分規則
+기존 조합으로 경기 시작	Start With Existing Deck	現在のデッキで試合開始	使用现有牌组开始比赛	使用現有牌組開始比賽
+전체	All	すべて	全部	全部
+직접 장착 연습 · {count} / 5	Direct Equip Practice · {count} / 5	直接装備練習・{count} / 5	直接装备练习 · {count} / 5	直接裝備練習 · {count} / 5
+파워덕질 SHOP　{round}/3경기 · 목표 {goal}	POWER OTAKING SHOP · Match {round}/3 · Target {goal}	POWER OTAKING SHOP・第{round}/3試合・目標{goal}	POWER OTAKING商店 · 第{round}/3场 · 目标{goal}	POWER OTAKING商店 · 第{round}/3場 · 目標{goal}
+어서 오세요! 오늘의 추천 카드입니다.	Welcome! Today's recommended cards.	いらっしゃい！今日のおすすめカードです。	欢迎光临！今天推荐这些卡牌。	歡迎光臨！今天推薦這些卡牌。
+수집한 카드만 장착할 수 있습니다. 연습 모드의 완주 기록은 반영되지 않습니다.	Only collected cards may be equipped. Practice completions do not count toward records.	収集済みカードのみ装備できます。練習モードの完走は記録に反映されません。	只能装备已收集卡牌。练习模式全程完成不计入纪录。	只能裝備已收集卡牌。練習模式全程完成不計入紀錄。
+코트 입장 선물 · 3장 중 1장 무료	Court Entry Gift · 1 Free Card Out of 3	コート入場ギフト・3枚中1枚無料	球场入场礼物 · 3张中任选1张免费	球場入場禮物 · 3張中任選1張免費
+선물을 고른 뒤 교체할 자리를 선택하세요	Choose a gift, then select a slot to replace	ギフトを選んでから交換する位置を選択	选择礼物后再选择替换位置	選擇禮物後再選擇替換位置
+3 코인	3 Coins	3コイン	3金币	3金幣
+초기화	Reset	リセット	重置	重設
+축복 · 초필살기	Blessing · Super Move	祝福・超必殺技	祝福 · 超必杀技	祝福 · 超必殺技
+기회 +1 적용	Chance +1 Applied	チャンス +1適用済み	机会 +1 已应用	機會 +1 已套用
+기회 +1 · 2코인	Chance +1 · 2 Coins	チャンス +1・2コイン	机会 +1 · 2金币	機會 +1 · 2金幣
+새 후보 · {cost}	New Offers · {cost}	新しい候補・{cost}	新候选 · {cost}	新候選 · {cost}
+무료	Free	無料	免费	免費
+1코인	1 Coin	1コイン	1金币	1金幣
+다음 경기 →	Next Match →	次の試合 →	下一场 →	下一場 →
+기존 조합 유지	Keep Existing Deck	現在のデッキを維持	保留现有牌组	保留現有牌組
+◀ 왼쪽	◀ Left	◀ 左	◀ 左侧	◀ 左側
+오른쪽 ▶	Right ▶	右 ▶	右侧 ▶	右側 ▶
+해제	Unequip	装備解除	解除装备	解除裝備
+판매 +1	Sell +1	売却 +1	出售 +1	出售 +1
+강화 +{level} · {cost}코인	Upgrade +{level} · {cost} Coins	強化 +{level}・{cost}コイン	强化 +{level} · {cost}金币	強化 +{level} · {cost}金幣
+교체할 카드 선택	Select Card to Replace	交換するカードを選択	选择要替换的卡牌	選擇要替換的卡牌
+장착 카드부터 선택해 자리를 비워 주세요	Select an equipped card to free a slot first	装備カードを選び先に空き枠を作ってください	先选择已装备卡牌腾出槽位	先選擇已裝備卡牌騰出槽位
+장착	Equip	装備	装备	裝備
+구매 · 3코인	Buy · 3 Coins	購入・3コイン	购买 · 3金币	購買 · 3金幣
+코인 부족	Not Enough Coins	コイン不足	金币不足	金幣不足
+무료 장착 후 경기 시작	Equip for Free and Start Match	無料装備して試合開始	免费装备并开始比赛	免費裝備並開始比賽
+무료 선물	Free Gift	無料ギフト	免费礼物	免費禮物
+무료 선물 · 카드 공개!	Free Gift · Card Reveal!	無料ギフト・カード公開！	免费礼物 · 揭晓卡牌！	免費禮物 · 揭曉卡牌！
+장착 중	Equipped	装備中	已装备	已裝備
+뽑은 카드	Drawn Card	引いたカード	抽取的卡牌	抽取的卡牌
+후보	Offer	候補	候选	候選
+강화 {level}회 · 발동할 때마다 기본점수 +{amount}	Upgraded {level} Times · Base Score +{amount} per Trigger	強化{level}回・発動ごとに基本点数 +{amount}	强化{level}次 · 每次发动基础分数 +{amount}	強化{level}次 · 每次發動基礎分數 +{amount}
+각 강화 +50, 가격 3→5→7…코인. 판매·희생·교체하면 강화가 사라집니다.	Each upgrade +50, costs 3→5→7… coins. Selling, sacrificing or replacing removes upgrades.	各強化 +50、価格3→5→7…コイン。売却・犠牲・交換すると強化が消えます。	每次强化 +50，价格3→5→7…金币。出售、牺牲或替换会失去强化。	每次強化 +50，價格3→5→7…金幣。出售、犧牲或替換會失去強化。
+기력 +{amount}	Energy +{amount}	気力 +{amount}	能量 +{amount}	能量 +{amount}
+{court}코트 {round}/3 · 기회 {tries}　{hearts}　코인 {coins}	Court {court} Match {round}/3 · Chances {tries}　{hearts}　Coins {coins}	第{court}コート {round}/3・チャンス {tries}　{hearts}　コイン {coins}	球场{court} 第{round}/3场 · 机会{tries}　{hearts}　金币{coins}	球場{court} 第{round}/3場 · 機會{tries}　{hearts}　金幣{coins}
+보스전 {trait} +100	Boss {trait} +100	ボス戦 {trait} +100	首领战{trait} +100	首領戰{trait} +100
+완료	Complete	完了	完成	完成
+대기	Waiting	待機	等待	等待
+승리 {count}/15　누적 {total}점	Victories {count}/15 · Total {total} pts	勝利 {count}/15・累計{total}点	胜利{count}/15 · 累计{total}分	勝利{count}/15 · 累計{total}分
+최고 랠리　{name} · {score}점	Best Rally · {name} · {score} pts	最高ラリー・{name}・{score}点	最佳回合 · {name} · {score}分	最佳回合 · {name} · {score}分
+득점 기회 소진	No Scoring Chances Left	得点チャンス消尽	得分机会耗尽	得分機會耗盡
+하트 소진	No Hearts Left	ハート消尽	爱心耗尽	愛心耗盡
+목표까지 {score}점	{score} pts to Target	目標まで{score}点	距离目标{score}分	距離目標{score}分
+0점	0 pts	0点	0分	0分
+족보 {base} × {mult}　행동 +{actions}	Combo {base} × {mult} · Actions +{actions}	コンボ {base} × {mult}・行動 +{actions}	组合 {base} × {mult} · 动作 +{actions}	組合 {base} × {mult} · 動作 +{actions}
+{score} / {target}점	{score} / {target} pts	{score} / {target}点	{score} / {target}分	{score} / {target}分
++{amount} 코인	+{amount} Coins	+{amount}コイン	+{amount}金币	+{amount}金幣
+집계 완료 · 승리!	Tally Complete · Victory!	集計完了・勝利！	结算完成 · 胜利！	結算完成 · 勝利！
+집계 완료 · 도전 종료	Tally Complete · Challenge Ended	集計完了・挑戦終了	结算完成 · 挑战结束	結算完成 · 挑戰結束
+승리 코인 보상	Victory Coin Reward	勝利コイン報酬	胜利金币奖励	勝利金幣獎勵
+랠리 {index} / {total} 집계 중	Tallying Rally {index} / {total}	ラリー {index} / {total} 集計中	正在结算回合{index} / {total}	正在結算回合{index} / {total}
+완주 성공!	Adventure Complete!	完走成功！	全程完成！	全程完成！
+승리!	Victory!	勝利！	胜利！	勝利！
+도전 종료	Challenge Ended	挑戦終了	挑战结束	挑戰結束
+랠리 집계 준비	Preparing Rally Tally	ラリー集計準備	准备回合结算	準備回合結算
+승리 보상 · +{amount} 코인	Victory Reward · +{amount} Coins	勝利報酬・+{amount}コイン	胜利奖励 · +{amount}金币	勝利獎勵 · +{amount}金幣
+패배 · 이번 경기 코인 미정산	Defeat · Coins Not Awarded This Match	敗北・今試合コイン未精算	失败 · 本场金币不结算	失敗 · 本場金幣不結算
+집계 바로 보기	Show Tally Now	すぐに集計表示	立即查看结算	立即查看結算
+새 도전	New Challenge	新しい挑戦	新挑战	新挑戰
+재도전 · {cost}코인 → 잔액 {balance}	Retry · {cost} Coins → Balance {balance}	再挑戦・{cost}コイン → 残高 {balance}	重试 · {cost}金币 → 余额{balance}	重試 · {cost}金幣 → 餘額{balance}
+코인 부족 · 처음부터 새 대모험	Not Enough Coins · Restart Adventure	コイン不足・最初から大冒険	金币不足 · 从头开始大冒险	金幣不足 · 從頭開始大冒險
+논개 카드 희생 · 무료 재도전 (대모험 1회)	Sacrifice Nongae Card · Free Retry (1 per Adventure)	ノンゲカード犠牲・無料再挑戦（大冒険1回）	牺牲论介卡牌 · 免费重试（大冒险1次）	犧牲論介卡牌 · 免費重試（大冒險1次）
+엔딩으로 →	To Ending →	エンディングへ →	前往结局 →	前往結局 →
+파워덕질 SHOP	POWER OTAKING SHOP	POWER OTAKING SHOP	POWER OTAKING商店	POWER OTAKING商店
+다음 코트	Next Court	次のコート	下一球场	下一球場
+{court} · {round}/3　경기 집계	{court} · {round}/3 Match Tally	{court}・{round}/3 試合集計	{court} · {round}/3 比赛结算	{court} · {round}/3 比賽結算
+장착 카드 · 왼쪽부터 계산	Equipped Cards · Resolve from Left	装備カード・左から計算	已装备卡牌 · 从左计算	已裝備卡牌 · 從左計算
+엔딩으로	To Ending	エンディングへ	前往结局	前往結局
+구매 −3	Purchase −3	購入 −3	购买 −3	購買 −3
+논개 카드 희생	Sacrifice Nongae Card	ノンゲカード犠牲	牺牲论介卡牌	犧牲論介卡牌
+장착 중인 부활 카드 한 장을 희생하고 같은 경기를 무료로 다시 시작합니다. 코인, 보스 규칙, 기존 진행은 유지됩니다. 이번 대모험에서 합쳐 한 번만 사용할 수 있습니다.	Sacrifice one equipped Revival card and retry the same match free of charge. Coins, boss rules and progress stay intact. Only one use per Adventure run.	装備中の復活カード1枚を犠牲にし、同じ試合を無料で再開します。コイン、ボスルール、進行は維持されます。今回の大冒険で合計1回だけ使えます。	牺牲一张已装备的复活卡牌，免费重新开始同一场比赛。金币、首领规则与进度保留。本次大冒险共仅可使用一次。	犧牲一張已裝備的復活卡牌，免費重新開始同一場比賽。金幣、首領規則與進度保留。本次大冒險共僅可使用一次。
+#{id} 희생하여 부활	Sacrifice #{id} to Revive	#{id}を犠牲に復活	牺牲#{id}复活	犧牲#{id}復活
+취소	Cancel	キャンセル	取消	取消
+카드 희생 확인	Confirm Card Sacrifice	カード犠牲確認	确认牺牲卡牌	確認犧牲卡牌
+「{name}」 카드를 이번 대모험에서 소멸시킵니다.	The card “{name}” will be destroyed for this Adventure run.	「{name}」カードを今回の大冒険から消滅させます。	将「{name}」卡牌在本次大冒险中消除。	將「{name}」卡牌在本次大冒險中消除。
+카드북 소유권은 유지되지만 이번 대모험에서 다시 나오지 않습니다.	Card Album ownership is retained, but it won't appear again this Adventure run.	カードアルバムの所有権は維持されますが、今回の大冒険には再出現しません。	卡册所有权保留，但本次大冒险不会再出现。	卡冊所有權保留，但本次大冒險不會再出現。
+희생 확정	Confirm Sacrifice	犠牲確定	确认牺牲	確認犧牲
+다음 경기 기회 +{amount}	Next Match Chances +{amount}	次の試合チャンス +{amount}	下一场机会 +{amount}	下一場機會 +{amount}
+카드 희생 +{amount}코인	Card Sacrifice +{amount} Coins	カード犠牲 +{amount}コイン	牺牲卡牌 +{amount}金币	犧牲卡牌 +{amount}金幣
+희생 성장	Sacrifice Growth	犠牲成長	牺牲成长	犧牲成長
+보스 감점 봉인	Seal Boss Penalty	ボス減点封印	封印首领扣分效果	封印首領扣分效果
+{name} 희생 · 이번 보스 감점 {amount}% 상쇄. 목표점수와 상대 AI, 공략 보너스는 유지되며 재도전에서도 봉인됩니다. 보스당 한 장만 희생할 수 있습니다.	Sacrifice {name} · Offset {amount}% of this boss penalty. Target score, opponent AI and strategy bonus remain unchanged; seal persists on retries. Sacrifice only one card per boss.	{name}を犠牲・今回のボス減点{amount}%を相殺。目標点、敵AI、攻略ボーナスは維持され、再挑戦でも封印されます。ボスごとに1枚のみ犠牲にできます。	牺牲{name} · 抵消本次首领扣分效果{amount}%。目标分数、对手AI、攻略奖励保留，重试时封印也保留。每位首领仅可牺牲一张。	犧牲{name} · 抵消本次首領扣分效果{amount}%。目標分數、對手AI、攻略獎勵保留，重試時封印也保留。每位首領僅可犧牲一張。
+봉인 확정	Confirm Seal	封印確定	确认封印	確認封印
+인접 카드 흡수	Absorb Adjacent Card	隣接カード吸収	吸收相邻卡牌	吸收相鄰卡牌
+{direction} 카드 #{id} {name} 희생 → #{absorber} {target}	Sacrifice {direction} card #{id} {name} → #{absorber} {target}	{direction}カード #{id} {name}を犠牲 → #{absorber} {target}	牺牲{direction}卡牌#{id} {name} → #{absorber} {target}	犧牲{direction}卡牌#{id} {name} → #{absorber} {target}
+남은 대모험 동안 누적됩니다.	Accumulates for the rest of this Adventure.	残りの大冒険中、累積します。	在本次剩余大冒险中累积。	在本次剩餘大冒險中累積。
+상점당 흡수 한 번. 흡수한 파워덕질 카드를 잃으면 누적 효과도 사라집니다.	One absorption per shop. Losing the absorbing POWER OTAKING card removes its accumulated effect.	吸収はショップごとに1回。吸収したPOWER OTAKINGカードを失うと累積効果も消えます。	每次商店仅可吸收一次。失去吸收的POWER OTAKING卡牌时，累积效果也消失。	每次商店僅可吸收一次。失去吸收的POWER OTAKING卡牌時，累積效果也消失。
+흡수 확정	Confirm Absorption	吸収確定	确认吸收	確認吸收
+다음 경기 득점 기회 +1	Next Match Scoring Chance +1	次の試合の得点チャンス +1	下一场得分机会 +1	下一場得分機會 +1
+무료 교체	Free Swap	無料交換	免费替换	免費替換
+새 후보 −1	New Offers −1	新しい候補 −1	新候选 −1	新候選 −1
+무료 교체 · {name}	Free Swap · {name}	無料交換・{name}	免费替换 · {name}	免費替換 · {name}
+어떤 카드를 빼고 시작할까요?	Which card should we remove before starting?	どのカードを外して始めますか？	要移除哪张卡牌再开始？	要移除哪張卡牌再開始？
+교체 취소	Cancel Swap	交換キャンセル	取消替换	取消替換
+파워덕질 주인장	POWER OTAKING Shopkeeper	POWER OTAKING 店主	POWER OTAKING店主	POWER OTAKING店主
+내 카드 {count}/5	My Cards {count}/5	所持カード {count}/5	我的卡牌 {count}/5	我的卡牌 {count}/5
+선택해 강화 / 판매	Select to Upgrade / Sell	選んで強化 / 売却	选择强化 / 出售	選擇強化 / 出售
+어서 오이소! 첫 판부터 손맛 좀 봤나?	Welcome in! Already felt the thrill of the first match?	いらっしゃい！初戦から手ごたえはあったかい？	欢迎光临！第一场就打得过瘾吗？	歡迎光臨！第一場就打得過癮嗎？
+다음은 마지막 판이다. 비장의 한 장 챙겨 가라!	The next one's the last match. Take a secret weapon!	次は最後の試合だ。とっておきの一枚を持っていきな！	下一场是最后一场，带上压箱底的卡吧！	下一場是最後一場，帶上壓箱底的卡吧！
+남강 바람에 카드 날아갈라. 꽉 잡아라!	The Nam River wind might blow your cards away. Hold tight!	南江の風でカードが飛びそうだ。しっかり持ちな！	南江风要吹走卡牌啦，抓紧！	南江風要吹走卡牌啦，抓緊！
+공이 물에 빠지기 전에 한 방 먹여야지!	Strike once before the ball falls into the water!	ボールが水に落ちる前に一発決めな！	球掉进水里之前赶紧来一击吧！	球掉進水裡之前趕緊來一擊吧！
+시장 한 바퀴 돌았나? 여기가 진짜 명당이다!	Toured the market? This is the real hot spot!	市場を一周したかい？ここが本当の穴場だ！	逛市场了吗？这里才是真正的宝地！	逛市場了嗎？這裡才是真正的寶地！
+방금 들어온 따끈따끈한 카드다. 골라 봐!	Fresh new cards just arrived. Take your pick!	入ったばかりのほやほやカードだ。選んでみな！	刚到货的热乎卡牌，挑一张吧！	剛到貨的熱乎卡牌，挑一張吧！
+방금 들어온 따끈한 카드다. 골라 봐!	Fresh new cards just arrived. Take your pick!	入ったばかりのほやほやカードだ。選んでみな！	刚到货的热乎卡牌，挑一张吧！	剛到貨的熱乎卡牌，挑一張吧！
+우리 가게 코트는 어땠노? 바닥에 광 좀 냈지!	How was our shop court? I polished the floor myself!	うちの店のコートはどうだい？床をぴかぴかに磨いたぞ！	我们商店球场怎么样？地板刚打过蜡呢！	我們商店球場怎麼樣？地板剛打過蠟呢！
+게임기한테 졌다고 환불은 안 된다이!	No refunds just because the arcade machine beat you!	ゲーム機に負けても返金はしないぞ！	被街机打败了可不退款！	被街機打敗了可不退款！
+장군님 수비가 만만찮제? 반격을 노려 봐!	The general's defense is tough, right? Aim for a counter!	将軍の守備、手ごわいだろ？カウンターを狙いな！	将军的防守不好对付吧？瞄准反击！	將軍的防守不好對付吧？瞄準反擊！
+이제 진짜 마지막이다. 남은 코인 아낌없이 써라!	Now it's really the last one. Spend those remaining coins!	いよいよ本当の最後だ。残りコインは惜しまず使いな！	这下真到最后了，剩下金币别舍不得花！	這下真到最後了，剩下金幣別捨不得花！
+오늘 물건 다 나갔다! 다음 경기 잘하고 와라.	We're sold out today! Good luck next match.	今日は売り切れだ！次の試合も頑張ってきな。	今天卖光啦！下一场好好打。	今天賣光啦！下一場好好打。
+좋은 눈인데? 이번 판은 네가 접수해라!	Good eye! Take this next match for yourself!	いい目利きだな！次の試合はきみのものだ！	眼光不错！这场比赛由你拿下吧！	眼光不錯！這場比賽由你拿下吧！
+그거 내가 찜해 놨던 건데… 잘 써라!	I'd set that one aside for myself… make good use of it!	それ、私が取っておいたんだけどな…大事に使いな！	那张是我自己看中的……好好用吧！	那張是我自己看中的……好好用吧！
+한 자리 비었네! 1코인 여기 있다.	You've freed a slot! Here's 1 coin.	一枠空いたな！はい、1コイン。	空出一个位置啦！1金币给你。	空出一個位置啦！1金幣給你。
+잠깐만… 안쪽 진열장도 뒤져 봤다!	Hang on… I've searched the display case in the back too!	ちょっと待って…奥の棚まで探してきたぞ！	等等……里面的展示柜也翻过了！	等等……裡面的展示櫃也翻過了！
+다음은 보스전이다! 조합을 잘 챙겨 보소.	The boss battle is next! Make sure your deck is ready.	次はボス戦だ！組み合わせをしっかり準備しな。	下一场是首领战！准备好卡牌组合。	下一場是首領戰！準備好卡牌組合。
+오늘의 카드 매진	Today's Cards Sold Out	今日のカード売り切れ	今日卡牌售罄	今日卡牌售罄
+순서 변경　드래그 또는 스페이스를 누른 채 ← →	Reorder · Drag or hold Space and press ← →	順番変更・ドラッグまたはSpaceを押しながら← →	调整顺序 · 拖动或按住Space再按← →	調整順序 · 拖曳或按住Space再按← →
+첫 승리의 기념사진	First Victory Photo	初勝利の記念写真	首次胜利纪念照	首次勝利紀念照
+한 판 더!	One More Match!	もう一試合！	再打一场！	再打一場！
+달빛에 남긴 편지	Letter in Moonlight	月明かりに残した手紙	留在月光中的信	留在月光中的信
+별을 뒤집은 한 수	The Move That Turned the Stars	星をひっくり返した一手	逆转星辰的一招	逆轉星辰的一招
+새벽을 여는 여섯 빛	Six Lights Opening the Dawn	夜明けを開く六つの光	开启黎明的六道光	開啟黎明的六道光
+전원 완주 스태프롤	All Characters Completion Credits	全員完走スタッフロール	全员完成制作人员名单	全員完成製作人員名單
+난이도 {level} 도전	Challenge Difficulty {level}	難易度{level}に挑戦	挑战难度{level}	挑戰難度{level}
+최고 {score}점	Best {score} pts	最高{score}点	最高{score}分	最高{score}分
+아직 실제 완주 기록이 없습니다.	No recorded completions yet.	まだ実際の完走記録がありません。	尚无实际全程完成纪录。	尚無實際全程完成紀錄。
+{count}회 완주	{count} Completions	{count}回完走	完成{count}次	完成{count}次
+저장 공간 부족 · 이번 기록 저장 실패	Storage Full · This Record Was Not Saved	空き容量不足・今回の記録保存失敗	存储空间不足 · 本次纪录保存失败	儲存空間不足 · 本次紀錄儲存失敗
+직접 장착 연습 · 기록 미반영	Direct Equip Practice · Record Not Counted	直接装備練習・記録に反映なし	直接装备练习 · 不计入纪录	直接裝備練習 · 不計入紀錄
+최고 기록!	New Best Record!	最高記録！	最佳纪录！	最佳紀錄！
+기록으로	To Records	記録へ	前往纪录	前往紀錄
+경기 기록	Match Records	試合記録	比赛纪录	比賽紀錄
+★ 전 난이도	★ All Difficulties	★ 全難易度	★ 全难度	★ 全難度
+미완주	Not Completed	未完走	未完成全程	未完成全程
+카드 대모험 · 실제 완주 {count}/30	Card Adventure · Recorded Completions {count}/30	カード大冒険・実際の完走 {count}/30	卡牌大冒险 · 实际完成{count}/30	卡牌大冒險 · 實際完成{count}/30
+{count} / 6명 완주 · 전원 완주 시 특별 스태프롤	{count} / 6 Characters Completed · Special Credits When All Finish	{count} / 6人完走・全員完走で特別スタッフロール	{count} / 6人完成 · 全员完成解锁特别制作名单	{count} / 6人完成 · 全員完成解鎖特別製作名單
+완주한 난이도를 누르면 엔딩을 다시 봅니다. 직접 장착은 연습용입니다.	Select a completed difficulty to replay its ending. Direct Equip is for practice.	完走した難易度を押すとエンディングを再生できます。直接装備は練習用です。	点击已完成难度重看结局。直接装备仅供练习。	點擊已完成難度重看結局。直接裝備僅供練習。
+엔딩 목록	Ending List	エンディング一覧	结局列表	結局列表
+스태프롤	Credits	スタッフロール	制作人员名单	製作人員名單
+선수 선택	Select Player	選手選択	选择选手	選擇選手
+엔딩 목록으로 돌아가기 →	Back to Ending List →	エンディング一覧に戻る →	返回结局列表 →	返回結局列表 →
+완주 기록으로 돌아가기 →	Back to Tour Records →	完走記録に戻る →	返回全程纪录 →	返回全程紀錄 →
+계속하기 →	Continue →	続ける →	继续 →	繼續 →
+다 같이 펼친 마지막 장	The Final Chapter Together	みんなで開いた最後の章	一起翻开的最终章	一起翻開的最終章
+우리의 진주, 영원한 랠리	Our Jinju, the Eternal Rally	私たちの晋州、永遠のラリー	我们的晋州，永恒的对打	我們的晉州，永恆的對打
+여섯 친구와 함께한 카드 대모험	Card Adventure with Six Friends	六人の仲間と歩んだカード大冒険	与六位伙伴一起的卡牌大冒险	與六位夥伴一起的卡牌大冒險
+파워덕질 · 추억의 카드 상점	POWER OTAKING · Card Shop of Memories	POWER OTAKING・思い出のカードショップ	POWER OTAKING · 回忆卡牌商店	POWER OTAKING · 回憶卡牌商店
+파워덕질 매장의 주인장과 계산대	POWER OTAKING Shopkeeper and Counter	POWER OTAKINGの店主とカウンター	POWER OTAKING店主与柜台	POWER OTAKING店主與櫃台
+파워덕질 주인장 상반신	POWER OTAKING Shopkeeper Upper Body	POWER OTAKING店主の上半身	POWER OTAKING店主上半身	POWER OTAKING店主上半身
+이번 모험도 수고했소! 다음 한 판도 여기서 시작해. 새 카드가 기다리고 있을 테니까!	Well done on this Adventure! Start your next round here too. New cards will be waiting for you!	今回の大冒険もお疲れさま！次の一戦もここから始めな。新しいカードが待ってるからな！	这次冒险辛苦啦！下一局也从这里开始吧，新卡牌等着你！	這次冒險辛苦啦！下一局也從這裡開始吧，新卡牌等著你！
+마지막 승리의 조합	Last Winning Combination	最後の勝利コンボ	最后的胜利组合	最後的勝利組合
+최근 정식 완주 최종 경기 장착 카드	Equipped Cards from the Last Official Completion's Final Match	直近の正式完走・最終試合の装備カード	最近正式全程完成的最后比赛装备卡牌	最近正式全程完成的最後比賽裝備卡牌
+하모 · 아요 · 논개	Hamo · Ayo · Nongae	ハモ・アヨ・ノンゲ	哈莫 · 阿约 · 论介	哈莫 · 阿約 · 論介
+오소 · 파워덕질 · 김시민 장군	Oso · POWER OTAKING · General Kim Si-min	オソ・POWER OTAKING・キム・シミン将軍	奥索 · POWER OTAKING · 金时敏将军	奧索 · POWER OTAKING · 金時敏將軍
+하모VS아요 배구배틀 GBA 최종판	Hamo vs Ayo Volleyball Battle GBA Final Edition	ハモVSアヨ バレーボールバトル GBA最終版	哈莫VS阿约排球大战 GBA最终版	哈莫VS阿約排球大戰 GBA最終版
+© 2026 파워덕질	© 2026 POWER OTAKING	© 2026 POWER OTAKING	© 2026 POWER OTAKING	© 2026 POWER OTAKING
+현재 조합에 추천 짝 없음	No Recommended Partners in Current Deck	現在の組み合わせにおすすめ相性なし	当前组合无推荐搭档	目前組合無推薦搭檔
+무료 교체 · {slot}번째 자리	Free Swap · Slot {slot}	無料交換・{slot}番目の位置	免费替换 · 第{slot}槽	免費替換 · 第{slot}槽
+기존	Current	既存	原有	原有
+새 카드	New Card	新カード	新卡牌	新卡牌
+다른 자리	Another Slot	別の位置	其他槽位	其他槽位
+교체 확정 · 경기 시작	Confirm Swap · Start Match	交換確定・試合開始	确认替换 · 开始比赛	確認替換 · 開始比賽
+강화	Upgrade	強化	强化	強化
+게임 제작	Game Production	ゲーム制作	游戏制作	遊戲製作
+끝까지 함께해 주셔서 감사합니다!	Thank you for staying with us to the end!	最後まで一緒にいてくれてありがとう！	感谢陪伴我们坚持到最后！	感謝陪伴我們堅持到最後！
+도전	Challenge	挑戦	挑战	挑戰
+랠리	Rally	ラリー	回合	回合
+목록	List	一覧	列表	列表
+보스 감점	Boss Penalty	ボス減点	首领扣分	首領扣分
+승리	Victory	勝利	胜利	勝利
+시험	Challenge	試練	考验	考驗
+원작	Original Game	原作	原作	原作
+족보	Combo Pattern	コンボ	组合	組合
+최고	Best	最高	最佳	最佳
+최고 랠리	Best Rally	最高ラリー	最佳回合	最佳回合
+출연	Cast	出演	出演	演出
+코인	Coins	コイン	金币	金幣
+코트	Court	コート	球场	球場
+점수 {score}	Score {score}	スコア {score}	分数{score}	分數{score}
+난이도 {level}	Difficulty {level}	難易度{level}	难度{level}	難度{level}
+{name}　+{score}	{name}　+{score}	{name}　+{score}	{name}　+{score}	{name}　+{score}
+행동 +{actions}	Actions +{actions}	行動 +{actions}	动作 +{actions}	動作 +{actions}
+코인 {coins}	Coins {coins}	コイン {coins}	金币{coins}	金幣{coins}
+흡수 누적: {effects}	Absorbed: {effects}	吸収累積：{effects}	吸收累计：{effects}	吸收累計：{effects}
+배수 {loss}% 감소 (감점 {amount}% 봉인)	Multiplier reduced by {loss}% ({amount}% of penalty sealed)	倍率 {loss}%減少（減点{amount}%封印）	倍率降低{loss}%（封印扣分效果{amount}%）	倍率降低{loss}%（封印扣分效果{amount}%）
+미장착	Not Equipped	未装備	未装备	未裝備
+축복과 각성은 스테이지 첫 경기 전에 한 번 선택하며 세 경기와 재도전까지 유지됩니다. 두 효과를 모두 장착하면 5코인입니다.	Select Blessing and Awakening once before the first match of a stage. They last three matches and retries. Equipping both costs 5 coins.	祝福と覚醒は各ステージの第1試合前に1回選び、3試合と再挑戦にわたり維持されます。両方で5コインです。	每关首场前选择一次祝福和觉醒，持续三场及重试。两种都装备需5金币。	每關首場前選擇一次祝福和覺醒，持續三場及重試。兩種都裝備需5金幣。

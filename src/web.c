@@ -148,7 +148,10 @@ void release_practice_return(void) {
     g.ball.power_effect_ticks = 32;
 }
 
+void equip(unsigned mask){g.skills=mask|16;if(g.cpu_level>2)return;g.players[1].ai_mistake=0;g.players[1].ai_target_error=0;g.players[1].ai_reaction_ticks=0;}
+void fuel(int amount){g.charge[0]=g.charge[0]+amount>10?10:g.charge[0]+amount;}
 void step(int a, int b) {
+    g.lit=0;
     if(g.toss_practice) g.toss_practice = (a & 128) ? 2 : 1;
     g.roulette[0] = ((a >> 8) & 15) | ((a >> 14) & 112);
     g.roulette[1] = ((b >> 8) & 15) | ((b >> 14) & 112);
@@ -186,6 +189,7 @@ void step(int a, int b) {
 int get(int f, int s) {
     s &= 1;
     switch(f) {
+    case 90:return g.lit;case 91:return g.direction;case 92:return g.point_winner;
     case 0:return g.players[s].x; case 1:return g.players[s].y;
     case 2:return g.players[s].state; case 3:return g.ball.x;
     case 4:return g.ball.y; case 5:return g.scores[s];

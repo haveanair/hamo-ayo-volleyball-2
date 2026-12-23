@@ -1,0 +1,20 @@
+ko	en	ja	zh-Hans	zh-Hant
+진주 배구 미니게임	Jinju Volleyball Minigames	晋州バレーミニゲーム	晋州排球小游戏	晉州排球小遊戲
+종목 선택	Select Event	種目選択	选择项目	選擇項目
+시작	Start	開始	开始	開始
+종목 선택으로	Event Select	種目選択へ	返回项目选择	返回項目選擇
+경기 결과	Match Results	試合結果	比赛结果	比賽結果
+다시 하기	Retry	もう一度	再试一次	再試一次
+준비 메뉴로	Setup Menu	準備メニューへ	返回准备菜单	返回準備選單
+미니게임 경기장	Minigame Arena	ミニゲーム競技場	小游戏赛场	小遊戲賽場
+터치 조작	Touch Controls	タッチ操作	触控操作	觸控操作
+계속하기	Resume	再開	继续	繼續
+메뉴 ↑/↓ 이동 · ←/→ 옵션 변경 · Enter 또는 Space 선택 · Esc 일시정지 / 뒤로 · F 전체화면	Menu: ↑/↓ Move · ←/→ Change option · Enter or Space Select · Esc Pause/Back · F Full screen	メニュー：↑/↓ 移動・←/→ オプション変更・EnterまたはSpace 選択・Esc 一時停止/戻る・F 全画面	菜单：↑/↓ 移动 · ←/→ 更改选项 · Enter或Space选择 · Esc暂停/返回 · F全屏	選單：↑/↓ 移動 · ←/→ 更改選項 · Enter或Space選擇 · Esc暫停/返回 · F全螢幕
+경기 조작은 조작 설정에서 변경할 수 있습니다.	Match controls can be changed in Control Settings.	試合の操作は操作設定で変更できます。	比赛操作可在操作设置中更改。	比賽操作可在操作設定中更改。
+진주성 반격은 하트 5개로 시작하며 상대를 격파하면 1개 회복합니다. 코인 표적도 하트 5개로 시작하며, 나머지 종목은 3개로 시작합니다. 연속 토스·중앙시장 다이빙·코인 표적의 엔들리스에서는 5단계를 돌파할 때마다 하트가 1개 회복됩니다.	Jinjuseong Counterattack starts with 5 hearts and restores 1 when you defeat an opponent. Coin Targets also starts with 5 hearts; other events start with 3. In Endless Rally Toss, Central Market Dive and Coin Targets, recover 1 heart every 5 levels cleared.	晋州城カウンターはハート5つで開始し、相手を倒すと1つ回復します。コインターゲットも5つ、その他の種目は3つで開始します。連続トス・中央市場ダイブ・コインターゲットのエンドレスでは5ステップ突破するごとにハートが1つ回復します。	晋州城反击初始有5颗爱心，击败对手后恢复1颗。金币靶标也是5颗，其余项目为3颗。连续传球、中央市场鱼跃、金币靶标的无尽模式中，每通过5个阶段恢复1颗爱心。	晉州城反擊初始有5顆愛心，擊敗對手後恢復1顆。金幣靶標也是5顆，其餘項目為3顆。連續傳球、中央市場魚躍、金幣靶標的無盡模式中，每通過5個階段恢復1顆愛心。
+기본과 어려움은 5단계로 진행됩니다. 어려움은 같은 단계의 기본보다 1.5배 빠릅니다. 엔들리스는 1배속에서 시작해 단계마다 빨라집니다. 기본은 누구나 플레이할 수 있습니다. 스토리에서 해당 스테이지를 난이도 3 이상으로 이기면 어려움, 난이도 4 이상으로 이기면 엔들리스가 열립니다.	Basic and Hard each have 5 levels. Hard is 1.5× faster than Basic at the same level. Endless starts at 1× speed and accelerates each level. Basic is available to everyone. Win the corresponding story stage on difficulty 3+ to unlock Hard and 4+ to unlock Endless.	基本とハードは全5ステップです。ハードは同じステップの基本より1.5倍速く、エンドレスは1倍速からステップごとに加速します。基本は誰でも遊べます。ストーリーの対応ステージに難易度3以上で勝つとハード、4以上で勝つとエンドレスが解放されます。	基础与困难均为5个阶段。困难同阶段速度为基础的1.5倍。无尽从1倍速开始，每阶段加速。任何人都可游玩基础模式。剧情中对应关卡难度3以上获胜解锁困难，难度4以上获胜解锁无尽。	基礎與困難均為5個階段。困難同階段速度為基礎的1.5倍。無盡從1倍速開始，每階段加速。任何人都可遊玩基礎模式。劇情中對應關卡難度3以上獲勝解鎖困難，難度4以上獲勝解鎖無盡。
+TOP 10 진입!	TOP 10!	TOP 10入り！	进入前10名！	進入前10名！
+이름	Name	名前	姓名	姓名
+한글 최대 5자	Up to 5 Korean characters	ハングル最大5文字	最多5个韩文字	最多5個韓文字
+기록 저장	Save Record	記録を保存	保存记录	儲存紀錄
+건너뛰기	Skip	スキップ	跳过	跳過

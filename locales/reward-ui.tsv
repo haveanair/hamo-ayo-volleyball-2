@@ -1,0 +1,140 @@
+ko	en	ja	zh-Hans	zh-Hant
+카드북을 열고 있어요…	Opening the card book…	カードブックを開いています…	正在打开卡册…	正在開啟卡冊…
+그림을 불러오지 못했습니다. 다시 열어 주세요.	Could not load the artwork. Please reopen it.	画像を読み込めませんでした。もう一度開いてください。	无法加载图片，请重新打开。	無法載入圖片，請重新開啟。
+진행 기록 저장 실패 · 저장 공간과 브라우저 설정을 확인해 주세요.	Save failed. Check storage space and browser settings.	記録の保存に失敗しました。空き容量とブラウザー設定を確認してください。	保存进度失败，请检查存储空间和浏览器设置。	儲存進度失敗，請檢查儲存空間和瀏覽器設定。
+카드로 돌아가기	Back to card	カードに戻る	返回卡片	返回卡片
+미니게임 데모	Minigame demo	ミニゲームデモ	小游戏演示	小遊戲示範
+원형 스틱. 위로 밀어 점프하고 손을 뗀 뒤 다시 터치하면 초필살기	Circular stick. Slide up to jump; release and touch again for a super move.	円形スティック。上に動かしてジャンプし、指を離して再タッチで超必殺技。	圆形摇杆。向上滑动跳跃，松手后再次触摸发动超必杀技。	圓形搖桿。向上滑動跳躍，放開後再次觸碰發動超必殺技。
+↑ 재터치 · ↔ 두 번 다이빙	↑ Retouch · ↔ Twice to dive	↑ 再タッチ・↔ 2回でダイブ	↑ 再触摸 · ↔ 两次扑球	↑ 再觸碰 · ↔ 兩次撲球
+동색 메달	Bronze medal	銅メダル	铜牌	銅牌
+은색 메달	Silver medal	銀メダル	银牌	銀牌
+황금 메달	Gold medal	金メダル	金牌	金牌
+옥메달	Jade medal	翡翠メダル	翡翠奖牌	翡翠獎牌
+동색 트로피	Bronze trophy	銅トロフィー	铜奖杯	銅獎盃
+은색 트로피	Silver trophy	銀トロフィー	银奖杯	銀獎盃
+황금 트로피	Gold trophy	金トロフィー	金奖杯	金獎盃
+옥메달 트로피	Jade trophy	翡翠トロフィー	翡翠奖杯	翡翠獎盃
+사파이어 트로피	Sapphire trophy	サファイアトロフィー	蓝宝石奖杯	藍寶石獎盃
+다이아몬드 트로피	Diamond trophy	ダイヤモンドトロフィー	钻石奖杯	鑽石獎盃
+{name} 확대	Enlarge {name}	{name}を拡大	放大{name}	放大{name}
+착용 메달	Equipped medal	着用メダル	佩戴奖牌	佩戴獎牌
+착용 안 함	None	着用しない	不佩戴	不佩戴
+미획득	Not earned	未獲得	未获得	未獲得
+6명 모두 전 스테이지를 난이도 {level} 이상으로 클리어	All 6 characters clear every stage on Lv. {level} or higher	全6人が全ステージを難易度{level}以上でクリア	6名角色均以难度{level}或更高通关所有关卡	6名角色均以難度{level}或更高通關所有關卡
+{name} 완주 {medal}	{name} full-run {medal}	{name}完走 {medal}	{name}全程通关 · {medal}	{name}全程通關 · {medal}
+{stage}스테이지 {name} {prize}	Stage {stage} · {name} · {prize}	ステージ{stage}・{name}・{prize}	第{stage}关 · {name} · {prize}	第{stage}關 · {name} · {prize}
+동색 메달과 트로피	Bronze medal and trophy	銅メダルとトロフィー	铜牌和奖杯	銅牌與獎盃
+은색 메달과 트로피	Silver medal and trophy	銀メダルとトロフィー	银牌和奖杯	銀牌與獎盃
+황금 메달과 트로피	Gold medal and trophy	金メダルとトロフィー	金牌和奖杯	金牌與獎盃
+해당 미니게임 · 어려움	Corresponding minigame · Hard	対応ミニゲーム・ハード	对应小游戏 · 困难	對應小遊戲 · 困難
+해당 미니게임 · 엔들리스	Corresponding minigame · Endless	対応ミニゲーム・エンドレス	对应小游戏 · 无尽	對應小遊戲 · 無盡
+{name} 얼굴 공	{name} face ball	{name}の顔ボール	{name}头像球	{name}頭像球
+후일담과 일러스트 PNG 저장	Epilogue and PNG illustration download	後日談とイラストPNG保存	后日谈和插画PNG下载	後日談與插畫PNG下載
+캐릭터 기본 엔딩	Character ending	キャラクター基本エンディング	角色普通结局	角色普通結局
+은빛 리본	Silver ribbon	銀のリボン	银色缎带	銀色緞帶
+황금 리본과 황금 필살기	Gold ribbon and golden special	金のリボンと黄金必殺技	金色缎带和黄金必杀技	金色緞帶與黃金必殺技
+특별 타이틀 테마	Special title theme	特別タイトルテーマ	特别标题主题	特別標題主題
+담당 미니게임 · 캐릭터 선택	Character's minigame · Character selection	担当ミニゲーム・キャラ選択	专属小游戏 · 角色选择	專屬小遊戲 · 角色選擇
+{name} · 스토리에서 선택 가능	{name} · Available in Story	{name}・ストーリーで選択可能	{name} · 故事模式可选	{name} · 故事模式可選
+{medal}과 {trophy}	{medal} and {trophy}	{medal}と{trophy}	{medal}和{trophy}	{medal}與{trophy}
+{name} 트로피	{name} trophy	{name}のトロフィー	{name}奖杯	{name}獎盃
+{name} 합류!	{name} joins!	{name}が仲間に！	{name}加入了！	{name}加入了！
+{name} · 보상 미리보기	{name} · Reward preview	{name}・報酬プレビュー	{name} · 奖励预览	{name} · 獎勵預覽
+전 스테이지 난이도 {level} 이상 완주	Complete all stages on Lv. {level} or higher	全ステージを難易度{level}以上で完走	以难度{level}或更高完成所有关卡	以難度{level}或更高完成所有關卡
+선택한 스테이지를 난이도 {level} 이상으로 클리어	Clear selected stage on Lv. {level} or higher	選択ステージを難易度{level}以上でクリア	以难度{level}或更高通过所选关卡	以難度{level}或更高通過所選關卡
+{name} 적용 모습	{name} equipped preview	{name}の装着イメージ	{name}装备预览	{name}裝備預覽
+{stage}스테이지	Stage {stage}	ステージ{stage}	第{stage}关	第{stage}關
+{stage}스테이지 {medal} 획득!	Stage {stage} · {medal} earned!	ステージ{stage}・{medal}獲得！	第{stage}关 · 获得{medal}！	第{stage}關 · 獲得{medal}！
+✓ 획득 완료	✓ Earned	✓ 獲得済み	✓ 已获得	✓ 已獲得
+○ 미획득	○ Not earned	○ 未獲得	○ 未获得	○ 未獲得
+도전과제 · {done}/{total} 달성	Achievements · {done}/{total} completed	実績・{done}/{total}達成	成就 · 已达成{done}/{total}	成就 · 已達成{done}/{total}
+조건 · 캐릭터 카드 {count}장 수집 (조각 제외)	Requirement · Collect {count} character cards (excluding fragments)	条件・キャラカード{count}枚収集（かけらを除く）	条件 · 收集{count}张角色卡（不含碎片）	條件 · 收集{count}張角色卡（不含碎片）
+보상 · 카드 대모험 해금　{done} / {total}	Reward · Card Adventure unlocked　{done} / {total}	報酬・カード大冒険解放　{done} / {total}	奖励 · 解锁卡牌大冒险　{done} / {total}	獎勵 · 解鎖卡牌大冒險　{done} / {total}
+모드 해금	Mode unlocks	モード解放	模式解锁	模式解鎖
+친구 해금	Friend unlocks	仲間解放	伙伴解锁	夥伴解鎖
+{name} · 의뢰 {step} / 5	{name} · Quest {step} / 5	{name}・依頼 {step} / 5	{name} · 委托 {step} / 5	{name} · 委託 {step} / 5
+엔딩 해금	Ending unlocks	エンディング解放	结局解锁	結局解鎖
+진행 중인 의뢰	Active quests	進行中の依頼	进行中的委托	進行中的委託
+미니게임 해금 기록	Minigame unlock history	ミニゲーム解放記録	小游戏解锁记录	小遊戲解鎖紀錄
+기본은 처음부터 플레이할 수 있습니다. 스토리에서 해당 스테이지를 난이도 3 이상으로 클리어하면 어려움, 난이도 4 이상으로 클리어하면 엔들리스가 열립니다.	Normal is available from the start. Clear the corresponding Story stage on Lv. 3+ to unlock Hard, or Lv. 4+ to unlock Endless.	ノーマルは最初から遊べます。対応ストーリーステージを難易度3以上でハード、4以上でエンドレスが解放されます。	普通模式初始可玩。以难度3以上通关对应故事关卡解锁困难，难度4以上解锁无尽。	普通模式初始可玩。以難度3以上通關對應故事關卡解鎖困難，難度4以上解鎖無盡。
+{stage}스테이지 {court} · {mini}	Stage {stage} · {court} · {mini}	ステージ{stage}・{court}・{mini}	第{stage}关 · {court} · {mini}	第{stage}關 · {court} · {mini}
+{name}로 스토리 5스테이지 모두 난이도 4 이상 클리어	Clear all 5 Story stages as {name} on Lv. 4 or higher	{name}でストーリー全5ステージを難易度4以上でクリア	使用{name}以难度4或更高完成故事全部5关	使用{name}以難度4或更高完成故事全部5關
+캐릭터 보상	Character rewards	キャラクター報酬	角色奖励	角色獎勵
+공통 설정	Shared settings	共通設定	通用设置	通用設定
+스토리 도전 보상	Story challenge rewards	ストーリーチャレンジ報酬	故事挑战奖励	故事挑戰獎勵
+난이도 3·4·5에서 이기면 상대의 동·은·금 메달을 얻습니다. 내 메달은 한 회차에서 이긴 다섯 코트 중 가장 낮은 등급으로 받습니다. 난이도 3 이상 완주는 후일담과 일러스트 저장, 난이도 5 완주는 우승 리본과 황금 필살기 연출을 엽니다.	Win at Lv. 3, 4 or 5 to earn the rival's bronze, silver or gold medal. Your own medal matches the lowest rank of the five courts won in that run. A full run on Lv. 3+ unlocks the epilogue and illustration download; Lv. 5 unlocks the victory ribbon and golden special effect.	難易度3・4・5で勝つと相手の銅・銀・金メダルを獲得。自分のメダルは1周で勝利した5コートの最低ランクになります。難易度3以上で完走すると後日談とイラスト保存、5で完走すると優勝リボンと黄金必殺技演出が解放されます。	在难度3、4、5获胜可获得对手的铜、银、金牌。自己的奖牌取本轮获胜的五个球场中的最低等级。难度3以上全程通关解锁后日谈和插画保存，难度5全程通关解锁冠军缎带和黄金必杀技演出。	在難度3、4、5獲勝可取得對手的銅、銀、金牌。自己的獎牌取本輪獲勝的五個球場中的最低等級。難度3以上全程通關解鎖後日談和插畫儲存，難度5全程通關解鎖冠軍緞帶和黃金必殺技演出。
+난이도 5 완주 {done} / {total}명 · 전원 완주 보상은 특별 타이틀 테마	Lv. 5 full runs: {done} / {total} · All characters: special title theme	難易度5完走 {done} / {total}人・全員完走報酬は特別タイトルテーマ	难度5全程通关 {done} / {total}人 · 全员通关奖励特别标题主题	難度5全程通關 {done} / {total}人 · 全員通關獎勵特別標題主題
+{name} · 황금 {count} / 5	{name} · Gold {count} / 5	{name}・金 {count} / 5	{name} · 金牌 {count} / 5	{name} · 金牌 {count} / 5
+메달·트로피 미리보기	Preview medals & trophies	メダル・トロフィーのプレビュー	奖牌与奖杯预览	獎牌與獎盃預覽
+난이도 5 완주 · 우승 보상 획득	Lv. 5 complete · Victory rewards earned	難易度5完走・優勝報酬獲得	难度5全程通关 · 冠军奖励已获得	難度5全程通關 · 冠軍獎勵已獲得
+다음 목표 · 스토리 완주로 {name} 얼굴 공 획득	Next · Complete Story to earn {name}'s face ball	次の目標・ストーリー完走で{name}の顔ボール獲得	下一目标 · 完成故事获得{name}头像球	下一目標 · 完成故事取得{name}頭像球
+다음 목표 · {stage}스테이지 난이도 5 승리로 황금 메달 획득	Next · Win stage {stage} on Lv. 5 to earn gold	次の目標・ステージ{stage}の難易度5勝利で金メダル獲得	下一目标 · 难度5赢得第{stage}关获取金牌	下一目標 · 難度5贏得第{stage}關取得金牌
+메달 위치 조정	Adjust medal position	メダル位置調整	调整奖牌位置	調整獎牌位置
+우승 후일담	Victory epilogue	優勝後日談	夺冠后日谈	奪冠後日談
+보기	View	見る	查看	查看
+후일담 · 일러스트 저장	Epilogue · Save illustration	後日談・イラスト保存	后日谈 · 保存插画	後日談 · 儲存插畫
+스토리 전 스테이지 난이도 3 이상 클리어	Clear every Story stage on Lv. 3 or higher	ストーリー全ステージを難易度3以上でクリア	以难度3以上通关所有故事关卡	以難度3以上通關所有故事關卡
+공통 연출 설정	Shared visual settings	共通演出設定	通用演出设置	通用演出設定
+전 캐릭터 완주 보상	All-character completion rewards	全キャラ完走報酬	全角色通关奖励	全角色通關獎勵
+완주 {done} / {total}명	Completed: {done} / {total}	完走 {done} / {total}人	全程通关 {done} / {total}人	全程通關 {done} / {total}人
+캐릭터 보상에서 착용 메달을 고르세요. 트로피는 코트 진입과 경기 중에 전시되며, 전시 중에는 꽃가루가 떨어집니다.	Select an equipped medal in Character Rewards. Trophies appear when entering the court and during matches, with confetti falling while displayed.	キャラクター報酬で着用メダルを選択。トロフィーはコート入場時と試合中に展示され、展示中は紙吹雪が舞います。	在角色奖励中选择佩戴的奖牌。进入球场及比赛时会展示奖杯，展示时洒落彩纸。	在角色獎勵中選擇佩戴的獎牌。進入球場及比賽時會展示獎盃，展示時灑落彩紙。
+스테이지별 트로피 전시	Trophies by stage	ステージ別トロフィー展示	各关卡奖杯展示	各關卡獎盃展示
+중앙 단체 트로피	Center team trophy	中央団体トロフィー	中央团队奖杯	中央團隊獎盃
+전시 안 함	Do not display	展示しない	不展示	不展示
+일반 트로피	Regular trophies	通常トロフィー	普通奖杯	普通獎盃
+캐릭터별 최고 등급	Highest rank per character	キャラ別最高ランク	各角色最高等级	各角色最高等級
+해당 코트에서 획득한 모든 등급	All ranks earned on this court	このコートで獲得した全ランク	该球场获得的所有等级	該球場獲得的所有等級
+전시 코트	Display court	展示コート	展示球场	展示球場
+여섯 친구의 타이틀 테마	Six friends title theme	6人の仲間のタイトルテーマ	六位伙伴标题主题	六位夥伴標題主題
+여섯 캐릭터 모두 난이도 5 완주	All six characters complete Lv. 5	全6キャラが難易度5で完走	六名角色均以难度5全程通关	六名角色均以難度5全程通關
+배구공 디자인	Volleyball design	ボールデザイン	排球设计	排球設計
+기본 배구공	Default volleyball	基本ボール	默认排球	預設排球
+스토리 완주로 해금	Unlock by completing Story	ストーリー完走で解放	完成故事解锁	完成故事解鎖
+적용 중	Active	適用中	应用中	套用中
+적용하기	Apply	適用する	应用	套用
+{name} · 메달 위치 조정	{name} · Adjust medal position	{name}・メダル位置調整	{name} · 调整奖牌位置	{name} · 調整獎牌位置
+카드 대모험 · 엔딩과 완주 기록 →	Card Adventure · Endings and run records →	カード大冒険・エンディングと完走記録 →	卡牌大冒险 · 结局与通关记录 →	卡牌大冒險 · 結局與通關紀錄 →
+본편 엔딩	Main game endings	本編エンディング	主篇结局	主篇結局
+엔딩 보기	View ending	エンディングを見る	查看结局	查看結局
+기본 엔딩 6개로 해금	Unlock with all six basic endings	基本エンディング6種で解放	集齐6个普通结局解锁	集齊6個普通結局解鎖
+조건 달성 {done}/5	Requirements met {done}/5	条件達成 {done}/5	条件达成 {done}/5	條件達成 {done}/5
+카드 대모험 엔딩	Card Adventure endings	カード大冒険エンディング	卡牌大冒险结局	卡牌大冒險結局
+캐릭터별 엔딩 · 완주 기록 →	Character endings · Run records →	キャラクター別エンディング・完走記録 →	各角色结局 · 通关记录 →	各角色結局 · 通關紀錄 →
+{name} · 우승 후일담	{name} · Victory epilogue	{name}・優勝後日談	{name} · 夺冠后日谈	{name} · 奪冠後日談
+난이도 3 이상으로 완주해 보세요.	Complete a run on Lv. 3 or higher.	難易度3以上で完走しましょう。	试试以难度3或更高全程通关。	試試以難度3或更高全程通關。
+스태프롤 엔딩	Staff roll endings	スタッフロールエンディング	制作人员名单结局	製作人員名單結局
+다 같이 펼친 마지막 장 · 우리의 진주, 영원한 랠리	The Last Chapter Together · Our Jinju, an Eternal Rally	みんなで開いた最後の章・私たちの晋州、永遠のラリー	共同翻开的最后一章 · 我们的晋州，永恒的回合	共同翻開的最後一章 · 我們的晉州，永恆的回合
+카드 대모험 전원 완주	Complete Card Adventure as every character	カード大冒険全員完走	所有角色完成卡牌大冒险	所有角色完成卡牌大冒險
+오늘은 성문 앞에서 공 대신 기념사진을 찍자!	Let's take a souvenir photo at the gate instead of playing ball today!	今日は城門の前でボールの代わりに記念写真を撮ろう！	今天不打球，咱们在城门前拍张纪念照吧！	今天不打球，咱們在城門前拍張紀念照吧！
+좋아. 이번엔 셔터 소리에 점프하지 마!	Great. Just don't jump at the sound of the shutter this time!	いいね。今度はシャッター音でジャンプしないでね！	好！这次可别听见快门声就跳起来！	好！這次可別聽到快門聲就跳起來！
+공북문 앞에 처음 섰을 때보다 메달이 묵직하네.	This medal feels heavier than when we first stood at Gongbungmun.	初めて拱北門に立った時よりメダルがずっしりするね。	这枚奖牌比我们第一次站在拱北门前时更沉了。	這枚獎牌比我們第一次站在拱北門前時更沉了。
+한 바퀴 다 돌고 왔으니 그만큼 묵직하지!	We've come full circle, so of course it's heavier!	一周してきたんだもの、それだけ重いさ！	我们整整绕了一圈，当然更沉啦！	我們整整繞了一圈，當然更沉啦！
+강바람이 시원하네요. 오늘은 공 없이 한 바퀴 걸을까요?	The river breeze is lovely. Shall we walk around without a ball today?	川風が気持ちいいですね。今日はボールなしで一周しませんか？	河风真凉爽。今天不带球散个步好吗？	河風真涼爽。今天不帶球散個步好嗎？
+좋아요. 이번엔 누가 먼저 도착하는지 세지 말아요.	Sounds good. This time let's not keep score of who gets there first.	いいですね。今回は誰が先に着くか数えないでね。	好呀。这次别计算谁先到。	好呀。這次別計算誰先到。
+시장 친구들이 축하 간식을 챙겨 줬어.	Our market friends packed us some celebration snacks.	市場の仲間が祝いのおやつを用意してくれたよ。	市场的朋友们给我们准备了庆祝零食。	市場的朋友們給我們準備了慶祝零食。
+간식은 나눠 먹고, 빈 바구니에는 배구공을 담자!	Let's share the snacks, then put the volleyball in the empty basket!	おやつを分けて食べて、空いたかごにバレーボールを入れよう！	一起分享零食，再把排球装进空篮子！	一起分享零食，再把排球裝進空籃子！
+최고 기록 저장 완료! 이름 뒤에 진주 한 바퀴도 새겨야지.	High score saved! Let's add our Jinju journey after our names.	最高記録保存完了！名前の後に晋州一周も刻もう。	最高纪录保存完成！名字后面还要刻上晋州一圈。	最高紀錄儲存完成！名字後面還要刻上晉州一圈。
+그럼 오락기 한 칸은 우리 모두의 기록으로 남겨요.	Then let's leave one arcade slot for all our records.	じゃあゲーム機の一枠はみんなの記録にしましょう。	那就留一个街机记录位给我们所有人吧。	那就留一個街機紀錄位給我們所有人吧。
+진주성의 불빛을 보니 마지막 랠리가 생각나는군.	The lights of Jinju Fortress remind me of our last rally.	晋州城の灯りを見ると最後のラリーを思い出すな。	晋州城的灯火让我想起最后一次回合。	晉州城的燈火讓我想起最後一次回合。
+오늘 제일 오래 떠 있는 건 공이 아니라 저 불꽃이에요!	Today it's those fireworks, not the ball, that stay in the sky longest!	今日一番長く浮かんでいるのはボールじゃなくてあの花火ですね！	今天在空中停留最久的不是球，而是那烟花！	今天在空中停留最久的不是球，而是那煙火！
+도전과제와 캐릭터 해금, 주인공별 스토리 진행 및 엔딩 기록을 모두 초기화할까요? 이 작업은 되돌릴 수 없습니다.	Reset achievements, character unlocks, each hero's Story progress and ending records? This cannot be undone.	実績、キャラクター解放、主人公ごとのストーリー進行とエンディング記録をすべて初期化しますか？元に戻せません。	重置所有成就、角色解锁、各角色故事进度和结局记录吗？此操作无法撤销。	重設所有成就、角色解鎖、各角色故事進度和結局紀錄嗎？此操作無法復原。
+완주	Completed	完走	全程通关	全程通關
+단체	Team	団体	团队	團隊
+카드 대모험	Card Adventure	カード大冒険	卡牌大冒险	卡牌大冒險
+조건	Requirement	条件	条件	條件
+보상	Reward	報酬	奖励	獎勵
+동	Bronze	銅	铜	銅
+은	Silver	銀	银	銀
+금	Gold	金	金	金
+동색	Bronze	銅	铜色	銅色
+은색	Silver	銀	银色	銀色
+황금	Gold	金	金色	金色
+옥 트로피	Jade trophy	翡翠トロフィー	翡翠奖杯	翡翠獎盃
+타이틀 테마	Title theme	タイトルテーマ	标题主题	標題主題
+연속 토스	Consecutive Toss	連続トス	连续托球	連續托球
+중앙시장 다이빙	Central Market Dive	中央市場ダイブ	中央市场扑球	中央市場撲球
+코인 표적	Coin Target	コインターゲット	硬币靶标	硬幣靶標
+진주성 반격	Jinju Fortress Counter	晋州城カウンター	晋州城反击	晉州城反擊
+미리보기	Preview	プレビュー	预览	預覽
+도전과제	Achievements	実績	成就	成就
+최종 엔딩	Final ending	最終エンディング	最终结局	最終結局

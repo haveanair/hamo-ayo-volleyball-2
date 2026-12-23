@@ -1,0 +1,26 @@
+ko	en	ja	zh-Hans	zh-Hant
+인물진형편	Character Formations	人物陣形編	角色阵形篇	角色陣形篇
+배치진형편	Formation Patterns	配置陣形編	编组阵形篇	編組陣形篇
+등급진형편	Rarity Formations	等級陣形編	稀有度阵形篇	稀有度陣形篇
+내공편	Internal Arts	内功編	内功篇	內功篇
+절기편 상	Master Techniques I	絶技編 上	绝技篇 上	絕技篇 上
+절기편 하	Master Techniques II	絶技編 下	绝技篇 下	絕技篇 下
+기본 공수의 대표 족보를 카드 없는 기본점수×배수의 오름차순으로 수록하였느니라.	Basic offensive and defensive forms, ordered by their base points × multiplier without cards.	基本の攻守の代表技を、カードなしの基本点×倍率の昇順で収めた。	基础攻防代表招式，按无卡基础分×倍率由低到高排列。	基礎攻防代表招式，按無卡基礎分×倍率由低到高排列。
+한 인물의 카드 다섯 장. 동일한 22가지 랠리에서 예시 덱의 평균 배율이 낮은 것부터 실었느니라.	Five cards of one character, ordered by the example deck's average multiplier across the same 22 rallies.	一人のカード五枚。同じ22種類のラリーで例示デッキの平均倍率が低い順に収めた。	五张同角色卡，按相同22种回合的示例牌组平均倍率升序排列。	五張同角色卡，按相同22種回合的示例牌組平均倍率升序排列。
+두 인물 이상을 섞은 인물 분포별 진형. 동일한 22가지 랠리의 평균 배율 순서니라.	Formations of two or more characters, ordered by average multiplier across the same 22 rallies.	二人以上を混ぜた人物分布の陣形。同じ22種類のラリーの平均倍率順なり。	两名以上角色的分布阵形，按相同22种回合的平均倍率升序排列。	兩名以上角色的分布陣形，按相同22種回合的平均倍率升序排列。
+같은 등급이나 네 등급을 섞은 진형. 희귀도가 아닌 22가지 랠리 평균 배율 순서니라.	Same-rarity or four-rarity formations, ordered by average multiplier across 22 rallies rather than rarity alone.	同等級または四等級を混ぜた陣形。希少度ではなく22種類のラリー平均倍率順なり。	同稀有度或四种稀有度混合阵形，按22种回合平均倍率而非稀有度升序排列。	同稀有度或四種稀有度混合陣形，按22種回合平均倍率而非稀有度升序排列。
+코인·조작·생존의 이득을 위한 비법. 점수로 우열을 정하지 않느니라.	Arts for coins, movement and survival; not ranked by score.	コイン・操作・生存のための秘法。得点で優劣をつけぬ。	金币、操作与生存策略，不按分数定优劣。	金幣、操作與生存策略，不按分數定優劣。
+고난도 동작의 대표 족보를 카드 없는 기본점수×배수 순으로 수록하였느니라.	Advanced action forms, ordered by their base points × multiplier without cards.	高難度動作の代表技をカードなしの基本点×倍率順で収めた。	高难度动作代表招式，按无卡基础分×倍率升序排列。	高難度動作代表招式，按無卡基礎分×倍率升序排列。
+정해진 카드와 동작을 연계하는 기교. 동일한 22가지 랠리에서 검증한 최고점 순서니라.	Techniques linking specific cards and actions, ordered by verified peak score across the same 22 rallies.	指定カードと動作を連携する技巧。同じ22種類のラリーで検証した最高点順なり。	指定卡牌和动作连携的技巧，按相同22种回合实测最高分升序排列。	指定卡牌和動作連攜的技巧，按相同22種回合實測最高分升序排列。
+특수 연계 중 평균 18배 이상·최고 90,000점 이상·발동 예시 100배 이상 중 한 기준을 충족한 비법만 실었느니라. 검증 최고점 순서니라.	Only special combos meeting at least one threshold: average ≥18×, peak ≥90,000 points, or triggering example ≥100×. Ordered by verified peak score.	特殊連携のうち平均18倍以上・最高90,000点以上・発動例100倍以上のいずれかを満たす秘法のみ。検証最高点順なり。	仅收录满足任一条件的特殊连携：平均≥18倍、最高≥90,000分、触发示例≥100倍。按实测最高分升序排列。	僅收錄滿足任一條件的特殊連攜：平均≥18倍、最高≥90,000分、觸發示例≥100倍。按實測最高分升序排列。
+22가지 랠리 · 평균 ×{average} · 최고 {peak}점	22 rallies · Average ×{average} · Peak {peak} pts	22種のラリー・平均×{average}・最高{peak}点	22种回合 · 平均×{average} · 最高{peak}分	22種回合 · 平均×{average} · 最高{peak}分
+비전 근거 · 검증 최고 {peak}점	Secret criterion · Verified peak {peak} pts	秘伝の根拠・検証最高{peak}点	秘传依据 · 实测最高{peak}分	秘傳依據 · 實測最高{peak}分
+비전 근거 · 발동 예시 ×{ratio}	Secret criterion · Triggering example ×{ratio}	秘伝の根拠・発動例×{ratio}	秘传依据 · 触发示例×{ratio}	秘傳依據 · 觸發示例×{ratio}
+비전 근거 · 평균 ×{average}	Secret criterion · Average ×{average}	秘伝の根拠・平均×{average}	秘传依据 · 平均×{average}	秘傳依據 · 平均×{average}
+22가지 랠리는 같은 조건의 비교 예시이며, 모든 조합의 최강이나 실제 승률을 뜻하지 않느니라.	The 22 rallies are controlled comparisons, not proof of the strongest possible deck or actual win rates.	22種類のラリーは同条件での比較例であり、全組合せの最強や実際の勝率を意味せぬ。	22种回合为同条件比较示例，不代表所有组合中的绝对最强或实际胜率。	22種回合為同條件比較示例，不代表所有組合中的絕對最強或實際勝率。
+입문편 상	Foundations I	入門編 上	入门篇 上	入門篇 上
+입문편 하	Foundations II	入門編 下	入门篇 下	入門篇 下
+기본 점수 순	By base points	基本点順	按基础分排列	按基礎分排列
+평균 배율 순	By average multiplier	平均倍率順	按平均倍率排列	按平均倍率排列
+검증 최고점 순	By verified peak score	検証最高点順	按实测最高分排列	按實測最高分排列
+경제 · 조작 · 생존	Economy · Control · Survival	経済・操作・生存	经济 · 操作 · 生存	經濟 · 操作 · 生存

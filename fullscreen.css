@@ -1,0 +1,21 @@
+/* One viewport anchor across title, game, menus, all modal top layers and cards.
+   Keep the existing upper-left convention of the album/detail viewer. */
+#screen-controls,body[data-screen="title"] #screen-controls{
+ position:fixed!important;left:max(4px,env(safe-area-inset-left,0px))!important;right:auto!important;top:max(4px,env(safe-area-inset-top,0px))!important;bottom:auto!important;gap:2px
+}
+:is(#fullscreen,#book-full,#inspect-full,#jokbo-full,#runFull,.screen-fullscreen):not([hidden]){
+ box-sizing:border-box!important;width:40px!important;height:40px!important;min-width:40px!important;margin:0!important;padding:6px!important;
+ display:grid!important;place-items:center!important;border:0!important;border-radius:0!important;background:transparent!important;
+ color:#fff9e6!important;box-shadow:none!important;filter:drop-shadow(0 1px 2px #21374e) drop-shadow(0 0 1px #21374e)!important;
+ transform:none!important;cursor:pointer!important
+}
+:is(#book-full,#inspect-full,#jokbo-full,#runFull,.screen-fullscreen):not([hidden]){
+ position:fixed!important;top:max(4px,env(safe-area-inset-top,0px))!important;left:max(4px,env(safe-area-inset-left,0px))!important;right:auto!important;bottom:auto!important;z-index:200!important
+}
+:is(#fullscreen,#book-full,#inspect-full,#jokbo-full,#runFull,.screen-fullscreen) svg{
+ width:26px!important;height:26px!important;display:block!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important;stroke-linejoin:round!important;filter:none!important
+}
+body[data-screen="title"]>header .wordmark{margin-left:42px!important}
+body[data-screen="title"]>header .settings{margin-left:auto}
+body[data-attract-demo=true] :is(#book-full,#inspect-full,#jokbo-full,#runFull,.screen-fullscreen){display:none!important}
+/* Actual screen controls remain hidden during non-interactive demos. */

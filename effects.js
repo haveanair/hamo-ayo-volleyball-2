@@ -1,3 +1,4 @@
+import {t,localeFont} from './i18n.js';
 import {characters} from './story.js?v=20261207-web-r15';
 export const superStyles={
  gold:{main:'#ffc34d',edge:'#fff5c5',deep:'#a86416'},
@@ -10,7 +11,7 @@ export const superStyles={
 };
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 export class CombatEffects{
- constructor(){this.hits=[];this.decals=[];this.phase=0;this.phaseAt=0;this.id='hamo';this.side=0;this.flashAt=-10;this.shakeAt=-10;this.shakePower=0;this.hitStopUntil=0;this.counterAt=-10;}
+ constructor(locale='ko'){this.locale=locale;this.hits=[];this.decals=[];this.phase=0;this.phaseAt=0;this.id='hamo';this.side=0;this.flashAt=-10;this.shakeAt=-10;this.shakePower=0;this.hitStopUntil=0;this.counterAt=-10;}
  reset(){this.hitStopUntil=0;this.skyAt=-100;this.tear=null;this.crossAt=-1;this.hits.length=0;this.decals.length=0;this.phase=0;this.flashAt=-10;this.shakeAt=-10;this.hitStopUntil=0;this.counterAt=-10;}
  contact(time,id,x,y,power=false){this.hits.push({born:time,id,x,y,power,super:false,duration:power?.45:.24});if(power){this.shakeAt=time;this.shakePower=4}}
  change(phase,id,core,time,projectY=v=>v/304){this.phase=phase;if(phase===3&&this.masterGold?.[id])this.hitStopUntil=time+.80;if(phase===1&&this.masterGold?.[id]){this.skyAt=time;this.hitStopUntil=time+.65;}this.phaseAt=time;this.id=id;this.side=core.get(19,0);if(phase===5)this.counterAt=time;if(phase===1||phase===3||phase===5)this.flashAt=time;if(phase===6){if(this.masterGold?.[id]){
@@ -134,9 +135,10 @@ export class CombatEffects{
   }
  }
  screen(ctx,w,h,time,core,images){
+  const local=source=>t(source,this.locale,{strict:true}),fontFamily=localeFont(this.locale);
   const golden=this.masterGold?.[this.id],flashAge=time-this.flashAt,s=superStyles[golden?'gold':this.id]||superStyles.hamo;
   if(flashAge>=0&&flashAge<.11){ctx.save();ctx.globalAlpha=(1-flashAge/.11)*.32;ctx.fillStyle=s.edge;ctx.fillRect(0,0,w,h);ctx.restore()}
-  const counterAge=time-this.counterAt;if(counterAge>=0&&counterAge<1.7){const pop=counterAge<.18?1.45-counterAge/.18*.45:1,alpha=Math.min(1,(1.7-counterAge)/.35),cx=w/2,cy=Math.max(h*.30,145),font=Math.min(w*.095,h*.15,110);ctx.save();ctx.translate(cx,cy);ctx.scale(pop,pop);ctx.globalAlpha=alpha;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`400 ${font}px Jua,sans-serif`;ctx.lineWidth=Math.max(5,font*.095);ctx.strokeStyle='#3d2955';ctx.shadowColor='#ffe178';ctx.shadowBlur=18;ctx.strokeText('반격 성공!',0,0);ctx.fillStyle='#ffdc68';ctx.fillText('반격 성공!',0,0);ctx.shadowBlur=0;ctx.font=`400 ${Math.max(17,font*.30)}px Jua,sans-serif`;ctx.lineWidth=5;ctx.strokeText('완벽한 타이밍! 멋진 반격이에요!',0,font*.78);ctx.fillStyle='#fff9df';ctx.fillText('완벽한 타이밍! 멋진 반격이에요!',0,font*.78);for(let i=0;i<16;i++){const a=i*Math.PI/8+counterAge*.6,rr=font*(1.4+counterAge*.3);this.motif(ctx,s,Math.cos(a)*rr,Math.sin(a)*font*.7,font*.075,a,.8)}ctx.restore()}
+  const counterAge=time-this.counterAt;if(counterAge>=0&&counterAge<1.7){const pop=counterAge<.18?1.45-counterAge/.18*.45:1,alpha=Math.min(1,(1.7-counterAge)/.35),cx=w/2,cy=Math.max(h*.30,145),font=Math.min(w*.095,h*.15,110);ctx.save();ctx.translate(cx,cy);ctx.scale(pop,pop);ctx.globalAlpha=alpha;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`400 ${font}px ${fontFamily}`;ctx.lineWidth=Math.max(5,font*.095);ctx.strokeStyle='#3d2955';ctx.shadowColor='#ffe178';ctx.shadowBlur=18;ctx.strokeText(local('반격 성공!'),0,0,w*.85);ctx.fillStyle='#ffdc68';ctx.fillText(local('반격 성공!'),0,0,w*.85);ctx.shadowBlur=0;ctx.font=`400 ${Math.max(17,font*.30)}px ${fontFamily}`;ctx.lineWidth=5;ctx.strokeText(local('완벽한 타이밍! 멋진 반격이에요!'),0,font*.78,w*.88);ctx.fillStyle='#fff9df';ctx.fillText(local('완벽한 타이밍! 멋진 반격이에요!'),0,font*.78,w*.88);for(let i=0;i<16;i++){const a=i*Math.PI/8+counterAge*.6,rr=font*(1.4+counterAge*.3);this.motif(ctx,s,Math.cos(a)*rr,Math.sin(a)*font*.7,font*.075,a,.8)}ctx.restore()}
   if(core.get(17,0)!==2)return;
   const rightSide=this.side===1,age=time-this.phaseAt;
   const enter=1-(1-clamp(age/.38))**3;
@@ -194,13 +196,15 @@ export class CombatEffects{
   ctx.restore();ctx.globalAlpha=visibility;
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
   const tx=w*(rightSide?.245:.755),ty=h*.57,font=Math.min(w*.064,h*.104,76);
-  const words=characters[this.id].skill.split(' '),top=ty-(words.length-1)*font*.56;
+  const skill=local(characters[this.id].skill);
+  const words=this.locale==='ko'?skill.split(' '):skill.includes(' ')?skill.split(' '):[skill],top=ty-(words.length-1)*font*.56;
   const caption=(word,y,size,color)=>{
-   ctx.font='400 '+size+'px Jua,sans-serif';ctx.lineWidth=Math.max(2,size*.09);
+   ctx.font='400 '+size+'px '+fontFamily;
+   if(this.locale!=='ko'){size*=Math.min(1,w*.43/Math.max(1,ctx.measureText(word).width));ctx.font='400 '+size+'px '+fontFamily}ctx.lineWidth=Math.max(2,size*.09);
    ctx.strokeStyle='#182235';ctx.fillStyle=color;ctx.strokeText(word,tx,y);ctx.fillText(word,tx,y)
   };
-  caption(characters[this.id].name,top-font*1.74,font*.47,s.edge);
-  if(golden)caption('슈퍼',top-font*.99,font*.78,'#ffde6a');
+  caption(local(characters[this.id].name),top-font*1.74,font*.47,s.edge);
+  if(golden)caption(local('슈퍼'),top-font*.99,font*.78,'#ffde6a');
   words.forEach((word,i)=>caption(word,top+i*font*1.12,font,'#fff6d9'));
   ctx.restore()
  }

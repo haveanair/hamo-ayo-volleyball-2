@@ -1,0 +1,78 @@
+ko	en	ja	zh-Hans	zh-Hant
+기본 +35	Base +35	基本 +35	基础 +35	基礎 +35
+배수 +3	Multiplier +3	倍率 +3	倍率 +3	倍率 +3
+기본 +40	Base +40	基本 +40	基础 +40	基礎 +40
+코인 +2 · 경기 1회	Coins +2 · Once per match	コイン +2・1試合1回	金币 +2 · 每场1次	金幣 +2 · 每場1次
+기력 +3 · 경기 1회	Energy +3 · Once per match	気力 +3・1試合1回	能量 +3 · 每场1次	能量 +3 · 每場1次
+기본 +50	Base +50	基本 +50	基础 +50	基礎 +50
+기본 +45 · 랠리 1회	Base +45 · Once per rally	基本 +45・1ラリー1回	基础 +45 · 每回合1次	基礎 +45 · 每回合1次
+기본 +35 · 랠리 1회	Base +35 · Once per rally	基本 +35・1ラリー1回	基础 +35 · 每回合1次	基礎 +35 · 每回合1次
+배수 +2	Multiplier +2	倍率 +2	倍率 +2	倍率 +2
+기력 +2	Energy +2	気力 +2	能量 +2	能量 +2
+점프 초속 약 +6% · 상시	Initial jump speed approx. +6% · Always active	ジャンプ初速約 +6%・常時	跳跃初速度约 +6% · 常驻	跳躍初速度約 +6% · 常駐
+기본 +15 · 랠리 최대 5회	Base +15 · Up to 5 times per rally	基本 +15・1ラリー最大5回	基础 +15 · 每回合最多5次	基礎 +15 · 每回合最多5次
+기본 +55 · 랠리 1회	Base +55 · Once per rally	基本 +55・1ラリー1回	基础 +55 · 每回合1次	基礎 +55 · 每回合1次
+코인 +1 · 경기 최대 3회 / 상점 희생 +2코인	Coins +1 · Up to 3 times per match / Shop sacrifice +2 coins	コイン +1・1試合最大3回 / ショップ犠牲 +2コイン	金币 +1 · 每场最多3次 / 商店牺牲 +2金币	金幣 +1 · 每場最多3次 / 商店犧牲 +2金幣
+기력 +2 · 랠리 1회	Energy +2 · Once per rally	気力 +2・1ラリー1回	能量 +2 · 每回合1次	能量 +2 · 每回合1次
+기본 +70	Base +70	基本 +70	基础 +70	基礎 +70
+배수 +2 · 랠리 1회	Multiplier +2 · Once per rally	倍率 +2・1ラリー1回	倍率 +2 · 每回合1次	倍率 +2 · 每回合1次
+기력 +3	Energy +3	気力 +3	能量 +3	能量 +3
+기본 +45	Base +45	基本 +45	基础 +45	基礎 +45
+기본 +65 / 보스 감점 20% 봉인 · 카드 희생	Base +65 / Seal 20% of boss score penalty · Sacrifice card	基本 +65 / ボス減点20%封印・カード犠牲	基础 +65 / 封印首领扣分效果20% · 牺牲卡牌	基礎 +65 / 封印首領扣分效果20% · 犧牲卡牌
+기본 +100 · 랠리 1회	Base +100 · Once per rally	基本 +100・1ラリー1回	基础 +100 · 每回合1次	基礎 +100 · 每回合1次
+좌우 수신 범위 +10% · 공격 판정 제외	Horizontal receive range +10% · Excludes attack detection	左右レシーブ範囲 +10%・攻撃判定を除く	左右接球范围 +10% · 不含攻击判定	左右接球範圍 +10% · 不含攻擊判定
+하트 1개 회복 · 경기 1회 / 패배 시 희생하여 무료 재도전 · 대모험 총 1회	Restore 1 heart · Once per match / Sacrifice for free retry upon defeat · Once per Adventure run	ハート1つ回復・1試合1回 / 敗北時に犠牲にして無料再挑戦・大冒険全体で1回	恢复1颗爱心 · 每场1次 / 失败时牺牲卡牌免费重试 · 大冒险共1次	恢復1顆愛心 · 每場1次 / 失敗時犧牲卡牌免費重試 · 大冒險共1次
+기상 대기 2틱 단축 · 최저 0틱	Recovery delay shortened by 2 ticks · Minimum 0 ticks	起き上がり待ち2ティック短縮・最小0ティック	起身等待缩短2刻 · 最少0刻	起身等待縮短2刻 · 最少0刻
+기력 +4 · 랠리 1회	Energy +4 · Once per rally	気力 +4・1ラリー1回	能量 +4 · 每回合1次	能量 +4 · 每回合1次
+배수 +4 / 보스 감점 40% 봉인 · 카드 희생	Multiplier +4 / Seal 40% of boss score penalty · Sacrifice card	倍率 +4 / ボス減点40%封印・カード犠牲	倍率 +4 / 封印首领扣分效果40% · 牺牲卡牌	倍率 +4 / 封印首領扣分效果40% · 犧牲卡牌
+기본 +60	Base +60	基本 +60	基础 +60	基礎 +60
+두 번째부터 배수 +2씩 · 최대 +6, 실점 시 초기화	Multiplier +2 per score from the second · Max +6; resets upon conceding	2回目から倍率 +2ずつ・最大 +6、失点でリセット	从第二次起每次倍率 +2 · 最高 +6，失分时重置	從第二次起每次倍率 +2 · 最高 +6，失分時重設
+남은 득점 기회 +1 · 경기 1회	Remaining scoring chances +1 · Once per match	残り得点チャンス +1・1試合1回	剩余得分机会 +1 · 每场1次	剩餘得分機會 +1 · 每場1次
+코인 +1 · 경기 최대 3회 / 상점 희생 +5코인(카드 소멸)	Coins +1 · Up to 3 times per match / Shop sacrifice +5 coins (card consumed)	コイン +1・1試合最大3回 / ショップ犠牲 +5コイン（カード消滅）	金币 +1 · 每场最多3次 / 商店牺牲 +5金币（卡牌消失）	金幣 +1 · 每場最多3次 / 商店犧牲 +5金幣（卡牌消失）
+해당 족보 기본점수의 50% 추가	Add 50% of that combo pattern's base score	そのコンボの基本点数の50%を追加	追加该组合基础分数的50%	追加該組合基礎分數的50%
+배수 +3 · 첫 실점 전까지	Multiplier +3 · Until the first point conceded	倍率 +3・初失点まで	倍率 +3 · 首次失分前	倍率 +3 · 首次失分前
+이동속도 +15% · 상시	Movement speed +15% · Always active	移動速度 +15%・常時	移动速度 +15% · 常驻	移動速度 +15% · 常駐
+기본 +120	Base +120	基本 +120	基础 +120	基礎 +120
+수집 반경 +35% · 공 판정 유지	Item collection radius +35% · Ball detection unchanged	収集範囲 +35%・ボール判定は維持	道具收集半径 +35% · 球判定不变	道具收集半徑 +35% · 球判定不變
+필요 아이템 3개를 2개로 변경	Reduce required items from 3 to 2	必要アイテム3個を2個に変更	所需道具由3个减为2个	所需道具由3個減為2個
+배수 +4	Multiplier +4	倍率 +4	倍率 +4	倍率 +4
+기본 +90	Base +90	基本 +90	基础 +90	基礎 +90
+기본 +30 · 랠리 최대 4회	Base +30 · Up to 4 times per rally	基本 +30・1ラリー最大4回	基础 +30 · 每回合最多4次	基礎 +30 · 每回合最多4次
+배수 +4 · 첫 득점 제외	Multiplier +4 · Excludes the first score	倍率 +4・初得点を除く	倍率 +4 · 首次得分除外	倍率 +4 · 首次得分除外
+코인 +3 · 경기 1회	Coins +3 · Once per match	コイン +3・1試合1回	金币 +3 · 每场1次	金幣 +3 · 每場1次
+기력 +2 · 랠리 최대 2회	Energy +2 · Up to 2 times per rally	気力 +2・1ラリー最大2回	能量 +2 · 每回合最多2次	能量 +2 · 每回合最多2次
+방향 1종당 배수 +2 · 최대 +8	Multiplier +2 per unique direction · Max +8	方向1種類につき倍率 +2・最大 +8	每种不同方向倍率 +2 · 最高 +8	每種不同方向倍率 +2 · 最高 +8
+기본 +45 · 랠리 최대 4회	Base +45 · Up to 4 times per rally	基本 +45・1ラリー最大4回	基础 +45 · 每回合最多4次	基礎 +45 · 每回合最多4次
+배수 ×1.8	Multiplier ×1.8	倍率 ×1.8	倍率 ×1.8	倍率 ×1.8
+두 행동의 원래 기술점수를 한 번 더 합산 · 각 1회	Add the original skill score for both actions again · Once each	両動作の元の技術点を再加算・各1回	再次累加两种动作的原始技术分 · 各1次	再次累加兩種動作的原始技術分 · 各1次
+배수 +6 · 사용 직전 기력 기준, 랠리 1회	Multiplier +6 · Energy before use; once per rally	倍率 +6・消費直前の気力基準、1ラリー1回	倍率 +6 · 按消耗前能量判定，每回合1次	倍率 +6 · 按消耗前能量判定，每回合1次
+배수 ×2	Multiplier ×2	倍率 ×2	倍率 ×2	倍率 ×2
+추가 접촉 2회마다 배수 +2 · 6회에 +2, 최대 +10	Multiplier +2 every 2 additional contacts · +2 at 6, max +10	追加接触2回ごとに倍率 +2・6回で +2、最大 +10	每增加2次触球倍率 +2 · 6次时 +2，最高 +10	每增加2次觸球倍率 +2 · 6次時 +2，最高 +10
+배수 ×1.9	Multiplier ×1.9	倍率 ×1.9	倍率 ×1.9	倍率 ×1.9
+기력 +5 · 랠리 1회	Energy +5 · Once per rally	気力 +5・1ラリー1回	能量 +5 · 每回合1次	能量 +5 · 每回合1次
+코인 +2 · 경기 최대 2회 / 상점 희생 +8코인	Coins +2 · Up to 2 times per match / Shop sacrifice +8 coins	コイン +2・1試合最大2回 / ショップ犠牲 +8コイン	金币 +2 · 每场最多2次 / 商店牺牲 +8金币	金幣 +2 · 每場最多2次 / 商店犧牲 +8金幣
+기력 3칸 환급 · 랠리 1회	Refund 3 energy bars · Once per rally	気力3本還元・1ラリー1回	返还3格能量 · 每回合1次	返還3格能量 · 每回合1次
+내 반격 1회당 배수 +5 · 최대 +15 / 보스 감점 70% 봉인 · 카드 희생	Multiplier +5 per personal counter · Max +15 / Seal 70% of boss score penalty · Sacrifice card	自分のカウンター1回ごとに倍率 +5・最大 +15 / ボス減点70%封印・カード犠牲	自身每反击1次倍率 +5 · 最高 +15 / 封印首领扣分效果70% · 牺牲卡牌	自身每反擊1次倍率 +5 · 最高 +15 / 封印首領扣分效果70% · 犧牲卡牌
+기본 +250	Base +250	基本 +250	基础 +250	基礎 +250
+배수 ×2.5	Multiplier ×2.5	倍率 ×2.5	倍率 ×2.5	倍率 ×2.5
+그 실점의 하트 차감만 취소 · 경기 1회 / 패배 시 희생하여 무료 재도전 · 대모험 총 1회	Prevent only the heart loss from that conceded point · Once per match / Sacrifice for free retry upon defeat · Once per Adventure run	その失点のハート減少だけを無効化・1試合1回 / 敗北時に犠牲にして無料再挑戦・大冒険全体で1回	仅取消该次失分的爱心扣除 · 每场1次 / 失败时牺牲卡牌免费重试 · 大冒险共1次	僅取消該次失分的愛心扣除 · 每場1次 / 失敗時犧牲卡牌免費重試 · 大冒險共1次
+아이템 1개당 기본 +100 · 최대 +300	Base +100 per item · Max +300	アイテム1個につき基本 +100・最大 +300	每1个道具基础 +100 · 最高 +300	每1個道具基礎 +100 · 最高 +300
+왼쪽에서 가장 가까운 기본점수 덧셈 카드 1장 재발동 / 상점에서 오른쪽 카드 흡수 · N/R/SR/UR 배수 +1/+2/+4/+7 누적	Retrigger the nearest base-addition card on the left / Absorb the right-hand card in the shop · Accumulate N/R/SR/UR multiplier +1/+2/+4/+7	左で最も近い基本加算カード1枚を再発動 / ショップで右のカードを吸収・N/R/SR/UR倍率 +1/+2/+4/+7累積	再次发动左侧最近的1张基础加分卡 / 商店吸收右侧卡牌 · 累计N/R/SR/UR倍率 +1/+2/+4/+7	再次發動左側最近的1張基礎加分卡 / 商店吸收右側卡牌 · 累計N/R/SR/UR倍率 +1/+2/+4/+7
+배수 ×2 · 정산 전 하트 기준	Multiplier ×2 · Hearts counted before settlement	倍率 ×2・精算前のハート基準	倍率 ×2 · 以结算前爱心为准	倍率 ×2 · 以結算前愛心為準
+배수 +6	Multiplier +6	倍率 +6	倍率 +6	倍率 +6
+배수 ×1.6	Multiplier ×1.6	倍率 ×1.6	倍率 ×1.6	倍率 ×1.6
+그 캐릭터 카드 1장당 기본 +55	Base +55 per card of that character	そのキャラクターカード1枚につき基本 +55	该角色每1张卡基础 +55	該角色每1張卡基礎 +55
+일반 카드 1장당 배수 +2 / 빈 슬롯마다 곱배수 +0.5(최대 ×3)	Multiplier +2 per Normal card / Multiplicative multiplier +0.5 per empty slot (max ×3)	ノーマルカード1枚につき倍率 +2 / 空きスロットごとに乗算倍率 +0.5（最大 ×3）	每1张普通卡倍率 +2 / 每个空槽乘算倍率 +0.5（最高 ×3）	每1張普通卡倍率 +2 / 每個空槽乘算倍率 +0.5（最高 ×3）
+득점 기회 +1 · 경기 1회	Scoring chances +1 · Once per match	得点チャンス +1・1試合1回	得分机会 +1 · 每场1次	得分機會 +1 · 每場1次
+수신 1회당 기본 +35 · 최대 6회, 4회 이상이면 배수 ×1.5	Base +35 per receive · Up to 6 times; multiplier ×1.5 from 4 receives	レシーブ1回ごとに基本 +35・最大6回、4回以上で倍率 ×1.5	每接球1次基础 +35 · 最多6次，4次以上倍率 ×1.5	每接球1次基礎 +35 · 最多6次，4次以上倍率 ×1.5
+에이스면 배수 ×3, 상대가 받으면 내 첫 파워슛에 기본 +100	Ace: multiplier ×3; if opponent receives, base +100 on your first Power Shot	エースなら倍率 ×3、相手にレシーブされたら自分の最初のパワーショットに基本 +100	发球直接得分倍率 ×3；对手接住则自身首次强力球基础 +100	發球直接得分倍率 ×3；對手接住則自身首次強力球基礎 +100
+서로 다른 수신 2종이면 배수 ×1.8, 3종이면 대신 ×3	2 different receive types: multiplier ×1.8; 3 types: ×3 instead	異なるレシーブ2種類なら倍率 ×1.8、3種類なら代わりに ×3	2种不同接球类型：倍率 ×1.8；3种则改为 ×3	2種不同接球類型：倍率 ×1.8；3種則改為 ×3
+해당 랠리 획득 1개당 기본 +50 및 코인 +1 · 최대 3개	Base +50 and coin +1 per item collected this rally · Max 3 items	そのラリーの獲得アイテム1個につき基本 +50とコイン +1・最大3個	本回合每收集1个道具基础 +50及金币 +1 · 最多3个	本回合每收集1個道具基礎 +50及金幣 +1 · 最多3個
+한 번이면 배수 ×2, 두 번 이상이면 대신 ×3.5	One activation: multiplier ×2; two or more: ×3.5 instead	1回なら倍率 ×2、2回以上なら代わりに ×3.5	发动一次倍率 ×2；两次以上则改为 ×3.5	發動一次倍率 ×2；兩次以上則改為 ×3.5
+총 반격 1회면 배수 ×1.5, 2회 이상이면 ×2.5 · 연쇄 족보와 별개 / 보스 감점 100% 봉인 · 카드 희생	Total counters 1: multiplier ×1.5; 2+: ×2.5 · Separate from chain combo / Seal 100% of boss score penalty · Sacrifice card	総カウンター1回で倍率 ×1.5、2回以上で ×2.5・連鎖コンボとは別 / ボス減点100%封印・カード犠牲	总反击1次倍率 ×1.5，2次以上 ×2.5 · 独立于连锁组合 / 封印首领扣分效果100% · 牺牲卡牌	總反擊1次倍率 ×1.5，2次以上 ×2.5 · 獨立於連鎖組合 / 封印首領扣分效果100% · 犧牲卡牌
+배수 ×2.4	Multiplier ×2.4	倍率 ×2.4	倍率 ×2.4	倍率 ×2.4
+2종이면 배수 ×1.5, 3종 ×2.5, 4종 ×4 중 최고 하나	2 types: multiplier ×1.5; 3 types ×2.5; 4 types ×4; highest only	2種類で倍率 ×1.5、3種類 ×2.5、4種類 ×4のうち最高1つ	2种倍率 ×1.5、3种 ×2.5、4种 ×4，仅取最高一项	2種倍率 ×1.5、3種 ×2.5、4種 ×4，僅取最高一項
+부족 점수 절반 이상 달성 시 하트 +1 · 경기 1회 / 패배 시 희생으로 무료 재도전 · 대모험 총 1회	Reach at least half of the missing score: heart +1 · Once per match / Sacrifice for free retry upon defeat · Once per Adventure run	不足点の半分以上を達成でハート +1・1試合1回 / 敗北時に犠牲にして無料再挑戦・大冒険全体で1回	达到缺少分数的一半以上：爱心 +1 · 每场1次 / 失败时牺牲卡牌免费重试 · 大冒险共1次	達到缺少分數的一半以上：愛心 +1 · 每場1次 / 失敗時犧牲卡牌免費重試 · 大冒險共1次
+4코인마다 배수 +2 · 최대 +10, 소비하지 않음 / 상점 희생 +12코인	Multiplier +2 per 4 coins · Max +10, no consumption / Shop sacrifice +12 coins	4コインごとに倍率 +2・最大 +10、消費なし / ショップ犠牲 +12コイン	每4枚金币倍率 +2 · 最高 +10，不消耗 / 商店牺牲 +12金币	每4枚金幣倍率 +2 · 最高 +10，不消耗 / 商店犧牲 +12金幣
+그 카드의 순수 점수 효과를 이 자리에서 1회 복사 · 복사·재발동 제외	Copy that card's pure score effect into this slot once · Excludes copies and retriggers	そのカードの純粋なスコア効果をこの位置で1回コピー・コピーと再発動を除く	在此槽复制该卡纯分数效果1次 · 不含复制及再发动	在此槽複製該卡純分數效果1次 · 不含複製及再發動
+대표 외 다른 충족 족보 하나의 기본점수와 배수를 각각 더함	Add the base score and multiplier of one other satisfied combo pattern besides the main one	主役以外に成立した別のコンボ1つの基本点数と倍率をそれぞれ追加	分别加上主要组合以外另1个满足条件组合的基础分数和倍率	分別加上主要組合以外另1個滿足條件組合的基礎分數和倍率

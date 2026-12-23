@@ -1,0 +1,33 @@
+ko	en	ja	zh-Hans	zh-Hant
+← 1P 캐릭터 선택	← Select 1P Character	← 1Pキャラクター選択	← 选择1P角色	← 選擇1P角色
+상대 캐릭터 선택 →	Select Opponent →	対戦相手を選択 →	选择对手角色 →	選擇對手角色 →
+2P 캐릭터 선택 →	Select P2 Character →	2Pキャラクター選択 →	选择2P角色 →	選擇2P角色 →
+컴퓨터	CPU	CPU	电脑	電腦
+데스매치 시작 →	Start Deathmatch →	デスマッチ開始 →	开始死斗 →	開始死鬥 →
+이야기 시작 →	Start Story →	ストーリー開始 →	开始剧情 →	開始劇情 →
+둘이서 경기 시작 →	Start 2-player Match →	2人対戦開始 →	开始双人对战 →	開始雙人對戰 →
+컴퓨터 대전 시작 →	Start CPU Match →	コンピューター対戦開始 →	开始电脑对战 →	開始電腦對戰 →
+{name}와 진주를 한 바퀴!	Tour Jinju with {name}!	{name}と晋州を一周！	与{name}一起游晋州！	與{name}一起遊晉州！
+상대 캐릭터를 골라 주세요	Choose your opponent	対戦相手を選んでください	请选择对手角色	請選擇對手角色
+1P 캐릭터를 골라 주세요	Choose the 1P character	1Pキャラクターを選んでください	请选择1P角色	請選擇1P角色
+스테이지를 선택하세요	Select a stage	ステージを選んでください	请选择关卡	請選擇關卡
+{name} 선택됨	{name} selected	{name}を選択中	已选择{name}	已選擇{name}
+데스매치 · 진주 한 바퀴를 1~5 순서로 완주하면 엔딩이 열려요.	Deathmatch · Complete the Jinju tour in stages 1–5 in order to unlock the ending.	デスマッチ・晋州一周の1〜5ステージを順に完走するとエンディングが解放されます。	死斗 · 依次完成晋州之旅第1～5关，即可解锁结局。	死鬥 · 依次完成晉州之旅第1～5關，即可解鎖結局。
+기본 엔딩은 난이도 3 이상 · 승리 점수 10점 이상으로 다섯 코트에서 승리하면 열려요.	Unlock the basic ending by winning all five courts with difficulty 3 or higher and a target of 10 points or more.	基本エンディングは難易度3以上・勝利点10点以上で五つのコートに勝つと解放されます。	在难度3及以上、胜利目标10分及以上的设置下赢下五个球场，即可解锁基本结局。	在難度3及以上、勝利目標10分及以上的設定下贏下五個球場，即可解鎖基本結局。
+PC는 키보드 하나로, 휴대폰은 가로 화면 양쪽 패드로 함께 즐겨요.	Play together on one PC keyboard or the two on-screen pads in mobile landscape mode.	PCは一つのキーボード、スマートフォンは横画面の両側のパッドで一緒に遊べます。	PC上共用一个键盘，手机上使用横屏两侧的触控手柄，一起游玩。	PC上共用一個鍵盤，手機上使用橫螢幕兩側的觸控手把，一起遊玩。
+원하는 캐릭터·코트·난이도를 골라 한 판!	Choose your character, court and difficulty, then play a match!	好きなキャラクター・コート・難易度を選んで一戦！	选择喜欢的角色、球场和难度，来打一场吧！	選擇喜歡的角色、球場和難度，來打一場吧！
+{name} 선택	Select {name}	{name}を選択	选择{name}	選擇{name}
+{name} 잠김 · 스토리 {stage}스테이지 클리어로 해금	{name} locked · Clear story stage {stage} to unlock	{name}はロック中・ストーリーのステージ{stage}クリアで解放	{name}已锁定 · 通关故事第{stage}关即可解锁	{name}已鎖定 · 通關故事第{stage}關即可解鎖
+{name} 해금 조건: 스토리 {stage}스테이지 승리	Unlock {name}: Win story stage {stage}	{name}の解放条件：ストーリーのステージ{stage}で勝利	{name}解锁条件：赢得故事第{stage}关	{name}解鎖條件：贏得故事第{stage}關
+카드 선택 →	Select Cards →	カード選択 →	选择卡牌 →	選擇卡牌 →
+1·2경기 승리 후 파워덕질 상점이 열립니다.	The POWER OTAKING shop opens after winning matches 1 and 2.	第1・2試合に勝つとPOWER OTAKINGショップが開きます。	赢得第1、2场比赛后，POWER OTAKING商店开放。	贏得第1、2場比賽後，POWER OTAKING商店開放。
+{name}의 카드 대모험	{name}'s Card Adventure	{name}のカード大冒険	{name}的卡牌大冒险	{name}的卡牌大冒險
+타이틀로 »	To Title »	タイトルへ »	返回标题 »	返回標題 »
+건너뛰기 »	Skip »	スキップ »	跳过 »	跳過 »
+전체 화면 해제	Exit Full Screen	全画面解除	退出全屏	退出全螢幕
+계속하기	Resume	再開	继续	繼續
+일시정지	Pause	一時停止	暂停	暫停
+소리 설정	Audio Settings	サウンド設定	声音设置	聲音設定
+{grade} 카드 획득	Acquire {grade} Card	{grade}カード獲得	获得{grade}卡牌	獲得{grade}卡牌
+{skill} · {name}	{skill} · {name}	{skill}・{name}	{skill} · {name}	{skill} · {name}
+언어	Language	言語	语言	語言
