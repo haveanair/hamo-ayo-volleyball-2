@@ -312,6 +312,12 @@ export const CATALOG = {
   "zh-Hans": "4 · POWER OTAKING 店铺 — POWER OTAKING",
   "zh-Hant": "4 · POWER OTAKING 店鋪 — POWER OTAKING"
  },
+ "45가지 초식을 실제 플레이로 습득하고 전통 서책에 기록합니다. 카드 조합, 배열과 경기 기술을 함께 연구하며 나만의 강력한 연쇄를 찾아보세요.": {
+  "en": "Learn 45 techniques through play and record them in a traditional book. Explore card combinations, arrangements and match skills to discover powerful chains of your own.",
+  "ja": "実際のプレイで45の技を習得し、伝統の書物に記録します。カードの組み合わせ、配置、試合の技術を研究し、自分だけの強力な連鎖を見つけましょう。",
+  "zh-Hans": "在实战中习得45种招式并记录于传统手册。研究卡牌组合、排列与比赛技巧，找到自己的强力连锁。",
+  "zh-Hant": "在實戰中習得45種招式並記錄於傳統手冊。研究卡牌組合、排列與比賽技巧，找到自己的強力連鎖。"
+ },
  "4코인마다 배수 +2 · 최대 +10, 소비하지 않음 / 상점 희생 +12코인": {
   "en": "Multiplier +2 per 4 coins · Max +10, no consumption / Shop sacrifice +12 coins",
   "ja": "4コインごとに倍率 +2・最大 +10、消費なし / ショップ犠牲 +12コイン",
@@ -389,6 +395,12 @@ export const CATALOG = {
   "ja": "全6人が全ステージを難易度{level}以上でクリア",
   "zh-Hans": "6名角色均以难度{level}或更高通关所有关卡",
   "zh-Hant": "6名角色均以難度{level}或更高通關所有關卡"
+ },
+ "84종 중 서로 다른 카드 5장의 순서까지 고려하면 3,704,641,920가지 배치가 가능합니다. 카드의 위치와 연쇄, 강화, 희생 및 흡수 효과가 서로 영향을 줍니다.": {
+  "en": "With five distinct cards chosen from 84, there are 3,704,641,920 possible ordered arrangements. Card positions, chains, upgrades, sacrifice and absorption effects interact.",
+  "ja": "84種類から異なる5枚を選び、順番まで考えると3,704,641,920通りの配置が可能です。カードの位置、連鎖、強化、犠牲、吸収効果が互いに影響します。",
+  "zh-Hans": "从84种卡牌中选择5张不同的卡牌，计入顺序共有3,704,641,920种排列。位置、连锁、强化、牺牲与吸收效果相互影响。",
+  "zh-Hant": "從84種卡牌中選擇5張不同的卡牌，計入順序共有3,704,641,920種排列。位置、連鎖、強化、犧牲與吸收效果相互影響。"
  },
  "A·D 이동,": {
   "en": "A/D Move,",
@@ -3438,6 +3450,12 @@ export const CATALOG = {
   "zh-Hans": "以终结攻击引爆最终倍率。",
   "zh-Hant": "以終結攻擊引爆最終倍率。"
  },
+ "끝없는 승부": {
+  "en": "Endless challenge",
+  "ja": "終わりなき勝負",
+  "zh-Hans": "无尽挑战",
+  "zh-Hant": "無盡挑戰"
+ },
  "나": {
   "en": "Me",
   "ja": "自分",
@@ -3479,6 +3497,12 @@ export const CATALOG = {
   "ja": "渡し場まで広がった。",
   "zh-Hans": "一直扩散到渡口。",
   "zh-Hant": "一直擴散到渡口。"
+ },
+ "나만의 덱으로 도전": {
+  "en": "Challenge with your own deck",
+  "ja": "自分のデッキで挑戦",
+  "zh-Hans": "用自己的卡组挑战",
+  "zh-Hant": "用自己的牌組挑戰"
  },
  "나뭇잎 획득": {
   "en": "Collect Leaf",
@@ -4631,6 +4655,12 @@ export const CATALOG = {
   "ja": "全五ステージクリア",
   "zh-Hans": "五个关卡全部通关",
   "zh-Hant": "五個關卡全部通關"
+ },
+ "다섯 스테이지를 완주한 뒤에도 무한도전에 이어 도전하고 최고 도달 기록을 남길 수 있습니다. 파워덕질 주인장의 조언으로 다음 덱을 구상하세요.": {
+  "en": "After clearing five stages, continue into Endless Challenge to set your furthest-stage record. Use the shopkeeper’s advice to plan your next deck.",
+  "ja": "5ステージをクリアした後も無限挑戦を続け、最高到達記録を残せます。ショップ店主の助言をもとに次のデッキを考えましょう。",
+  "zh-Hans": "通关五个关卡后继续无尽挑战，留下最高到达关卡记录。按店主的建议规划下次的卡组。",
+  "zh-Hant": "通關五個關卡後繼續無盡挑戰，留下最高到達關卡紀錄。按店主的建議規劃下一套牌組。"
  },
  "다섯 슬롯 중 같은 캐릭터가 3장 이상": {
   "en": "At least 3 cards of the same character in the 5 slots",
@@ -5862,6 +5892,12 @@ export const CATALOG = {
   "zh-Hans": "试听",
   "zh-Hant": "試聽"
  },
+ "등급별 획득 효과음, 배경과 초필살기 카드의 실제 연출 감상, 상점과 족보보감 전용 음악을 즐기세요. 한국어·영어·일본어·중국어 간체·번체를 지원합니다.": {
+  "en": "Enjoy rarity-specific acquisition sounds, real background and Super Move card sequences, and music for the shop and Jokbo Bogam. Supports Korean, English, Japanese, Simplified and Traditional Chinese.",
+  "ja": "レア度別の獲得音、背景と超必殺技カードの実際の演出、ショップと技譜宝鑑の専用BGMを楽しめます。Korean・English・Japanese・Chinese (Simplified / Traditional)に対応。",
+  "zh-Hans": "欣赏不同稀有度的获得音效、背景和超必杀技卡牌的实际演出，以及商店和招式宝鉴专用音乐。支持韩语、英语、日语、简体及繁体中文。",
+  "zh-Hant": "欣賞不同稀有度的獲得音效、背景和超必殺技卡牌的實際演出，以及商店和招式寶鑑專用音樂。支援韓文、英文、日文、簡體及繁體中文。"
+ },
  "등급진형편": {
   "en": "Rarity Formations",
   "ja": "等級陣形編",
@@ -6779,6 +6815,12 @@ export const CATALOG = {
   "ja": "無料装備して試合開始",
   "zh-Hans": "免费装备并开始比赛",
   "zh-Hant": "免費裝備並開始比賽"
+ },
+ "무료 카드 뽑기, 축복·각성 카드, 코인으로 구매·강화·판매하는 파워덕질 상점. 세 경기마다 보스의 무작위 특성과 목표 점수에 맞춰 전략을 세우세요.": {
+  "en": "Draw free cards, equip blessings and awakenings, and buy, upgrade or sell cards at the Power Otaking shop with coins. Plan around randomized boss traits and score targets every third match.",
+  "ja": "無料カード、祝福・覚醒カード、コインで購入・強化・売却するパワーオタキングショップ。3試合ごとにボスのランダム特性と目標スコアに合わせて戦略を考えましょう。",
+  "zh-Hans": "免费抽卡、祝福与觉醒卡牌，在Power Otaking商店用金币购买、强化或出售卡牌。每三场按随机首领特性与目标分数制定策略。",
+  "zh-Hant": "免費抽卡、祝福與覺醒卡牌，在Power Otaking商店用金幣購買、強化或出售卡牌。每三場按隨機首領特性與目標分數制定策略。"
  },
  "무실점 운영을 유지하며 여섯 캐릭터 중 다섯을 조합한다.": {
   "en": "Maintain a shutout while combining five of the six characters.",
@@ -12150,6 +12192,12 @@ export const CATALOG = {
   "zh-Hans": "普通排球轮盘",
   "zh-Hant": "普通排球輪盤"
  },
+ "일반 배구에서 모은 카드 20장으로 카드대모험을 해금하세요.": {
+  "en": "Unlock Card Adventure by collecting 20 cards in regular volleyball.",
+  "ja": "通常のバレーでカードを20枚集め、カード大冒険を解放しましょう。",
+  "zh-Hans": "在普通排球中收集20张卡牌，解锁卡牌大冒险。",
+  "zh-Hant": "在普通排球中收集20張卡牌，解鎖卡牌大冒險。"
+ },
  "일반 서브 / 리시브": {
   "en": "Normal Serve / Receive",
   "ja": "通常サーブ / レシーブ",
@@ -12245,6 +12293,12 @@ export const CATALOG = {
   "ja": "通常・ジャンプ・ダイブのレシーブを重ねて得点",
   "zh-Hans": "累积普通、跳跃和鱼跃接球后得分",
   "zh-Hant": "累積普通、跳躍和魚躍接球後得分"
+ },
+ "일반판 플레이": {
+  "en": "Play standard edition",
+  "ja": "通常版をプレイ",
+  "zh-Hans": "游玩普通版",
+  "zh-Hant": "遊玩普通版"
  },
  "일시정지": {
   "en": "Pause",
@@ -12804,6 +12858,12 @@ export const CATALOG = {
   "zh-Hans": "全解锁版 · 哈莫VS阿约排球大战2",
   "zh-Hant": "全解鎖版 · 哈莫VS阿約排球大戰2"
  },
+ "전체해금판 플레이": {
+  "en": "Play fully unlocked edition",
+  "ja": "全解放版をプレイ",
+  "zh-Hans": "游玩全解锁版",
+  "zh-Hant": "遊玩全解鎖版"
+ },
  "절기편": {
   "en": "Master Techniques",
   "ja": "奥技編",
@@ -13289,6 +13349,12 @@ export const CATALOG = {
   "ja": "技譜宝鑑・カヤグム",
   "zh-Hans": "招式宝鉴 · 伽倻琴",
   "zh-Hant": "招式寶鑑 · 伽倻琴"
+ },
+ "족보보감 · 무공을 익히듯": {
+  "en": "Jokbo Bogam · Master your techniques",
+  "ja": "技譜宝鑑・技を学ぼう",
+  "zh-Hans": "招式宝鉴 · 修习招式",
+  "zh-Hant": "招式寶鑑 · 修習招式"
  },
  "족보보감 · 비급 해금": {
   "en": "Book of Forms · Manual Unlocked",
@@ -15306,6 +15372,12 @@ export const CATALOG = {
   "zh-Hans": "卡牌已破坏",
   "zh-Hant": "卡牌已破壞"
  },
+ "카드대모험 · 37억 가지의 덱 배치": {
+  "en": "Card Adventure · 3.7 billion deck arrangements",
+  "ja": "カード大冒険・3,704,641,920通りのデッキ配置",
+  "zh-Hans": "卡牌大冒险 · 3,704,641,920种卡组排列",
+  "zh-Hant": "卡牌大冒險 · 3,704,641,920種牌組排列"
+ },
  "카드로 돌아가기": {
   "en": "Back to card",
   "ja": "カードに戻る",
@@ -15329,6 +15401,12 @@ export const CATALOG = {
   "ja": "カードアルバムの所有権は維持されますが、今回の大冒険には再出現しません。",
   "zh-Hans": "卡册所有权保留，但本次大冒险不会再出现。",
   "zh-Hant": "卡冊所有權保留，但本次大冒險不會再出現。"
+ },
+ "카드북과 소리": {
+  "en": "Cardbook and sound",
+  "ja": "カードブックとサウンド",
+  "zh-Hans": "卡册与音效",
+  "zh-Hant": "卡冊與音效"
  },
  "카드북에서 한 장씩 꺼내 돌려 보고, 빛에 따라 달라지는 무늬도 살펴보세요.": {
   "en": "Take cards out of the album one by one, turn them around, and see how their patterns change with the light.",
@@ -16739,6 +16817,12 @@ export const CATALOG = {
   "ja": "ハモは一勝するともっと元気だ。連勝の波に乗ってみな！",
   "zh-Hans": "哈莫赢一次就更有劲，趁势追连胜！",
   "zh-Hant": "哈莫贏一次就更有勁，趁勢追連勝！"
+ },
+ "하모아요배구2 | 하모VS아요 배구배틀 2": {
+  "en": "Hamo Ayo Volleyball 2 | Hamo vs Ayo Volleyball Battle 2",
+  "ja": "ハモアヨバレー2 | ハモVSアヨ バレーボールバトル2",
+  "zh-Hans": "哈莫阿约排球2 | 哈莫VS阿约排球大战2",
+  "zh-Hant": "哈莫阿約排球2 | 哈莫VS阿約排球大戰2"
  },
  "하모아요배구2, 하모VS아요 배구배틀 2. 진주를 배경으로 스토리 모드, 컴퓨터 대전, 로컬 2인 배구를 즐기는 무료 웹게임입니다.": {
   "en": "Hamo vs Ayo Volleyball Battle 2 is a free browser game set in Jinju, featuring story mode, CPU battles and local two-player volleyball.",
