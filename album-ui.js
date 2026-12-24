@@ -161,8 +161,15 @@ export function inspect(art,n,whole=false,source,locate,book,browseIds=null,{ful
 banner.textContent+=`
 dialog.card-popup.prizes{box-sizing:border-box;width:min(96vw,1060px);height:min(94dvh,760px);max-width:96vw;max-height:94dvh;margin:auto;padding:1.5vmin 2vmin;overflow:hidden;display:grid;grid-template-rows:11% minmax(0,1fr) 10% 12%;align-items:center;background:radial-gradient(ellipse at 50% 44%,#486aa8,#162646 72%);isolation:isolate}
 dialog.prizes:not([open]){display:none}.prizes h2,.prizes p{margin:0;line-height:1.05;color:#ffe8ab;font-size:clamp(13px,4vmin,30px)}.prizes p{font-size:clamp(10px,2.9vmin,20px);color:#fff}.prizes button{justify-self:center;max-height:100%;margin:0;padding:.25em 1.6em;font-size:clamp(14px,4vmin,26px)}
-.prizes main{display:grid;width:100%;height:100%;min-height:0;gap:1vmin}.prizes figure{margin:0;display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0;place-items:center;animation:unwrap .55s ease-out both}.prizes figure>*:first-child,.prizes figure img{position:static!important;display:block!important;width:100%!important;height:100%!important;max-height:100%!important;max-width:100%!important;min-height:0;min-width:0;object-fit:contain;transform:none!important}.prizes figure .gold-stage-medal{background:none;border:0;box-shadow:none;aspect-ratio:auto;overflow:visible;border-radius:0}.prizes figure .gold-stage-medal:before,.prizes figure .gold-stage-medal:after{display:none!important}.prizes figcaption{font-size:clamp(11px,3vmin,21px);line-height:1.1;color:#fff2bd;overflow-wrap:anywhere}.prizes main.single figcaption{font-size:clamp(16px,5vmin,34px)}.prizes main.single:before{content:"";position:absolute;inset:11% 10% 30%;z-index:-1;background:repeating-conic-gradient(#ffeb9e26 0deg 8deg,transparent 9deg 21deg);mask-image:radial-gradient(closest-side,#000,transparent);animation:shineSpin 10s linear infinite}
-@keyframes shineSpin{to{transform:rotate(360deg)}}@keyframes unwrap{0%{transform:perspective(700px) rotateY(90deg) scale(.5);filter:brightness(4)}67%{transform:scale(1.03);filter:brightness(1.35)}100%{transform:none;filter:none}}
+.prizes main{display:grid;width:100%;height:100%;min-height:0;gap:1vmin}.prizes figure{margin:0;display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0;place-items:center;animation:unwrap .55s ease-out both}.prizes figure>*:first-child,.prizes figure img{position:static!important;display:block!important;width:100%!important;height:100%!important;max-height:100%!important;max-width:100%!important;min-height:0;min-width:0;object-fit:contain;transform:none!important}.prizes figure .gold-stage-medal{background:none;border:0;box-shadow:none;aspect-ratio:auto;overflow:visible;border-radius:0}.prizes figure .gold-stage-medal:before,.prizes figure .gold-stage-medal:after{display:none!important}.prizes figcaption{font-size:clamp(11px,3vmin,21px);line-height:1.1;color:#fff2bd;overflow-wrap:anywhere}.prizes main.single figcaption{font-size:clamp(16px,5vmin,34px)}/* Reveal light is diffused, never a rotating striped/radial ray pattern. */
+.prizes main.single:before{content:"";position:absolute;inset:7% 8% 23%;z-index:-1;background:radial-gradient(ellipse at 50% 48%,var(--prize-glow,#ffe6a044),transparent 66%);animation:prize-halo .9s ease-out both;pointer-events:none}
+.prizes .prize-sparkles{position:absolute;inset:12% 6% 25%;pointer-events:none;z-index:2;overflow:hidden}
+.prize-sparkles i{position:absolute;left:50%;top:50%;width:var(--spark-size);aspect-ratio:1;background:var(--spark-color);clip-path:polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%);opacity:0;animation:prize-spark 1.55s var(--spark-delay) ease-out both}
+.prizes main.single figure{position:relative;z-index:1}
+@keyframes prize-halo{0%{opacity:.1;transform:scale(.65)}35%{opacity:1;transform:scale(1)}100%{opacity:.66;transform:scale(1.08)}}
+@keyframes prize-spark{0%{opacity:0;transform:translate(calc(-50% + var(--spark-x)*.66),calc(-50% + var(--spark-y)*.66)) scale(.35)}22%{opacity:.92}73%{opacity:.75}100%{opacity:0;transform:translate(calc(-50% + var(--spark-x)),calc(-50% + var(--spark-y))) scale(.55)}}
+@media(prefers-reduced-motion:reduce){.prizes main.single:before{animation:none;opacity:.66}.prizes .prize-sparkles{display:none}.prizes figure{animation:none}}
+@keyframes unwrap{0%{transform:perspective(700px) rotateY(90deg) scale(.5);filter:brightness(4)}67%{transform:scale(1.03);filter:brightness(1.35)}100%{transform:none;filter:none}}
 `;
 export function announce(art,draw,extra=[],after=()=>{},onReveal=()=>{}){
  const prizes=[...extra,...draw.ids.map(n=>[null,ui(grades[card(n).tier])+' · '+cardCopy(n,locale()).name+(n>=84?' '+(card(n).part+1)+'/4':''),n])];
@@ -178,7 +185,15 @@ export function announce(art,draw,extra=[],after=()=>{},onReveal=()=>{}){
  }
  function display(){
   const all=index===prizes.length;if(!all)onReveal(prizes[index][2]);
-  shown=all?prizes:[prizes[index]];row.className=all?'':'single';row.replaceChildren();
+  shown=all?prizes:[prizes[index]];row.className=all?'':'single';row.replaceChildren();d.querySelector('.prize-sparkles')?.remove();row.style.removeProperty('--prize-glow');
+  if(!all){
+   const n=prizes[index][2],tier=Number.isInteger(n)&&n>=0&&n<128?card(n).tier:0;
+   const palettes=[['#fff5c2','#fff5c22b',8],['#a3eeff','#48c8ff44',12],['#e3bdff','#b670ff55',17],['#ffe39b','#ffc85866',24]];
+   const [color,glow,count]=palettes[Math.min(3,tier)];row.style.setProperty('--prize-glow',glow);
+   const sparks=el('div');sparks.className='prize-sparkles';sparks.setAttribute('aria-hidden','true');
+   for(let i=0;i<count;i++){const star=el('i'),angle=i*2.399963,spread=.7+(i%5)*.075;star.style.cssText=`--spark-color:${i%3===0?'#fff':color};--spark-x:${Math.cos(angle)*36*spread}vmin;--spark-y:${Math.sin(angle)*31*spread}vmin;--spark-size:${5+i%4*3}px;--spark-delay:${i%6*.043}s`;sparks.append(star)}
+   d.insertBefore(sparks,row);
+  }
   title.textContent=all?ui('획득 보상 모아 보기'):fmt('새 보상 획득!   {index} / {total}',{index:index+1,total:prizes.length});
   for(const item of shown){
    const n=item[2],f=el('figure');

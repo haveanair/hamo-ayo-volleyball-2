@@ -8,7 +8,7 @@ import {canReorderMatch,reorderMatchDeck,continuingStoryWin} from './match-flow.
 import {ADVENTURE_RULE_LINES,setDescriptionLines,formatDescriptionParagraphs} from './description-lines.js?v=20261223-r77';
 import {BOOST_NAMES,BOOST_POWER,boostCardPower,boostCardCost,boostEffectText,stageBoostEditable,toggleStageBoost,lockStageBoost} from './boost-cards.js?v=20261223-r94';
 import {rewardChime} from './reward-sound.js';
-import {albumTab,albumCover,inspect,readBook,reward,announce,resetBook} from './album-ui.js?v=20261224-r100';
+import {albumTab,albumCover,inspect,readBook,reward,announce,resetBook} from './album-ui.js?v=20261224-r106';
 const ADVENTURE_UNLOCK_COUNT=20
 function ownedAdventureCards(book=readBook()){return [...new Set(book.cards.filter(i=>Number.isInteger(i)&&i>=0&&i<84))].sort((a,b)=>a-b)}
 function adventureUnlocked(book=readBook()){return ownedAdventureCards(book).length>=ADVENTURE_UNLOCK_COUNT}
@@ -1077,19 +1077,23 @@ for(const [side,id] of ['pad1','pad2'].entries()){
  const pad=$(id),stick=document.createElement('div'),knob=document.createElement('span');
  stick.className='analog-stick';stick.setAttribute('aria-label',tr('원형 스틱. 위로 밀어 점프하고 손을 뗀 뒤 다시 터치하면 초필살기'));const hint=document.createElement('small');hint.className='analog-hint';hint.textContent=tr('↑ 재터치 · ↔ 두 번 다이빙');stick.append(knob,hint);pad.append(stick);
  const letters=side?['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter']:['KeyA','KeyD','KeyW','KeyS','Space'];
- let pointer=null, draggedUp=false, retapUntil=0, horizontalTap=null, draggedHorizontal=0;
- const release=()=>{if(pointer!==null)pointers.delete(pointer);pointer=null;draggedUp=false;draggedHorizontal=0;knob.style.transform='';};
+ let pointer=null, draggedUp=false, retapUntil=0, horizontalTap=null, draggedHorizontal=0, heldX=0, heldY=0;
+ const release=()=>{if(pointer!==null)pointers.delete(pointer);pointer=null;draggedUp=false;draggedHorizontal=0;heldX=heldY=0;stick.classList.remove('active');knob.style.transform='';};
  analogs.set(id,()=>{release();retapUntil=0;horizontalTap=null;hint.hidden=mode!=='local';});
  const drag=event=>{
   if(pointer!==event.pointerId)return;
   const box=stick.getBoundingClientRect(),x=(event.clientX-box.left-box.width/2)/(box.width/2),y=(event.clientY-box.top-box.height/2)/(box.height/2);
-  if(event.type==='pointermove'){
-   if(y<-.55)draggedUp=true;
-   if(Math.abs(x)>.28&&Math.abs(x)>Math.abs(y))draggedHorizontal=x<0?1:2;
-  }
+  // Small thumb motions should count immediately; hysteresis prevents jitter near neutral.
+  const axis=(value,held,start,stop)=>Math.abs(value)>=(Math.sign(value)===held?stop:start)?Math.sign(value):0;
+  const oldX=heldX,oldY=heldY;heldX=axis(x,heldX,.16,.09);heldY=axis(y,heldY,y<0?.38:.22,y<0?.25:.13);
+  if(heldY<0&&event.type==='pointermove')draggedUp=true;
+  if(heldX&&Math.abs(x)>=Math.abs(y))draggedHorizontal=heldX<0?1:2;
   const distance=Math.max(1,Math.hypot(x,y));
   knob.style.transform='translate('+x/distance*box.width*.31+'px,'+y/distance*box.height*.31+'px)';
-  const directions=[];if(Math.abs(x)>.28)directions.push(letters[x<0?0:1]);if(y<-.55)directions.push(letters[2]);else if(y>.28)directions.push(letters[3]);
+  const directions=[];if(heldX)directions.push(letters[heldX<0?0:1]);if(heldY)directions.push(letters[heldY<0?2:3]);
+  // Retain a short flick until the next simulation tick, even if released first.
+  if(heldX&&oldX!==heldX){edges.delete(letters[heldX<0?1:0]);edges.add(letters[heldX<0?0:1]);}
+  if(oldY!==heldY&&heldY){edges.delete(letters[heldY<0?3:2]);if(heldY<0)edges.add(letters[2]);}
   if(directions.length){
    const bits=directions.reduce((mask,key)=>mask|(1<<letters.indexOf(key)),0);
    recentTouchDirection[side]={bits,until:performance.now()+450};
@@ -1098,7 +1102,7 @@ for(const [side,id] of ['pad1','pad2'].entries()){
  };
  stick.onpointerdown=event=>{
   if(screen!=='match'||paused||handled||pointer!==null)return;
-  event.preventDefault();sound.unlock();pointer=event.pointerId;stick.setPointerCapture(pointer);
+  event.preventDefault();sound.unlock();pointer=event.pointerId;stick.setPointerCapture(pointer);stick.classList.add('active');
   const trigger=mode==='local'&&performance.now()<retapUntil;
   retapUntil=0;
   if(trigger){
@@ -1137,6 +1141,7 @@ for(const [side,id] of ['pad1','pad2'].entries()){
   if(pointer!==event.pointerId)return;
   retapUntil=0;
   recentTouchDirection[side]=null;
+  for(const key of letters.slice(0,4))edges.delete(key);
   release();
  };
 }

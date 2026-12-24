@@ -971,3 +971,7 @@ body[data-attract-demo=true] :is(.touch-pad,#screen-controls,#dialogue-next,#sto
 img[data-logo-voice],button[data-logo-voice]{cursor:pointer}
 
 html:not([lang="ko"]) #title-logo-wrap{--title-brand-mask:url("assets/brand/title-logo-en.png")}
+
+/* R106: retain the original controller layout, with clear active-thumb feedback. */
+.touch .touch-pad>.analog-stick.active{border-color:#fff4c9;background:#142e4d99}
+.touch .touch-pad>.analog-stick.active>span{background:#fff5c5;box-shadow:0 0 10px #ffe49a80}
