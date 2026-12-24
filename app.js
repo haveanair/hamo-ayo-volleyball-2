@@ -1452,9 +1452,9 @@ function showChallenges(){
  const list=$('challenge-list');
  list.replaceChildren();
  const summary=document.createElement('li');
- const count=ownedAdventureCards().length
+ const count=ownedAdventureCards().length,masteryUnlocked=jokboUnlocked();
  const title=document.createElement('h3');
- title.textContent=msg('도전과제 · {done}/{total} 달성',{done:challenges.filter(challenge=>achieved(saved,challenge)).length+Number(count>=ADVENTURE_UNLOCK_COUNT),total:challenges.length+1});
+ title.textContent=msg('도전과제 · {done}/{total} 달성',{done:challenges.filter(challenge=>achieved(saved,challenge)).length+Number(count>=ADVENTURE_UNLOCK_COUNT)+Number(masteryUnlocked),total:challenges.length+2});
  summary.append(title);
  const tasks=document.createElement('ul');
  const gate=document.createElement('li')
@@ -1462,7 +1462,11 @@ function showChallenges(){
  for(const [tag,text] of [['h4',tr('카드 대모험')],['p',msg('조건 · 캐릭터 카드 {count}장 수집 (조각 제외)',{count:ADVENTURE_UNLOCK_COUNT})],['p',msg('보상 · 카드 대모험 해금\u3000{done} / {total}',{done:Math.min(count,ADVENTURE_UNLOCK_COUNT),total:ADVENTURE_UNLOCK_COUNT})]]){const node=document.createElement(tag);node.textContent=text;gate.append(node)}
  gate.append(rewardStatus('',count>=ADVENTURE_UNLOCK_COUNT));const group=(root,name)=>{const h=document.createElement('h3'),ul=document.createElement('ul');h.textContent=tr(name);root.append(h,ul);return ul}
  const modesList=group(summary,'모드 해금'),friendsList=group(summary,'친구 해금')
- modesList.append(gate)
+ const mastery=document.createElement('li');
+ mastery.className=masteryUnlocked?'achieved':'';
+ for(const [tag,text] of [['h4',tr('족보보감')],['p',tr('조건 · 정식 카드 대모험에서 첫 초식 습득')],['p',tr('보상 · 족보보감 해금')]]){const node=document.createElement(tag);node.textContent=text;mastery.append(node)}
+ mastery.append(rewardStatus('',masteryUnlocked));
+ modesList.append(gate,mastery);
  const book=webQuests();
  tracks.forEach(([label],i)=>{
   if(i===3&&!deathmatchUnlocked(saved))return;
