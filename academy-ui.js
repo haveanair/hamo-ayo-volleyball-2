@@ -1,4 +1,4 @@
-import {MenuPercussion} from './menu-percussion.js?v=16';
+import {MenuPercussion} from './menu-percussion.js?v=18';
 import {typeOwnerSpeech,finishOwnerSpeech,cancelOwnerSpeech} from './owner-speech.js?v=20261228-academy12';
 import {finaleCopy,finaleSeen,markFinaleSeen,FINALE_ART,FINALE_PAGES} from './academy-finale.js?v=20261228-academy11';
 import {academyCopy,readAcademy,beginAcademy,academyHref,academyUnlocked,academyCanClaim,academyRewardCard,markAcademyBonus,TOTAL} from './academy-flow.js?v=20261228-academy15';
@@ -114,7 +114,7 @@ by('academy-start').onclick=()=>{
   state=readAcademy();const finish=()=>{busy=false;by('academy-start').disabled=false;render()};try{if(draw.ids.length){const pending=warmRewardCard(draw.ids[0]);announce(rewardArt,draw,[],finish,n=>sound.cardDraw(n<24?'N':n<48?'R':n<72?'SR':'UR','acquire'),{singleDirect:true,assetReady:pending});}else finish()}catch(e){console.error('Academy reward display',e);finish()}
   return;
  }
- if(!state)state=beginAcademy();openLesson();
+ if(!state)state=beginAcademy();menuPercussion.play('gong');openLesson();
 };
 by('academy-replay').onclick=()=>{
  // A replay is an explicit new attempt: retain earned album cards and unlocks, but

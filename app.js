@@ -1,4 +1,4 @@
-import {MenuPercussion} from './menu-percussion.js?v=16';
+import {MenuPercussion} from './menu-percussion.js?v=18';
 import {typeOwnerSpeech,finishOwnerSpeech,cancelOwnerSpeech,ownerBlip,OWNER_CHAR_MS} from './owner-speech.js?v=20261228-academy12';
 import {syncFullscreenGlyph,guideLines,guideCopy} from './academy-guide.js?v=20261228-academy8';
 import {academyCopy,readAcademy,advanceAcademy,academyNeedsTutorial,academyFirstMenuCopy,academyDeckGate,ACADEMY_DECK_TARGET,ACADEMY_DECK_RALLIES,academyPracticeCards} from './academy-flow.js?v=20261228-academy15';
@@ -705,7 +705,7 @@ function warmMatchArt(ids){
  const schedule=()=>window.requestIdleCallback?window.requestIdleCallback(next,{timeout:600}):setTimeout(next,60);
  schedule()
 }
-function intro(index,after,demo=false){if(!demo)playMenuCue('gong');const hero=demo?'hamo':storyHero;storyOpponent=opponentFor(hero,stages[index].opponent);story=hero==='hamo'?encounters[index]:[[''+hero,msg('{court}에 도착했네. {opening}',{court:tr(stages[index].court),opening:tr(['첫 공부터 내 방식으로 시작해 볼까?','물빛처럼 길게 이어 받을 준비가 됐어.','시장 골목의 응원을 코트까지 가져왔어.','네 번째 승부, 쉽게 끝낼 생각은 없어.','마지막 공까지, 진주 한 바퀴를 완성하자!'][index])}),'ready'],...versusEncounter(hero,storyOpponent),[storyOpponent,['좋아, 공북문 앞 첫 승부를 시작하자!','남강처럼 흔들림 없는 승부를 해 보자.','시장 친구들도 기다리니, 한 판 시작해 보소!','기록은 준비됐어. 이제 직접 보여 줘!','진주성의 마지막 승부, 끝까지 받아내겠네.'][index],'ready']];story=varyEncounter((deathRun&&!demo||demo&&attractRunning&&demoGold)?deathmatchEncounter(hero,storyOpponent,index):story,hero,storyOpponent,(demo?'demo':'story')+index);if(demo){const heroLine=story.find(line=>line[0]===hero),enemyLine=story.find(line=>line[0]===storyOpponent);story=[heroLine,enemyLine].filter(Boolean)}storyIndex=0;storyDone=after;autoStory=demo;show('story');warmMatchArt([hero,storyOpponent]);sound.playMusic(index);setLine()}
+function intro(index,after,demo=false){const hero=demo?'hamo':storyHero;storyOpponent=opponentFor(hero,stages[index].opponent);story=hero==='hamo'?encounters[index]:[[''+hero,msg('{court}에 도착했네. {opening}',{court:tr(stages[index].court),opening:tr(['첫 공부터 내 방식으로 시작해 볼까?','물빛처럼 길게 이어 받을 준비가 됐어.','시장 골목의 응원을 코트까지 가져왔어.','네 번째 승부, 쉽게 끝낼 생각은 없어.','마지막 공까지, 진주 한 바퀴를 완성하자!'][index])}),'ready'],...versusEncounter(hero,storyOpponent),[storyOpponent,['좋아, 공북문 앞 첫 승부를 시작하자!','남강처럼 흔들림 없는 승부를 해 보자.','시장 친구들도 기다리니, 한 판 시작해 보소!','기록은 준비됐어. 이제 직접 보여 줘!','진주성의 마지막 승부, 끝까지 받아내겠네.'][index],'ready']];story=varyEncounter((deathRun&&!demo||demo&&attractRunning&&demoGold)?deathmatchEncounter(hero,storyOpponent,index):story,hero,storyOpponent,(demo?'demo':'story')+index);if(demo){const heroLine=story.find(line=>line[0]===hero),enemyLine=story.find(line=>line[0]===storyOpponent);story=[heroLine,enemyLine].filter(Boolean)}storyIndex=0;storyDone=after;autoStory=demo;show('story');warmMatchArt([hero,storyOpponent]);sound.playMusic(index);setLine()}
 function beginText(lines,opponent,after){story=lines;storyOpponent=opponent;storyIndex=0;storyDone=after;autoStory=false;show('story');warmMatchArt([chosen[0],opponent]);setLine()}
 let dialogueDisplay='',dialogueDurationText='';
 const storyRate=()=>story?.[storyIndex]?.[0]==='powerduk'?OWNER_CHAR_MS:24;
@@ -718,7 +718,6 @@ function noteReceive(side){
  lastReceiver=side;
 }
 function startMatch(retryReward=-1){
- playMenuCue('gong');
  rallyCount=bestRally=bestCounter=0;lastReceiver=-1;
  sound.stopVoices();sound.warmCalls(names());
  trophyStartedAt=performance.now()/1000;
@@ -740,7 +739,7 @@ function startMatch(retryReward=-1){
  if(retryReward===3)addEffect(0,{name:'이동 가속 1.5배',color:'#9dff83',flag:64,until:1500*storySpeed(matchDifficulty)});
  if(retryReward>=0)roulette.notice={name:retryRewards[retryReward],color:'#fff3ad',until:50};
 syncStoryRewards();handled=false;resetPose();acc=0;last=performance.now();lastPhase=0;combat.reset();wireStrike();lastHitter=0;voiceScore='';trail.length=0;powerTrailOwner=null;setNames();$('message').textContent='';$('stage-label').textContent=(mode==='story'?`${stage+1} / 5 · `:tr(mode==='local'?'2인 대전':deathRun?'데스매치':'컴퓨터 대전')+' · ')+tr(stages[stage].court);if(academyStage)$('stage-label').textContent=academyC.lesson[academyStage==='match'?4:5];sound.playMusic(stage);$('court').focus({preventScroll:true});fit()}
-function start(){if(academyStage==='match'&&screen==='selection'){sound.unlock();startMatch();return}if(lab){chooseRun(false);return}sound.unlock();playMenuCue('gong');if(mode==='story')intro(stage,startMatch);else{stage=Number($('court-select').value);const ids=names();const lines=deathRun?deathmatchEncounter(...ids,stage):varyEncounter(versusEncounter(...ids),...ids,mode+stage);beginText(lines,ids[1],startMatch)}}
+function start(){if(academyStage==='match'&&screen==='selection'){sound.unlock();playMenuCue('gong');startMatch();return}if(lab){chooseRun(false);return}sound.unlock();playMenuCue('gong');if(mode==='story')intro(stage,startMatch);else{stage=Number($('court-select').value);const ids=names();const lines=deathRun?deathmatchEncounter(...ids,stage):varyEncounter(versusEncounter(...ids),...ids,mode+stage);beginText(lines,ids[1],startMatch)}}
 let resultReadyAt=0;
 function finish(){if(handled)return;if(lab)return labEnd();if(academyStage==='match'){academyMatchResult();return;}handled=true;resultReadyAt=performance.now()+650;sound.stopVoices();clearInput();const won=core.get(10,0)===0;const score=deathRun?'':`${scoreLabel(0)} : ${scoreLabel(1)}`;const run=won?assessWin(saved,storyHero,stage,matchDifficulty,matchTarget,mode==='story',deathRun):{};const quest=won&&run.draw&&mode!=='local'?webProgress({track:deathRun?3:mode==='story'?0:1,level:run.level,runFull:run.full,runEnding:run.ending,stage,hero:mode==='story'?storyHero:null,superUsed:core.get(16,0)>0}):{};
 if(won&&run.draw&&mode!=='local'&&screen!=='demo'){const draw=reward({track:deathRun?3:mode==='story'?0:1,level:run.level,runFull:run.full,runEnding:run.ending,stage,hero:storyHero,superUsed:core.get(16,0)>0,finish:mode==='story'&&stage===4&&(!deathRun||quest.ending)});
@@ -1085,7 +1084,7 @@ window.addEventListener('message',event=>{
  closeMini();demoMinigame=-1;
  sound.setPaused(false);home();$('title-minigames').focus();
 });
-for(const [id,action] of Object.entries({'title-lab':labOpen,'title-start':()=>{if(firstRunRequired()){openAcademy();return}deathRun=false;mode='story';openSelection()},'title-cardbook':chooseCollection,'title-minigames':openMinigames,'title-academy':openAcademy,'title-deathmatch':()=>{if(deathmatchUnlocked(saved)){deathRun=true;mode='story';openSelection()}},'title-ending':()=>showEndingGallery(),'title-achievements':()=>showChallenges(),'demo-start':showNextDemo}))$(id).onclick=()=>{if($(id).hidden||firstRunRequired()&&id!=='title-start')return;sound.unlock();if(armedTitle===$(id)){playMenuCue(['title-start','title-lab','title-deathmatch','title-academy'].includes(id)?'gong':'drum');if(id!=='demo-start')stopAttract();action()}else{armTitle($(id));$(id).focus({preventScroll:true});playMenuCue('drum');buzz(5)}};
+for(const [id,action] of Object.entries({'title-lab':labOpen,'title-start':()=>{if(firstRunRequired()){openAcademy();return}deathRun=false;mode='story';openSelection()},'title-cardbook':chooseCollection,'title-minigames':openMinigames,'title-academy':openAcademy,'title-deathmatch':()=>{if(deathmatchUnlocked(saved)){deathRun=true;mode='story';openSelection()}},'title-ending':()=>showEndingGallery(),'title-achievements':()=>showChallenges(),'demo-start':showNextDemo}))$(id).onclick=()=>{if($(id).hidden||firstRunRequired()&&id!=='title-start')return;sound.unlock();if(armedTitle===$(id)){playMenuCue(['title-start','title-lab','title-deathmatch','title-academy','title-minigames'].includes(id)?'gong':'drum');if(id!=='demo-start')stopAttract();action()}else{armTitle($(id));$(id).focus({preventScroll:true});playMenuCue('drum');buzz(5)}};
 for(const b of document.querySelectorAll('.title-actions button')){
  b.addEventListener('focusin',()=>titleCursorCue(b));
  b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')titleCursorCue(b)});
@@ -2689,7 +2688,7 @@ labPanel.onclick=e=>{
  case 'approveGift':{
  const i=lab.deck.indexOf(lab.out)
  if(i>=0&&isDrawnGift(lab.focus)){
- clearGrowth(lab.deck[i]);lab.upgrades=lab.upgrades.filter(n=>n!==lab.deck[i]);lab.deck[i]=lab.focus;lab.out=null;labPlay()
+ clearGrowth(lab.deck[i]);lab.upgrades=lab.upgrades.filter(n=>n!==lab.deck[i]);lab.deck[i]=lab.focus;lab.out=null;playMenuCue('gong');labPlay()
  }
  break}
  case 'gallery':home();showEndingGallery();break
@@ -2743,7 +2742,7 @@ labPanel.onclick=e=>{
  break}
  case 'remove':clearGrowth(lab.focus);lab.deck=lab.deck.filter(i=>i!==lab.focus);labPick(true,false);break
  case 'reset':lab.deck=[];lab.absorbedMult=0;lab.cardGrowth={};labPick(true);break
- case 'play':if(lab.shop||lab.direct||!lab.offer.length||isDrawnGift(lab.giftDraw))labPlay();break
+ case 'play':if((lab.shop||lab.direct||!lab.offer.length||isDrawnGift(lab.giftDraw))&&(!lab.academy||lab.deck.length>=2)){playMenuCue('gong');labPlay()}break
  case 'retry':
  if(!lab.s.over||lab.s.won)return
  if(lab.coins<retryCost()){if(lab.endlessStage)endEndless();else if(!eligibleRevival().length)runFarewell();break}

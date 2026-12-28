@@ -4,7 +4,7 @@ export class MenuPercussion{
  constructor({doc=document,storage=localStorage,makeAudio=()=>new Audio(),now=()=>performance.now(),createContext=()=>new (window.AudioContext||window.webkitAudioContext)(),fetchBytes=url=>fetch(url).then(r=>{if(!r.ok)throw Error('percussion load');return r.arrayBuffer()})}={}){
   this.doc=doc;this.storage=storage;this.now=now;this.createContext=createContext;
   this.last={drum:-Infinity,gong:-Infinity};this.serial={drum:0,gong:0};this.audio={drum:makeAudio(),gong:makeAudio()};this.bytes={};this.buffers={};this.nodes={};this.pending={};
-  for(const [kind,file] of [['drum','se_menu_buk.wav'],['gong','se_start_jing.wav']]){
+  for(const [kind,file] of [['drum','se_menu_buk.wav'],['gong','se_start_jing.wav?v=18']]){
    const a=this.audio[kind];a.src=new URL('./assets/audio/'+file,import.meta.url).href;a.preload='auto';a.hidden=true;a.loop=false;a.id='menu-percussion-'+kind;doc.body?.append(a);
    this.bytes[kind]=Promise.resolve().then(()=>fetchBytes(a.src)).catch(()=>null);
   }

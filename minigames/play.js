@@ -1,4 +1,4 @@
-import {MenuPercussion} from '../menu-percussion.js?v=16';
+import {MenuPercussion} from '../menu-percussion.js?v=18';
 import {counterCueEvents,COUNTER_CUE_FILES} from './counter-cues.js?v=14';
 import {typeOwnerSpeech,finishOwnerSpeech,cancelOwnerSpeech} from '../owner-speech.js?v=20261228-academy12';
 import {newShotCoach,observeShot,recordShotInput,shotFailure,shotCoachLine,shotCoachKeys,shotLiveCue} from '../academy-shot-coach.js?v=20261228-academy10';
@@ -486,9 +486,9 @@ const raceEffects=[
 ];
 let raceGround=313;
 const runnerDepth=[16,8,0,-8,-16];
-function launch(){
+function launch(userStart=false){
  if(!art.ready||!hasMode(mode,selection.difficulty))return;
- if(!practiceDemo)menuPercussion.play('gong');
+ if(userStart&&!practiceDemo)menuPercussion.play('gong');
  stopPracticeAudio();cancelOwnerSpeech(byId('result-message'));if(effectsLevel){if(!practiceDemo)pickupSound.unlock();if(mode===4)warmCounterAudio();}
  try{
   const options=JSON.parse(localStorage.getItem('hamo-ayo.reward-options')||'{}');
@@ -1593,7 +1593,7 @@ window.addEventListener('keydown',e=>{
  if(!controlFor(e.code))return;
  if(!g||g.done){
   if(e.target.closest('input,button,a'))return;
-  if(!byId('game-options').hidden&&!e.repeat&&e.code==='Space'){e.preventDefault();launch();}
+  if(!byId('game-options').hidden&&!e.repeat&&e.code==='Space'){e.preventDefault();launch(true);}
   return;
  }
  e.preventDefault();
@@ -1650,7 +1650,7 @@ window.addEventListener('keydown',resumeMenuMusic);
 window.addEventListener('pagehide',()=>{stageMusic.pause();stopPracticeAudio()});
 window.addEventListener('pageshow',resumeMenuMusic);
 
-byId('start').onclick=()=>{launch();byId('start').blur();};
+byId('start').onclick=()=>{launch(true);byId('start').blur();};
 const characterNames={hamo:'하모',ayo:'아요',nongae:'논개',oso:'오소',powerduk:'파워덕질',kimsimin:'김시민 장군'};
 const characters=Object.entries(characterNames);
 const difficultyChoices=[['basic','기본'],['hard','어려움'],['endless','엔들리스']];
