@@ -59,9 +59,9 @@ dialog.collection{width:min(95vw,128dvh);padding:5px;box-sizing:border-box}dialo
 function modal(){
  const d=el('dialog');d.className='card-popup';document.body.append(d);d.onclose=()=>d.remove();return d
 }
-function picture(art,n,whole=false){
+function picture(art,n,whole=false,back=false){
  const c=el('canvas');c.width=n<84?600:648;c.height=n<84?864:405;
- const paint=t=>paintCard(c.getContext('2d'),art,n,0,0,c.width,c.height,t,false,whole);
+ const paint=t=>paintCard(c.getContext('2d'),art,n,0,0,c.width,c.height,t,back,whole);
  paint(performance.now()/1000);return c
 }
 banner.textContent+=`
@@ -171,12 +171,12 @@ dialog.prizes:not([open]){display:none}.prizes h2,.prizes p{margin:0;line-height
 @media(prefers-reduced-motion:reduce){.prizes main.single:before{animation:none;opacity:.66}.prizes .prize-sparkles{display:none}.prizes figure{animation:none}}
 @keyframes unwrap{0%{transform:perspective(700px) rotateY(90deg) scale(.5);filter:brightness(4)}67%{transform:scale(1.03);filter:brightness(1.35)}100%{transform:none;filter:none}}
 `;
-export function announce(art,draw,extra=[],after=()=>{},onReveal=()=>{}){
+export function announce(art,draw,extra=[],after=()=>{},onReveal=()=>{},{singleDirect=false,assetReady=null}={}){
  const prizes=[...extra,...draw.ids.map(n=>[null,ui(grades[card(n).tier])+' · '+cardCopy(n,locale()).name+(n>=84?' '+(card(n).part+1)+'/4':''),n])];
  if(!prizes.length&&!draw.goal&&!draw.error){after();return}
  const d=modal(),title=el('h2'),row=el('main'),info=el('p'),next=btn('',advance);
  d.classList.add('prizes');d.id='prize-show';d.append(title,row,info,next);
- let index=0,ready=Infinity,shown=[],timer;
+ let index=0,ready=Infinity,shown=[],timer;const direct=singleDirect&&prizes.length===1;const hasAsset=n=>art.images.has(n<72?'sample-'+n:'ur-'+n);
  function fit(){
   const count=shown.length||1,w=row.clientWidth,h=row.clientHeight;
   let best=0,cols=1;
@@ -197,18 +197,19 @@ export function announce(art,draw,extra=[],after=()=>{},onReveal=()=>{}){
   title.textContent=all?ui('획득 보상 모아 보기'):fmt('새 보상 획득!   {index} / {total}',{index:index+1,total:prizes.length});
   for(const item of shown){
    const n=item[2],f=el('figure');
-   if(!item[0])item[0]=picture(art,n);
+   if(!item[0])item[0]=picture(art,n,false,direct&&assetReady&&!hasAsset(n));
    f.append(item[0],el('figcaption',item[1]));row.append(f)
   }
   fit();info.textContent=draw.error?ui('저장 실패 · 저장 공간을 확인하세요'):all?(draw.goal?ui(draw.goal):fmt('카드북   {count} / 128',{count:draw.book.cards.length})):ui('축하합니다!');
-  next.textContent=ui(all?'확인':index===prizes.length-1?'모아 보기':'다음 보상');next.focus({preventScroll:true});ready=performance.now()+420
+  next.textContent=ui(direct||all?'확인':index===prizes.length-1?'모아 보기':'다음 보상');next.focus({preventScroll:true});ready=performance.now()+(direct?0:420)
  }
- function advance(){if(performance.now()<ready)return;if(index===prizes.length)d.close();else{index++;display()}}
+ function advance(){if(performance.now()<ready)return;if(direct||index===prizes.length)d.close();else{index++;display()}}
  function key(e){if(!d.open)return;e.stopImmediatePropagation();if(['Space','Enter','Escape'].includes(e.code)){e.preventDefault();if(!e.repeat)advance()}}
  d.oncancel=e=>e.preventDefault();window.addEventListener('keydown',key,true);window.addEventListener('resize',fit);
  d.addEventListener('close',()=>{clearInterval(timer);window.removeEventListener('resize',fit);window.removeEventListener('keydown',key,true);after()},{once:true});
  d.showModal();display();
- timer=setInterval(()=>{for(const [c,,n] of shown)if(n>=24)paintCard(c.getContext('2d'),art,n,0,0,c.width,c.height,performance.now()/1000)},80)
+ if(direct&&assetReady)Promise.resolve(assetReady).then(()=>{if(!d.open)return;for(const [c,,n] of shown)if(hasAsset(n))paintCard(c.getContext('2d'),art,n,0,0,c.width,c.height,performance.now()/1000)}).catch(()=>{});
+ timer=setInterval(()=>{for(const [c,,n] of shown)if(n>=24&&(!direct||!assetReady||hasAsset(n)))paintCard(c.getContext('2d'),art,n,0,0,c.width,c.height,performance.now()/1000)},80)
 }
 export function albumCover(art,front,action){
  const cover=btn('',action);cover.className='cover';cover.setAttribute('aria-label',ui(front?'앞표지 열기':'뒷표지 열기'));

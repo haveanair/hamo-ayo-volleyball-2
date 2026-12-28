@@ -1,13 +1,34 @@
+import {MenuPercussion} from '../menu-percussion.js?v=15';
+import {counterCueEvents,COUNTER_CUE_FILES} from './counter-cues.js?v=14';
+import {typeOwnerSpeech,finishOwnerSpeech,cancelOwnerSpeech} from '../owner-speech.js?v=20261228-academy12';
+import {newShotCoach,observeShot,recordShotInput,shotFailure,shotCoachLine,shotCoachKeys,shotLiveCue} from '../academy-shot-coach.js?v=20261228-academy10';
+import {prefeedLayout,placeReadyPlayer,moveReadyPlayer,autoTossReceiver,beginTossTransition,advanceTossTransition} from './toss-flow.js?v=20261228-academy8';
+import {syncFullscreenGlyph,guideLines,guideCopy,holdStart,releaseGuide} from '../academy-guide.js?v=20261228-academy8';
 import {hideMiniResultExit} from '../match-flow.js?v=20261223-r93';
 import {questNoticeCopy} from '../quest-copy.js';
 import {localizeStatic,releaseLocale,t,message,localeFont} from '../i18n.js';
 import {applyEntryLocale} from '../locale-entry.js';
+import {academyCopy,readAcademy,advanceAcademy,academyPassEvidence,academyNeedsTutorial,MINI_MODES} from '../academy-flow.js?v=20261228-academy15';
+import {academyHost,returnToAcademy,academyFullscreenDocument} from '../academy-music.js?v=20261228-academy14';
 const uiLocale=applyEntryLocale(document);
+const academyReq=new URLSearchParams(location.search).get('academy')==='1';
+let academyStep=readAcademy()?.step??-1;
+const academyMode=academyReq&&academyStep>=0&&academyStep<MINI_MODES.length;
+const academyC=academyCopy(uiLocale);
+const menuPercussion=academyHost()?.menuPercussion||new MenuPercussion();
+if(academyReq&&(!academyMode||!academyHost()))location.replace('../academy.html');
+const academyBack=()=>returnToAcademy('../academy.html');
+const coachVoice=(ch,i)=>{const host=academyHost();if(host?.ownerVoice)host.ownerVoice(ch,i);else pickupSound.shopVoice(ch,i)};
+if(academyMode)for(const type of ['pointerdown','keydown'])window.addEventListener(type,()=>academyHost()?.resumeMusic(),{passive:true});
+const spectator=window.parent!==window&&/^[0-5]$/.test(new URLSearchParams(location.search).get('demo')??'');
+if(!academyReq&&!spectator&&academyNeedsTutorial({all:document.documentElement.hasAttribute('data-all-practice')}))location.replace('../academy.html');
+if(academyMode)document.body.classList.add('academy-practice');
+
 const ui=source=>t(source,uiLocale,{strict:true});
 const fmt=(source,params)=>message(source,params,uiLocale,{strict:true});
 
 import {card} from '../album.js?v=run180';
-import {reward,announce} from '../album-ui.js?v=20261223-r77';
+import {reward,announce} from '../album-ui.js?v=20261228-academy13';
 async function miniLoot(event){
  const session=g,draw=reward(event);
  if(!draw.ids.length&&!draw.goal&&!draw.error)return;
@@ -24,7 +45,7 @@ import {CombatEffects} from '../effects.js?v=cards176';
 import {vibrationPatterns} from '../vibration-patterns.js';
 import {Artwork,courtSurfaces,drawVolleyballCoin,volleyballCoin} from '../art.js?v=bounce179';
 import {masterRewardsUnlocked} from '../progression.js?v=run180';
-import {Sound,miniTone,miniRaceImpact} from '../audio.js?v=20261223-r79';
+import {Sound,miniTone,miniRaceImpact} from '../audio.js?v=20261228-academy8';
 import {normalizeSave,minigameHosts,minigameCharacterSelectUnlocked} from '../progression.js?v=run180';
 
 const games=[
@@ -132,10 +153,10 @@ const art=new Artwork();
 const combat=new CombatEffects(uiLocale);
 
 const successVibration=['serve','net','dive','power','counter'];
-let counterAudio=null,launchAudio=null,impactAudio=null,shotCore,shotGuideCore;
-const pickupSound=new Sound();
+let launchAudio=null,impactAudio=null,shotCore,shotGuideCore;
+const pickupSound=new Sound();if(academyMode){pickupSound.academyMusicExternal=true;pickupSound.musicEnabled=false;}
 function vibrate(event){rumble(vibrationPatterns[event][0]);}
-const calls=new Map();
+
 let effectsLevel=1, musicLevel=1;
 try{
  const v=JSON.parse(localStorage.getItem('hamo-ayo-web.sound-levels')||'{}');
@@ -143,20 +164,28 @@ try{
  if(Number.isFinite(v.music))musicLevel=Math.min(1,Math.max(0,v.music/100));
 }catch{}
 function stopPracticeAudio(){
- for(const track of [counterAudio,launchAudio,impactAudio,...calls.values()])track?.pause();
- pickupSound.stopVoices();
+ for(const track of [launchAudio,impactAudio])track?.pause();
+ pickupSound.stopVoices();academyHost()?.practiceSound?.stopVoices();
 }
 
-function callSkill(id){
- const file=id==='powerduk'?'vc_powerduk_coin_rush':'vc_'+id+'_super_call';
- if(!calls.has(id))calls.set(id,new Audio(new URL('assets/audio/'+file+'.wav',artBase)));
- for(const [other,track] of calls)if(other!==id)track.pause();
- const voice=calls.get(id);let volume=1;
- try{volume=(JSON.parse(localStorage.getItem('hamo-ayo-web.sound-levels')||'{}').effects??100)/100}catch{}
- voice.volume=Math.max(0,Math.min(1,.75*volume));playMatchSound(voice)
+function counterSoundEngine(){return academyHost()?.practiceSound||pickupSound}
+function warmCounterAudio(){
+ const host=academyHost();if(host?.practiceSound){host.resumeMusic();host.warmPracticeAudio();return}
+ const snd=pickupSound;if(snd.ctx?.state!=='running')void snd.unlock();
+ if(snd.ctx)for(const file of COUNTER_CUE_FILES)void snd.loadClip(file);
 }
+function dispatchCounterAudio(){
+ if(mode!==4||!g)return;
+ const cue=counterCueEvents(g.counterCueState||{phase:-1,serial:0},{phase:shotCore.get(17,0),serial:shotCore.get(22,0),owner:shotCore.get(19,0)},[g.fighters[0],g.counterOpponent[0]]);
+ g.counterCueState=cue.state;
+ if(!effectsLevel||pausedAt!==null||document.hidden)return;
+ const snd=counterSoundEngine();
+ for(const event of cue.events)void snd.clip(event.file,event.volume);
+}
+
 function playMatchSound(sound){
  if(!sound||!effectsLevel||pausedAt!==null)return;
+ if(mode===4&&sound===impactAudio){void counterSoundEngine().clip('se_big_explosion',.48);return}
  sound.currentTime=0;
  void sound.play().catch(()=>{});
 }
@@ -167,11 +196,10 @@ const startButton=byId('start');
 startButton.disabled=true;
 async function loadArt(){
  status.textContent=ui('본편 코트와 캐릭터를 불러오는 중…');
- counterAudio=new Audio(new URL('assets/audio/se_counter_clash.wav',artBase).href);
  launchAudio=new Audio(new URL('assets/audio/se_fire_shot_launch.wav',artBase).href);
  impactAudio=new Audio(new URL('assets/audio/se_big_explosion.wav',artBase).href);
  impactAudio.volume=.6*effectsLevel;pickupSound.effectsLevel=effectsLevel;
- counterAudio.volume=.58*effectsLevel;launchAudio.volume=.46*effectsLevel;
+ launchAudio.volume=.46*effectsLevel;
  const shared=practiceDemo&&window.frameElement?.demoResources;
  if(shared){
   art.images=new Map(shared.images);art.frames=shared.frames;art.layers=shared.layers;
@@ -307,6 +335,7 @@ const stageMusic=new Audio();
 stageMusic.loop=true;
 stageMusic.volume=.135*musicLevel;
 function playStageMusic(){
+ if(academyMode)return;
  if(document.hidden||pausedAt!==null||!musicLevel)return;
  const file=new URL('assets/audio/stage-'+(mode+1)+'.mp3',artBase).href;
  if(stageMusic.src!==file)stageMusic.src=file;
@@ -359,21 +388,21 @@ if(practiceDemo){
  },true);
 }
 
-function inheritedFullscreen(){
- return embedded&&Boolean(window.parent.document.fullscreenElement);
-}
+const fullOwner=academyMode?academyFullscreenDocument():embedded?window.parent.document:document;
+function inheritedFullscreen(){return fullOwner!==document&&Boolean(fullOwner.fullscreenElement)}
 if(embedded){
  setup.querySelector('.back-link').addEventListener('click',event=>{
   event.preventDefault();
   window.parent.postMessage('minigames:return',location.origin);
  });
- window.parent.document.addEventListener('fullscreenchange',syncFullscreen);
- window.addEventListener('pagehide',()=>window.parent.document.removeEventListener('fullscreenchange',syncFullscreen),{once:true});
+ fullOwner.addEventListener('fullscreenchange',syncFullscreen);
+ window.addEventListener('pagehide',()=>fullOwner.removeEventListener('fullscreenchange',syncFullscreen),{once:true});
 }
 fullscreen.onclick=async()=>{if(practiceDemo)return;
  try{
-  if(inheritedFullscreen())await window.parent.document.exitFullscreen();
+  if(inheritedFullscreen())await fullOwner.exitFullscreen();
   else if(document.fullscreenElement)await document.exitFullscreen();
+  else if(embedded&&fullOwner.documentElement.requestFullscreen)await fullOwner.documentElement.requestFullscreen();
   else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
   else document.body.classList.toggle('expanded-view');
  }catch{document.body.classList.toggle('expanded-view');}
@@ -381,8 +410,7 @@ fullscreen.onclick=async()=>{if(practiceDemo)return;
 function syncFullscreen(){
  const active=inheritedFullscreen()||Boolean(document.fullscreenElement)||document.body.classList.contains('expanded-view');
  const label=ui(active?'전체 화면 해제':'전체 화면');
- fullscreen.setAttribute('aria-label',label);fullscreen.title=label;
- fullscreen.setAttribute('aria-pressed',String(active));
+ syncFullscreenGlyph(fullscreen,active,label);
 }
 document.addEventListener('fullscreenchange',syncFullscreen);
 new MutationObserver(syncFullscreen).observe(document.body,{attributes:true,attributeFilter:['class']});
@@ -460,34 +488,37 @@ let raceGround=313;
 const runnerDepth=[16,8,0,-8,-16];
 function launch(){
  if(!art.ready||!hasMode(mode,selection.difficulty))return;
- stopPracticeAudio();if(effectsLevel&&!practiceDemo)pickupSound.unlock();
+ if(!practiceDemo)menuPercussion.play('gong');
+ stopPracticeAudio();cancelOwnerSpeech(byId('result-message'));if(effectsLevel){if(!practiceDemo)pickupSound.unlock();if(mode===4)warmCounterAudio();}
  try{
   const options=JSON.parse(localStorage.getItem('hamo-ayo.reward-options')||'{}');
   art.masterOutfits=Object.fromEntries(actors.concat('ayo').map(id=>[id,
    options.outfits?.[id]&&unlocks.hardRoutes[id]?(masterRewardsUnlocked(unlocks,id)?'gold':'silver'):null]));
  }catch{}
  const now=practiceTime();
- const lives=mode>=3?5:3;
- g={chainGame:chainMode(),tossPair:(mode<=1||mode===4)&&selection.players==='two',hard:selection.difficulty!=='basic',
+ const lives=academyMode?5:mode>=3?5:3;
+ g={academyLesson:academyMode?academyStep:null,academyAttempt:academyMode?readAcademy()?.attempt:null,academyAdvanced:false,chainGame:chainMode(),tossPair:(mode<=1||mode===4)&&selection.players==='two',hard:selection.difficulty!=='basic',
   fighters:practiceDemo?[actors[mode],'ayo']:selection.runners.slice(),
-  endless:selection.difficulty==='endless',limit:courseCount,
+  endless:!academyMode&&selection.difficulty==='endless',limit:academyMode?1:courseCount,
   score:0,combo:0,bestCombo:0,totalCoins:0,maxLives:lives,lives,round:0,diveSaves:0,tossSaves:0,drillClears:0,pairRallies:0,chainWins:0,counterSaves:0,last:now,kickoff:now+3,note:''};
  showSetup(false);held.clear();recentStickDirection=null;status.textContent='';playStageMusic();
  nextRound(g.kickoff);
+ if(academyMode){holdStart(g);showAcademyCourtCoach(mode===3?shotCoachLine(uiLocale,'start',g.packet.lesson.direction):academyC.tip[academyStep],'start');}
 }
 function nextRound(now){art.motion=null;art.surfaceAt=-Infinity;art.reboundAt=-Infinity;
  tapDirections.clear();
  const previousRound=g.round;
  const round=mode===0?Math.floor(g.tossSaves/tossesPerStage):mode===2?Math.floor(g.diveSaves/3):mode===4?g.chainGame?g.chainWins:Math.floor(g.counterSaves/3):mode===3?Math.floor(g.drillClears/shotLessons.length):g.round;
- g.round=round+1;
+ g.round=round+1;g.academyMoveAccumulator=0;g.tossTransition=null;
  g.milestoneHeart=g.endless&&[0,2,3].includes(mode)&&previousRound>0&&
   previousRound%5===0&&g.round===previousRound+1&&g.lives<g.maxLives;
  if(g.milestoneHeart)g.lives++;
- const counterPhase=round<2?0:round<4?1:2;
+ const counterPhase=academyMode&&mode===4?Math.min(g.counterSaves,2):round<2?0:round<4?1:2;
  const lane=defenderLanes[round%defenderLanes.length];
  const lesson=shotLessons[g.drillClears%shotLessons.length];
+ if(academyMode&&mode===3){g.shotCoach=newShotCoach();g.shotCoachReason=null;g.academyShotLastCoach=null;}
  Object.assign(g,{at:now,serveAt:now,resolved:false,resolvedAt:null,counterPhase:-1,shotAccumulator:0,pressed:[false,false],diveRebound:false,tossBuffer:[0,0],
-  attemptedDive:0,lastStrike:null,queuedDive:null,
+  attemptedDive:0,lastStrike:null,queuedDive:null,academyCounterUntil:0,
   trail:[],lastHitter:0,coins:[],coinsTaken:0,shotStarted:false,shotDirection:null,shotMask:null,shotQueuedUntil:0,jumpQueuedUntil:0,queuedShotMask:0,endedAt:null,
   stageIntroUntil:previousRound!==g.round?now+1.8:now,
   packet:{lane,counterPhase,lesson,diveVariant:g.diveSaves%3}});
@@ -504,13 +535,16 @@ function nextRound(now){art.motion=null;art.surfaceAt=-Infinity;art.reboundAt=-I
   g.cameraDistance=-116;g.finishers=0;return;
  }
  if(mode===0){
-  const toss=tossLevels[Math.min(round,tossLevels.length-1)];
-  shotCore.practice(toss.x,toss.height,0,toss.feed,toss.vx);
+  const toss=tossLevels[Math.min(academyMode?g.tossSaves:round,tossLevels.length-1)];
+  const ayoX=shotCore.get(0,1);
+  shotCore.practice(academyMode&&previousRound?shotCore.get(0,0):toss.x,toss.height,0,toss.feed,toss.vx);
+  if(academyMode){g.readyLayout=prefeedLayout(shotCore,shotGuideCore);if(previousRound)placeReadyPlayer(shotCore,g.readyLayout,1,ayoX);}
   g.serveAt=Math.max(now+.85,g.stageIntroUntil);
+  if(academyMode){g.academyToss=toss;shotGuideCore.practice(toss.x,toss.height,0,toss.feed,toss.vx);shotGuideCore.step(0,0);g.academyTossTarget=shotGuideCore.get(47,0);g.serveAt=Math.max(g.serveAt,now+2.5);}
   g.note='';
  }else if(mode===4){
-  g.chain=0;g.demoChainTick=0;g.demoChainComplete=false;g.board??=['0','0'];g.cpuSkip=-1;
-  g.counterOpponent=g.chainGame&&g.tossPair?[g.fighters[1],'2P']:counterOpponents[round%counterOpponents.length];
+  g.chain=0;g.counterCueState={phase:-1,serial:0};g.demoChainTick=0;g.demoChainComplete=false;g.board??=['0','0'];g.cpuSkip=-1;
+  g.counterOpponent=g.chainGame&&g.tossPair?[g.fighters[1],'2P']:counterOpponents[(academyMode?g.counterSaves:round)%counterOpponents.length];
   if(!g.tossPair&&g.counterOpponent[0]===g.fighters[0])g.counterOpponent=['kimsimin','김시민 장군'];
   g.counterEntranceAt=previousRound!==g.round?now+.42:null;
   g.serveAt=Math.max(g.stageIntroUntil,g.counterEntranceAt===null?now+.28:g.counterEntranceAt+1.1);
@@ -550,22 +584,36 @@ function resolve(success,now,quality=100){
   let tip='놓쳤어요';
   if(mode===2)tip=!g.attemptedDive?'이동 방향과 공격을 함께!':
     shotCore.get(2,0)===4?'다이빙을 조금 늦게!':'낙하지점 쪽으로 더 이동!';
-  if(mode===3)tip=!g.shotStarted?'점프 후 공중에서 공격!':g.packet.lesson.cue;
+  if(mode===3){tip=!g.shotStarted?'점프 후 공중에서 공격!':g.packet.lesson.cue;
+   if(academyMode&&g.shotCoach){const target=g.packet.lesson.direction;g.shotCoachReason=shotFailure(g.shotCoach,target,g.shotStarted,g.shotDirection);g.academyShotLastCoach=shotCoachLine(uiLocale,g.shotCoachReason,target,g.shotStarted?g.shotDirection:g.shotCoach.lastInput?.direction);}
+  }
   if(mode===4&&!g.chainGame)tip=g.lastStrike!==null?'공이 더 가까워질 때 공격!':'점프 후 초록 구간에 공격!';
   loseAttempt(tip);
  }
 }
 function loseAttempt(message){
- g.lives--;g.combo=0;
+ g.lives--;g.combo=0;if(academyMode&&mode===0)g.tossSaves=0;
  g.lastTip=ui(message);g.note=ui(message);
  tone(180);
- if(g.lives===0)finishGame('남은 기회 소진','over');
+ if(g.lives===0)finishGame('남은 기회 소진','over');else if(academyMode&&mode!==0)showAcademyCourtCoach(g.academyShotLastCoach||g.lastTip,'retry');
 }
 function finishGame(message,outcome='clear'){
  if(practiceDemo){if(!g.demoChainComplete)nextRound(practiceTime());return;}
  if(g.done)return;
  stopPracticeAudio();g.endedAt=g.last;g.done=true;
  g.note=ui(message);
+ if(academyMode){
+  hideAcademyCourtCoach();
+  g.academyEvidence={step:g.academyLesson,attempt:g.academyAttempt,mode,finished:outcome==='clear',count:[g.tossSaves,g.diveSaves,g.drillClears,g.counterSaves][g.academyLesson]};
+  g.academyPassed=academyPassEvidence(g.academyLesson,g.academyEvidence);g.note='';byId('result-game').textContent=academyC.coach;
+  byId('result-title').textContent=g.academyPassed?academyC.pass:academyC.fail;
+  const speech=guideLines(g.academyPassed?academyC.bridge[academyStep]:g.academyShotLastCoach?g.academyShotLastCoach+'\n'+shotCoachKeys(uiLocale,g.packet.lesson.direction,academyShotKeys(g.packet.lesson.direction)):academyC.tip[academyStep]);
+  byId('result-score').textContent=String(g.score);byId('result-rank').textContent='';
+  byId('result-ranks').hidden=true;byId('result-menu').hidden=false;byId('result-menu').textContent=g.academyPassed?academyC.next:academyC.exit;
+  byId('retry').hidden=g.academyPassed;byId('retry').textContent=academyC.retry;
+  resultKeyDown=null;resultInputAfter=performance.now()+900;result.hidden=false;
+  document.body.classList.remove('playing');document.body.classList.add('show-result');held.clear();typeOwnerSpeech(byId('result-message'),speech,coachVoice,{force:true,active:()=>!result.hidden});(g.academyPassed?byId('result-menu'):byId('retry')).focus({preventScroll:true});return;
+ }
  const key=rankKey();
  if(mode===4&&!g.chainGame&&outcome==='clear'&&!chainOpen){
   chainOpen=true;try{localStorage.setItem('hamo-ayo.chain.v1','1')}catch{}
@@ -810,7 +858,33 @@ function alignShotCoins(mask){
 }
 
 function update(now){
- if(g.done||now<g.kickoff)return;
+ if(g.done)return;
+ if(mode===0&&g.tossTransition){
+  const dt=clamp(now-g.last,0,.18);g.last=now;g.shotAccumulator+=dt;
+  while(g.shotAccumulator>=.04){
+   if(shotCore.get(6,0)===0){const before=[shotCore.get(14,0),shotCore.get(14,1)];shotCore.step((practiceMask(0)&3)|64,g.tossPair?(practiceMask(1)&3)|32:autoTossReceiver(shotCore));
+    for(let side=0;side<2;side++)if(shotCore.get(14,side)>before[side]){g.lastHitter=side;art.reboundAt=now;art.reboundKind=shotCore.get(46,side);tone(790);vibrate('serve');}
+   }
+   g.shotAccumulator-=.04;tapDirections.clear();
+   if(advanceTossTransition(g.tossTransition,shotCore)){
+    g.tossTransition=null;if(!g.endless&&(academyMode?g.tossSaves>=tossesPerStage:g.round>=g.limit))finishGame(academyMode?'훈련 완료':'토스 랠리 5단계 완료');else nextRound(now);return;
+   }
+  }
+  return;
+ }
+ if(g.academyCoachPending==='retry')return;
+ // Only the unserved ball is held during coaching/countdown; player movement is live.
+ if(academyMode&&mode===0&&now<g.serveAt){
+  const dt=clamp(now-g.last,0,.18);g.last=now;
+  g.academyMoveAccumulator+=dt;
+  while(g.academyMoveAccumulator>=.04){
+   const direction=practiceMask(0)&3;
+   moveReadyPlayer(shotCore,g.readyLayout,0,direction);
+   tapDirections.clear();g.academyMoveAccumulator-=.04;
+  }
+  return;
+ }
+ if(g.academyCoachPending||now<g.kickoff)return;
  const dt=clamp(now-Math.max(g.last,g.kickoff),0,.18);g.last=now;
  if(now<g.stageIntroUntil)return;
  if(mode===1){
@@ -824,7 +898,7 @@ function update(now){
    g.trail.push({x:g.returnX/W,y:art.worldY(g.returnY,W,H)/H,super:true,time:now});
    g.trail=g.trail.filter(sample=>now-sample.time<.28);
    if(g.returnX<W+art.ballRadius(W,H)+35)return;
-   nextRound(now);return;
+   if(academyMode&&g.counterSaves>=3)finishGame('훈련 완료');else nextRound(now);return;
   }
   if(now<g.next||mode===4&&g.counterReturn&&(shotCore.get(6,0)===0||art.screenImpact)){
    if((mode===4&&g.counterReturn||mode===2&&g.diveRebound)&&!g.done){
@@ -834,6 +908,7 @@ function update(now){
      shotCore.step(practiceMask(0),0);g.shotAccumulator-=.04;
 
      const phase=shotCore.get(17,0);
+     if(mode===4)dispatchCounterAudio();
      if(mode===4&&phase!==g.counterPhase){
       g.counterPhase=phase;
       combat.change(phase,shotCore.get(19,0)?g.counterOpponent[0]:g.fighters[0],shotCore,now,y=>art.worldY(y,W,H)/H);
@@ -859,11 +934,11 @@ function update(now){
    return;
   }
 
-  if(!g.endless&&(mode===2?g.diveSaves>=g.limit*3:mode===4?(g.chainGame?!g.tossPair&&g.chainWins>=g.limit:g.counterSaves>=g.limit*3):g.drillClears>=g.limit*shotLessons.length))finishGame('훈련 완료');else nextRound(now);
+  if(!g.endless&&(academyMode?(mode===2?g.diveSaves>=3:mode===3?g.drillClears>=4:mode===4?g.counterSaves>=3:false):mode===2?g.diveSaves>=g.limit*3:mode===4?(g.chainGame?!g.tossPair&&g.chainWins>=g.limit:g.counterSaves>=g.limit*3):g.drillClears>=g.limit*shotLessons.length))finishGame('훈련 완료');else nextRound(now);
   return;
  }
  const tickInterval=.04;
- const tempo=practiceTempo(mode,g.round,g.hard,g.endless);
+ const tempo=practiceTempo(mode,g.round,g.hard,g.endless)*(academyMode&&mode===0?(g.tossSaves<3?.8:.95):academyMode&&mode===2?(g.diveSaves<2?.8:.9):academyMode&&mode===3?.85:1);
  g.shotAccumulator+=dt*tempo;
  while(g.shotAccumulator>=tickInterval){
   if(mode===3&&g.shotQueuedUntil){
@@ -874,6 +949,7 @@ function update(now){
   }
   const before=[shotCore.get(14,0),shotCore.get(14,1)];
   const previousState=shotCore.get(2,0);
+  if(academyMode&&mode===3&&g.shotCoach){observeShot(g.shotCoach,previousState,previousState===1?shotCore.receive_probe(g.packet.lesson.direction,3):-1);}
   const jumpEdge=mode===3&&g.jumpQueuedUntil>now?4:0;
   let a=(mode===3&&g.shotMask!==null?g.shotMask:practiceMask(0))|jumpEdge|(mode===0?(64):(g.pressed[0]?16:0));
   if(practiceDemo){
@@ -900,13 +976,17 @@ function update(now){
     g.queuedDive=null;
    }
   }
+  if(academyMode&&mode===4&&g.academyCounterUntil){
+   if(now>g.academyCounterUntil)g.academyCounterUntil=0;
+   else if(shotCore.counter_probe(a&~16)===0){a|=16;g.academyCounterUntil=0;}
+  }
   let b=practiceMask(1)|(mode===0?(32):(g.pressed[1]?16:0));
   if(mode===0&&!g.tossPair){
    const x=shotCore.get(0,1),ball=shotCore.get(3,0),landing=shotCore.get(47,0);
-   b=(landing<x-6?1:landing>x+6?2:0)|(ball>216?32:0);
+   b=academyMode?autoTossReceiver(shotCore):(landing<x-6?1:landing>x+6?2:0)|(ball>216?32:0);
   }
   if(mode===3&&!g.shotStarted&&(a&16))alignShotCoins(a);
-  if(mode===0){
+  if(mode===0&&!academyMode){
    const count=g.tossSaves%tossesPerStage;
    if(g.tossPair?count===tossesPerStage-2:count===tossesPerStage-1&&shotCore.get(3,0)>=216)a|=128;
   }
@@ -941,16 +1021,17 @@ function update(now){
   if(mode===2&&(a&16))g.attemptedDive=a&3;
   if(mode===4&&(a&16)&&shotCore.get(17,0)===4)g.lastStrike=now;
   shotCore.step(a,b);art.trackImpact(shotCore,now);tapDirections.clear();
+  if(academyMode&&mode===3&&g.shotCoach){g.shotCoach.tick++;const state=shotCore.get(2,0);observeShot(g.shotCoach,state,state===1?shotCore.receive_probe(g.packet.lesson.direction,3):-1);}
   if(jumpEdge&&shotCore.get(2,0)!==0)g.jumpQueuedUntil=0;
   g.pressed.fill(false);g.shotAccumulator-=tickInterval;
   if(mode===3&&shotCore.get(2,0)!==2&&shotCore.get(14,0)===before[0])g.shotMask=null;
   for(let side=0;side<2;side++)g.tossBuffer[side]=Math.max(0,g.tossBuffer[side]-1);
   const phase=shotCore.get(17,0);
+  if(mode===4)dispatchCounterAudio();
   if(phase!==g.counterPhase){
    g.counterPhase=phase;
    if(mode===4)combat.change(phase,shotCore.get(19,0)?g.counterOpponent[0]:g.fighters[0],shotCore,now,y=>art.worldY(y,W,H)/H);
-   if(mode===4&&phase===2)callSkill(shotCore.get(19,0)?g.counterOpponent[0]:g.fighters[0]);
-   if(phase===4){playMatchSound(launchAudio);vibrate('launch');}
+   if(phase===4){if(mode!==4)playMatchSound(launchAudio);vibrate('launch');}
   }
   if(previousState!==shotCore.get(2,0)&&shotCore.get(2,0)===1)tone(460);
   for(let side=0;side<2;side++){
@@ -962,7 +1043,7 @@ function update(now){
    if(mode===2&&side===0&&contact===2){
     g.diveSaves++;g.diveRebound=true;
     resolve(true,now,120);g.next=now+2.5;
-    g.note=fmt('다이빙 성공! · {count}/3',{count:(g.diveSaves-1)%3+1});
+    g.note=academyMode?academyC.pass:fmt('다이빙 성공! · {count}/3',{count:(g.diveSaves-1)%3+1});
     break;
    }
    if(mode===0&&contact===1)g.tossBuffer[side]=0;
@@ -972,10 +1053,7 @@ function update(now){
     g.score+=points;
     g.tossSaves++;
     g.note=fmt('토스 성공! +{points}점 · {combo}연속',{points,combo:g.combo});tone(930);vibrate('serve');
-    if(g.tossSaves%tossesPerStage===0){
-     if(!g.endless&&g.round>=g.limit){finishGame('토스 랠리 5단계 완료');break;}
-     nextRound(now);break;
-    }
+    if(academyMode||g.tossSaves%tossesPerStage===0){g.tossTransition=beginTossTransition(shotCore,side);return;}
    }
   }
   if(mode===3&&g.shotStarted){
@@ -998,7 +1076,7 @@ function update(now){
    if(serial>g.chain){
     g.chain=serial;g.counterSaves++;g.bestChain=Math.max(serial,g.bestChain||0);
     g.note=fmt('{player} 반격 성공!   {chain}연쇄',{player:!g.tossPair&&shotCore.get(19,0)?ui('컴퓨터'):(shotCore.get(19,0)+1)+'P',chain:serial});
-    playMatchSound(counterAudio);vibrate('counter');
+    vibrate('counter');
    }
    if(shotCore.get(21,0)>0||shotCore.get(6,0)===1){
     const winner=shotCore.get(21,0)?1-shotCore.get(20,0):(shotCore.get(5,0)?0:1);
@@ -1025,7 +1103,7 @@ function update(now){
    resolve(true,now,160);g.bestCombo=Math.max(g.bestCombo||0,g.combo);
    g.next=now+(g.counterDefeat?9.2:.9);
    g.note=fmt(g.combo>=5?'완벽해요! {combo}콤보':g.combo>=3?'멋진 반격! {combo}콤보':'반격 성공! {combo}콤보',{combo:g.combo});
-   playMatchSound(counterAudio);break;
+   break;
   }
   if(mode===4&&shotCore.get(21,0)>0){
    resolve(false,now);
@@ -1035,7 +1113,7 @@ function update(now){
   if(!g.resolved&&shotCore.get(6,0)!==0){
    if(mode===0){
     loseAttempt(Math.abs(shotCore.get(3,0)-shotCore.get(0,shotCore.get(3,0)<216?0:1))>32?'먼저 공 아래로 이동!':'낙하 지점에 먼저 서세요!');
-    if(!g.done){const note=g.note;nextRound(now);g.note=note;}
+    if(!g.done){const note=g.note;nextRound(academyMode?now+3:now);g.note=note;if(academyMode){g.kickoff=now+3;holdStart(g);showAcademyCourtCoach(g.lastTip,'start');}}
    }
    else {
     const lesson=g.packet.lesson;
@@ -1253,7 +1331,20 @@ function fitCourt(){
 }
 
 function draw(now){
+ if(academyMode&&g&&g.academyCoachPending){const hint=document.querySelector('#academy-mini-coach .academy-control-hint');if(hint){const next=mode===3?shotCoachKeys(uiLocale,g.packet.lesson.direction,academyShotKeys(g.packet.lesson.direction)):academyInputGuide(mode);if(hint.textContent!==next)hint.textContent=next;}}
+
  if(pausedAt!==null||document.hidden)return;
+ if(academyMode&&g?.done&&!result.hidden){
+  // Result/coach overlay holds the match state, not the living scenery.
+  // Keep the actual court, fireworks and drone show moving without stepping
+  // the WASM core or replaying the completed special-attack impact.
+  if(fitCourt()){
+   const still={get:(field,side)=>[12,17,29].includes(field)?0:shotCore.get(field,side)};
+   const ids=mode===4?[g.fighters[0],g.counterOpponent[0]]:mode===0?g.fighters:[g.fighters[0]];
+   art.match(c,still,ids,mode,now,{w:W,h:H});
+  }
+  return;
+ }
  if(!setup.hidden||!result.hidden||!g||!fitCourt())return;
  update(now);
  const p=g.packet;
@@ -1272,21 +1363,21 @@ function draw(now){
   art.match(c,visualCore,mode===4?[g.fighters[0],g.counterOpponent[0]]:(mode===0?g.fighters:[g.fighters[0]]),mode,sceneTime,
    {w:W,h:H,particles:g.trail,effects:combat,lastHitter:g.lastHitter,opponentOffset:W*.52*(1-entrance)**2,
     onScreenImpact:mode===4&&g.counterDefeat?()=>{playMatchSound(impactAudio);vibrate('screen');}:null});
-  if(mode===0&&now>=g.kickoff){
+  if(mode===0&&(academyMode&&!g.done||now>=g.kickoff)){
    const ballX=shotCore.get(3,0),side=ballX>=216?1:0;
    const active=!side||g.tossPair;
-   const landing=shotCore.get(47,0);
+   const landing=academyMode&&now<g.serveAt?g.academyTossTarget:shotCore.get(47,0);
    const markerX=landing/432*W-art.camera.x;
    const height=shotCore.get(1,side)-shotCore.get(4,0);
    const fallSpeed=shotCore.get(48,0);
    const approaching=fallSpeed>0&&Math.abs(ballX-shotCore.get(0,side))<=32&&
     height>=0&&height<=shotCore.get(49,0);
    const early=!g.hard&&fallSpeed>0&&height>shotCore.get(49,0)&&height-3*fallSpeed-3<=shotCore.get(49,0)&&Math.abs(ballX-shotCore.get(0,side))<=32;
-   if(active&&now>=g.serveAt&&(landing>=216)===Boolean(side)){
+   if(active&&!g.tossTransition&&(academyMode||now>=g.serveAt)&&(landing>=216)===Boolean(side)){
     c.beginPath();c.ellipse(markerX,FLOOR-25-art.camera.y,18,5,0,0,Math.PI*2);
     c.strokeStyle='#ffe67a';c.lineWidth=2;c.stroke();
    }
-   if(now>=g.stageIntroUntil)text(now<g.serveAt?'다음 공 준비':active?(side+1)+'P · '+(approaching||early?ui('자동 토스!'):shotCore.get(14,0)===0?fmt('첫 공 · {lesson}',{lesson:ui(tossLevels[Math.min(g.round-1,tossLevels.length-1)].name)}):ui('낙하 지점으로 이동')):'아요가 받을 차례',W/2,105,21,(approaching||early)&&active?'#a5ffc0':'#ffdf86');
+   if(now>=g.stageIntroUntil)text(now<g.serveAt?'다음 공 준비':active?(side+1)+'P · '+(approaching||early?ui('자동 토스!'):shotCore.get(14,0)===0?fmt('첫 공 · {lesson}',{lesson:ui(tossLevels[Math.min(academyMode?g.tossSaves:g.round-1,tossLevels.length-1)].name)}):ui('낙하 지점으로 이동')):'아요가 받을 차례',W/2,105,21,(approaching||early)&&active?'#a5ffc0':'#ffdf86');
   }
   if(mode===2&&!g.resolved&&now>=g.kickoff){
    const ready=now>=g.serveAt;
@@ -1312,7 +1403,10 @@ function draw(now){
     const timeIsRight=attackWindow===0;
     const targetReady=timeIsRight&&matches;
     text(lesson.name,W/2,90,20,'#ffdf86');
-    if(!g.shotStarted)text(fmt('점프 · {cue}',{cue:ui(lesson.cue)}),W/2,122,26,targetReady?'#a5ffc0':'#fff5de');
+    if(!g.shotStarted){
+     if(academyMode){const line=shotLiveCue(uiLocale,now>=g.serveAt,airborne,attackWindow,academyShotKeys(lesson.direction));overlayText.push([line,W/2,122,21,timeIsRight?'#a5ffc0':'#fff5de']);}
+     else text(fmt('점프 · {cue}',{cue:ui(lesson.cue)}),W/2,122,26,targetReady?'#a5ffc0':'#fff5de');
+    }
    }
   }
   if(mode===4&&!g.done&&!g.resolved&&(!g.chainGame||shotCore.get(17,0)>0&&(g.tossPair||!shotCore.get(20,0)))){
@@ -1332,7 +1426,7 @@ function draw(now){
   }
  }
  let announcement;
- if(now<g.kickoff+.42){
+ if(now<g.kickoff+.42&&(!academyMode||now>=g.kickoff-3)){
   const label=now<g.kickoff?String(Math.ceil(g.kickoff-now)):'GO';
   if(label!==g.countLabel){g.countLabel=label;tone(label==='GO'?900:530);}
   announcement=[[label,W/2,H*.49,74,'#ffdb79']];
@@ -1363,17 +1457,17 @@ function draw(now){
   text(fmt('리시브 {count} / 3',{count:saves}),W/2,85,16);
  }
  if(mode===0){
-  const count=g.tossSaves%tossesPerStage;
+  const count=academyMode?Math.min(g.tossSaves,tossesPerStage):g.tossTransition?tossesPerStage:g.tossSaves%tossesPerStage;
   text(fmt('토스 {count} / {total}',{count,total:tossesPerStage}),W/2,77,18);
-  if(count===tossesPerStage-1)text('마지막 공 · 파워 잔상볼',W/2,128,19,'#ffb56e');
+  if(!academyMode&&count===tossesPerStage-1)text('마지막 공 · 파워 잔상볼',W/2,128,19,'#ffb56e');
  }
  if(mode!==1&&!g.chainGame)text(fmt('{score}점',{score:g.score}),658,69,20);
  const stage=g.chainGame?(g.tossPair?ui('2인 협동'):fmt(g.endless?'{opponent} · {round}전':'{opponent} · {round} / 5',{opponent:ui(g.counterOpponent[1]),round:g.round})):fmt('스테이지 {round}',{round:g.round})+(g.endless?'':' / '+g.limit);
- const stageName=mode===0?tossLevels[Math.min(g.round-1,tossLevels.length-1)].name:
+ const stageName=mode===0?tossLevels[Math.min(academyMode?g.tossSaves:g.round-1,tossLevels.length-1)].name:
   mode===1?games[1][0]:mode===2?diveLessons[Math.min(g.round-1,4)].name:
   mode===3?g.packet.lesson.name:g.chainGame?'초필살기 연쇄전':['이동 없이 점프 반격','표시 위치로 이동','공 궤적 읽기'][g.packet.counterPhase];
- if(!g.chainGame)text(mode===3?stage:stage+' · '+ui(stageName),W/2,32,21,'#ffdf86');
- if(!announcement&&(now<g.stageIntroUntil||mode===1&&now<(g.raceStageUntil??0))){
+ if(!g.chainGame)text(academyMode?academyC.lesson[academyStep]+(mode===4?' · '+g.counterSaves+'/3':''):mode===3?stage:stage+' · '+ui(stageName),W/2,32,21,'#ffdf86');
+ if(!academyMode&&!announcement&&(now<g.stageIntroUntil||mode===1&&now<(g.raceStageUntil??0))){
   const top=H*.48-55;
   rect(118,top,W-236,110,'#173846ed');
   announcement=[[stage,W/2,top+40,34,'#ffdf86'],
@@ -1386,13 +1480,14 @@ function draw(now){
 }
 function down(action){
  if(practiceDemo||pausedAt!==null)return;
+ if(mode===4&&counterSoundEngine().ctx?.state!=='running')warmCounterAudio();
  if(!g||g.done)return;
  const now=practiceTime();
- if(now<g.kickoff){if(/^(left|right)2?$/.test(action))held.add(action);return}
+ if(now<g.kickoff&&!(academyMode&&mode===0)){if(/^(left|right)2?$/.test(action))held.add(action);return}
  const opposite={left:'right',right:'left',jump:'down',down:'jump',left2:'right2',right2:'left2',jump2:'down2',down2:'jump2'}[action];
  if(opposite)tapDirections.delete(opposite);
  held.add(action);
- if(mode!==1&&now>=g.serveAt&&!g.resolved)tapDirections.add(action);
+ if(mode!==1&&(now>=g.serveAt||academyMode&&mode===0)&&!g.resolved)tapDirections.add(action);
  if(mode===3&&action==='jump'&&shotCore.get(2,0)===0)g.jumpQueuedUntil=Math.max(now,g.serveAt)+.32;
  const side=action==='attack2'||action==='jump2'?1:0;
  if(mode===1){
@@ -1401,12 +1496,16 @@ function down(action){
  }else if(action==='attack'||action==='attack2'&&g.tossPair){
   if(mode===0)return;
   else{
+   if(academyMode&&mode===4&&!g.resolved&&now>=g.serveAt){
+    const probe=shotCore.counter_probe(practiceMask(0));
+    if(probe>0&&probe<=4){g.academyCounterUntil=now+.22;return}
+   }
    if(mode===2&&!g.hard&&!g.resolved&&now>=g.serveAt&&shotCore.get(2,0)===0){
     const direction=practiceMask(0)&3;
     if(direction===1||direction===2){
      const wait=shotCore.receive_probe(direction,2);
-     if(wait>0&&wait<=3){
-      g.queuedDive={direction,expires:now+.16};
+     if(wait>0&&wait<=(academyMode?8:3)){
+      g.queuedDive={direction,expires:now+(academyMode?.38:.16)};
       return;
      }
     }
@@ -1418,6 +1517,7 @@ function down(action){
     const downAttack=g.packet.lesson.direction===8&&(heldMask&8)!==0;
     const mask=downAttack?heldMask&~4:heldMask;
     const state=shotCore.get(2,0);
+    if(academyMode&&g.shotCoach&&!g.resolved&&now>=g.serveAt&&!g.academyCoachPending){const target=g.packet.lesson.direction;const probe=state===1?shotCore.receive_probe(target,3):-1;observeShot(g.shotCoach,state,probe);recordShotInput(g.shotCoach,state,attackDirection(mask),probe);}
     const buffer=g.hard?0:((downAttack?[.48,.36,.24,.16,.12]:[.32,.20,.12])[g.round-1]??0);
     if(state!==1){
      if(buffer&&state===0&&((heldMask&4)||g.jumpQueuedUntil>now)){
@@ -1440,6 +1540,7 @@ function down(action){
 const controls={KeyA:'left',KeyD:'right',KeyW:'jump',KeyS:'down',Space:'attack'};
 function controlFor(code){
  if((mode<=1||mode===4)&&g?.tossPair)return {ArrowLeft:'left2',ArrowRight:'right2',ArrowUp:'jump2',ArrowDown:'down2',Enter:'attack2'}[code]||controls[code];
+ if(academyMode)return {ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',ArrowDown:'down',Enter:'attack'}[code]||controls[code];
  return controls[code];
 }
 function createStick(side){
@@ -1508,7 +1609,7 @@ window.addEventListener('keyup',e=>{
  const command=resultKeyDown;
  resultKeyDown=null;
  if(command?.code!==e.code||!resultInputReady())return;
- if(e.code==='Escape'){if(!byId('result-menu').hidden)select(mode);}
+ if(e.code==='Escape'){if(academyMode)academyBack();else if(!byId('result-menu').hidden)select(mode);}
  else if(command.target instanceof HTMLButtonElement&&(result.contains(command.target)||command.target===fullscreen||command.target===byId('leave-practice')))command.target.click();
 });
 result.addEventListener('click',e=>{
@@ -1525,9 +1626,20 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){loseFocus();stageMusic.pause();stopPracticeAudio()}
  else if(pausedAt===null)playStageMusic();
 });
-byId('leave-practice').onclick=()=>{if(result.hidden||resultInputReady())select(mode)};
-byId('retry').onclick=()=>{launch();byId('retry').blur();};
-byId('result-menu').onclick=()=>select(mode);
+byId('leave-practice').onclick=()=>{if(result.hidden||resultInputReady()){if(academyMode)academyBack();else select(mode)}};
+byId('retry').onclick=()=>{if(academyMode&&finishOwnerSpeech(byId('result-message')))return;launch();byId('retry').blur();};
+byId('result-menu').onclick=()=>{
+ if(!academyMode){select(mode);return}
+ if(!g?.done||result.hidden||g.academyAdvanced)return;
+ if(!g.academyPassed){academyBack();return}
+ if(finishOwnerSpeech(byId('result-message')))return;
+ const completed=g;completed.academyAdvanced=true;byId('result-menu').disabled=true;resultKeyDown=null;
+ const next=advanceAcademy(completed.academyLesson,completed.academyEvidence);if(!next){academyBack();return}
+ academyStep=next.step;
+ if(academyStep<MINI_MODES.length){byId('result-menu').disabled=false;academySelect();}
+ else {const host=academyHost();if(host?.nextLesson)host.nextLesson();else location.href='../?academy=match&v=15';}
+
+};
 byId('result-ranks').onclick=()=>byId('rank-dialog').showModal();
 // A direct visit may require a tap or key press before the browser allows audio.
 function resumeMenuMusic(){
@@ -1620,24 +1732,37 @@ const gameButtons=games.map(([name],index)=>{
  gameList.insertBefore(button,gameList.querySelector('.back-link'));
  return button;
 });
-function showGames(){
- byId('game-options').hidden=true;
- gameList.hidden=false;
- byId('setup-title').textContent=ui('미니게임');
- gameButtons[mode].focus({preventScroll:true});
+function hideAcademyCourtCoach(){document.body.classList.remove('academy-speaking');const coach=byId('academy-mini-coach');if(coach){cancelOwnerSpeech(coach.querySelector('p'));coach.hidden=true;}if(g)g.academyCoachPending=null;}
+function continueAcademyCourt(){if(!g||g.done)return;academyHost()?.resumeMusic();if(mode===4)warmCounterAudio();if(finishOwnerSpeech(byId('academy-mini-coach')?.querySelector('p')))return;if(!releaseGuide(g,practiceTime()))return;hideAcademyCourtCoach();document.activeElement?.blur();}
+function showAcademyCourtCoach(line,kind){
+ let coach=byId('academy-mini-coach');if(!coach){coach=document.createElement('aside');coach.id='academy-mini-coach';coach.innerHTML='<i aria-hidden="true"></i><div><b></b><p></p></div>';courtFrame.after(coach);}
+ coach.querySelector('b').textContent=academyC.coach;let guide=coach.querySelector('.academy-control-hint');if(!guide){guide=document.createElement('small');guide.className='academy-control-hint';coach.querySelector('div').append(guide);}guide.textContent=mode===3?shotCoachKeys(uiLocale,g.packet.lesson.direction,academyShotKeys(g.packet.lesson.direction)):academyInputGuide(mode);
+ let btn=coach.querySelector('.academy-guide-next');if(!btn){btn=document.createElement('button');btn.className='academy-guide-next';btn.type='button';coach.querySelector('div').append(btn);btn.onclick=continueAcademyCourt;}btn.textContent=guideCopy(uiLocale)[0]+' · Space';btn.title=guideCopy(uiLocale)[0]+' (Space / Enter)';btn.setAttribute('aria-keyshortcuts','Space Enter');
+ coach.hidden=false;document.body.classList.add('academy-speaking');
+ if(g)g.academyCoachPending=kind;
+ typeOwnerSpeech(coach.querySelector('p'),guideLines(line),coachVoice,{force:true,active:()=>!coach.hidden&&pausedAt===null});
 }
-byId('back-to-games').onclick=showGames;
+function academySelect(){
+ select(MINI_MODES[academyStep]);selection.runners[0]='hamo';launch();
+}
+function showGames(){
+ if(academyMode){gameList.hidden=true;byId('game-options').hidden=true;byId('setup-title').textContent=academyC.title;if(art.ready)academySelect();return}
+ byId('game-options').hidden=true;gameList.hidden=false;byId('setup-title').textContent=ui('미니게임');gameButtons[mode].focus({preventScroll:true});
+}
+byId('back-to-games').onclick=()=>academyMode?academyBack():showGames();
 showGames();
 loadArt().then(()=>{
- if(!practiceDemo){refreshPreview();return;}
+ if(!practiceDemo){if(academyMode)academySelect();else refreshPreview();return;}
  select(chainDemo?4:Number(demoIndex));if(chainDemo)selection.chain=true;launch();
 
 }).catch(error=>{status.textContent=fmt('본편 그래픽을 불러오지 못했습니다. {error}',{error:error.message});});
 let visibleDemoTime=0, lastDemoFrame=null;
 document.addEventListener('visibilitychange',()=>{lastDemoFrame=null});
 import {classic,engine} from '../controls.js?v=20261223-r16';
-import {setupInput,padReader,rumble} from '../input24.js?v=20261223-r93';
+import {setupInput,padReader,rumble,academyInputGuide,academyShotKeys} from '../input24.js?v=20261228-academy10';
 const poll=padReader();
+// Physical Space/Enter continues coach speech before remapping or gameplay.
+window.addEventListener('keydown',e=>{if(academyMode&&g?.academyCoachPending&&pausedAt===null&&!document.querySelector('dialog[open]')&&['Space','Enter'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)continueAcademyCourt();}},true);
 setupInput(()=>!practiceDemo&&g&&!g.done&&setup.hidden&&pausedAt===null);
 let lastPracticePad=[0,0];
 requestAnimationFrame(function frame(now){
@@ -1649,6 +1774,7 @@ requestAnimationFrame(function frame(now){
   if(practiceTime()<g.kickoff){lastPracticePad[side]=mask&3}
   else {pressed|=lastPracticePad[side]&mask&3;lastPracticePad[side]=0}
   if(side&&!g.tossPair)return;
+  if(academyMode&&g?.academyCoachPending&&(pressed&16)){continueAcademyCourt();return;}
   if(pressed&32){if(pausedAt===null)pauseButton.click();else if(pauseDialog.open)pauseDialog.close();return}
   if(pausedAt!==null)return;
   ['left','right','jump','down','attack'].forEach((key,i)=>{

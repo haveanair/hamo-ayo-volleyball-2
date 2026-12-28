@@ -797,3 +797,10 @@ body[data-death=true]:not([data-runselect]) #selection .versus-sign{
 #labPanel .retryTalkNav button[aria-pressed=true]{background:#903e30;color:#fff5dc;border-color:#903e30}
 #labPanel .detailCardZoom:focus-visible,#labPanel .retryDeckCard:focus-visible{outline:2px solid #ffd983!important;outline-offset:3px}
 @media(max-width:480px){#labPanel .retryOwner{gap:7px}#labPanel .retryOwner i{width:56px;height:68px}#labPanel .retryOwner>div{padding:.4em .55em}#labPanel .retrySpeech{height:5em}#labPanel .retryTalkNav button{min-height:34px}}
+
+/* Manual page advance, inside the original speech bubble. No separate panel. */
+#labPanel .shopSpeechText{padding-right:1.6em;box-sizing:border-box}
+#labPanel .shopSpeechNext,#runHud .liveCoachNext{position:absolute;right:0;bottom:0;min-width:1.45em;min-height:1.45em;line-height:1;padding:0;margin:0;border:0;box-shadow:none;background:transparent!important;color:#783e31!important;text-shadow:none;font:inherit;font-weight:bold;cursor:pointer;pointer-events:auto;z-index:3}
+#labPanel .shopSpeechNext[hidden]{display:none!important}
+#labPanel .shopSpeechNext:focus-visible,#runHud .liveCoachNext:focus-visible{outline:2px solid #783e31;outline-offset:-2px;border-radius:4px}
+#runHud .liveCoach .deckCoachSpeech{padding-right:1.7em}

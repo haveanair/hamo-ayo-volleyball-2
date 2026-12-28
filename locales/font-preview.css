@@ -116,3 +116,8 @@ html:not(:lang(ko)) #hud .meter-caption span{color:#fff;text-shadow:0 1px 2px #1
 
 /* Chinese: regional family is primary for all text and numerals, including LED and speech. */
 html:lang(zh-Hans),html:lang(zh-Hant){font-family:var(--i18n-primary),sans-serif}
+
+/* Academy original regional font subsets for new text only. */
+@font-face{font-family:HamoSansJP;src:url('../assets/fonts/AcademySans-JP.woff2?v=20261228-academy5') format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+30C4,U+4E08,U+501F,U+592B,U+6551,U+6D3E}
+@font-face{font-family:HamoSansSC;src:url('../assets/fonts/AcademySans-SC.woff2?v=20261228-academy5') format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+53C2,U+6559,U+6784,U+7545,U+7CFB,U+8BFE,U+9662}
+@font-face{font-family:HamoSansTC;src:url('../assets/fonts/AcademySans-TC.woff2?v=20261228-academy5') format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+4FC2,U+53C3,U+6559,U+66A2,U+69CB,U+8AB2,U+9662}

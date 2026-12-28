@@ -1,0 +1,64 @@
+@font-face{font-family:Jua;src:url('assets/fonts/Jua-Regular.woff2') format('woff2');font-display:swap}@font-face{font-family:PoorStory;src:url('assets/fonts/PoorStory-Regular.woff2') format('woff2');font-display:swap}
+*{box-sizing:border-box}body{margin:0;color:#fff6d9;background:#162b47 url('assets/brand/title-background.png') center/cover fixed;font-family:var(--i18n-primary,Jua),var(--i18n-font,sans-serif)}.academy{min-height:100dvh;max-width:980px;margin:auto;padding:18px 24px 32px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#132c4c66,#0b2546dc 75%,#0b2546e9);border-radius:0 0 36px 36px}.academy-logo{width:min(46vw,390px);height:min(23dvh,165px);object-fit:contain;filter:drop-shadow(0 5px 9px #061c39b0)}h1{font-size:clamp(27px,5vmin,48px);margin:.14em 0 .35em;text-shadow:0 3px 3px #132242;-webkit-text-stroke:1px #fff7dc;paint-order:stroke fill;color:#4b92c3}.academy-coach{display:flex;align-items:center;gap:14px;width:min(100%,760px);text-align:left}.academy-coach i{flex:none;width:clamp(76px,17vmin,140px);aspect-ratio:1;background:url('assets/parallax/fans143.webp') left top/200% 201.3% no-repeat;filter:drop-shadow(0 4px 6px #18223a)}.academy-coach div{position:relative;background:#fff1ce;color:#4d2e2a;border-radius:1.1em;padding:.75em 1em;flex:1;font-family:var(--i18n-dialogue,PoorStory),var(--i18n-font,sans-serif);box-shadow:0 4px 10px #121d3666}.academy-coach div:before{content:'';position:absolute;right:99%;top:48%;border-block:9px solid transparent;border-right:14px solid #fff1ce}.academy-coach b{color:#ad3930;font-size:clamp(16px,2.6vmin,23px);font-family:var(--i18n-primary,Jua),var(--i18n-font,sans-serif)}.academy-coach p{font-size:clamp(17px,3vmin,26px);line-height:1.38;margin:4px 0 0;word-break:keep-all;overflow-wrap:anywhere}
+#academy-route{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));list-style:none;padding:0;margin:20px 0;width:100%;gap:6px}#academy-route li{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;color:#b5c9dd;font-size:clamp(13px,2.2vmin,19px);word-break:keep-all;overflow-wrap:anywhere}#academy-route li b{border:2px solid #9ab2ce;background:#203f5e;border-radius:100%;width:36px;height:36px;display:grid;place-items:center;z-index:1;color:white}#academy-route li:not(:last-child):after{content:'';position:absolute;top:17px;left:65%;width:70%;height:2px;background:#91a6c0}#academy-route li.current{color:#ffdf83}#academy-route li.current b{border-color:#fff3c2;background:#b88931;box-shadow:0 0 12px #ffe88c}#academy-route li.done{color:#aaffc1}#academy-route li.done b{background:#317b56;border-color:#b1ffd0}.academy-actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}.academy-actions button,.academy-actions a{font:inherit;border:0;background:#254d77;color:#fff6d9;cursor:pointer;font-size:clamp(18px,3vmin,28px);padding:8px 20px;border-radius:1em;text-decoration:none;border:2px solid #d9e9ec;box-shadow:0 3px 5px #0b2546}.academy-actions button:first-child{color:#543b19;background:linear-gradient(#ffedb4,#eec977);border-color:#fff0c0}.academy-actions :focus-visible{outline:3px solid #ffcd5b;outline-offset:3px}.academy-brand{width:94px;height:auto;margin-top:18px}#academy-notice{margin:.55em 0 0;min-height:1em;color:#ffed9d;font-family:var(--i18n-dialogue,PoorStory),var(--i18n-font,sans-serif);font-size:clamp(16px,2.7vmin,22px)}[hidden]{display:none!important}@media(max-width:600px) and (orientation:portrait){.academy{padding:18px 14px}.academy-logo{width:75vw;height:20dvh}#academy-route{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:16px}#academy-route li:nth-child(3):after{display:none}.academy-coach{gap:9px}.academy-coach div{padding:.5em .65em}}@media(max-height:420px) and (orientation:landscape){.academy{padding:5px 12px}.academy-logo{height:19dvh}h1{font-size:25px}.academy-coach i{width:56px}.academy-coach p{font-size:16px}#academy-route{margin:8px 0}#academy-route li b{width:28px;height:28px}#academy-route li:not(:last-child):after{top:13px}.academy-actions button,.academy-actions a{font-size:16px;padding:4px 12px}.academy-brand{width:65px;margin-top:7px}}
+
+body{background:linear-gradient(#102c4c69,#0b2546d6 84%),url(assets/brand/title-background.png) center/cover fixed}.academy{background:none;border-radius:0}#academy-title{color:#fff5d9;text-shadow:0 2px 0 #173e6e,0 4px 6px #0b2546;-webkit-text-stroke:0}.screen-fullscreen{z-index:100}
+/* A real event invitation rather than a lesson progress dashboard. */
+.academy-coach{margin:clamp(18px,4vh,40px) auto}.academy-coach div{font-family:var(--i18n-primary,PoorStory),var(--i18n-font,'Malgun Gothic',sans-serif);font-weight:400;background:linear-gradient(#fffef1,#ffe8b6);border:3px solid #452033;box-shadow:0 4px #81392f,0 8px 18px #110820aa,inset 0 0 0 2px white;color:#482037}.academy-coach p{line-height:1.28;text-shadow:0 0 .3px currentColor}.academy-coach div:before{border-right-color:#ffe8b6}.academy-coach b{color:#b42c52}
+@media(max-height:420px){.academy-coach{margin:8px auto}}
+
+.academy-lesson-frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:#162b47;z-index:1000;display:block}.academy[hidden],#academy-full[hidden]{display:none!important}
+
+#academy-speech{white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+:lang(ja) #academy-speech,:lang(zh) #academy-speech{word-break:normal}
+.academy-coach div{min-width:0}
+
+/* A short main-game invitation at graduation, using the real intro assets. */
+#academy-finale{width:min(100%,780px);min-width:0;margin:0 auto}
+#academy-finale-count{font-size:clamp(13px,2vmin,18px);color:#ffe6a3;margin:0 0 .45em}
+#academy-finale-art{display:flex;align-items:flex-start;justify-content:center;gap:clamp(5px,1.3vw,12px);width:100%;min-width:0}
+#academy-finale-art figure{margin:0;display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
+#academy-finale-art img{max-width:100%;height:clamp(54px,20dvh,160px);width:auto;object-fit:contain;border-radius:.45em;filter:drop-shadow(0 4px 6px #061c39b0)}
+#academy-finale-art figcaption{color:#fff6d9;font-size:clamp(12px,2.1vmin,18px);line-height:1.2;text-shadow:0 2px 3px #132242;word-break:keep-all;overflow-wrap:anywhere;margin-top:.25em}
+#academy-finale-art.cards{gap:clamp(16px,4vw,36px)}
+#academy-finale-art.cards img{height:clamp(80px,24dvh,190px)}
+.academy.finale-guide{padding-top:10px;padding-bottom:12px}
+.academy.finale-guide .academy-logo{height:min(12dvh,85px);width:min(38vw,270px)}
+.academy.finale-guide .academy-coach{margin:clamp(8px,1.8dvh,18px) auto}
+.academy.finale-guide .academy-coach i{width:clamp(52px,12vmin,100px)}
+.academy.finale-guide .academy-coach p{font-size:clamp(15px,2.65vmin,24px);line-height:1.28}
+.academy.finale-guide .academy-brand{max-width:72px;margin-top:8px}
+.academy.finale-guide #academy-notice{min-height:0;margin:2px 0}
+.academy.finale-climax #academy-title{color:#ffe6a3;font-size:clamp(24px,5.4vmin,48px);text-shadow:0 3px #173e6e,0 0 18px #ffcc5566,0 5px 7px #0b2546}
+@media(max-width:600px) and (orientation:portrait){
+ .academy.finale-guide .academy-logo{width:56vw}
+ .academy.finale-guide .academy-coach{gap:6px}
+ .academy.finale-guide .academy-coach p{font-size:clamp(16px,4vmin,21px)}
+ #academy-finale-art img{height:auto;max-height:20dvh;object-fit:contain}
+ #academy-finale-art.cards img{height:22dvh;max-height:160px}
+}
+@media(max-height:440px) and (orientation:landscape){
+ .academy.finale-guide{padding:6px 10px}
+ .academy.finale-guide .academy-logo{height:10dvh}
+ .academy.finale-guide h1{font-size:clamp(20px,5.2vmin,28px);margin:3px 0 5px}
+ .academy.finale-guide .academy-coach{margin:5px auto}
+ .academy.finale-guide .academy-coach i{width:42px}
+ .academy.finale-guide .academy-coach p{font-size:14px;line-height:1.24}
+ .academy.finale-guide .academy-actions{gap:7px}
+ .academy.finale-guide .academy-brand{width:52px;margin-top:4px}
+ #academy-finale-art img{height:14dvh;min-height:42px}
+ #academy-finale-art.cards img{height:19dvh}
+}
+.academy.finale-climax #academy-finale-art img{height:min(26dvh,240px)}
+@media(max-width:600px) and (orientation:portrait){.academy.finale-climax #academy-finale-art img{height:auto;max-height:23dvh}}
+@media(max-height:440px) and (orientation:landscape){.academy.finale-climax #academy-finale-art img{height:14dvh}}
+@media(pointer:coarse){.academy-key-shortcut{display:none}}
+@media(max-height:440px) and (orientation:landscape){
+ .academy.finale-guide{padding:4px 8px}
+ .academy.finale-guide .academy-logo{height:9dvh}
+ .academy.finale-guide .academy-coach{margin:3px auto}
+ .academy.finale-guide .academy-brand{width:45px;margin-top:2px}
+ .academy.finale-guide #academy-finale-count{margin-bottom:.22em}
+ #academy-finale-art img,.academy.finale-climax #academy-finale-art img{height:13.5dvh}
+ #academy-finale-art.cards img{height:18dvh}
+}

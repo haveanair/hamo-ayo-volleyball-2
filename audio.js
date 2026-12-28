@@ -5,12 +5,13 @@ export const WEATHER_AUDIO_FILES=['title-surf.mp3','title-rain.mp3','title-birds
 export class Sound {
  constructor(){this.music=new Audio();this.music.loop=true;this.surf=new Audio();this.surf.loop=true;this.surf.volume=.36;this.surf.src=new URL("./assets/audio/title-surf.mp3",import.meta.url).href;this.titleWeather=0;this.music.volume=.135;this.musicEnabled=true;this.paused=false;this.effectsEnabled=true;this.ctx=null;this.buffers=new Map();this.track=0;this.outputs=new Set();this.active=new Set();this.musicLevel=1;this.effectsLevel=1;this.testMusic=new Audio();this.testEffect=new Audio();this.stageTracks=new Map()}
  unlock(){try{const first=!this.ctx;this.ctx??=new (window.AudioContext||window.webkitAudioContext)();const ready=this.ctx.resume().catch(()=>{});if(first){this.loadClip('se_ur_reveal_sparkle');this.loadClip('se_ur_acquire_sparkle');this.loadClip('reward-reveal');this.loadClip('vc_hamo_super_call')}if(this.music.paused)this.syncMusic();if(this.surf.paused)this.syncSurf();return ready}catch{}}
- playTitle(master=false){const track=master?'master-title':'title';if(this.track!==track){this.music.pause();this.music=new Audio();this.track=track;this.music.loop=true;this.music.src=master?'assets/audio/ending-jinju.wav':'assets/audio/title-jinju.mp3';this.music.volume=.32*this.musicLevel;this.music.load()}this.syncMusic();this.syncSurf()}
+ playTitle(master=false){if(this.academyMusicExternal)return;const track=master?'master-title':'title';if(this.track!==track){this.music.pause();this.music=new Audio();this.track=track;this.music.loop=true;this.music.src=master?'assets/audio/ending-jinju.wav':'assets/audio/title-jinju.mp3';this.music.volume=.32*this.musicLevel;this.music.load()}this.syncMusic();this.syncSurf()}
  setTitleWeather(weather){
   const index=((weather%3)+3)%3;if(index===this.titleWeather)return;
   this.titleWeather=index;this.surf.pause();this.surf.src='assets/audio/'+WEATHER_AUDIO_FILES[index];this.surf.load();this.setLevels(this.musicLevel,this.effectsLevel);
  }
  playShop(){
+  if(this.academyMusicExternal)return;
   this.surf.pause();if(this.track!=='shop'){this.clearShopDuck();this.music.pause();this.music=new Audio();this.track='shop';this.music.loop=true;this.music.src='assets/audio/'+SHOP_BGM_FILE;this.music.load()}
   this.music.volume=(this.shopDuckActive?.115:.20)*this.musicLevel;this.syncMusic();
  }
@@ -63,8 +64,9 @@ export class Sound {
   const root=score>=100000?659:score>=10000?587:523,weight=won?1:.82;
   this.playCue([[0,145,53,.27,.14*weight,'sine'],[0,root,root,.19,.10*weight,'triangle'],[.07,root*1.5,root*1.5,.22,.095*weight,'triangle'],[.14,root*2,root*2,.30,.08*weight,'triangle'],[.18,root*3,root*3,.24,.034*weight,'sine']])
  }
- playEnding(final=false){this.surf.pause();const track=final?'final-ending':'ending';if(this.track!==track){this.music.pause();this.music=new Audio();this.track=track;this.music.loop=true;this.music.src=final?'assets/audio/final-journey-arc.wav':'assets/audio/ending-jinju.wav';this.music.volume=(final?.48:.24)*this.musicLevel;this.music.load()}this.syncMusic()}
+ playEnding(final=false){if(this.academyMusicExternal)return;this.surf.pause();const track=final?'final-ending':'ending';if(this.track!==track){this.music.pause();this.music=new Audio();this.track=track;this.music.loop=true;this.music.src=final?'assets/audio/final-journey-arc.wav':'assets/audio/ending-jinju.wav';this.music.volume=(final?.48:.24)*this.musicLevel;this.music.load()}this.syncMusic()}
  prepareStage(stage){
+  if(this.academyMusicExternal)return;
   if(stage<0||stage>=5||this.stageTracks.has(stage))return;
   const media=new Audio();
   media.preload='auto';
@@ -74,6 +76,7 @@ export class Sound {
   media.load();
  }
  playMusic(stage){
+  if(this.academyMusicExternal)return;
   this.surf.pause();
   const n=stage+1;
   if(n!==this.track){
@@ -94,6 +97,7 @@ export class Sound {
   this.syncSurf();
  }
  previewTrack(file){
+  if(this.academyMusicExternal)return;
   this.music.pause();this.surf.pause();
   this.stopEffectPreview();this.testMusic.src=file.startsWith('cards/')?file:'assets/audio/'+file;this.testMusic.volume=.32*this.musicLevel;
   this.testMusic.play().catch(()=>{});
@@ -110,9 +114,9 @@ export class Sound {
 
  setMusic(on){this.musicEnabled=on;this.syncMusic()}
  setPaused(paused){this.paused=paused;this.syncMusic();this.syncSurf()}
- syncMusic(){if(!document.hidden&&!this.testMusic.hasAttribute("src")&&!this.paused&&this.musicEnabled&&this.music.getAttribute('src'))this.music.play().catch(()=>{});else this.music.pause()}
+ syncMusic(){if(this.academyMusicExternal){this.music.pause();return}if(!document.hidden&&!this.testMusic.hasAttribute("src")&&!this.paused&&this.musicEnabled&&this.music.getAttribute('src'))this.music.play().catch(()=>{});else this.music.pause()}
  setEffects(on){this.effectsEnabled=on;this.syncSurf();if(!on)this.stopVoices()}
- syncSurf(){if(!document.hidden&&!this.testMusic.hasAttribute("src")&&!this.paused&&this.effectsEnabled&&this.effectsLevel>0&&this.track==='title')this.surf.play().catch(()=>{});else this.surf.pause()}
+ syncSurf(){if(this.academyMusicExternal){this.surf.pause();return}if(!document.hidden&&!this.testMusic.hasAttribute("src")&&!this.paused&&this.effectsEnabled&&this.effectsLevel>0&&this.track==='title')this.surf.play().catch(()=>{});else this.surf.pause()}
  tone(freq=440,duration=.08,volume=.025){if(!this.effectsEnabled||!this.ctx||this.ctx.state!=='running')return;const o=this.ctx.createOscillator(),g=this.ctx.createGain(),t=this.ctx.currentTime;o.type='sine';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*.72,t+duration);g.gain.setValueAtTime(volume*1.26*this.effectsLevel,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g);g.connect(this.ctx.destination);o.start(t);o.stop(t+duration);this.active.add(o);o.onended=()=>{this.active.delete(o);o.disconnect();g.disconnect()}}
  loadClip(file){
   if(!this.buffers.has(file)){

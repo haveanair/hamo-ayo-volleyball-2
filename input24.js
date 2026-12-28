@@ -101,6 +101,25 @@ export function setupInput(active){
   else if(defaults.includes(e.code)){e.preventDefault();e.stopImmediatePropagation()}
  },true)
 }
+// Tutorial-only device-aware hints, reusing the configured bindings. The
+// normal help dialog remains untouched and keeps its original 2P information.
+export function academyInputGuide(mode){
+ const active=device==='키보드'&&matchMedia('(pointer:coarse)').matches?'터치':device;
+ const [l,r,u,d,a]=cfg.keys.slice(0,5).map(label),[jump,hit]=cfg.buttons[0];
+ const move=active==='터치'?ui('스틱으로 이동'):active==='패드'?ui('스틱 · 십자키'):l+' / '+r+' · ← / →';
+ const jumpKey=active==='터치'?ui('위로 점프 · 공격 버튼'):active==='패드'?ui('점프')+' '+btn[jump]:ui('점프')+' '+u;
+ const attack=active==='터치'?ui('공격'):active==='패드'?ui('공격')+' '+btn[hit]:ui('공격')+' '+a;
+ return ui(active)+' · '+(mode===0?move+' · '+ui('공 아래로 이동하면 자동 토스'):mode===2?move+' + '+attack:mode===3?jumpKey+' · '+move+(active==='키보드'?' / '+u+' / '+d:'')+' + '+attack:jumpKey+' + '+attack);
+}
+// Actual configured buttons for a single academy jump-shot target.
+export function academyShotKeys(direction){
+ const active=device==='키보드'&&matchMedia('(pointer:coarse)').matches?'터치':device;
+ const [l,r,u,d,a]=cfg.keys.slice(0,5).map(label),[jump,hit]=cfg.buttons[0];
+ const dirKey=({1:l,2:r,4:u,8:d})[direction],arrow=({1:'←',2:'→',4:'↑',8:'↓'})[direction];
+ if(active==='터치')return {jump:ui('점프'),direction:arrow,attack:ui('공격')};
+ if(active==='패드')return {jump:btn[jump],direction:arrow,attack:btn[hit]};
+ return {jump:u,direction:dirKey,attack:a};
+}
 export function rumble(pattern){
  if(!cfg.rumble)return false;
  const v=cfg.rumble/100,ms=Array.isArray(pattern)?pattern.reduce((a,b)=>a+b,0):pattern;
