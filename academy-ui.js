@@ -1,4 +1,4 @@
-import {MenuPercussion} from './menu-percussion.js?v=15';
+import {MenuPercussion} from './menu-percussion.js?v=16';
 import {typeOwnerSpeech,finishOwnerSpeech,cancelOwnerSpeech} from './owner-speech.js?v=20261228-academy12';
 import {finaleCopy,finaleSeen,markFinaleSeen,FINALE_ART,FINALE_PAGES} from './academy-finale.js?v=20261228-academy11';
 import {academyCopy,readAcademy,beginAcademy,academyHref,academyUnlocked,academyCanClaim,academyRewardCard,markAcademyBonus,TOTAL} from './academy-flow.js?v=20261228-academy15';
