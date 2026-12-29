@@ -1928,7 +1928,7 @@ async function animateLoading() {
   if($('loading').hidden||!$('retry').hidden)return;
   const t=(now-start)/1000, x=reduced?415:155+(t*108)%490;
   ctx.clearRect(0,0,canvas.width,canvas.height);
-  ids.forEach((id,i)=>runners.actor(ctx,id,x-i*130,219,243,0,{run:reduced?0:Math.floor(t*9)+i*2}));
+  ids.forEach((id,i)=>runners.actor(ctx,id,x-i*130,219,180,0,{run:reduced?0:Math.floor(t*9)+i*2}));
   if(!reduced)requestAnimationFrame(draw);
  }
  requestAnimationFrame(draw);
