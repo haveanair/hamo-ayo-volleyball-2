@@ -739,7 +739,7 @@ function startMatch(retryReward=-1){
  if(retryReward===3)addEffect(0,{name:'이동 가속 1.5배',color:'#9dff83',flag:64,until:1500*storySpeed(matchDifficulty)});
  if(retryReward>=0)roulette.notice={name:retryRewards[retryReward],color:'#fff3ad',until:50};
 syncStoryRewards();handled=false;resetPose();acc=0;last=performance.now();lastPhase=0;combat.reset();wireStrike();lastHitter=0;voiceScore='';trail.length=0;powerTrailOwner=null;setNames();$('message').textContent='';$('stage-label').textContent=(mode==='story'?`${stage+1} / 5 · `:tr(mode==='local'?'2인 대전':deathRun?'데스매치':'컴퓨터 대전')+' · ')+tr(stages[stage].court);if(academyStage)$('stage-label').textContent=academyC.lesson[academyStage==='match'?4:5];sound.playMusic(stage);$('court').focus({preventScroll:true});fit()}
-function start(){if(academyStage==='match'&&screen==='selection'){sound.unlock();playMenuCue('gong');startMatch();return}if(lab){chooseRun(false);return}sound.unlock();playMenuCue('gong');if(mode==='story')intro(stage,startMatch);else{stage=Number($('court-select').value);const ids=names();const lines=deathRun?deathmatchEncounter(...ids,stage):varyEncounter(versusEncounter(...ids),...ids,mode+stage);beginText(lines,ids[1],startMatch)}}
+function start(){if(academyStage==='match'&&screen==='selection'){sound.unlock();startMatch();return}if(lab){chooseRun(false);return}sound.unlock();if(mode==='story')intro(stage,startMatch);else{stage=Number($('court-select').value);const ids=names();const lines=deathRun?deathmatchEncounter(...ids,stage):varyEncounter(versusEncounter(...ids),...ids,mode+stage);beginText(lines,ids[1],startMatch)}}
 let resultReadyAt=0;
 function finish(){if(handled)return;if(lab)return labEnd();if(academyStage==='match'){academyMatchResult();return;}handled=true;resultReadyAt=performance.now()+650;sound.stopVoices();clearInput();const won=core.get(10,0)===0;const score=deathRun?'':`${scoreLabel(0)} : ${scoreLabel(1)}`;const run=won?assessWin(saved,storyHero,stage,matchDifficulty,matchTarget,mode==='story',deathRun):{};const quest=won&&run.draw&&mode!=='local'?webProgress({track:deathRun?3:mode==='story'?0:1,level:run.level,runFull:run.full,runEnding:run.ending,stage,hero:mode==='story'?storyHero:null,superUsed:core.get(16,0)>0}):{};
 if(won&&run.draw&&mode!=='local'&&screen!=='demo'){const draw=reward({track:deathRun?3:mode==='story'?0:1,level:run.level,runFull:run.full,runEnding:run.ending,stage,hero:storyHero,superUsed:core.get(16,0)>0,finish:mode==='story'&&stage===4&&(!deathRun||quest.ending)});
@@ -1048,7 +1048,7 @@ function openAcademy(){
  const visibility=()=>{theme.sync();if(document.hidden)voice.stopVoices()},volume=e=>{if(e.key==='hamo-ayo-web.sound-levels'||e.key===null)theme.updateVolume()};
  document.addEventListener('visibilitychange',visibility);window.addEventListener('storage',volume);
  academyEntryAudio={theme,voice,release(){document.removeEventListener('visibilitychange',visibility);window.removeEventListener('storage',volume);theme.stop();theme.audio.remove();voice.stopVoices();voice.ctx?.close().catch(()=>{})}};
- const frame=document.createElement('iframe');frame.academyEntry=true;frame.title=academyC.title;frame.src='academy.html?v=15';
+ const frame=document.createElement('iframe');frame.academyEntry=true;frame.title=academyC.title;frame.src='academy.html?v=15&jing=20';
  frame.allowFullscreen=true;frame.allow='autoplay; fullscreen; gamepad';frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#f6f2df';
  minigameFrame=frame;frame.onload=()=>{if(minigameFrame===frame)frame.contentWindow.focus()};
  window.__academyEntryHost={owns:source=>minigameFrame===frame&&source===frame.contentWindow,fullscreenDocument:()=>document,theme,voice,percussion};
@@ -1060,7 +1060,7 @@ function openMinigames(){
  sound.stopVoices();sound.setPaused(true);
  const frame=document.createElement('iframe');
  frame.title=tr('미니게임');
- frame.src='./minigames/?v=20261228-academy15';
+ frame.src='./minigames/?v=20261228-academy15&jing=20';
  frame.allowFullscreen=true;
  frame.allow='autoplay; fullscreen; gamepad';
  frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#f6f2df';
@@ -2184,7 +2184,7 @@ function resetLabRun(){
 }
 async function chooseRun(direct){
  const run=lab;if(!run||run.loading||labPanel.open)return
- playMenuCue('gong');run.test=direct;run.loading=true;run.hero=storyHero;run.level=+$('level').value
+ run.test=direct;run.loading=true;run.hero=storyHero;run.level=+$('level').value
  try{await run.assets}catch{run.loading=false;$('selection-status').textContent=advText('카드 로딩 실패 · 다시 선택해 주세요');run.assets=cardLoad(Array.from({length:12},(_,i)=>72+i));return}
  if(run!==lab)return
  run.loading=false;if(!run.painting)startRackPaint(run);labPick(direct);boostMenu()
@@ -2688,7 +2688,7 @@ labPanel.onclick=e=>{
  case 'approveGift':{
  const i=lab.deck.indexOf(lab.out)
  if(i>=0&&isDrawnGift(lab.focus)){
- clearGrowth(lab.deck[i]);lab.upgrades=lab.upgrades.filter(n=>n!==lab.deck[i]);lab.deck[i]=lab.focus;lab.out=null;playMenuCue('gong');labPlay()
+ clearGrowth(lab.deck[i]);lab.upgrades=lab.upgrades.filter(n=>n!==lab.deck[i]);lab.deck[i]=lab.focus;lab.out=null;labPlay()
  }
  break}
  case 'gallery':home();showEndingGallery();break
@@ -2742,7 +2742,7 @@ labPanel.onclick=e=>{
  break}
  case 'remove':clearGrowth(lab.focus);lab.deck=lab.deck.filter(i=>i!==lab.focus);labPick(true,false);break
  case 'reset':lab.deck=[];lab.absorbedMult=0;lab.cardGrowth={};labPick(true);break
- case 'play':if((lab.shop||lab.direct||!lab.offer.length||isDrawnGift(lab.giftDraw))&&(!lab.academy||lab.deck.length>=2)){playMenuCue('gong');labPlay()}break
+ case 'play':if((lab.shop||lab.direct||!lab.offer.length||isDrawnGift(lab.giftDraw))&&(!lab.academy||lab.deck.length>=2)){labPlay()}break
  case 'retry':
  if(!lab.s.over||lab.s.won)return
  if(lab.coins<retryCost()){if(lab.endlessStage)endEndless();else if(!eligibleRevival().length)runFarewell();break}

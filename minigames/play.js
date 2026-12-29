@@ -488,7 +488,6 @@ let raceGround=313;
 const runnerDepth=[16,8,0,-8,-16];
 function launch(userStart=false){
  if(!art.ready||!hasMode(mode,selection.difficulty))return;
- if(userStart&&!practiceDemo)menuPercussion.play('gong');
  stopPracticeAudio();cancelOwnerSpeech(byId('result-message'));if(effectsLevel){if(!practiceDemo)pickupSound.unlock();if(mode===4)warmCounterAudio();}
  try{
   const options=JSON.parse(localStorage.getItem('hamo-ayo.reward-options')||'{}');

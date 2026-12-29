@@ -48,7 +48,7 @@ function openLesson(){
  music.start();cancelOwnerSpeech(by('academy-speech'));lobby.hidden=true;fullButton.hidden=true;
  frame=document.createElement('iframe');frame.className='academy-lesson-frame';
  frame.title=c.title;frame.allow='autoplay; fullscreen; gamepad';frame.allowFullscreen=true;
- const lessonFrame=frame;lessonFrame.addEventListener('load',()=>{if(frame===lessonFrame&&!document.hidden)try{lessonFrame.contentWindow.focus()}catch{}});lessonFrame.src=academyHref(state.step);document.body.append(lessonFrame);
+ const lessonFrame=frame;lessonFrame.addEventListener('load',()=>{if(frame===lessonFrame&&!document.hidden)try{lessonFrame.contentWindow.focus()}catch{}});lessonFrame.src=academyHref(state.step)+'&jing=20';document.body.append(lessonFrame);
 }
 window.__academyHost={returnToLobby,nextLesson,fullscreenDocument:()=>fullDoc,resumeMusic:()=>{music.start();unlockVoice()},ownerVoice,practiceSound,warmPracticeAudio,menuPercussion};
 for(const type of ['pointerdown','keydown'])window.addEventListener(type,()=>{music.start();unlockVoice()},{passive:true,capture:true});
@@ -114,7 +114,7 @@ by('academy-start').onclick=()=>{
   state=readAcademy();const finish=()=>{busy=false;by('academy-start').disabled=false;render()};try{if(draw.ids.length){const pending=warmRewardCard(draw.ids[0]);announce(rewardArt,draw,[],finish,n=>sound.cardDraw(n<24?'N':n<48?'R':n<72?'SR':'UR','acquire'),{singleDirect:true,assetReady:pending});}else finish()}catch(e){console.error('Academy reward display',e);finish()}
   return;
  }
- if(!state)state=beginAcademy();menuPercussion.play('gong');openLesson();
+ if(!state)state=beginAcademy();openLesson();
 };
 by('academy-replay').onclick=()=>{
  // A replay is an explicit new attempt: retain earned album cards and unlocks, but
