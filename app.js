@@ -1048,7 +1048,7 @@ function openAcademy(){
  const visibility=()=>{theme.sync();if(document.hidden)voice.stopVoices()},volume=e=>{if(e.key==='hamo-ayo-web.sound-levels'||e.key===null)theme.updateVolume()};
  document.addEventListener('visibilitychange',visibility);window.addEventListener('storage',volume);
  academyEntryAudio={theme,voice,release(){document.removeEventListener('visibilitychange',visibility);window.removeEventListener('storage',volume);theme.stop();theme.audio.remove();voice.stopVoices();voice.ctx?.close().catch(()=>{})}};
- const frame=document.createElement('iframe');frame.academyEntry=true;frame.title=academyC.title;frame.src='academy.html?v=15&jing=20';
+ const frame=document.createElement('iframe');frame.academyEntry=true;frame.title=academyC.title;frame.src='academy.html?v=15&jing=20&counter=15';
  frame.allowFullscreen=true;frame.allow='autoplay; fullscreen; gamepad';frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#f6f2df';
  minigameFrame=frame;frame.onload=()=>{if(minigameFrame===frame)frame.contentWindow.focus()};
  window.__academyEntryHost={owns:source=>minigameFrame===frame&&source===frame.contentWindow,fullscreenDocument:()=>document,theme,voice,percussion};
@@ -1060,7 +1060,7 @@ function openMinigames(){
  sound.stopVoices();sound.setPaused(true);
  const frame=document.createElement('iframe');
  frame.title=tr('미니게임');
- frame.src='./minigames/?v=20261228-academy15&jing=20';
+ frame.src='./minigames/?v=20261228-academy15&jing=20&counter=15';
  frame.allowFullscreen=true;
  frame.allow='autoplay; fullscreen; gamepad';
  frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#f6f2df';

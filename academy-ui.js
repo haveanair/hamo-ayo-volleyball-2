@@ -8,7 +8,7 @@ import {setDocumentLocale} from './i18n.js';
 import {Artwork} from './art.js';
 import {Sound} from './audio.js?v=20261228-academy8';
 import {AcademyMusic,academyHost,academyEntryHost,academyFullscreenDocument} from './academy-music.js?v=20261228-academy14';
-import {COUNTER_CUE_FILES} from './minigames/counter-cues.js?v=14';
+import {COUNTER_CUE_FILES} from './minigames/counter-cues.js?v=15';
 import {readBook,announce} from './album-ui.js?v=20261228-academy13';
 const inherited=academyHost();
 if(inherited){inherited.returnToLobby()}else{
@@ -48,7 +48,7 @@ function openLesson(){
  music.start();cancelOwnerSpeech(by('academy-speech'));lobby.hidden=true;fullButton.hidden=true;
  frame=document.createElement('iframe');frame.className='academy-lesson-frame';
  frame.title=c.title;frame.allow='autoplay; fullscreen; gamepad';frame.allowFullscreen=true;
- const lessonFrame=frame;lessonFrame.addEventListener('load',()=>{if(frame===lessonFrame&&!document.hidden)try{lessonFrame.contentWindow.focus()}catch{}});lessonFrame.src=academyHref(state.step)+'&jing=20';document.body.append(lessonFrame);
+ const lessonFrame=frame;lessonFrame.addEventListener('load',()=>{if(frame===lessonFrame&&!document.hidden)try{lessonFrame.contentWindow.focus()}catch{}});lessonFrame.src=academyHref(state.step)+'&jing=20&counter=15';document.body.append(lessonFrame);
 }
 window.__academyHost={returnToLobby,nextLesson,fullscreenDocument:()=>fullDoc,resumeMusic:()=>{music.start();unlockVoice()},ownerVoice,practiceSound,warmPracticeAudio,menuPercussion};
 for(const type of ['pointerdown','keydown'])window.addEventListener(type,()=>{music.start();unlockVoice()},{passive:true,capture:true});

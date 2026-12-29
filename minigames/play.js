@@ -1,5 +1,5 @@
 import {MenuPercussion} from '../menu-percussion.js?v=18';
-import {counterCueEvents,COUNTER_CUE_FILES} from './counter-cues.js?v=14';
+import {counterCueEvents,COUNTER_CUE_FILES} from './counter-cues.js?v=15';
 import {typeOwnerSpeech,finishOwnerSpeech,cancelOwnerSpeech} from '../owner-speech.js?v=20261228-academy12';
 import {newShotCoach,observeShot,recordShotInput,shotFailure,shotCoachLine,shotCoachKeys,shotLiveCue} from '../academy-shot-coach.js?v=20261228-academy10';
 import {prefeedLayout,placeReadyPlayer,moveReadyPlayer,autoTossReceiver,beginTossTransition,advanceTossTransition} from './toss-flow.js?v=20261228-academy8';
