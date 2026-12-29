@@ -159,7 +159,7 @@ body.touch[data-screen=match] .touch-pad .attack{background:#ffe5a5c9!important}
 
 @media(orientation:portrait) and (max-width:650px){
  body[data-screen=selection]:not([data-mode=story]) .selection-view{grid-template-rows:36px 40px minmax(90px,1fr) 20px 96px 116px 42px 25px!important}
- body[data-screen=selection]:not([data-mode=story]) #free-options{grid-area:options!important;align-self:stretch;min-height:0;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:66px 30px;gap:6px 10px!important;padding:5px 0;margin:0!important;overflow:hidden}
+ body[data-screen=selection]:not([data-mode=story]) #free-options{grid-area:options!important;align-self:stretch;min-height:0;display:grid!important;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:66px 30px;gap:6px 10px!important;padding:5px 0;margin:0!important;overflow:hidden}
  body[data-screen=selection]:not([data-mode=story]) #free-options label{position:static!important;display:flex!important;flex-direction:column!important;min-width:0;font-size:15px!important;line-height:1.2;gap:4px!important}
  body[data-screen=selection]:not([data-mode=story]) #free-options select{display:block!important;width:100%!important;min-width:0;max-width:100%!important;font-size:14px!important;line-height:1.4;padding:5px 3px!important;margin:0!important}
  body[data-screen=selection]:not([data-mode=story]) #select-side{grid-column:1/-1!important;grid-row:2!important;align-self:center;justify-self:center;width:auto!important;font-size:15px!important;margin:0!important;padding:2px 6px!important}
@@ -1002,3 +1002,5 @@ body[data-academy-match] #result #result-copy{font-family:var(--i18n-primary,Poo
 #title[data-onboarding=true] .title-actions{justify-content:center!important;align-items:center;gap:0!important}
 #title[data-onboarding=true] .title-actions #title-start{flex:0 0 auto!important;min-height:auto!important;padding-block:.28em!important;width:100%;height:auto!important;white-space:normal}
 #title[data-onboarding=true] .title-actions .academy-first-note{display:block;line-height:1.25;color:inherit;font-size:clamp(12px,2.1vmin,19px);margin-top:5px;white-space:normal}
+html[lang=ko] #title[data-onboarding=true] .title-actions #title-start{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+html[lang=ko] #title[data-onboarding=true] .academy-first-note{word-break:keep-all}

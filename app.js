@@ -101,7 +101,8 @@ function academyCoach(lesson){
  const text=document.createElement('div'),b=document.createElement('b'),p=document.createElement('p');b.textContent=academyC.coach;text.append(b,p);e.append(icon,text);return e;
 }
 
-const academyMenu=document.createElement('button');academyMenu.id='title-academy';academyMenu.className='arcade-choice minor';academyMenu.innerHTML='<span class="menu-label"></span>';academyMenu.querySelector('span').textContent=academyC.title;academyMenu.dataset.noTranslate='1';academyMenu.hidden=true;
+function academyTitleLabel(node,value){if(uiLocale==='ko'&&(value==='배구아카데미-튜토리얼'||value==='배구아카데미 · 튜토리얼')){node.replaceChildren('배구아카데미',document.createElement('br'),'튜토리얼')}else node.textContent=value}
+const academyMenu=document.createElement('button');academyMenu.id='title-academy';academyMenu.className='arcade-choice minor';academyMenu.innerHTML='<span class="menu-label"></span>';academyTitleLabel(academyMenu.querySelector('span'),academyC.title);academyMenu.setAttribute('aria-label',academyC.title);academyMenu.dataset.noTranslate='1';academyMenu.hidden=true;
 document.getElementById('title-minigames').after(academyMenu);
 
 function firstRunRequired(){return academyNeedsTutorial({all:document.documentElement.hasAttribute('data-all-practice')})}
@@ -113,7 +114,7 @@ function syncAcademyMenu(){
  let note=start.querySelector('.academy-first-note');
  if(required){
   const state=readAcademy();menuLabel.textContent=state?firstMenu.resume:firstMenu.start;
-  if(!note){note=document.createElement('small');note.className='academy-first-note';start.append(note)}note.textContent=firstMenu.note;
+  if(!note){note=document.createElement('small');note.className='academy-first-note';start.append(note)}academyTitleLabel(note,firstMenu.note);
   for(const button of title.querySelectorAll('.title-actions button'))button.hidden=button!==start;
   start.setAttribute('aria-label',menuLabel.textContent+' · '+firstMenu.note);
  }else{
